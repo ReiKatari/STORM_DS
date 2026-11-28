@@ -18,13 +18,6 @@
                 app:iconSpaceReserved="false" />
 
         <Preference
-                android:key="manual_check_updates"
-                android:title="@string/v800_check_updates_title"
-                android:summary="@string/v800_check_updates_summary"
-                app:icon="@drawable/ic_refresh"
-                app:iconSpaceReserved="false" />
-
-        <Preference
                 android:key="about_copy_diagnostics"
                 android:title="@string/v780_about_copy_diagnostics_title"
                 android:summary="@string/v780_about_copy_diagnostics_summary"
@@ -52,6 +45,46 @@
                 android:key="about_foss_licenses"
                 android:title="@string/about_foss_licenses_title"
                 android:summary="@string/about_foss_licenses_summary"
+                app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+            android:key="category_updates"
+            android:title="@string/pref_cat_updates"
+            app:iconSpaceReserved="false">
+
+        <Preference
+                android:key="manual_check_updates"
+                android:title="@string/v800_check_updates_title"
+                android:summary="@string/v800_check_updates_summary"
+                app:icon="@drawable/ic_refresh"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+                android:key="github_check_for_updates"
+                android:title="@string/check_for_updates"
+                android:summary="@string/check_for_updates_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="true" />
+
+        <ListPreference
+                android:key="github_update_channel"
+                android:title="@string/update_channel_title"
+                android:summary="%s"
+                android:entries="@array/update_channel_options"
+                android:entryValues="@array/update_channel_values"
+                android:defaultValue="stable"
+                android:dependency="github_check_for_updates"
+                app:iconSpaceReserved="false"
+                app:dependency="github_check_for_updates" />
+
+        <ListPreference
+                android:key="github_update_download_source"
+                android:title="@string/update_download_source_title"
+                android:summary="%s"
+                android:entries="@array/update_download_source_options"
+                android:entryValues="@array/update_download_source_values"
+                android:defaultValue="ask"
                 app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

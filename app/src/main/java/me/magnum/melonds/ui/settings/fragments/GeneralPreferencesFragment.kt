@@ -111,13 +111,6 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         runCatching { setPreferencesFromResource(R.xml.pref_general, rootKey) }
-        runCatching { addPreferencesFromResource(R.xml.pref_general_updates) }
-        hideDependentsWhenInactive("github_check_for_updates", "github_update_channel")
-
-        findPreference<Preference>("manual_check_updates")?.setOnPreferenceClickListener {
-            me.magnum.melonds.ui.settings.ManualUpdateChecker.checkNow(requireContext())
-            true
-        }
 
         findPreference<Preference>("settings_export_json")?.setOnPreferenceClickListener {
             val dateStr = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
@@ -426,8 +419,6 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         updateRewindSummary()
         updateFrameLimitSpeedPreferenceState()
         updateManagePauseMenuSummary()
-        findPreference<Preference>("github_update_channel")?.isVisible =
-            findPreference<SwitchPreference>("github_check_for_updates")?.isChecked ?: true
     }
 
     private fun updateRewindSummary() {

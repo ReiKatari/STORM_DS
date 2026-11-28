@@ -92,7 +92,6 @@ class SettingsSearchIndex(private val context: Context) {
 
     private val screenDescriptors = listOf(
         ScreenDescriptor(R.xml.pref_general, GeneralPreferencesFragment::class.java.name, R.string.category_general, R.drawable.ic_settings),
-        ScreenDescriptor(R.xml.pref_general_updates, GeneralPreferencesFragment::class.java.name, R.string.category_general, R.drawable.ic_settings),
         ScreenDescriptor(R.xml.pref_roms, RomsPreferencesFragment::class.java.name, R.string.category_roms, R.drawable.ic_folder),
         ScreenDescriptor(R.xml.pref_save_files, SaveFilesPreferencesFragment::class.java.name, R.string.category_save_files, R.drawable.ic_file),
         ScreenDescriptor(R.xml.pref_system, SystemPreferencesFragment::class.java.name, R.string.category_system, R.drawable.ic_firmware),

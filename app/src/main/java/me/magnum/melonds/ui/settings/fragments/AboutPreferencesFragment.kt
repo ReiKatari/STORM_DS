@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
+import androidx.preference.SwitchPreference
 import dagger.hilt.android.AndroidEntryPoint
 import me.magnum.melonds.R
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
@@ -25,6 +26,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             .removePrefix("v")
             .removePrefix("V")
         findPreference<Preference>("about_version")?.summary = vName
+        hideDependentsWhenInactive("github_check_for_updates", "github_update_channel")
 
         findPreference<Preference>("manual_check_updates")?.setOnPreferenceClickListener {
             me.magnum.melonds.ui.settings.ManualUpdateChecker.checkNow(requireContext())
@@ -198,6 +200,12 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }.onFailure {
             Toast.makeText(ctx, "No browser app installed", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        findPreference<Preference>("github_update_channel")?.isVisible =
+            findPreference<SwitchPreference>("github_check_for_updates")?.isChecked ?: true
     }
 
     override fun getTitle(): String = getString(R.string.about_app_title)
