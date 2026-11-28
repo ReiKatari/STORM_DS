@@ -485,6 +485,7 @@ fun RomBrowserScreen(
                         onToggleViewMode = onToggleViewMode,
                     )
                 } else {
+                    val nearbyRooms by MultiplayerNearby.rooms.collectAsState()
                     WatermelonLibraryHeader(
                         isSearchActive = state.isSearchActive,
                         searchQuery = searchQuery,
@@ -502,6 +503,8 @@ fun RomBrowserScreen(
                         onReportProblem = onReportProblem,
                         sgwUpdateCount = effectiveSgwUpdatesByUri.size,
                         onOpenSgwStore = onOpenSgwStore,
+                        onOpenMultiplayer = openMultiplayerAction,
+                        hasNearbyMultiplayerRooms = nearbyRooms.isNotEmpty(),
                     )
                     if (!state.isSearchActive && effectiveSgwUpdatesByUri.isNotEmpty() && !isShortcutPickerMode) {
                         var bannerDismissed by rememberSaveable(effectiveSgwUpdatesByUri.size) { mutableStateOf(false) }
@@ -547,15 +550,15 @@ fun RomBrowserScreen(
                     }
                     if (!state.isSearchActive) {
                         MultiplayerNearbyWatch()
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            MultiplayerEntryButton(onClick = openMultiplayerAction)
-                            MultiplayerInvitePill(onJoin = joinNearbyAction)
+                        if (nearbyRooms.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                MultiplayerInvitePill(onJoin = joinNearbyAction)
+                            }
                         }
                     }
                 }
@@ -1474,38 +1477,5 @@ private fun EmptyState(filter: RomFilter, isScanning: Boolean = false) {
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-@Composable
-private fun MultiplayerEntryButton(onClick: () -> Unit) {
-    val colors = watermelon
-    val shape = RoundedCornerShape(16.dp)
-    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val nearby by MultiplayerNearby.rooms.collectAsState()
-    Row(
-        modifier = Modifier
-            .height(32.dp)
-            .clip(shape)
-            .background(if (colors.isDark) colors.surface2 else colors.surface3)
-            .let {
-                if (isFocused) it.border(2.dp, colors.red, shape) else it
-            }
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(start = 10.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        if (nearby.isNotEmpty()) {
-            Pulse()
-        }
-        Text(
-            text = stringResource(R.string.multiplayer_title),
-            color = colors.text,
-            fontFamily = SpaceGrotesk,
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_searching_rooms">Поиск комнат</string>
+    <string name="mp_wfc_section_title">Сеть и Nintendo WFC</string>
+    <string name="mp_wfc_server_label">Сервер WFC</string>
+    <string name="mp_wfc_dns_label">Основной DNS</string>
+    <string name="mp_wfc_mac_label">MAC-адрес DS</string>
+    <string name="mp_wfc_mac_random_value">Случайный при запуске</string>
+    <string name="mp_wfc_status_disabled">Отключено</string>
+    <string name="mp_wfc_status_active">Активен</string>
+    <string name="mp_wfc_preset_disabled">Отключено</string>
+    <string name="mp_wfc_preset_wiimmfi">Wiimmfi</string>
+    <string name="mp_wfc_preset_kaeru">Kaeru WFC</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">Свой DNS</string>
+    <string name="mp_wfc_edit_dns">Изменить DNS</string>
+    <string name="mp_wfc_test_button">Проверить соединение</string>
+    <string name="mp_wfc_testing">Проверка %1$s...</string>
+    <string name="mp_wfc_test_ok">Доступен (%1$d мс)</string>
+    <string name="mp_wfc_test_fail">Недоступен: %1$s</string>
+    <string name="mp_wfc_open_profile">Профиль DS</string>
+    <string name="mp_wfc_open_bios">BIOS и прошивка</string>
+    <string name="mp_profile_sub_full">Отображается в комнатах и играх DS</string>
+    <string name="mp_ds_firmware_language">Язык прошивки DS</string>
+    <string name="mp_ds_mac_address">MAC-адрес DS</string>
+    <string name="mp_generate_mac">Сгенерировать</string>
+    <string name="mp_avatar_symbol">Символ аватара</string>
+    <string name="mp_settings_open_hub_title">Мультиплеер и профиль DS</string>
+    <string name="mp_settings_open_hub_summary">Локальные комнаты, профиль Nintendo DS и сеть WFC</string>
+    <string name="mp_dialog_apply">Применить</string>
+</resources>

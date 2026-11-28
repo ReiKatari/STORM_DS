@@ -1724,4 +1724,14 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="sgw_banner_open_updates">Ver</string>
     <string name="sgw_badge_update">ACT</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">El archivo falta o no está disponible temporalmente en el servidor (HTTP 404)</string>
+    <string name="sgw_meta_region">Región</string>
+    <string name="sgw_meta_version">Versión</string>
+    <string name="sgw_meta_codename">Nombre en clave</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Traductor</string>
+    <string name="sgw_meta_translation_version">Versión de traducción</string>
+    <string name="sgw_meta_size">Tamaño del archivo</string>
+    <string name="sgw_meta_notes_show">Mostrar notas de traducción</string>
+    <string name="sgw_meta_notes_hide">Ocultar notas de traducción</string>
 </resources>

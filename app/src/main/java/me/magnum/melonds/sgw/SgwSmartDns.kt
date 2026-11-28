@@ -27,7 +27,13 @@ object SgwSmartDns : Dns {
         return try {
             val system = future.get(DNS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             val filtered = if (isSgwHost(hostname)) {
-                system.filterNot { it.isLoopbackAddress || it.isAnyLocalAddress }
+                val nonLocal = system.filterNot { it.isLoopbackAddress || it.isAnyLocalAddress }
+                val fallbackIp = InetAddress.getByName(SGW_FALLBACK_IP)
+                if (nonLocal.any { it.hostAddress == SGW_FALLBACK_IP || it == fallbackIp }) {
+                    nonLocal
+                } else {
+                    nonLocal + fallbackIp
+                }
             } else {
                 system
             }
@@ -69,6 +75,7 @@ object SgwSmartDns : Dns {
         return OkHttpClient.Builder()
             .dns(this)
             .protocols(listOf(Protocol.HTTP_1_1))
+            .retryOnConnectionFailure(true)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

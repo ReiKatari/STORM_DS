@@ -1,5 +1,6 @@
 package me.magnum.melonds.sgw
 
+import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -165,5 +166,68 @@ class SgwVersionMatcherTest {
         assertEquals(1, updates.size)
         assertEquals(SgwUpdateReason.TRANSLATION_UPDATE, updates.first().reason)
         assertEquals("1.3", updates.first().remoteEntry.version)
+    }
+
+    @Test
+    fun parseModsTranslationInfo_extractsStormTeamDateAndParenVersion() {
+        val json = """[{"name":"[MOD - RUS]","description":"Перевод: STORM TEAM - 27.11.2026 (1.3)"}]"""
+        val parsed = SgwApiClient.parseModsTranslationInfo(json)
+        assertEquals("STORM TEAM", parsed.translator)
+        assertEquals("1.3", parsed.version)
+        assertEquals("Перевод: STORM TEAM - 27.11.2026 (1.3)", parsed.rawInfo)
+    }
+
+    @Test
+    fun parseModsTranslationInfo_extractsHyphenatedTranslatorAndStripsVPrefix() {
+        val json = """[{"name":"RUS","description":"перевод: Chief-Net - v1.2"}]"""
+        val parsed = SgwApiClient.parseModsTranslationInfo(json)
+        assertEquals("Chief-Net", parsed.translator)
+        assertEquals("1.2", parsed.version)
+    }
+
+    @Test
+    fun parseModsTranslationInfo_handlesParenWithoutDashAndPlainTranslator() {
+        val parenParsed = SgwApiClient.parseModsTranslationInfo(
+            """[{"name":"[MOD]","description":"COREline (v1.0)"}]"""
+        )
+        assertEquals("COREline", parenParsed.translator)
+        assertEquals("1.0", parenParsed.version)
+
+        val plainParsed = SgwApiClient.parseModsTranslationInfo(
+            """[{"name":"Перевод","description":"Перевод: RGR Studio"}]"""
+        )
+        assertEquals("RGR Studio", plainParsed.translator)
+        assertNull(plainParsed.version)
+    }
+
+    @Test
+    fun parseModsTranslationInfo_ignoresGameplayModAndHandlesLegacyStubGracefully() {
+        val emptyParsed = SgwApiClient.parseModsTranslationInfo(
+            """[{"name":"D-Pad Controls","description":""}]"""
+        )
+        assertNull(emptyParsed.translator)
+        assertNull(emptyParsed.version)
+        assertNull(emptyParsed.rawInfo)
+
+        val stubParsed = SgwApiClient.parseModsTranslationInfo(
+            """[{"name":"D-Pad Controls","description":""},{"type":"M.","lang":"RUS"}]"""
+        )
+        assertNull(stubParsed.translator)
+        assertNull(stubParsed.version)
+        assertEquals("M. RUS", stubParsed.rawInfo)
+
+        val nullArrayParsed = SgwApiClient.parseModsTranslationInfo(null as JSONArray?)
+        assertNull(nullArrayParsed.translator)
+        assertNull(nullArrayParsed.version)
+        assertNull(nullArrayParsed.rawInfo)
+    }
+
+    @Test
+    fun extractCodeNameAndSerialId_parsesFinalTitleFallback() {
+        val (code, serial) = SgwApiClient.extractCodeNameAndSerialId(
+            "Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A)"
+        )
+        assertEquals("NTR-YQUJ-USA", code)
+        assertEquals("5951554A", serial)
     }
 }

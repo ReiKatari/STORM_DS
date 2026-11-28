@@ -3,14 +3,11 @@ package me.magnum.melonds.multiplayer
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -19,10 +16,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import me.magnum.melonds.domain.model.ConsoleType
 import me.magnum.melonds.domain.model.DSiProfile
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
 import me.magnum.melonds.ui.common.ExternalInfoDisplayController
 import me.magnum.melonds.ui.common.rom.EmulatorLaunchValidatorDelegate
 import me.magnum.melonds.ui.emulator.EmulatorActivity
 import me.magnum.melonds.ui.settings.SettingsActivity
+import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.ui.theme.MelonTheme
 
 @AndroidEntryPoint
@@ -38,7 +37,7 @@ class MultiplayerActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        AppThemeManager.applyEdgeToEdgeTheme(this)
         super.onCreate(savedInstanceState)
         validator = EmulatorLaunchValidatorDelegate(this, object : EmulatorLaunchValidatorDelegate.Callback {
             override fun onRomValidated(rom: Rom) {
@@ -74,6 +73,19 @@ class MultiplayerActivity : AppCompatActivity() {
             MelonTheme {
                 MultiplayerScreen(viewModel, pad, actions, intent.getStringExtra(EXTRA_JOIN))
             }
+        }
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

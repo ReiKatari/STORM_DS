@@ -1833,4 +1833,14 @@
     <string name="sgw_banner_open_updates">開く</string>
     <string name="sgw_badge_update">更新</string>
     <string name="sgw_badge_rus">翻訳</string>
+    <string name="sgw_err_file_missing_on_server">サーバー上にファイルが存在しないか、一時的に利用できません (HTTP 404)</string>
+    <string name="sgw_meta_region">リージョン</string>
+    <string name="sgw_meta_version">バージョン</string>
+    <string name="sgw_meta_codename">コードネーム</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">翻訳者</string>
+    <string name="sgw_meta_translation_version">翻訳バージョン</string>
+    <string name="sgw_meta_size">ファイルサイズ</string>
+    <string name="sgw_meta_notes_show">翻訳メモを表示</string>
+    <string name="sgw_meta_notes_hide">翻訳メモを隠す</string>
 </resources>

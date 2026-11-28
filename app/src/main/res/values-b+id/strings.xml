@@ -1745,4 +1745,14 @@ Impor ke STORM DS?</string>
     <string name="sgw_banner_open_updates">Buka</string>
     <string name="sgw_badge_update">UPD</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">Berkas tidak ditemukan atau sementara tidak tersedia di server (HTTP 404)</string>
+    <string name="sgw_meta_region">Wilayah</string>
+    <string name="sgw_meta_version">Versi</string>
+    <string name="sgw_meta_codename">Nama kode</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Penerjemah</string>
+    <string name="sgw_meta_translation_version">Versi terjemahan</string>
+    <string name="sgw_meta_size">Ukuran berkas</string>
+    <string name="sgw_meta_notes_show">Tampilkan catatan terjemahan</string>
+    <string name="sgw_meta_notes_hide">Sembunyikan catatan terjemahan</string>
 </resources>

@@ -13,22 +13,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,8 +59,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -58,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.ui.common.UnifiedBackButton
+import me.magnum.melonds.ui.common.WatermelonRowSeparator
 import me.magnum.melonds.ui.romlist.composables.WatermelonRomArt
 import me.magnum.melonds.ui.romlist.composables.romDisplayName
 import me.magnum.melonds.ui.romlist.composables.romGradient
@@ -96,7 +108,7 @@ private val symbolPaths: Map<String, Path> by lazy {
 @Composable
 fun MultiplayerAvatar(profile: MultiplayerProfile, size: Dp, modifier: Modifier = Modifier, symbol: String = profile.symbol) {
     val background = DsPalette[profile.colour.coerceIn(0, 15)]
-    val ink = if (background.luminance() > 0.3f) Color(0xFF141317) else Color.White
+    val ink = if (background.luminance() > 0.3f) Color(0xFF0F172A) else Color.White
     val path = symbolPaths[symbol]
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
@@ -104,8 +116,11 @@ fun MultiplayerAvatar(profile: MultiplayerProfile, size: Dp, modifier: Modifier 
             val outline = Path().apply { addOval(bounds) }
             val shade = (this.size.height * 0.05f).coerceAtLeast(2f)
             val light = (this.size.height * 0.03f).coerceAtLeast(1f)
-            fun crescent(shift: Float) = Path.combine(PathOperation.Difference, outline,
-                Path().apply { addOval(bounds.translate(0f, shift)) })
+            fun crescent(shift: Float) = Path.combine(
+                PathOperation.Difference,
+                outline,
+                Path().apply { addOval(bounds.translate(0f, shift)) },
+            )
             drawPath(outline, background)
             drawPath(crescent(-shade), Color.Black.copy(alpha = 0.18f))
             drawPath(crescent(light), Color.White.copy(alpha = 0.28f))
@@ -155,8 +170,8 @@ fun Pressable(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ring = when {
-        focused -> if (background == colors.red) Color.White else colors.red
-        selected -> colors.red
+        focused -> if (background == colors.green) MaterialTheme.colors.onPrimary else colors.green
+        selected -> colors.green
         else -> null
     }
     Box(
@@ -165,7 +180,7 @@ fun Pressable(
             .background(background)
             .let { base ->
                 when {
-                    ring != null -> base.border(if (focused) 3.dp else 2.dp, ring, shape)
+                    ring != null -> base.border(if (focused) 2.5.dp else 2.dp, ring, shape)
                     border != null -> base.border(1.dp, if (dashed) colors.text3 else border, shape)
                     else -> base
                 }
@@ -177,8 +192,11 @@ fun Pressable(
     )
 }
 
-fun tileColor(colors: WatermelonColors, focused: Boolean, selected: Boolean): Color =
-    colors.text.copy(alpha = if (focused) 0.15f else if (selected) 0.10f else 0.06f)
+fun tileColor(colors: WatermelonColors, focused: Boolean, selected: Boolean): Color = when {
+    focused -> colors.greenDim
+    selected -> colors.greenDim
+    else -> colors.surface2
+}
 
 @Composable
 fun MenuTile(
@@ -194,17 +212,17 @@ fun MenuTile(
     val active = enabled && LocalMultiplayerInteractive.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         modifier = modifier
             .clip(shape)
             .background(tileColor(colors, focused, selected))
             .border(
-                if (focused) 2.dp else 1.dp,
+                if (focused || selected) 1.5.dp else 1.dp,
                 when {
-                    focused -> colors.red
-                    selected -> colors.red.copy(alpha = 0.6f)
-                    else -> Color.Transparent
+                    focused -> colors.green
+                    selected -> colors.green.copy(alpha = 0.7f)
+                    else -> colors.line
                 },
                 shape,
             )
@@ -215,7 +233,13 @@ fun MenuTile(
             .padding(start = 11.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(3.dp).height(20.dp).clip(RoundedCornerShape(2.dp)).background(if (selected || focused) colors.red else Color.Transparent))
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(if (selected || focused) colors.green else Color.Transparent),
+        )
         Spacer(Modifier.width(10.dp))
         content()
     }
@@ -227,23 +251,50 @@ fun Mono(
     modifier: Modifier = Modifier,
     color: Color = watermelon.text3,
     size: TextUnit = 10.5.sp,
-    spacing: TextUnit = 1.5.sp,
+    spacing: TextUnit = 1.sp,
     weight: FontWeight = FontWeight.Medium,
-    lines: Int = 1,
+    lines: Int = 2,
 ) {
-    Text(text, modifier, color = color, fontFamily = WatermelonMono, fontSize = size, letterSpacing = spacing, fontWeight = weight,
-        maxLines = lines, overflow = TextOverflow.Ellipsis, lineHeight = size * 1.35f)
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontFamily = WatermelonMono,
+        fontSize = size,
+        letterSpacing = spacing,
+        fontWeight = weight,
+        softWrap = true,
+        maxLines = lines,
+        overflow = TextOverflow.Ellipsis,
+        lineHeight = size * 1.35f,
+    )
 }
 
 @Composable
-fun TileTitle(text: String, modifier: Modifier = Modifier, color: Color = watermelon.text, size: TextUnit = 16.sp) {
-    Text(text, modifier, color = color, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = size, maxLines = 1,
-        overflow = TextOverflow.Ellipsis)
+fun TileTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = watermelon.text,
+    size: TextUnit = 15.sp,
+    maxLines: Int = 2,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontFamily = SpaceGrotesk,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = size,
+        lineHeight = size * 1.25f,
+        softWrap = true,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 fun Modifier.panel(colors: WatermelonColors, radius: Dp = 14.dp): Modifier {
     val shape = RoundedCornerShape(radius)
-    return clip(shape).background(if (colors.isDark) Color(0xFF1A191F) else colors.surface2).border(1.dp, colors.line, shape)
+    return clip(shape).background(colors.surface).border(1.dp, colors.line, shape)
 }
 
 @Composable
@@ -253,45 +304,47 @@ fun PillButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     key: String? = null,
-    height: Dp = 40.dp,
-    fontSize: TextUnit = 16.sp,
+    height: Dp = 44.dp,
+    fontSize: TextUnit = 15.sp,
 ) {
     val colors = watermelon
     val active = enabled
+    val ink = if (active) MaterialTheme.colors.onPrimary else colors.text2
     Pressable(
         onClick = onClick,
         modifier = modifier.height(height),
-        shape = RoundedCornerShape(height / 2),
-        background = if (active) colors.red else colors.surface2,
+        shape = RoundedCornerShape(14.dp),
+        background = if (active) colors.green else colors.surface2,
         enabled = enabled,
-        border = null,
+        border = if (active) null else colors.line,
     ) {
         Row(
-            Modifier.align(Alignment.Center).padding(start = if (key != null) 7.dp else 16.dp, end = 16.dp),
+            Modifier.align(Alignment.Center).padding(start = if (key != null) 10.dp else 18.dp, end = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (key != null) KeyTag(key, if (active) Color.White else colors.text2)
+            if (key != null) KeyTag(key, ink)
             Text(
-                text,
-                color = if (active) Color.White else colors.text2,
+                text = text,
+                color = ink,
                 fontFamily = SpaceGrotesk,
                 fontWeight = FontWeight.Bold,
                 fontSize = fontSize,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
 @Composable
-fun KeyTag(key: String, ink: Color = Color.White) {
+fun KeyTag(key: String, ink: Color = MaterialTheme.colors.onPrimary) {
     val wide = key.length > 1
     Box(
         Modifier
-            .height(if (wide) 24.dp else 22.dp)
-            .sizeIn(minWidth = 22.dp)
-            .clip(if (wide) RoundedCornerShape(12.dp) else CircleShape)
+            .height(if (wide) 22.dp else 20.dp)
+            .sizeIn(minWidth = 20.dp)
+            .clip(if (wide) RoundedCornerShape(11.dp) else CircleShape)
             .background(ink.copy(alpha = 0.2f))
             .padding(horizontal = if (wide) 7.dp else 0.dp),
         contentAlignment = Alignment.Center,
@@ -325,15 +378,28 @@ fun Hint(key: String, text: String) {
 }
 
 @Composable
-fun MultiplayerFooter(centered: Boolean = false, content: @Composable RowScope.() -> Unit) {
+fun StormBottomBackBar(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = watermelon
-    Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
-    Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(start = 18.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (centered) Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(18.dp),
-        content = content,
-    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .navigationBarsPadding(),
+    ) {
+        WatermelonRowSeparator()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp, bottom = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            UnifiedBackButton(onClick = onBack)
+        }
+    }
 }
 
 @Composable
@@ -341,10 +407,11 @@ fun MultiplayerHeader(
     title: String,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     tags: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    MultiplayerHeader(AnnotatedString(title), onBack, modifier, tags = tags, trailing = trailing)
+    MultiplayerHeader(AnnotatedString(title), onBack, modifier, subtitle = subtitle, tags = tags, trailing = trailing)
 }
 
 @Composable
@@ -352,32 +419,70 @@ fun MultiplayerHeader(
     title: AnnotatedString,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     leading: @Composable RowScope.() -> Unit = {},
     tags: @Composable RowScope.() -> Unit = {},
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = watermelon
-    Column(modifier.fillMaxWidth()) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+    ) {
         Row(
-            Modifier.fillMaxWidth().height(56.dp).padding(start = if (onBack != null) 8.dp else 18.dp, end = 16.dp),
+            Modifier
+                .fillMaxWidth()
+                .sizeIn(minHeight = 56.dp)
+                .padding(start = if (onBack != null) 8.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (onBack != null) {
-                Pressable(onClick = onBack, modifier = Modifier.size(44.dp), shape = CircleShape, background = Color.Transparent,
-                    border = null, label = stringResource(R.string.multiplayer_back)) {
+                Pressable(
+                    onClick = onBack,
+                    modifier = Modifier.size(40.dp),
+                    shape = CircleShape,
+                    background = Color.Transparent,
+                    border = null,
+                    label = stringResource(R.string.multiplayer_back),
+                ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.text2, modifier = Modifier.align(Alignment.Center).size(22.dp))
                 }
             }
             leading()
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 21.sp, letterSpacing = (-0.3).sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                tags()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = title,
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        letterSpacing = (-0.3).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    tags()
+                }
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        color = colors.text2,
+                        fontFamily = WatermelonMono,
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        softWrap = true,
+                        maxLines = 2,
+                    )
+                }
             }
             trailing()
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+        WatermelonRowSeparator()
     }
 }
 
@@ -387,11 +492,11 @@ enum class TagKind { GOOD, HOST, NEUTRAL, BAD, APP }
 fun Tag(text: String, kind: TagKind) {
     val colors = watermelon
     val (background, ink) = when (kind) {
-        TagKind.GOOD -> colors.green.copy(alpha = 0.18f) to if (colors.isDark) Color(0xFF8FD46A) else colors.green
-        TagKind.HOST -> colors.red.copy(alpha = 0.18f) to if (colors.isDark) Color(0xFFFF8A80) else colors.red
+        TagKind.GOOD -> colors.greenDim to colors.green
+        TagKind.HOST -> colors.greenDim to colors.green
         TagKind.NEUTRAL -> colors.surface2 to colors.text2
-        TagKind.BAD -> Color.Transparent to if (colors.isDark) Color(0xFFFF8A80) else colors.red
-        TagKind.APP -> Color(0xFF30BAF3).copy(alpha = 0.18f) to Color(0xFF7FD3F7)
+        TagKind.BAD -> Color.Transparent to colors.red
+        TagKind.APP -> Color(0xFF30BAF3).copy(alpha = 0.18f) to colors.appText
     }
     val shape = RoundedCornerShape(6.dp)
     Box(
@@ -401,7 +506,7 @@ fun Tag(text: String, kind: TagKind) {
             .let { if (kind == TagKind.BAD) it.border(1.dp, colors.red.copy(alpha = 0.5f), shape) else it }
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Mono(text, color = ink, size = 10.5.sp, spacing = 1.sp)
+        Mono(text, color = ink, size = 10.5.sp, spacing = 0.5.sp, lines = 1)
     }
 }
 
@@ -410,7 +515,7 @@ fun RowScope.Grow() = Spacer(Modifier.weight(1f))
 
 val WatermelonColors.gold: Color get() = WatermelonColors.gold
 val WatermelonColors.goldText: Color get() = if (isDark) WatermelonColors.favoriteStar else WatermelonColors.gold
-val WatermelonColors.goodText: Color get() = if (isDark) Color(0xFF8FD46A) else green
+val WatermelonColors.goodText: Color get() = green
 val WatermelonColors.appText: Color get() = if (isDark) Color(0xFF7FD3F7) else Color(0xFF1C7FAD)
 
 @Composable
@@ -430,12 +535,22 @@ fun GameArt(rom: Rom?, title: String, modifier: Modifier, initials: TextUnit = 2
     if (rom != null) {
         val covers = LocalGameCovers.current
         LaunchedEffect(rom.uri) { covers.request(rom) }
-        WatermelonRomArt(rom, boxArtUrl = covers.urls[rom.uri.toString()]?.takeIf { it.isNotEmpty() }, raCoverUrl = null,
-            modifier = modifier, initialsFontSize = initials)
+        WatermelonRomArt(
+            rom = rom,
+            boxArtUrl = covers.urls[rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+            raCoverUrl = null,
+            modifier = modifier,
+            initialsFontSize = initials,
+        )
     } else {
         Box(modifier.background(romGradient(title)), contentAlignment = Alignment.Center) {
-            Text(romInitials(title.ifEmpty { "DS" }), color = Color.White.copy(alpha = 0.18f), fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold,
-                fontSize = initials)
+            Text(
+                romInitials(title.ifEmpty { "DS" }),
+                color = Color.White.copy(alpha = 0.18f),
+                fontFamily = SpaceGrotesk,
+                fontWeight = FontWeight.Bold,
+                fontSize = initials,
+            )
         }
     }
 }

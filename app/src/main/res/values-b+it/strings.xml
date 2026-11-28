@@ -1728,4 +1728,14 @@ Importarli in STORM DS?</string>
     <string name="sgw_banner_open_updates">Apri</string>
     <string name="sgw_badge_update">AGG</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">Il file è mancante o temporaneamente non disponibile sul server (HTTP 404)</string>
+    <string name="sgw_meta_region">Regione</string>
+    <string name="sgw_meta_version">Versione</string>
+    <string name="sgw_meta_codename">Nome in codice</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Traduttore</string>
+    <string name="sgw_meta_translation_version">Versione traduzione</string>
+    <string name="sgw_meta_size">Dimensione file</string>
+    <string name="sgw_meta_notes_show">Mostra note di traduzione</string>
+    <string name="sgw_meta_notes_hide">Nascondi note di traduzione</string>
 </resources>

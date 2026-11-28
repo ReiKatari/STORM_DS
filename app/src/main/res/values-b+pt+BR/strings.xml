@@ -1706,4 +1706,14 @@ Importá-los para o STORM DS?</string>
     <string name="sgw_banner_open_updates">Abrir</string>
     <string name="sgw_badge_update">ATZ</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">Arquivo ausente ou temporariamente indisponível no servidor (HTTP 404)</string>
+    <string name="sgw_meta_region">Região</string>
+    <string name="sgw_meta_version">Versão</string>
+    <string name="sgw_meta_codename">Codinome</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Tradutor</string>
+    <string name="sgw_meta_translation_version">Versão da tradução</string>
+    <string name="sgw_meta_size">Tamanho do arquivo</string>
+    <string name="sgw_meta_notes_show">Mostrar notas da tradução</string>
+    <string name="sgw_meta_notes_hide">Ocultar notas da tradução</string>
 </resources>

@@ -7,8 +7,8 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
 import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.ui.theme.MelonTheme
 
@@ -24,9 +24,8 @@ class StormGamesWorldActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        window.applyImmersiveFullscreen()
 
         if (savedInstanceState == null) {
             intent?.getStringExtra(EXTRA_INITIAL_TAB)?.let { tabName ->
@@ -69,6 +68,18 @@ class StormGamesWorldActivity : AppCompatActivity() {
                     onDismissResult = viewModel::clearLastResult,
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 }

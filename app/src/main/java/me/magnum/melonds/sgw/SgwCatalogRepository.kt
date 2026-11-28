@@ -60,12 +60,30 @@ class SgwCatalogRepository @Inject constructor(
                         val ndsTransRes = ndsTransDeferred.await()
                         val dsiTransRes = dsiTransDeferred.await()
 
-                        val nds = ndsRes.getOrDefault(emptyList())
+                        val rawNds = ndsRes.getOrDefault(emptyList())
                             .distinctBy { it.platform to it.id }
-                        val dsi = dsiRes.getOrDefault(emptyList())
+                        val rawDsi = dsiRes.getOrDefault(emptyList())
                             .distinctBy { it.platform to it.id }
-                        val translations = (ndsTransRes.getOrDefault(emptyList()) + dsiTransRes.getOrDefault(emptyList()))
+                        val rawTranslations = (ndsTransRes.getOrDefault(emptyList()) + dsiTransRes.getOrDefault(emptyList()))
                             .distinctBy { it.platform to it.id }
+
+                        val transByPlatformId = rawTranslations.associateBy { it.platform to it.id }
+                        val transById = rawTranslations.associateBy { it.id }
+                        val mainByPlatformId = (rawNds + rawDsi).associateBy { it.platform to it.id }
+                        val mainById = (rawNds + rawDsi).associateBy { it.id }
+
+                        val nds = rawNds.map { main ->
+                            val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
+                            enrichMainWithTranslation(main, trans)
+                        }
+                        val dsi = rawDsi.map { main ->
+                            val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
+                            enrichMainWithTranslation(main, trans)
+                        }
+                        val translations = rawTranslations.map { trans ->
+                            val main = mainByPlatformId[trans.platform to trans.id] ?: mainById[trans.id]
+                            enrichTranslationWithMain(trans, main)
+                        }
 
                         val errors = listOfNotNull(
                             ndsRes.exceptionOrNull()?.message,
@@ -129,6 +147,70 @@ class SgwCatalogRepository @Inject constructor(
             entry = candidate.remoteEntry,
             onProgress = onProgress,
             isCancelled = isCancelled,
+        )
+    }
+
+    private fun enrichMainWithTranslation(main: SgwGameEntry, trans: SgwGameEntry?): SgwGameEntry {
+        if (trans == null) return main
+        val combinedUrls = (
+            listOf(trans.downloadUrl) +
+                trans.fallbackDownloadUrls +
+                listOfNotNull(trans.fallbackDownloadUrl) +
+                listOf(main.downloadUrl) +
+                main.fallbackDownloadUrls +
+                listOfNotNull(main.fallbackDownloadUrl) +
+                listOfNotNull(
+                    trans.translationReleaseId?.takeIf { it > 0 }?.let { "${SgwApiClient.BASE_URL}/dl/$it" },
+                    "${SgwApiClient.BASE_URL}/dl/game/${main.id}",
+                    "${SgwApiClient.BASE_URL}/api/games/${main.id}/download",
+                )
+            )
+            .filter { it.isNotBlank() }
+            .distinct()
+        val primaryUrl = combinedUrls.firstOrNull() ?: main.downloadUrl
+        val fallbacks = combinedUrls.drop(1)
+        return main.copy(
+            downloadUrl = primaryUrl,
+            fallbackDownloadUrl = fallbacks.firstOrNull(),
+            fallbackDownloadUrls = fallbacks,
+            hasTranslation = true,
+            translationReleaseId = trans.translationReleaseId ?: main.translationReleaseId,
+            translatorTeam = trans.translatorTeam?.takeIf { it.isNotBlank() } ?: main.translatorTeam,
+            translationVersion = trans.translationVersion?.takeIf { it.isNotBlank() } ?: main.translationVersion,
+            translationType = trans.translationType?.takeIf { it.isNotBlank() } ?: main.translationType,
+            translationProgress = trans.translationProgress ?: main.translationProgress,
+            translationNotes = trans.translationNotes?.takeIf { it.isNotBlank() } ?: main.translationNotes,
+            isStormTeam = trans.isStormTeam || main.isStormTeam,
+            fileSizeBytes = if (main.fileSizeBytes > 0L) main.fileSizeBytes else trans.fileSizeBytes,
+            regions = main.regions.ifEmpty { trans.regions },
+            codeName = main.codeName ?: trans.codeName,
+            serialId = main.serialId ?: trans.serialId,
+        )
+    }
+
+    private fun enrichTranslationWithMain(trans: SgwGameEntry, main: SgwGameEntry?): SgwGameEntry {
+        if (main == null) return trans
+        val combinedUrls = (
+            listOf(trans.downloadUrl) +
+                trans.fallbackDownloadUrls +
+                listOfNotNull(trans.fallbackDownloadUrl) +
+                listOf(main.downloadUrl) +
+                main.fallbackDownloadUrls +
+                listOfNotNull(main.fallbackDownloadUrl)
+            )
+            .filter { it.isNotBlank() }
+            .distinct()
+        val primaryUrl = combinedUrls.firstOrNull() ?: trans.downloadUrl
+        val fallbacks = combinedUrls.drop(1)
+        return trans.copy(
+            codeName = trans.codeName ?: main.codeName,
+            serialId = trans.serialId ?: main.serialId,
+            regions = trans.regions.ifEmpty { main.regions },
+            version = trans.version.ifBlank { main.version },
+            fileSizeBytes = if (trans.fileSizeBytes > 0L) trans.fileSizeBytes else main.fileSizeBytes,
+            downloadUrl = primaryUrl,
+            fallbackDownloadUrl = fallbacks.firstOrNull(),
+            fallbackDownloadUrls = fallbacks,
         )
     }
 }

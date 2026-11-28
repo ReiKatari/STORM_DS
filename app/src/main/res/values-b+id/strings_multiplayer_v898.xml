@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_searching_rooms">Mencari ruangan</string>
+    <string name="mp_wfc_section_title">Jaringan dan Nintendo WFC</string>
+    <string name="mp_wfc_server_label">Server WFC</string>
+    <string name="mp_wfc_dns_label">DNS utama</string>
+    <string name="mp_wfc_mac_label">Alamat MAC DS</string>
+    <string name="mp_wfc_mac_random_value">Acak saat mulai</string>
+    <string name="mp_wfc_status_disabled">Nonaktif</string>
+    <string name="mp_wfc_status_active">Aktif</string>
+    <string name="mp_wfc_preset_disabled">Nonaktif</string>
+    <string name="mp_wfc_preset_wiimmfi">Wiimmfi</string>
+    <string name="mp_wfc_preset_kaeru">Kaeru WFC</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">DNS kustom</string>
+    <string name="mp_wfc_edit_dns">Ubah DNS</string>
+    <string name="mp_wfc_test_button">Uji koneksi</string>
+    <string name="mp_wfc_testing">Memeriksa %1$s...</string>
+    <string name="mp_wfc_test_ok">Terjangkau (%1$d ms)</string>
+    <string name="mp_wfc_test_fail">Tidak terjangkau: %1$s</string>
+    <string name="mp_wfc_open_profile">Profil DS</string>
+    <string name="mp_wfc_open_bios">BIOS dan firmware</string>
+    <string name="mp_profile_sub_full">Ditampilkan di ruangan dan game Nintendo DS</string>
+    <string name="mp_ds_firmware_language">Bahasa firmware DS</string>
+    <string name="mp_ds_mac_address">Alamat MAC DS</string>
+    <string name="mp_generate_mac">Buat</string>
+    <string name="mp_avatar_symbol">Simbol avatar</string>
+    <string name="mp_settings_open_hub_title">Multipemain dan profil DS</string>
+    <string name="mp_settings_open_hub_summary">Kelola ruangan lokal, profil Nintendo DS, dan jaringan WFC</string>
+    <string name="mp_dialog_apply">Terapkan</string>
+</resources>

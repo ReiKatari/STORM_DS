@@ -1911,4 +1911,14 @@
     <string name="sgw_banner_open_updates">Review</string>
     <string name="sgw_badge_update">UPD</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">File is missing or temporarily unavailable on server (HTTP 404)</string>
+    <string name="sgw_meta_region">Region</string>
+    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_meta_codename">Code name</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Translator</string>
+    <string name="sgw_meta_translation_version">Translation version</string>
+    <string name="sgw_meta_size">File size</string>
+    <string name="sgw_meta_notes_show">Show translation notes</string>
+    <string name="sgw_meta_notes_hide">Hide translation notes</string>
 </resources>

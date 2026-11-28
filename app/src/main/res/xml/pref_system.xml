@@ -133,6 +133,12 @@
                 android:title="@string/wfc_test_connection_title"
                 android:summary="@string/wfc_test_connection_summary"
                 app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="system_open_multiplayer_hub"
+                android:title="@string/mp_settings_open_hub_title"
+                android:summary="@string/mp_settings_open_hub_summary"
+                app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

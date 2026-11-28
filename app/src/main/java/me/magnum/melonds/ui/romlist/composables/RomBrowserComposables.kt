@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
@@ -114,6 +115,8 @@ fun WatermelonLibraryHeader(
     onReportProblem: () -> Unit = {},
     sgwUpdateCount: Int = 0,
     onOpenSgwStore: (openUpdatesTab: Boolean) -> Unit = {},
+    onOpenMultiplayer: (() -> Unit)? = null,
+    hasNearbyMultiplayerRooms: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
@@ -133,7 +136,7 @@ fun WatermelonLibraryHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(start = 14.dp, end = 4.dp),
+                .padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (searchOpen) {
@@ -225,8 +228,29 @@ fun WatermelonLibraryHeader(
 
                 Spacer(Modifier.weight(1f))
 
-                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = { onOpenSgwStore(sgwUpdateCount > 0) }, modifier = Modifier.size(36.dp)) {
+                if (onOpenMultiplayer != null) {
+                    Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = onOpenMultiplayer, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                imageVector = Icons.Filled.Groups,
+                                contentDescription = stringResource(R.string.multiplayer_title),
+                                tint = if (hasNearbyMultiplayerRooms) colors.green else colors.text2,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        if (hasNearbyMultiplayerRooms) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 6.dp, end = 5.dp),
+                            ) {
+                                me.magnum.melonds.multiplayer.Pulse()
+                            }
+                        }
+                    }
+                }
+                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    IconButton(onClick = { onOpenSgwStore(sgwUpdateCount > 0) }, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = Icons.Filled.CloudDownload,
                             contentDescription = stringResource(R.string.sgw_store_title),
@@ -238,7 +262,7 @@ fun WatermelonLibraryHeader(
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(top = 3.dp, end = 2.dp)
+                                .padding(top = 4.dp, end = 3.dp)
                                 .clip(CircleShape)
                                 .background(colors.red)
                                 .padding(horizontal = 4.dp, vertical = 0.5.dp),
@@ -252,10 +276,10 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search_roms), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(40.dp)) {
                     Icon(
                         imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
                         contentDescription = stringResource(R.string.rom_view_toggle),
@@ -297,7 +321,7 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = onOpenSettings, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.settings), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
             }

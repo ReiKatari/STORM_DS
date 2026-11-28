@@ -351,6 +351,11 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             true
         }
 
+        findPreference<Preference>("system_open_multiplayer_hub")?.setOnPreferenceClickListener {
+            startActivity(android.content.Intent(requireContext(), me.magnum.melonds.multiplayer.MultiplayerActivity::class.java))
+            true
+        }
+
         findPreference<Preference>("system_share_app_log")?.setOnPreferenceClickListener {
             shareSystemLogFiles()
             true

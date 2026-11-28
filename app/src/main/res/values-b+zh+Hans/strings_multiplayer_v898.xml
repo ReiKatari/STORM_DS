@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_searching_rooms">正在搜索房间</string>
+    <string name="mp_wfc_section_title">网络与 Nintendo WFC</string>
+    <string name="mp_wfc_server_label">WFC 服务器</string>
+    <string name="mp_wfc_dns_label">首选 DNS</string>
+    <string name="mp_wfc_mac_label">DS MAC 地址</string>
+    <string name="mp_wfc_mac_random_value">启动时随机</string>
+    <string name="mp_wfc_status_disabled">已禁用</string>
+    <string name="mp_wfc_status_active">已启用</string>
+    <string name="mp_wfc_preset_disabled">已禁用</string>
+    <string name="mp_wfc_preset_wiimmfi">Wiimmfi</string>
+    <string name="mp_wfc_preset_kaeru">Kaeru WFC</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">自定义 DNS</string>
+    <string name="mp_wfc_edit_dns">编辑 DNS</string>
+    <string name="mp_wfc_test_button">测试连接</string>
+    <string name="mp_wfc_testing">正在检测 %1$s...</string>
+    <string name="mp_wfc_test_ok">可连接 (%1$d 毫秒)</string>
+    <string name="mp_wfc_test_fail">无法连接: %1$s</string>
+    <string name="mp_wfc_open_profile">DS 个人资料</string>
+    <string name="mp_wfc_open_bios">BIOS 与固件</string>
+    <string name="mp_profile_sub_full">在房间与 Nintendo DS 游戏中显示</string>
+    <string name="mp_ds_firmware_language">DS 固件语言</string>
+    <string name="mp_ds_mac_address">DS MAC 地址</string>
+    <string name="mp_generate_mac">生成</string>
+    <string name="mp_avatar_symbol">头像符号</string>
+    <string name="mp_settings_open_hub_title">多人联机与 DS 个人资料</string>
+    <string name="mp_settings_open_hub_summary">管理本地房间、Nintendo DS 个人资料和 WFC 网络</string>
+    <string name="mp_dialog_apply">应用</string>
+</resources>

@@ -1581,4 +1581,14 @@
     <string name="sgw_banner_open_updates">Ansehen</string>
     <string name="sgw_badge_update">UPD</string>
     <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">Datei fehlt auf dem Server oder ist vorübergehend nicht verfügbar (HTTP 404)</string>
+    <string name="sgw_meta_region">Region</string>
+    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_meta_codename">Codename</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Übersetzer</string>
+    <string name="sgw_meta_translation_version">Übersetzungsversion</string>
+    <string name="sgw_meta_size">Dateigröße</string>
+    <string name="sgw_meta_notes_show">Hinweise zur Übersetzung anzeigen</string>
+    <string name="sgw_meta_notes_hide">Hinweise zur Übersetzung ausblenden</string>
 </resources>

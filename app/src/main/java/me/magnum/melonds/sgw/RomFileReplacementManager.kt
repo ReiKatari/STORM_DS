@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import me.magnum.melonds.R
 import me.magnum.melonds.common.uridelegates.UriHandler
 import me.magnum.melonds.database.MelonDatabase
 import me.magnum.melonds.domain.model.SaveStateSlot
@@ -71,7 +72,11 @@ class RomFileReplacementManager @Inject constructor(
                 return@withContext SgwReplaceResult(
                     success = false,
                     httpStatusCode = outcome.httpStatusCode,
-                    errorMessage = outcome.errorMessage ?: "Download failed",
+                    errorMessage = if (outcome.httpStatusCode == 404) {
+                        context.getString(R.string.sgw_err_file_missing_on_server)
+                    } else {
+                        outcome.errorMessage ?: "Download failed"
+                    },
                 )
             }
 
@@ -134,7 +139,11 @@ class RomFileReplacementManager @Inject constructor(
                 return@withContext SgwReplaceResult(
                     success = false,
                     httpStatusCode = outcome.httpStatusCode,
-                    errorMessage = outcome.errorMessage ?: "Download failed",
+                    errorMessage = if (outcome.httpStatusCode == 404) {
+                        context.getString(R.string.sgw_err_file_missing_on_server)
+                    } else {
+                        outcome.errorMessage ?: "Download failed"
+                    },
                 )
             }
 

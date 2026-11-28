@@ -1,104 +1,114 @@
 package me.magnum.melonds.multiplayer
 
-import android.view.KeyEvent
 import android.text.format.DateUtils
+import android.view.KeyEvent
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.text.style.TextOverflow
-import me.magnum.melonds.ui.romlist.composables.PlatformBadge
-import me.magnum.melonds.ui.romlist.composables.romPlatformLabel
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import me.magnum.melonds.ui.romlist.composables.DsBoxArtAspectRatio
-import me.magnum.melonds.ui.theme.WatermelonMono
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.SharedFlow
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.ui.romlist.composables.DsBoxArtAspectRatio
+import me.magnum.melonds.ui.romlist.composables.PlatformBadge
 import me.magnum.melonds.ui.romlist.composables.romDisplayName
+import me.magnum.melonds.ui.romlist.composables.romPlatformLabel
 import me.magnum.melonds.ui.theme.SpaceGrotesk
+import me.magnum.melonds.ui.theme.WatermelonMono
 import me.magnum.melonds.ui.theme.watermelon
 
 @Composable
@@ -191,22 +201,44 @@ fun MultiplayerCreate(
     Column(Modifier.fillMaxSize()) {
         MultiplayerHeader(
             title = stringResource(if (step == 0) R.string.mp_create_title else if (play == MultiplayerRoom.Play.DOWNLOAD) R.string.mp_play_download else R.string.mp_play_rom),
-            onBack = { back() },
+            onBack = null,
         ) {
             if (step == 0) {
-                Mono(if (steps.size > 1) "${index + 1}/${steps.size} · ${stringResource(R.string.mp_step_mode)}" else stringResource(R.string.mp_step_mode),
-                    size = 11.sp)
+                Mono(
+                    if (steps.size > 1) "${index + 1}/${steps.size} · ${stringResource(R.string.mp_step_mode)}" else stringResource(R.string.mp_step_mode),
+                    size = 11.sp,
+                    lines = 1,
+                )
             } else {
-                SearchField(query, { query = it }, eligible.size, searchFocused,
-                    Modifier.width(214.dp).onFocusChanged { searchFocused = it.isFocused })
+                SearchField(
+                    query,
+                    { query = it },
+                    eligible.size,
+                    searchFocused,
+                    Modifier.width(200.dp).onFocusChanged { searchFocused = it.isFocused },
+                )
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        ) {
             when (step) {
                 0 -> ModeStep(play, bios, onBios, { mode, locked -> viewModel.focus.value = MultiplayerFocus.Mode(mode, locked) }) {
                     if (it == play) next() else play = it
                 }
-                else -> GameStep(shown, rom, filter, wide, query.isNotBlank(), searchFocused, catalog, play, showAll,
+                else -> GameStep(
+                    shown,
+                    rom,
+                    filter,
+                    wide,
+                    query.isNotBlank(),
+                    searchFocused,
+                    catalog,
+                    play,
+                    showAll,
                     onShowAll = { showAll = !showAll; filter = 0; query = "" },
                     onFilter = { filter = it; query = "" },
                     onFocusGame = { viewModel.focus.value = MultiplayerFocus.Game(it, play) },
@@ -217,19 +249,26 @@ fun MultiplayerCreate(
         }
         failure?.let { value ->
             if (value is MultiplayerViewModel.Failure.Message) {
-                Text(stringResource(value.text), color = colors.goldText, fontSize = 14.sp, lineHeight = 19.sp,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
+                Text(
+                    stringResource(value.text),
+                    color = colors.goldText,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                )
             }
         }
-        MultiplayerFooter {
-            if (step == 0) {
-                Hint("A", stringResource(R.string.mp_hint_choose_next))
-                Hint("B", stringResource(R.string.multiplayer_back))
-            } else {
-                Hint("A", stringResource(R.string.mp_hint_choose))
-                Hint("L R", stringResource(R.string.mp_hint_letter))
-            }
-            Grow()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.bg)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (step == 1) {
                 FilterChip("GameTDB", false) { uriHandler.openUri("https://www.gametdb.com/DS") }
             }
@@ -238,8 +277,10 @@ fun MultiplayerCreate(
                 onClick = { next() },
                 enabled = !busy && (step != 1 || rom != null),
                 key = "START",
+                modifier = Modifier.weight(1f),
             )
         }
+        StormBottomBackBar(onBack = { back() })
     }
 }
 
@@ -259,7 +300,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { leaveSearch() }),
         textStyle = TextStyle(color = colors.text, fontFamily = WatermelonMono, fontSize = 12.sp),
-        cursorBrush = SolidColor(colors.red),
+        cursorBrush = SolidColor(colors.green),
         modifier = modifier
             .focusProperties { canFocus = focused || inputMode.inputMode == InputMode.Touch }
             .onPreviewKeyEvent {
@@ -270,15 +311,18 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
             },
         decorationBox = { inner ->
             Row(
-                Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(colors.surface2)
-                    .border(if (focused) 2.dp else 0.dp, if (focused) colors.red else Color.Transparent, RoundedCornerShape(19.dp))
+                Modifier
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(19.dp))
+                    .background(colors.surface2)
+                    .border(if (focused) 2.dp else 1.dp, if (focused) colors.green else colors.line, RoundedCornerShape(19.dp))
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Filled.Search, null, tint = colors.text2, modifier = Modifier.size(18.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Mono(stringResource(R.string.mp_search_games, total), color = colors.text3, size = 12.sp, spacing = 0.sp)
+                    if (query.isEmpty()) Mono(stringResource(R.string.mp_search_games, total), color = colors.text3, size = 12.sp, spacing = 0.sp, lines = 1)
                     inner()
                 }
             }
@@ -287,62 +331,116 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
 }
 
 @Composable
-private fun ModeStep(play: MultiplayerRoom.Play, bios: Boolean, onBios: () -> Unit, onFocusMode: (MultiplayerRoom.Play, Boolean) -> Unit,
-    onPick: (MultiplayerRoom.Play) -> Unit) {
+private fun ModeStep(
+    play: MultiplayerRoom.Play,
+    bios: Boolean,
+    onBios: () -> Unit,
+    onFocusMode: (MultiplayerRoom.Play, Boolean) -> Unit,
+    onPick: (MultiplayerRoom.Play) -> Unit,
+) {
     val colors = watermelon
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val chatLocked = !bios
-    Row(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val locked = play == MultiplayerRoom.Play.CHAT && chatLocked
+
+    val modeSelector: @Composable (Modifier) -> Unit = { mod ->
+        Column(mod, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Mono(stringResource(R.string.mp_how_play).trimEnd('?', '¿').trimStart('¿').uppercase(), Modifier.padding(start = 2.dp, bottom = 2.dp))
             listOf(
                 Triple(MultiplayerRoom.Play.ROM, Icons.Filled.SportsEsports, R.string.mp_play_rom),
                 Triple(MultiplayerRoom.Play.DOWNLOAD, Icons.Filled.Wifi, R.string.mp_play_download),
                 Triple(MultiplayerRoom.Play.CHAT, Icons.AutoMirrored.Filled.Chat, R.string.mp_play_chat),
             ).forEach { (mode, icon, title) ->
-                val locked = mode == MultiplayerRoom.Play.CHAT && chatLocked
+                val itemLocked = mode == MultiplayerRoom.Play.CHAT && chatLocked
                 MenuTile(
-                    onClick = { if (locked) onBios() else onPick(mode) },
-                    modifier = Modifier.fillMaxWidth().height(56.dp).let { if (mode == play) it.focusRequester(focus) else it }
-                        .onFocusChanged { if (it.isFocused) onFocusMode(mode, locked) },
-                    selected = mode == play && !locked,
-                    dim = locked,
+                    onClick = { if (itemLocked) onBios() else onPick(mode) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .let { if (mode == play) it.focusRequester(focus) else it }
+                        .onFocusChanged { if (it.isFocused) onFocusMode(mode, itemLocked) },
+                    selected = mode == play && !itemLocked,
+                    dim = itemLocked,
                 ) {
-                    Icon(icon, null, tint = colors.text, modifier = Modifier.size(20.dp))
+                    Icon(icon, null, tint = colors.green, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     TileTitle(stringResource(title), Modifier.weight(1f))
                     Mono(
-                        if (locked) "BIOS" else stringResource(R.string.mp_max, if (mode == MultiplayerRoom.Play.CHAT) 16 else 8),
-                        color = if (locked) colors.goldText else colors.text3, spacing = 0.5.sp,
+                        if (itemLocked) "BIOS" else stringResource(R.string.mp_max, if (mode == MultiplayerRoom.Play.CHAT) 16 else 8),
+                        color = if (itemLocked) colors.goldText else colors.text3,
+                        spacing = 0.5.sp,
+                        lines = 1,
                     )
                 }
             }
         }
-        val locked = play == MultiplayerRoom.Play.CHAT && chatLocked
-        Column(Modifier.weight(1f).fillMaxHeight().panel(colors).padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }
+
+    val modePreview: @Composable (Modifier) -> Unit = { mod ->
+        Column(
+            mod.panel(colors, 16.dp).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Mono(stringResource(R.string.mp_each_needs))
-            Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally)) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+            ) {
                 (0 until 3).forEach { index -> ConsoleNeed(play, index) }
             }
             Text(
-                stringResource(when (play) {
-                    MultiplayerRoom.Play.ROM -> R.string.mp_play_rom_desc
-                    MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_play_download_desc
-                    MultiplayerRoom.Play.CHAT -> R.string.mp_play_chat_desc
-                }),
-                color = colors.text, fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp,
+                stringResource(
+                    when (play) {
+                        MultiplayerRoom.Play.ROM -> R.string.mp_play_rom_desc
+                        MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_play_download_desc
+                        MultiplayerRoom.Play.CHAT -> R.string.mp_play_chat_desc
+                    },
+                ),
+                color = colors.text,
+                fontFamily = SpaceGrotesk,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.5.sp,
+                lineHeight = 21.sp,
             )
             Mono(
-                stringResource(when {
-                    locked -> R.string.mp_meta_chat_locked
-                    play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
-                    play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
-                    else -> R.string.mp_meta_chat
-                }).uppercase(),
-                color = if (locked) colors.goldText else colors.text2, size = 11.sp, spacing = 0.5.sp, lines = 2,
+                stringResource(
+                    when {
+                        locked -> R.string.mp_meta_chat_locked
+                        play == MultiplayerRoom.Play.ROM -> R.string.mp_meta_rom
+                        play == MultiplayerRoom.Play.DOWNLOAD -> R.string.mp_meta_download
+                        else -> R.string.mp_meta_chat
+                    },
+                ).uppercase(),
+                color = if (locked) colors.goldText else colors.text2,
+                size = 11.sp,
+                spacing = 0.5.sp,
+                lines = 2,
             )
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= 600.dp) {
+            Row(
+                Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                modeSelector(Modifier.width(300.dp))
+                modePreview(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()))
+            }
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                modeSelector(Modifier.fillMaxWidth())
+                modePreview(Modifier.fillMaxWidth())
+            }
         }
     }
 }
@@ -357,7 +455,7 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
         Canvas(Modifier.size(58.dp, 64.dp)) {
             val unit = size.width / 58f
             val body = colors.surface2
-            val stroke = if (index == 0) colors.red else colors.text.copy(alpha = 0.22f)
+            val stroke = if (index == 0) colors.green else colors.text.copy(alpha = 0.22f)
             val screen = if (receives) colors.surface2 else Color(0xFF30BAF3)
             fun shell(y: Float, h: Float) {
                 drawRoundRect(body, Offset(4 * unit, y * unit), Size(50 * unit, h * unit), CornerRadius(5 * unit))
@@ -374,12 +472,19 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
         }
         val (text, background, ink) = when {
             play == MultiplayerRoom.Play.CHAT -> Triple(stringResource(R.string.mp_need_menu), colors.surface3, colors.text)
-            receives -> Triple(stringResource(R.string.mp_need_receives), colors.green.copy(alpha = 0.18f), colors.goodText)
+            receives -> Triple(stringResource(R.string.mp_need_receives), colors.greenDim, colors.goodText)
             else -> Triple("ROM", colors.surface3, colors.text)
         }
-        Box(Modifier.height(24.dp).clip(RoundedCornerShape(6.dp)).background(background).alpha(if (receives) wave else 1f)
-            .padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            Mono(text, color = ink, size = 10.sp, spacing = 0.5.sp)
+        Box(
+            Modifier
+                .height(24.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(background)
+                .alpha(if (receives) wave else 1f)
+                .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Mono(text, color = ink, size = 10.sp, spacing = 0.5.sp, lines = 1)
         }
     }
 }
@@ -418,23 +523,39 @@ private fun GameStep(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf(0 to R.string.mp_filter_library, 1 to R.string.mp_filter_recent,
-                2 to R.string.mp_filter_favorites).forEach { (value, label) ->
-                FilterChip(stringResource(label).uppercase(), filter == value && !searching) { onFilter(value) }
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            item {
+                listOf(
+                    0 to R.string.mp_filter_library,
+                    1 to R.string.mp_filter_recent,
+                    2 to R.string.mp_filter_favorites,
+                ).forEachIndexed { idx, (value, label) ->
+                    if (idx > 0) Spacer(Modifier.width(7.dp))
+                    FilterChip(stringResource(label).uppercase(), filter == value && !searching) { onFilter(value) }
+                }
             }
-            FilterChip(stringResource(R.string.mp_show_all).uppercase(), showAll, onShowAll)
-            Grow()
-            Mono(
-                when {
-                    searching -> pluralStringResource(R.plurals.mp_count_found, shown.size, shown.size)
-                    filter == 1 -> pluralStringResource(R.plurals.mp_count_recent, shown.size, shown.size)
-                    filter == 2 -> pluralStringResource(R.plurals.mp_count_favorites, shown.size, shown.size)
-                    else -> pluralStringResource(R.plurals.mp_count_games, shown.size, shown.size)
-                }.uppercase(),
-                size = 11.sp, spacing = 0.sp,
-            )
+            item {
+                FilterChip(stringResource(R.string.mp_show_all).uppercase(), showAll, onShowAll)
+            }
+            item {
+                Mono(
+                    when {
+                        searching -> pluralStringResource(R.plurals.mp_count_found, shown.size, shown.size)
+                        filter == 1 -> pluralStringResource(R.plurals.mp_count_recent, shown.size, shown.size)
+                        filter == 2 -> pluralStringResource(R.plurals.mp_count_favorites, shown.size, shown.size)
+                        else -> pluralStringResource(R.plurals.mp_count_games, shown.size, shown.size)
+                    }.uppercase(),
+                    size = 11.sp,
+                    spacing = 0.sp,
+                    lines = 1,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
         }
         if (shown.isEmpty()) {
             val emptyText = when {
@@ -443,13 +564,12 @@ private fun GameStep(
                 !showAll -> R.string.mp_no_games_for_mode
                 else -> R.string.mp_no_games
             }
-            Text(stringResource(emptyText), color = colors.text2, fontSize = 15.sp,
-                modifier = Modifier.padding(16.dp))
+            Text(stringResource(emptyText), color = colors.text2, fontSize = 15.sp, modifier = Modifier.padding(16.dp))
         }
         Row(Modifier.weight(1f).padding(start = 16.dp, top = 8.dp)) {
             LazyVerticalGrid(
                 state = grid,
-                columns = GridCells.Fixed(if (wide) 5 else 4),
+                columns = GridCells.Fixed(if (wide) 5 else 3),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 8.dp),
@@ -465,54 +585,90 @@ private fun GameStep(
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Pressable(
                             onClick = { onPick(item) },
-                            modifier = Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(DsBoxArtAspectRatio)
                                 .let { if (on) it.focusRequester(focus) else it }
                                 .onFocusChanged {
                                     focused = it.isFocused
                                     if (it.isFocused) onFocusGame(item)
                                 },
                             selected = on,
-                            border = colors.text.copy(alpha = 0.13f),
+                            border = colors.line,
                             label = name,
                         ) {
                             GameArt(item, name, Modifier.fillMaxSize(), initials = 30.sp)
                             PlatformBadge(romPlatformLabel(item), Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 6.dp))
-                            Column(Modifier.align(Alignment.TopEnd).padding(6.dp), horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(
+                                Modifier.align(Alignment.TopEnd).padding(6.dp),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
                                 if (players >= 2) CapabilityBadge(players.toString(), people = true)
                                 if ((modes?.singleCard ?: 0) >= 2) CapabilityBadge("DL", people = false)
                             }
-                            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
-                                .padding(start = 8.dp, end = if (on) 32.dp else 8.dp, top = 16.dp, bottom = 7.dp)) {
-                                Text(name, marquee, color = Color.White, fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                                    lineHeight = 13.sp, maxLines = 1, overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis)
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
+                                    .padding(start = 8.dp, end = if (on) 32.dp else 8.dp, top = 16.dp, bottom = 7.dp),
+                            ) {
+                                Text(
+                                    name,
+                                    marquee,
+                                    color = Color.White,
+                                    fontFamily = SpaceGrotesk,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                    lineHeight = 13.sp,
+                                    maxLines = 1,
+                                    overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
+                                )
                             }
                             if (on) {
-                                Box(Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(colors.red),
-                                    contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                                Box(
+                                    Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(colors.green),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Filled.Check, null, tint = MaterialTheme.colors.onPrimary, modifier = Modifier.size(14.dp))
                                 }
                             }
                         }
                         val detail = when {
                             name in repeated -> item.fileName
-                            filter == 1 && item.lastPlayed != null -> context.getString(R.string.rom_last_played_format,
-                                DateUtils.getRelativeTimeSpanString(item.lastPlayed!!.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
+                            filter == 1 && item.lastPlayed != null -> context.getString(
+                                R.string.rom_last_played_format,
+                                DateUtils.getRelativeTimeSpanString(item.lastPlayed!!.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+                            )
                             else -> null
                         }
-                        detail?.let { Mono(it, marquee, color = if (on) colors.text else colors.text3, size = 10.sp, spacing = 0.sp) }
+                        detail?.let { Mono(it, marquee, color = if (on) colors.text else colors.text3, size = 10.sp, spacing = 0.sp, lines = 1) }
                     }
                 }
             }
-            Column(Modifier.width(26.dp).padding(top = 2.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Column(
+                Modifier.width(26.dp).padding(top = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
                 letters.forEach { letter ->
                     val on = letter == current
-                    Box(Modifier.size(20.dp, if (on) 18.dp else 14.dp).clip(RoundedCornerShape(9.dp)).background(if (on) colors.red else Color.Transparent),
-                        contentAlignment = Alignment.Center) {
-                        Text(letter.toString(), color = if (on) Color.White else colors.text3, fontFamily = WatermelonMono, fontSize = 10.sp,
-                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, lineHeight = 12.sp)
+                    Box(
+                        Modifier
+                            .size(20.dp, if (on) 18.dp else 14.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(if (on) colors.green else Color.Transparent),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            letter.toString(),
+                            color = if (on) MaterialTheme.colors.onPrimary else colors.text3,
+                            fontFamily = WatermelonMono,
+                            fontSize = 10.sp,
+                            fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                            lineHeight = 12.sp,
+                        )
                     }
                 }
             }
@@ -523,28 +679,48 @@ private fun GameStep(
 @Composable
 private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = watermelon
-    Pressable(onClick = onClick, modifier = Modifier.height(28.dp), shape = RoundedCornerShape(14.dp),
-        background = if (selected) colors.red else colors.surface2, border = null) {
-        Text(label, color = if (selected) Color.White else colors.text2, fontFamily = SpaceGrotesk,
-            fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.5.sp,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp))
+    Pressable(
+        onClick = onClick,
+        modifier = Modifier.height(30.dp),
+        shape = RoundedCornerShape(14.dp),
+        background = if (selected) colors.green else colors.surface2,
+        border = if (selected) null else colors.line,
+    ) {
+        Text(
+            label,
+            color = if (selected) MaterialTheme.colors.onPrimary else colors.text2,
+            fontFamily = SpaceGrotesk,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            letterSpacing = 0.5.sp,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp),
+        )
     }
 }
 
 @Composable
 private fun CapabilityBadge(text: String, people: Boolean) {
+    val colors = watermelon
     val shape = RoundedCornerShape(10.dp)
     Row(
-        Modifier.height(20.dp).clip(shape)
-            .background(if (people) Color(0xFF141317).copy(alpha = 0.82f) else Color(0xFF30BAF3).copy(alpha = 0.9f))
-            .let { if (people) it.border(1.dp, Color.White.copy(alpha = 0.18f), shape) else it }
+        Modifier
+            .height(20.dp)
+            .clip(shape)
+            .background(if (people) colors.surface.copy(alpha = 0.88f) else Color(0xFF30BAF3).copy(alpha = 0.9f))
+            .let { if (people) it.border(1.dp, colors.line, shape) else it }
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        if (people) Icon(Icons.Filled.Group, null, tint = Color.White, modifier = Modifier.size(12.dp))
-        Text(text, color = if (people) Color.White else Color(0xFF0A090C), fontFamily = WatermelonMono, fontWeight = FontWeight.Bold,
-            fontSize = 10.sp, lineHeight = 10.sp)
+        if (people) Icon(Icons.Filled.Group, null, tint = colors.text, modifier = Modifier.size(12.dp))
+        Text(
+            text,
+            color = if (people) colors.text else Color(0xFF0A090C),
+            fontFamily = WatermelonMono,
+            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp,
+            lineHeight = 10.sp,
+        )
     }
 }
 

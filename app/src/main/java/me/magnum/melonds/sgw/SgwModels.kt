@@ -29,6 +29,9 @@ data class SgwTranslationRelease(
     val fileUrl: String,
     val fileSizeBytes: Long,
     val updatedAt: String,
+    val translationType: String? = null,
+    val progress: Int? = null,
+    val fileName: String? = null,
 )
 
 data class SgwGameEntry(
@@ -47,6 +50,14 @@ data class SgwGameEntry(
     val translatorTeam: String? = null,
     val translationReleaseId: Int? = null,
     val isStormTeam: Boolean = false,
+    val regions: List<String> = emptyList(),
+    val codeName: String? = null,
+    val serialId: String? = null,
+    val translationVersion: String? = null,
+    val translationType: String? = null,
+    val translationProgress: Int? = null,
+    val translationNotes: String? = null,
+    val fallbackDownloadUrls: List<String> = emptyList(),
 )
 
 data class SgwUpdateCandidate(

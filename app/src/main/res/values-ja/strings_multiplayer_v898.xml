@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_searching_rooms">ルームを検索中</string>
+    <string name="mp_wfc_section_title">ネットワークとNintendo WFC</string>
+    <string name="mp_wfc_server_label">WFCサーバー</string>
+    <string name="mp_wfc_dns_label">プライマリDNS</string>
+    <string name="mp_wfc_mac_label">DS MACアドレス</string>
+    <string name="mp_wfc_mac_random_value">起動時にランダム</string>
+    <string name="mp_wfc_status_disabled">無効</string>
+    <string name="mp_wfc_status_active">有効</string>
+    <string name="mp_wfc_preset_disabled">無効</string>
+    <string name="mp_wfc_preset_wiimmfi">Wiimmfi</string>
+    <string name="mp_wfc_preset_kaeru">Kaeru WFC</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">カスタムDNS</string>
+    <string name="mp_wfc_edit_dns">DNSを編集</string>
+    <string name="mp_wfc_test_button">接続テスト</string>
+    <string name="mp_wfc_testing">%1$sを確認中...</string>
+    <string name="mp_wfc_test_ok">接続可能 (%1$d ms)</string>
+    <string name="mp_wfc_test_fail">接続不可: %1$s</string>
+    <string name="mp_wfc_open_profile">DSプロフィール</string>
+    <string name="mp_wfc_open_bios">BIOSとファームウェア</string>
+    <string name="mp_profile_sub_full">ルームやNintendo DSのゲームで表示されます</string>
+    <string name="mp_ds_firmware_language">DSファームウェア言語</string>
+    <string name="mp_ds_mac_address">DS MACアドレス</string>
+    <string name="mp_generate_mac">生成</string>
+    <string name="mp_avatar_symbol">アバターシンボル</string>
+    <string name="mp_settings_open_hub_title">マルチプレイとDSプロフィール</string>
+    <string name="mp_settings_open_hub_summary">ローカルルーム、Nintendo DSプロフィール、WFCネットワークを管理</string>
+    <string name="mp_dialog_apply">適用</string>
+</resources>

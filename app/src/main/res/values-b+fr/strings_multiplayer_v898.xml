@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_searching_rooms">Recherche de salons</string>
+    <string name="mp_wfc_section_title">Réseau et Nintendo WFC</string>
+    <string name="mp_wfc_server_label">Serveur WFC</string>
+    <string name="mp_wfc_dns_label">DNS primaire</string>
+    <string name="mp_wfc_mac_label">Adresse MAC DS</string>
+    <string name="mp_wfc_mac_random_value">Aléatoire au lancement</string>
+    <string name="mp_wfc_status_disabled">Désactivé</string>
+    <string name="mp_wfc_status_active">Actif</string>
+    <string name="mp_wfc_preset_disabled">Désactivé</string>
+    <string name="mp_wfc_preset_wiimmfi">Wiimmfi</string>
+    <string name="mp_wfc_preset_kaeru">Kaeru WFC</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">DNS personnalisé</string>
+    <string name="mp_wfc_edit_dns">Modifier le DNS</string>
+    <string name="mp_wfc_test_button">Tester la connexion</string>
+    <string name="mp_wfc_testing">Vérification de %1$s...</string>
+    <string name="mp_wfc_test_ok">Accessible (%1$d ms)</string>
+    <string name="mp_wfc_test_fail">Inaccessible : %1$s</string>
+    <string name="mp_wfc_open_profile">Profil DS</string>
+    <string name="mp_wfc_open_bios">BIOS et firmware</string>
+    <string name="mp_profile_sub_full">Visible dans les salons et les jeux Nintendo DS</string>
+    <string name="mp_ds_firmware_language">Langue du firmware DS</string>
+    <string name="mp_ds_mac_address">Adresse MAC DS</string>
+    <string name="mp_generate_mac">Générer</string>
+    <string name="mp_avatar_symbol">Symbole d\'avatar</string>
+    <string name="mp_settings_open_hub_title">Multijoueur et profil DS</string>
+    <string name="mp_settings_open_hub_summary">Gérer les salons locaux, le profil Nintendo DS et le réseau WFC</string>
+    <string name="mp_dialog_apply">Appliquer</string>
+</resources>

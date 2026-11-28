@@ -1834,4 +1834,14 @@
     <string name="sgw_banner_open_updates">Открыть</string>
     <string name="sgw_badge_update">ОБН</string>
     <string name="sgw_badge_rus">РУС</string>
+    <string name="sgw_err_file_missing_on_server">Файл отсутствует или временно недоступен на сервере (HTTP 404)</string>
+    <string name="sgw_meta_region">Регион</string>
+    <string name="sgw_meta_version">Версия</string>
+    <string name="sgw_meta_codename">Кодовое имя</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">Переводчик</string>
+    <string name="sgw_meta_translation_version">Версия перевода</string>
+    <string name="sgw_meta_size">Размер файла</string>
+    <string name="sgw_meta_notes_show">Показать примечания к переводу</string>
+    <string name="sgw_meta_notes_hide">Скрыть примечания к переводу</string>
 </resources>
