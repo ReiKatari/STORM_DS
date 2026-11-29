@@ -15,6 +15,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.net.URLDecoder
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
@@ -24,7 +25,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/8.9.8 (Android)"
+        private const val USER_AGENT = "STORM-DS/8.9.9 (Android)"
 
         private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
         private val FULL_PAREN_META_REGEX = Regex(
@@ -39,7 +40,7 @@ class SgwApiClient @Inject constructor() {
             """\([^()]*-\s*([0-9A-Fa-f]{6,16})\s*\)""",
             RegexOption.IGNORE_CASE,
         )
-        private val LEADING_PEREVOD_REGEX = Regex("""^\s*Перевод\s*:\s*""", RegexOption.IGNORE_CASE)
+        private val LEADING_PEREVOD_REGEX = Regex("""^\s*(?:Перевод|Озвучка)\s*:\s*""", RegexOption.IGNORE_CASE)
         private val DATE_DD_MM_YYYY_REGEX = Regex("""\b\d{2}\.\d{2}\.\d{4}\b""")
         private val HTML_LINE_BREAK_REGEX = Regex("""(?i)<\s*(?:br\s*/?|/p|/div|/li)\s*>""")
         private val HTML_LIST_ITEM_REGEX = Regex("""(?i)<\s*li(?:\s[^>]*)?>""")
@@ -177,7 +178,8 @@ class SgwApiClient @Inject constructor() {
 
                 val nameRelevant = name.contains("RUS", ignoreCase = true) ||
                     name.contains("MOD", ignoreCase = true) ||
-                    name.contains("Перевод", ignoreCase = true)
+                    name.contains("Перевод", ignoreCase = true) ||
+                    name.contains("Озвучка", ignoreCase = true)
                 val isLegacyRusStub = lang.equals("RUS", ignoreCase = true) ||
                     lang.equals("RU", ignoreCase = true)
 
@@ -282,6 +284,15 @@ class SgwApiClient @Inject constructor() {
 
     private val downloadClient: OkHttpClient by lazy { SgwSmartDns.createHttpClient() }
 
+    val imageHttpClient: OkHttpClient by lazy {
+        SgwSmartDns.createHttpClient()
+            .newBuilder()
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .build()
+    }
+
     private data class ParsedTranslationRelease(
         val release: SgwTranslationRelease,
         val isCurrent: Boolean,
@@ -301,48 +312,72 @@ class SgwApiClient @Inject constructor() {
             val url = "$BASE_URL/api/translations?mode=games&platformId=${platform.platformId}&onlyTranslated=true"
             val body = executeGetString(url)
             val arr = extractArray(body, "games", "items", "data")
-            val out = ArrayList<SgwGameEntry>(arr.length())
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val baseGame = parseGameObject(o, platform, SgwSourceKind.TRANSLATION) ?: continue
-                val best = pickBestTranslationRelease(o.optJSONArray("translationReleases"), baseGame.id)
-                val resolvedEntry = if (best != null) {
-                    val orderedUrls = listOfNotNull(
-                        best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
-                        best.id.takeIf { it > 0 }?.let { "$BASE_URL/dl/$it" },
-                        "$BASE_URL/dl/game/${baseGame.id}",
-                        "$BASE_URL/api/games/${baseGame.id}/download",
-                    ).distinct()
-                    val primaryDl = orderedUrls.first()
-                    val combinedFallbacks = (orderedUrls.drop(1) + baseGame.fallbackDownloadUrls)
-                        .filter { it.isNotBlank() && it != primaryDl }
-                        .distinct()
-                    val bestVersion = stripVersionPrefix(best.version)
-                    val resolvedTranslator = best.translatorTeam.ifBlank { baseGame.translatorTeam.orEmpty() }
-                        .takeIf { it.isNotBlank() }
-                    baseGame.copy(
-                        version = bestVersion.ifBlank { baseGame.version },
-                        fileSizeBytes = if (best.fileSizeBytes > 0L) best.fileSizeBytes else baseGame.fileSizeBytes,
-                        downloadUrl = primaryDl,
-                        fallbackDownloadUrl = combinedFallbacks.firstOrNull(),
-                        fallbackDownloadUrls = combinedFallbacks,
-                        hasTranslation = true,
-                        translatorTeam = resolvedTranslator,
-                        translationReleaseId = best.id.takeIf { it > 0 } ?: baseGame.translationReleaseId,
-                        isStormTeam = (resolvedTranslator?.contains("STORM", ignoreCase = true) == true) || baseGame.isStormTeam,
-                        translationVersion = bestVersion.ifBlank { baseGame.translationVersion.orEmpty() }
-                            .takeIf { it.isNotBlank() },
-                        translationType = best.translationType?.takeIf { it.isNotBlank() } ?: baseGame.translationType,
-                        translationProgress = best.progress ?: baseGame.translationProgress,
-                        translationNotes = best.notes.takeIf { it.isNotBlank() } ?: baseGame.translationNotes,
-                    )
-                } else {
-                    baseGame
-                }
-                out.add(resolvedEntry)
+            val parsed = parseTranslatedArray(arr, forcedPlatform = platform)
+            if (parsed.isNotEmpty()) {
+                parsed
+            } else {
+                val overviewBody = executeGetString("$BASE_URL/api/translations?mode=overview")
+                val overviewArr = extractArray(overviewBody, "translatedGames", "games", "items", "data")
+                parseTranslatedArray(overviewArr, forcedPlatform = null)
+                    .filter { it.platform == platform }
             }
-            out
         }
+    }
+
+    private fun parseTranslatedArray(arr: JSONArray, forcedPlatform: SgwPlatform?): List<SgwGameEntry> {
+        val out = ArrayList<SgwGameEntry>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val platformId = o.optInt("platformId", 0)
+            val resolvedPlatform = forcedPlatform ?: when (platformId) {
+                SgwPlatform.NDS.platformId -> SgwPlatform.NDS
+                SgwPlatform.DSI.platformId -> SgwPlatform.DSI
+                else -> continue
+            }
+            val baseGame = parseGameObject(o, resolvedPlatform, SgwSourceKind.TRANSLATION) ?: continue
+            val best = pickBestTranslationRelease(o.optJSONArray("translationReleases"), baseGame.id)
+            val resolvedEntry = if (best != null) {
+                val orderedUrls = listOfNotNull(
+                    best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
+                    best.id.takeIf { it > 0 }?.let { "$BASE_URL/dl/$it" },
+                    "$BASE_URL/dl/game/${baseGame.id}",
+                    "$BASE_URL/api/games/${baseGame.id}/download",
+                ).distinct()
+                val primaryDl = orderedUrls.first()
+                val combinedFallbacks = (orderedUrls.drop(1) + baseGame.fallbackDownloadUrls)
+                    .filter { it.isNotBlank() && it != primaryDl }
+                    .distinct()
+                val bestVersion = stripVersionPrefix(best.version)
+                val resolvedTranslator = best.translatorTeam.ifBlank { baseGame.translatorTeam.orEmpty() }
+                    .takeIf { it.isNotBlank() }
+                val preservedGameVersion = baseGame.gameVersion?.takeIf { it.isNotBlank() }
+                    ?: baseGame.version.takeIf { it.isNotBlank() }
+                baseGame.copy(
+                    version = preservedGameVersion ?: baseGame.version,
+                    gameVersion = preservedGameVersion,
+                    fileSizeBytes = if (best.fileSizeBytes > 0L) best.fileSizeBytes else baseGame.fileSizeBytes,
+                    downloadUrl = primaryDl,
+                    fallbackDownloadUrl = combinedFallbacks.firstOrNull(),
+                    fallbackDownloadUrls = combinedFallbacks,
+                    hasTranslation = true,
+                    translatorTeam = resolvedTranslator,
+                    translationReleaseId = best.id.takeIf { it > 0 } ?: baseGame.translationReleaseId,
+                    isStormTeam = (resolvedTranslator?.contains("STORM", ignoreCase = true) == true) || baseGame.isStormTeam,
+                    translationVersion = bestVersion.ifBlank { baseGame.translationVersion.orEmpty() }
+                        .takeIf { it.isNotBlank() },
+                    translationType = best.translationType?.takeIf { it.isNotBlank() } ?: baseGame.translationType,
+                    translationProgress = best.progress ?: baseGame.translationProgress,
+                    translationNotes = best.notes.takeIf { it.isNotBlank() } ?: baseGame.translationNotes,
+                    fileName = best.fileName?.takeIf { it.isNotBlank() } ?: baseGame.fileName,
+                    md5 = best.md5?.takeIf { it.isNotBlank() } ?: baseGame.md5,
+                    crc = best.crc?.takeIf { it.isNotBlank() } ?: baseGame.crc,
+                )
+            } else {
+                baseGame
+            }
+            out.add(resolvedEntry)
+        }
+        return out
     }
 
     private fun pickBestTranslationRelease(arr: JSONArray?, gameId: Int): SgwTranslationRelease? {
@@ -367,7 +402,10 @@ class SgwApiClient @Inject constructor() {
             val progress = parseProgressPercent(o)
             val fileName = o.optCleanString("fileName")
                 .ifBlank { o.optCleanString("filename") }
+                .ifBlank { o.optCleanString("romFileName") }
                 .takeIf { it.isNotBlank() }
+            val md5 = o.optCleanString("md5").ifBlank { o.optCleanString("romMd5") }.takeIf { it.isNotBlank() }
+            val crc = o.optCleanString("crc").ifBlank { o.optCleanString("crc32") }.takeIf { it.isNotBlank() }
 
             val changelog = stripHtmlTagsAndEntities(o.optCleanString("changelog"))
             val fixes = stripHtmlTagsAndEntities(o.optCleanString("fixes"))
@@ -403,6 +441,8 @@ class SgwApiClient @Inject constructor() {
                         translationType = translationType,
                         progress = progress,
                         fileName = fileName,
+                        md5 = md5,
+                        crc = crc,
                     ),
                     isCurrent = isCurrent,
                     internalBuild = internalBuild,
@@ -537,7 +577,11 @@ class SgwApiClient @Inject constructor() {
 
                             val contentLength = body.contentLength()
                             val totalBytes = if (contentLength > 0L) existingBytes + contentLength else entry.fileSizeBytes
-                            val dispName = parseContentDispositionFilename(response.header("Content-Disposition"))
+                            val dispName = parseFileNameFromHeaders(
+                                xFilename = response.header("X-Filename"),
+                                contentDisposition = response.header("Content-Disposition"),
+                            )
+                                ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
                                 ?: inferFilenameFromUrl(response.request.url.toString(), entry)
 
                             partFile.parentFile?.mkdirs()
@@ -666,13 +710,10 @@ class SgwApiClient @Inject constructor() {
             .ifBlank { o.optCleanString("boxArtUrl") }
         val coverUrl = rawCover.takeIf { it.isNotBlank() }?.let(::resolveUrl)
 
-        val rawGameVersion = stripVersionPrefix(o.optCleanString("version"))
-        val version = if (rawGameVersion.isNotBlank() || sourceKind == SgwSourceKind.MAIN_CATALOG) {
-            rawGameVersion
-        } else {
-            stripVersionPrefix(o.optCleanString("rusVersion"))
-                .ifBlank { stripVersionPrefix(o.optCleanString("translationVersion")) }
-        }
+        val rawGameVersion = stripVersionPrefix(
+            o.optCleanString("gameVersion").ifBlank { o.optCleanString("version") }
+        )
+        val version = rawGameVersion
 
         val size = o.optLong("fileSize", 0L).takeIf { it > 0L }
             ?: o.optLong("sizeBytes", 0L).takeIf { it > 0L }
@@ -689,8 +730,16 @@ class SgwApiClient @Inject constructor() {
         val translator = apiTranslator ?: modTranslation.translator
 
         val translationVersion = stripVersionPrefix(o.optCleanString("translationVersion"))
+            .ifBlank { stripVersionPrefix(o.optCleanString("rusVersion")) }
             .takeIf { it.isNotBlank() }
             ?: modTranslation.version
+
+        val md5 = o.optCleanString("md5").ifBlank { o.optCleanString("romMd5") }.takeIf { it.isNotBlank() }
+        val crc = o.optCleanString("crc").ifBlank { o.optCleanString("crc32") }.takeIf { it.isNotBlank() }
+        val fileName = o.optCleanString("fileName")
+            .ifBlank { o.optCleanString("filename") }
+            .ifBlank { o.optCleanString("romFileName") }
+            .takeIf { it.isNotBlank() }
 
         val hasModTranslation = modTranslation.translator != null ||
             modTranslation.version != null ||
@@ -748,6 +797,10 @@ class SgwApiClient @Inject constructor() {
             serialId = serialId,
             translationVersion = translationVersion,
             fallbackDownloadUrls = fallbackUrls,
+            md5 = md5,
+            crc = crc,
+            fileName = fileName,
+            gameVersion = rawGameVersion.takeIf { it.isNotBlank() },
         )
     }
 
@@ -808,10 +861,42 @@ class SgwApiClient @Inject constructor() {
         throw IOException("Unexpected non-JSON SGW response")
     }
 
+    private fun parseFileNameFromHeaders(xFilename: String?, contentDisposition: String?): String? {
+        xFilename?.trim()?.takeIf { it.isNotBlank() }?.let { raw ->
+            val decoded = decodeHeaderFilename(raw)
+            if (decoded.isNotBlank()) return decoded
+        }
+        return parseContentDispositionFilename(contentDisposition)
+    }
+
     private fun parseContentDispositionFilename(header: String?): String? {
         if (header.isNullOrBlank()) return null
-        val match = Regex("""filename\*?=(?:UTF-8'')?"?([^";\r\n]+)"?""", RegexOption.IGNORE_CASE).find(header)
-        return match?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() }
+        val extMatch = Regex("""filename\*\s*=\s*(?:[A-Za-z0-9_-]+)?''([^;\r\n]+)""", RegexOption.IGNORE_CASE).find(header)
+        if (extMatch != null) {
+            val decoded = decodeHeaderFilename(extMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        val quotedMatch = Regex("""filename\s*=\s*"([^"\r\n]+)"""", RegexOption.IGNORE_CASE).find(header)
+        if (quotedMatch != null) {
+            val decoded = decodeHeaderFilename(quotedMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        val plainMatch = Regex("""filename\s*=\s*([^;\r\n"]+)""", RegexOption.IGNORE_CASE).find(header)
+        if (plainMatch != null) {
+            val decoded = decodeHeaderFilename(plainMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        return null
+    }
+
+    private fun decodeHeaderFilename(raw: String): String {
+        val trimmed = raw.trim().trim('"')
+        val decoded = if ('%' in trimmed) {
+            runCatching { URLDecoder.decode(trimmed.replace("+", "%2B"), "UTF-8") }.getOrDefault(trimmed)
+        } else {
+            trimmed
+        }
+        return decoded.substringAfterLast('/').substringAfterLast('\\').trim()
     }
 
     private fun inferFilenameFromUrl(url: String, entry: SgwGameEntry): String {

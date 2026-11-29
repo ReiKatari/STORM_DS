@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">Orientamento schermo</string>
+    <string name="app_orientation_summary">Blocca in modo permanente l\'orientamento dello schermo nell\'app e nei giochi</string>
+    <string-array name="app_orientation_options">
+        <item>Automatico</item>
+        <item>Sempre verticale</item>
+        <item>Sempre orizzontale</item>
+    </string-array>
+</resources>

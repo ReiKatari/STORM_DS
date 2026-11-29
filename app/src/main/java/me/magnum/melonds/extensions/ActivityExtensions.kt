@@ -3,6 +3,7 @@ package me.magnum.melonds.extensions
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import me.magnum.melonds.domain.model.layout.LayoutConfiguration
+import me.magnum.melonds.ui.theme.AppOrientationManager
 
 /**
  * Requests the best activity orientation that satisfies the given [layoutOrientation].
@@ -10,6 +11,10 @@ import me.magnum.melonds.domain.model.layout.LayoutConfiguration
  * @return True if a change in [Activity.getRequestedOrientation] has been made, false otherwise.
  */
 fun Activity.setLayoutOrientation(layoutOrientation: LayoutConfiguration.LayoutOrientation): Boolean {
+    if (AppOrientationManager.isLocked(this)) {
+        return AppOrientationManager.applyToActivity(this)
+    }
+
     val desiredSystemOrientation = when(layoutOrientation) {
         LayoutConfiguration.LayoutOrientation.FOLLOW_SYSTEM -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         LayoutConfiguration.LayoutOrientation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT

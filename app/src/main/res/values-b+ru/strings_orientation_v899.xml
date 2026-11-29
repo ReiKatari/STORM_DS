@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">Ориентация экрана</string>
+    <string name="app_orientation_summary">Постоянная фиксация ориентации экрана для всего приложения и игр</string>
+    <string-array name="app_orientation_options">
+        <item>Авто (по датчику)</item>
+        <item>Постоянная вертикальная</item>
+        <item>Постоянная горизонтальная</item>
+    </string-array>
+</resources>

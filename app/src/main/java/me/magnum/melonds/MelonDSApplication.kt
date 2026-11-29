@@ -22,6 +22,7 @@ import me.magnum.melonds.common.uridelegates.UriHandler
 import me.magnum.melonds.domain.repositories.SettingsRepository
 import me.magnum.melonds.ui.common.views.ButtonThemeManager
 import me.magnum.melonds.ui.romlist.RomDisplayNameManager
+import me.magnum.melonds.ui.theme.AppOrientationManager
 import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.impl.AppLogFileRecorder
 import me.magnum.melonds.impl.SettingsBackupManager
@@ -426,6 +427,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
         runCatching { giveLibrashaderACacheDirectory() }
         runCatching { ButtonThemeManager.init(this) }
         runCatching { AppThemeManager.init(this) }
+        runCatching { AppOrientationManager.registerLifecycleCallbacks(this) }
         runCatching { RomDisplayNameManager.init(this) }
         runCatching { createNotificationChannels() }
         runCatching { applyTheme() }

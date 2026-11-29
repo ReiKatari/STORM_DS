@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_status_installed">Установлена</string>
+    <string name="sgw_trans_type_text_and_textures">Текст и текстуры</string>
+    <string name="sgw_trans_type_text_only">Текст</string>
+    <string name="sgw_trans_type_text_and_voice">Текст и озвучка</string>
+    <string name="sgw_trans_type_voice">Озвучка</string>
+    <string name="sgw_trans_type_full">Полный перевод</string>
+    <string name="sgw_trans_type_subtitles">Субтитры</string>
+</resources>

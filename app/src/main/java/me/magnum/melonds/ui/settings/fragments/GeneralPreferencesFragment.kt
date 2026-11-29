@@ -191,6 +191,14 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
             }
         }
 
+        findPreference<ListPreference>(me.magnum.melonds.ui.theme.AppOrientationManager.PREF_KEY)
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                me.magnum.melonds.ui.theme.AppOrientationManager.applyAll(
+                    me.magnum.melonds.domain.model.AppOrientation.fromPrefValue(newValue?.toString())
+                )
+                true
+            }
+
         val cardStylePreference = findPreference<ListPreference>("rom_card_style")
         if (cardStylePreference != null) {
             helper.bindPreferenceSummaryToValue(cardStylePreference)
@@ -477,7 +485,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
                 val rootJson = org.json.JSONObject()
                 rootJson.put("app", "STORM DS")
-                val vName = (runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "8.9.8").removePrefix("v").removePrefix("V")
+                val vName = (runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "8.9.9").removePrefix("v").removePrefix("V")
                 rootJson.put("version", vName)
                 rootJson.put("timestamp", System.currentTimeMillis())
 
@@ -616,6 +624,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                 if (!isAdded) return@withContext
                 val ctx = context ?: return@withContext
                 result.onSuccess { count ->
+                    me.magnum.melonds.ui.theme.AppOrientationManager.applyAll(
+                        me.magnum.melonds.ui.theme.AppOrientationManager.getOrientation(ctx)
+                    )
                     AlertDialog.Builder(ctx)
                         .setTitle(R.string.v780_settings_maintenance_title)
                         .setMessage(getString(R.string.v780_settings_import_success, count))
@@ -693,6 +704,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         editor.apply()
         settingsRepository.syncLiteModePreferencesIfNeeded()
         me.magnum.melonds.common.AppLocaleSync.syncFromPreferences(requireContext())
+        me.magnum.melonds.ui.theme.AppOrientationManager.applyAll(
+            me.magnum.melonds.ui.theme.AppOrientationManager.getOrientation(requireContext())
+        )
 
         Toast.makeText(requireContext(), getString(R.string.v780_settings_reset_defaults_title), Toast.LENGTH_SHORT).show()
         activity?.recreate()

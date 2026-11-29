@@ -33,6 +33,7 @@ import me.magnum.melonds.common.retroarch.RetroArchShaderRootResolver
 import me.magnum.melonds.domain.model.RetroArchShaderSource
 import me.magnum.melonds.impl.vulkan.VulkanCompatibilityDatabase
 import me.magnum.melonds.common.uridelegates.UriHandler
+import me.magnum.melonds.domain.model.AppOrientation
 import me.magnum.melonds.domain.model.AudioBitrate
 import me.magnum.melonds.domain.model.AudioInterpolation
 import me.magnum.melonds.domain.model.AudioLatency
@@ -685,6 +686,15 @@ class SharedPreferencesSettingsRepository(
 
     override fun getTheme(): Theme {
         return getEnumPreference("theme", Theme.DARK)
+    }
+
+    override fun getAppOrientation(): AppOrientation {
+        return AppOrientation.fromPrefValue(
+            preferences.getString(
+                me.magnum.melonds.ui.theme.AppOrientationManager.PREF_KEY,
+                AppOrientation.AUTO.prefValue,
+            )
+        )
     }
 
     override fun getFastForwardSpeedMultiplier(): Float {
@@ -2557,6 +2567,12 @@ class SharedPreferencesSettingsRepository(
     override fun observeTheme(): Flow<Theme> {
         return getOrCreatePreferenceSharedFlow("theme") {
             getTheme()
+        }
+    }
+
+    override fun observeAppOrientation(): Flow<AppOrientation> {
+        return getOrCreatePreferenceSharedFlow(me.magnum.melonds.ui.theme.AppOrientationManager.PREF_KEY) {
+            getAppOrientation()
         }
     }
 

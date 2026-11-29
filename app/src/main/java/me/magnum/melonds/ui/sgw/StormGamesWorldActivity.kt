@@ -46,6 +46,9 @@ class StormGamesWorldActivity : AppCompatActivity() {
                 val isBusy by viewModel.isBusy.collectAsState()
                 val highlightedRomUri by viewModel.highlightedRomUri.collectAsState()
                 val lastReplaceResult by viewModel.lastReplaceResult.collectAsState()
+                val installedRoms by viewModel.installedRoms.collectAsState()
+                val installedMetaByUri by viewModel.installedMetaByUri.collectAsState()
+                val boxArtIndexReady by viewModel.boxArtIndexReady.collectAsState()
 
                 BackHandler { finish() }
 
@@ -58,6 +61,11 @@ class StormGamesWorldActivity : AppCompatActivity() {
                     isBusy = isBusy,
                     highlightedRomUri = highlightedRomUri,
                     lastReplaceResult = lastReplaceResult,
+                    installedRoms = installedRoms,
+                    installedMetaByUri = installedMetaByUri,
+                    boxArtIndexReady = boxArtIndexReady,
+                    imageHttpClient = viewModel.imageHttpClient,
+                    resolveCoverUrl = viewModel::resolveCoverUrl,
                     onBack = { finish() },
                     onSelectTab = viewModel::selectTab,
                     onSearchChange = viewModel::updateSearchQuery,

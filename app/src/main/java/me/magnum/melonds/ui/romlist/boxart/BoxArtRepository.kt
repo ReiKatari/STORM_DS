@@ -22,6 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.common.network.SharedOkHttpClient
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.sgw.SgwPlatform
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
@@ -62,9 +63,11 @@ class BoxArtRepository @Inject constructor(
 
     private val mutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, String>()
+    private val sgwCoverCache = ConcurrentHashMap<String, String>()
     private val indexLock = Any()
     @Volatile private var indexEntries: List<IndexEntry>? = null
     private val exactIndexMap = HashMap<String, IndexEntry>()
+    private val exactIndexMultiMap = HashMap<String, List<IndexEntry>>()
     private val indexDownloadInFlight = AtomicBoolean(false)
     @Volatile private var lastIndexDownloadFailure = 0L
     private var isMatchesLoaded = false
@@ -90,7 +93,14 @@ class BoxArtRepository @Inject constructor(
         data object IndexPending : BoxArtResult
     }
 
-    private data class IndexEntry(val fullUrl: String, val normalized: String, val tokens: Set<String>)
+    private data class IndexEntry(
+        val fullUrl: String,
+        val normalized: String,
+        val tokens: Set<String>,
+        val regionTag: String = "",
+        val regionScore: Int = 0,
+        val isDsi: Boolean = false,
+    )
 
     init {
         scope.launch {
@@ -428,6 +438,7 @@ class BoxArtRepository @Inject constructor(
 
     private fun parseIndex(raw: String): List<IndexEntry> {
         val newExactMap = HashMap<String, IndexEntry>()
+        val newExactMultiMap = HashMap<String, MutableList<IndexEntry>>()
         val entries = raw.lineSequence()
             .filter { it.isNotBlank() }
             .mapNotNull { line ->
@@ -437,13 +448,40 @@ class BoxArtRepository @Inject constructor(
                 } else {
                     "DS" to line
                 }
-                val baseUrl = if (prefix == "DSI") BASE_URL_DSI else BASE_URL_DS
+                val isDsi = prefix == "DSI"
+                val baseUrl = if (isDsi) BASE_URL_DSI else BASE_URL_DS
                 val decoded = runCatching { URLDecoder.decode(encoded, "UTF-8") }.getOrDefault(encoded)
-                val cleanName = decoded.removeSuffix(".png").substringBefore(" (")
+                val regionScore = when {
+                    decoded.contains("(USA, Europe", ignoreCase = true) -> 5
+                    decoded.contains("(USA", ignoreCase = true) -> 4
+                    decoded.contains("(World", ignoreCase = true) -> 3
+                    decoded.contains("(Europe", ignoreCase = true) -> 2
+                    decoded.contains("(Japan", ignoreCase = true) -> 1
+                    else -> 0
+                }
+                val regionTag = when {
+                    decoded.contains("(USA", ignoreCase = true) -> "USA"
+                    decoded.contains("(Europe", ignoreCase = true) -> "EUROPE"
+                    decoded.contains("(Japan", ignoreCase = true) -> "JAPAN"
+                    decoded.contains("(World", ignoreCase = true) -> "WORLD"
+                    else -> ""
+                }
+                val cleanName = decoded.removeSuffix(".png").substringBefore(" (").substringBefore(" [")
                 val normalized = normalize(cleanName)
                 if (normalized.isNotBlank()) {
-                    val entry = IndexEntry(baseUrl + encoded, normalized, normalized.split(' ').filter { it.isNotEmpty() }.toSet())
-                    newExactMap[normalized] = entry
+                    val entry = IndexEntry(
+                        fullUrl = baseUrl + encoded,
+                        normalized = normalized,
+                        tokens = normalized.split(' ').filter { it.isNotEmpty() }.toSet(),
+                        regionTag = regionTag,
+                        regionScore = regionScore,
+                        isDsi = isDsi,
+                    )
+                    val prev = newExactMap[normalized]
+                    if (prev == null || entry.regionScore > prev.regionScore) {
+                        newExactMap[normalized] = entry
+                    }
+                    newExactMultiMap.getOrPut(normalized) { ArrayList(2) }.add(entry)
                     entry
                 } else null
             }
@@ -451,6 +489,9 @@ class BoxArtRepository @Inject constructor(
         synchronized(indexLock) {
             exactIndexMap.clear()
             exactIndexMap.putAll(newExactMap)
+            exactIndexMultiMap.clear()
+            exactIndexMultiMap.putAll(newExactMultiMap)
+            sgwCoverCache.clear()
             indexEntries = entries
             _indexReady.value = entries.size >= 500
         }
@@ -514,6 +555,172 @@ class BoxArtRepository @Inject constructor(
             }
         }
         return best.takeIf { bestScore >= 0.70 }
+    }
+
+    suspend fun resolveCoverUrlForSgw(
+        title: String,
+        platform: SgwPlatform,
+        regions: List<String>,
+    ): String? = withContext(Dispatchers.IO) {
+        if (title.isBlank()) return@withContext null
+
+        val preferredRegions = mapSgwRegionsToLibretro(regions)
+        val baseNorm = normalizeSgwCoverTitle(title)
+        if (baseNorm.isBlank()) return@withContext null
+
+        val cacheKey = "${platform.name}|${preferredRegions.joinToString(",")}|$baseNorm"
+        sgwCoverCache[cacheKey]?.let { cached ->
+            return@withContext if (cached == NO_MATCH) null else cached
+        }
+
+        val entries = indexEntries ?: loadIndex() ?: return@withContext null
+        val wantDsi = platform == SgwPlatform.DSI
+
+        val titleVariants = buildSgwTitleVariants(title)
+        val exactMatch = run {
+            var chosen: IndexEntry? = null
+            for (variant in titleVariants) {
+                for (norm in listOf(normalize(variant), normalizeSgwCoverTitle(variant)).distinct()) {
+                    if (norm.isBlank()) continue
+                    val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
+                    if (!bucket.isNullOrEmpty()) {
+                        chosen = pickBestSgwEntry(bucket, wantDsi, preferredRegions)
+                        if (chosen != null) break
+                    }
+                }
+                if (chosen != null) break
+            }
+            chosen
+        }
+
+        val resolved = exactMatch ?: findBestSgwFuzzyMatch(titleVariants, entries, wantDsi, preferredRegions)
+        val url = resolved?.fullUrl
+        if (entries.size >= 500) {
+            sgwCoverCache[cacheKey] = url ?: NO_MATCH
+        }
+        url
+    }
+
+    private fun mapSgwRegionsToLibretro(regions: List<String>): List<String> {
+        if (regions.isEmpty()) return emptyList()
+        val mapped = LinkedHashSet<String>()
+        for (raw in regions) {
+            val u = raw.trim().uppercase()
+            when {
+                u == "US" || u == "USA" || "USA" in u -> mapped.add("USA")
+                u == "EU" || u == "EUR" || u == "EUROPE" || "EUROPE" in u -> mapped.add("EUROPE")
+                u == "JP" || u == "JPN" || u == "JAPAN" || "JAPAN" in u -> mapped.add("JAPAN")
+                u == "WW" || u == "WORLD" || "WORLD" in u -> mapped.add("WORLD")
+            }
+        }
+        return mapped.toList()
+    }
+
+    private fun pickBestSgwEntry(
+        candidates: List<IndexEntry>,
+        wantDsi: Boolean,
+        preferredRegions: List<String>,
+    ): IndexEntry? {
+        if (candidates.isEmpty()) return null
+        return candidates.maxWithOrNull { a, b ->
+            val aRegRank = regionMatchRank(a, preferredRegions)
+            val bRegRank = regionMatchRank(b, preferredRegions)
+            if (aRegRank != bRegRank) return@maxWithOrNull aRegRank.compareTo(bRegRank)
+
+            val aPlat = if (a.isDsi == wantDsi) 1 else 0
+            val bPlat = if (b.isDsi == wantDsi) 1 else 0
+            if (aPlat != bPlat) return@maxWithOrNull aPlat.compareTo(bPlat)
+
+            a.regionScore.compareTo(b.regionScore)
+        }
+    }
+
+    private fun regionMatchRank(entry: IndexEntry, preferredRegions: List<String>): Int {
+        if (preferredRegions.isEmpty()) return 0
+        for ((idx, target) in preferredRegions.withIndex()) {
+            val priority = preferredRegions.size - idx
+            if (entry.regionTag == target) return priority * 2
+            if (target == "EUROPE" && entry.fullUrl.contains("Europe", ignoreCase = true)) return priority
+            if (target == "USA" && entry.fullUrl.contains("USA", ignoreCase = true)) return priority
+        }
+        return 0
+    }
+
+    private fun buildSgwTitleVariants(rawTitle: String): List<String> {
+        val stripped = rawTitle
+            .replace(Regex("""\[[^]]*]|\([^)]*\)"""), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        val out = LinkedHashSet<String>()
+        if (stripped.isNotBlank()) {
+            out.add(stripped)
+            if (stripped.startsWith("The ", ignoreCase = true)) {
+                out.add(stripped.drop(4) + ", The")
+            }
+            if (stripped.contains(" - ")) {
+                out.add(stripped.substringBefore(" - ").trim())
+            }
+            if (stripped.contains(": ")) {
+                out.add(stripped.replace(": ", " - "))
+            }
+        }
+        if (rawTitle.isNotBlank()) {
+            out.add(rawTitle)
+        }
+        return out.toList()
+    }
+
+    private fun findBestSgwFuzzyMatch(
+        variants: List<String>,
+        entries: List<IndexEntry>,
+        wantDsi: Boolean,
+        preferredRegions: List<String>,
+    ): IndexEntry? {
+        var best: IndexEntry? = null
+        var bestScore = 0.0
+        for (variant in variants) {
+            val norm = normalizeSgwCoverTitle(variant)
+            if (norm.length < 2) continue
+            val tokens = norm.split(' ').filter { it.isNotEmpty() }.toSet()
+            if (tokens.isEmpty()) continue
+            for (entry in entries) {
+                if (entry.tokens.isEmpty()) continue
+                val inter = tokens.intersect(entry.tokens).size.toDouble()
+                if (inter == 0.0) continue
+                val union = tokens.union(entry.tokens).size.toDouble()
+                val jaccard = inter / union
+                val contain = inter / minOf(tokens.size, entry.tokens.size).toDouble()
+                var score = jaccard * 0.72 + contain * 0.28
+                if (entry.normalized.startsWith(norm) || norm.startsWith(entry.normalized)) {
+                    score += 0.08
+                }
+                if (entry.isDsi == wantDsi) {
+                    score += 0.05
+                }
+                if (regionMatchRank(entry, preferredRegions) > 0) {
+                    score += 0.04
+                }
+                score += entry.regionScore * 0.005
+                if (score > bestScore) {
+                    bestScore = score
+                    best = entry
+                }
+            }
+        }
+        return best.takeIf { bestScore >= 0.58 }
+    }
+
+    private fun normalizeSgwCoverTitle(value: String): String {
+        val decomposed = Normalizer.normalize(value, Normalizer.Form.NFD)
+        return decomposed
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase()
+            .replace("&", " and ")
+            .replace("'", "")
+            .replace(Regex("\\(.*?\\)|\\[.*?]"), " ")
+            .replace(Regex("[^a-z0-9]+"), " ")
+            .trim()
+            .replace(Regex("\\s+"), " ")
     }
 
     private fun normalize(value: String): String {

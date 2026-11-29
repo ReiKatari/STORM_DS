@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_status_installed">Instalado</string>
+    <string name="sgw_trans_type_text_and_textures">Texto y texturas</string>
+    <string name="sgw_trans_type_text_only">Texto</string>
+    <string name="sgw_trans_type_text_and_voice">Texto y voz</string>
+    <string name="sgw_trans_type_voice">Voz</string>
+    <string name="sgw_trans_type_full">Traducción completa</string>
+    <string name="sgw_trans_type_subtitles">Subtítulos</string>
+</resources>

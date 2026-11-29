@@ -17,6 +17,16 @@
                 android:defaultValue="dark" />
 
         <ListPreference
+                android:key="app_orientation"
+                android:title="@string/app_orientation_title"
+                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false"
+                android:entries="@array/app_orientation_options"
+                android:entryValues="@array/app_orientation_values"
+                android:defaultValue="auto" />
+
+        <ListPreference
                 android:key="theme_accent_color"
                 android:title="@string/theme_accent_color_title"
                 android:summary="%s"

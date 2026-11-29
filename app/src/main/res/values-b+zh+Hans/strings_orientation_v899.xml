@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">屏幕方向</string>
+    <string name="app_orientation_summary">在应用和游戏中全局锁定屏幕方向</string>
+    <string-array name="app_orientation_options">
+        <item>自动</item>
+        <item>始终竖屏</item>
+        <item>始终横屏</item>
+    </string-array>
+</resources>

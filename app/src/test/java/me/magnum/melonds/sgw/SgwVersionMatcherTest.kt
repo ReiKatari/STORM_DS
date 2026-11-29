@@ -3,6 +3,7 @@ package me.magnum.melonds.sgw
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,11 +14,17 @@ class SgwVersionMatcherTest {
         name: String,
         fileName: String,
         platform: SgwPlatform = SgwPlatform.NDS,
+        gameCode: String = "",
+        hash: String = "",
+        installedMeta: SgwInstalledMeta? = null,
     ) = SgwVersionMatcher.LocalRomDescriptor(
         id = fileName,
         name = name,
         fileName = fileName,
         platform = platform,
+        gameCode = gameCode,
+        hash = hash,
+        installedMeta = installedMeta,
     )
 
     private fun fakeEntry(
@@ -26,6 +33,13 @@ class SgwVersionMatcherTest {
         version: String,
         kind: SgwSourceKind = SgwSourceKind.MAIN_CATALOG,
         platform: SgwPlatform = SgwPlatform.NDS,
+        regions: List<String> = emptyList(),
+        hasTranslation: Boolean = kind == SgwSourceKind.TRANSLATION,
+        translationVersion: String? = null,
+        translationReleaseId: Int? = null,
+        codeName: String? = null,
+        md5: String? = null,
+        crc: String? = null,
     ): SgwGameEntry = SgwGameEntry(
         id = id,
         title = title,
@@ -38,8 +52,14 @@ class SgwVersionMatcherTest {
         downloadUrl = "https://stormgamesworld.ru/api/games/$id/download",
         fallbackDownloadUrl = null,
         sourceKind = kind,
-        hasTranslation = kind == SgwSourceKind.TRANSLATION,
-        translatorTeam = if (kind == SgwSourceKind.TRANSLATION) "STORM TEAM" else null,
+        hasTranslation = hasTranslation,
+        translatorTeam = if (hasTranslation) "STORM TEAM" else null,
+        translationReleaseId = translationReleaseId,
+        regions = regions,
+        codeName = codeName,
+        translationVersion = translationVersion,
+        md5 = md5,
+        crc = crc,
     )
 
     @Test
@@ -80,6 +100,10 @@ class SgwVersionMatcherTest {
         assertEquals("1.0", SgwVersionMatcher.extractVersion("Chrono Trigger [RUS v1.0].nds"))
         assertEquals("2", SgwVersionMatcher.extractVersion("New Super Mario Bros (Rev 2).nds"))
         assertEquals("1.4.2", SgwVersionMatcher.extractVersion("Game ver 1.4.2.nds"))
+        assertEquals("1.4", SgwVersionMatcher.extractVersion("Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A) [RUS 1.4].nds"))
+        assertEquals("1.4", SgwVersionMatcher.extractVersion("Chrono Trigger RUS v1.4.nds"))
+        assertEquals("1.4", SgwVersionMatcher.extractVersion("Chrono Trigger [RUS] (1.4).nds"))
+        assertEquals("1.0", SgwVersionMatcher.extractVersion("Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A).nds"))
         assertNull(SgwVersionMatcher.extractVersion("R4 Revolution.nds"))
         assertNull(SgwVersionMatcher.extractVersion("R-Type Command (USA).nds"))
         assertNull(SgwVersionMatcher.extractVersion("Pokemon Black 2 (USA).nds"))
@@ -110,6 +134,14 @@ class SgwVersionMatcherTest {
         assertTrue(SgwVersionMatcher.hasTranslationMarker("Chrono_Trigger_ru_v1.0.nds"))
         assertTrue(SgwVersionMatcher.hasTranslationMarker("Хроно Триггер.nds"))
         assertTrue(SgwVersionMatcher.hasTranslationMarker("Chrono Trigger (STORM TEAM).nds"))
+    }
+
+    @Test
+    fun extractRegionsFromRom_parsesBracketsAndGameCode4thChar() {
+        assertEquals(setOf("US"), SgwVersionMatcher.extractRegionsFromRom("YQUE", "Chrono Trigger (USA).nds", "Chrono Trigger"))
+        assertEquals(setOf("EU"), SgwVersionMatcher.extractRegionsFromRom("YQUP", "Chrono Trigger [EU].nds", "Chrono Trigger"))
+        assertEquals(setOf("JP"), SgwVersionMatcher.extractRegionsFromRom("NTR-YQUJ-JPN", "Game.nds", "Game"))
+        assertEquals(setOf("US", "EU"), SgwVersionMatcher.extractRegionsFromRom("", "Game (USA, Europe).nds", "Game"))
     }
 
     @Test
@@ -169,12 +201,146 @@ class SgwVersionMatcherTest {
     }
 
     @Test
+    fun findUpdates_andEvaluateStatus_detects14To15TranslationUpdate() {
+        val installedMeta = SgwInstalledMeta(
+            romUri = "content://roms/chrono_14.nds",
+            fileName = "Chrono Trigger [US] [RUS 1.4].nds",
+            gameId = 22,
+            releaseId = 104,
+            platform = SgwPlatform.NDS,
+            version = "1.0",
+            translationVersion = "1.4",
+            regions = listOf("US"),
+            isTranslated = true,
+            md5 = null,
+            crc = null,
+        )
+        val desc = fakeDesc(
+            name = "Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A) [RUS 1.4]",
+            fileName = "Chrono Trigger [US] [RUS 1.4].nds",
+            gameCode = "YQUE",
+            installedMeta = installedMeta,
+        )
+        val trans15 = fakeEntry(
+            id = 22,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.TRANSLATION,
+            regions = listOf("US"),
+            hasTranslation = true,
+            translationVersion = "1.5",
+            translationReleaseId = 105,
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(listOf(desc), emptyList(), listOf(trans15))
+        assertEquals(1, updates.size)
+        assertEquals(SgwUpdateReason.TRANSLATION_UPDATE, updates.first().reason)
+        assertEquals("1.4", updates.first().localVersion)
+        assertEquals("1.5", SgwVersionMatcher.effectiveVersion(updates.first().remoteEntry))
+
+        val (status, cand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(trans15, listOf(desc), updates)
+        assertEquals(SgwEntryInstallStatus.UPDATE_AVAILABLE, status)
+        assertNotNull(cand)
+    }
+
+    @Test
+    fun findUpdates_andEvaluateStatus_exact14Equals14IsInstalledWithoutUpdate() {
+        val desc = fakeDesc(
+            name = "Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A) [RUS 1.4]",
+            fileName = "Chrono Trigger [US] (1.0 - NTR-YQUJ-USA - 5951554A) [RUS 1.4].nds",
+            gameCode = "YQUE",
+        )
+        val trans14 = fakeEntry(
+            id = 22,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.TRANSLATION,
+            regions = listOf("US"),
+            hasTranslation = true,
+            translationVersion = "1.4",
+            translationReleaseId = 104,
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(listOf(desc), emptyList(), listOf(trans14))
+        assertTrue(updates.isEmpty())
+
+        val (status, cand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(trans14, listOf(desc), updates)
+        assertEquals(SgwEntryInstallStatus.INSTALLED, status)
+        assertNull(cand)
+    }
+
+    @Test
+    fun evaluateEntryStatus_threeCatalogVersionsVsOneInstalledUs10Rom() {
+        val localUs10 = fakeDesc(
+            name = "Chrono Trigger",
+            fileName = "Chrono Trigger (USA).nds",
+            gameCode = "YQUE",
+        )
+        val eu10 = fakeEntry(
+            id = 101,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            regions = listOf("EU"),
+            hasTranslation = false,
+        )
+        val us10 = fakeEntry(
+            id = 102,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            regions = listOf("US"),
+            hasTranslation = false,
+        )
+        val usRus14 = fakeEntry(
+            id = 103,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.TRANSLATION,
+            regions = listOf("US"),
+            hasTranslation = true,
+            translationVersion = "1.4",
+            translationReleaseId = 204,
+        )
+
+        val descriptors = listOf(localUs10)
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = descriptors,
+            mainEntries = listOf(eu10, us10),
+            translationEntries = listOf(usRus14),
+        )
+
+        val (euStatus, euCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(eu10, descriptors, updates)
+        val (usStatus, usCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(us10, descriptors, updates)
+        val (rusStatus, rusCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(usRus14, descriptors, updates)
+
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, euStatus)
+        assertNull(euCand)
+
+        assertEquals(SgwEntryInstallStatus.INSTALLED, usStatus)
+        assertNull(usCand)
+
+        assertEquals(SgwEntryInstallStatus.UPDATE_AVAILABLE, rusStatus)
+        assertNotNull(rusCand)
+        assertEquals(SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE, rusCand?.reason)
+    }
+
+    @Test
     fun parseModsTranslationInfo_extractsStormTeamDateAndParenVersion() {
         val json = """[{"name":"[MOD - RUS]","description":"Перевод: STORM TEAM - 27.11.2026 (1.3)"}]"""
         val parsed = SgwApiClient.parseModsTranslationInfo(json)
         assertEquals("STORM TEAM", parsed.translator)
         assertEquals("1.3", parsed.version)
         assertEquals("Перевод: STORM TEAM - 27.11.2026 (1.3)", parsed.rawInfo)
+    }
+
+    @Test
+    fun parseModsTranslationInfo_stripsVoiceoverPrefixOzvuchka() {
+        val json = """[{"name":"[MOD - RUS]","description":"Озвучка: STORM TEAM - 28.11.2026 (1.5)"}]"""
+        val parsed = SgwApiClient.parseModsTranslationInfo(json)
+        assertEquals("STORM TEAM", parsed.translator)
+        assertEquals("1.5", parsed.version)
+        assertEquals("Озвучка: STORM TEAM - 28.11.2026 (1.5)", parsed.rawInfo)
     }
 
     @Test

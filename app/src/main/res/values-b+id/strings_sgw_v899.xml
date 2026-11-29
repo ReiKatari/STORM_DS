@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_status_installed">Terpasang</string>
+    <string name="sgw_trans_type_text_and_textures">Teks dan Tekstur</string>
+    <string name="sgw_trans_type_text_only">Teks</string>
+    <string name="sgw_trans_type_text_and_voice">Teks dan Suara</string>
+    <string name="sgw_trans_type_voice">Suara</string>
+    <string name="sgw_trans_type_full">Terjemahan Penuh</string>
+    <string name="sgw_trans_type_subtitles">Subtitel</string>
+</resources>

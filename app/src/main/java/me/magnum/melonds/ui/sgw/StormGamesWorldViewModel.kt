@@ -8,22 +8,32 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import me.magnum.melonds.R
+import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.domain.repositories.RomsRepository
+import me.magnum.melonds.sgw.SgwApiClient
 import me.magnum.melonds.sgw.SgwCatalogRepository
 import me.magnum.melonds.sgw.SgwCatalogSnapshot
 import me.magnum.melonds.sgw.SgwDownloadProgress
 import me.magnum.melonds.sgw.SgwGameEntry
+import me.magnum.melonds.sgw.SgwInstalledMeta
+import me.magnum.melonds.sgw.SgwInstalledMetaStore
 import me.magnum.melonds.sgw.SgwReplaceResult
 import me.magnum.melonds.sgw.SgwUpdateCandidate
+import me.magnum.melonds.ui.romlist.boxart.BoxArtRepository
+import okhttp3.OkHttpClient
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
@@ -39,10 +49,20 @@ class StormGamesWorldViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val sgwCatalogRepository: SgwCatalogRepository,
     private val romsRepository: RomsRepository,
+    private val boxArtRepository: BoxArtRepository,
+    private val installedMetaStore: SgwInstalledMetaStore,
+    sgwApiClient: SgwApiClient,
 ) : ViewModel() {
 
     val snapshot: StateFlow<SgwCatalogSnapshot> = sgwCatalogRepository.snapshot
     val isLoading: StateFlow<Boolean> = sgwCatalogRepository.isLoading
+    val imageHttpClient: OkHttpClient = sgwApiClient.imageHttpClient
+    val boxArtIndexReady: StateFlow<Boolean> = boxArtRepository.indexReady
+
+    val installedRoms: StateFlow<List<Rom>> = romsRepository.getRoms()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), emptyList())
+
+    val installedMetaByUri: StateFlow<Map<String, SgwInstalledMeta>> = installedMetaStore.metaFlow
 
     private val _selectedTab = MutableStateFlow(SgwStoreTab.NDS)
     val selectedTab: StateFlow<SgwStoreTab> = _selectedTab.asStateFlow()
@@ -68,6 +88,19 @@ class StormGamesWorldViewModel @Inject constructor(
 
     init {
         refreshCatalog(force = false)
+        viewModelScope.launch {
+            installedRoms
+                .drop(1)
+                .distinctUntilChanged()
+                .collect { romList ->
+                    sgwCatalogRepository.recomputeUpdates(romList)
+                }
+        }
+    }
+
+    suspend fun resolveCoverUrl(entry: SgwGameEntry): String? {
+        return entry.coverUrl?.takeIf { it.isNotBlank() }
+            ?: boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
     }
 
     fun selectTab(tab: SgwStoreTab) {
@@ -187,7 +220,7 @@ class StormGamesWorldViewModel @Inject constructor(
         }
     }
 
-    private suspend fun awaitRefreshedRomList(expectedUri: android.net.Uri?): List<me.magnum.melonds.domain.model.rom.Rom> {
+    private suspend fun awaitRefreshedRomList(expectedUri: android.net.Uri?): List<Rom> {
         if (expectedUri != null) {
             val matched = withTimeoutOrNull(4_000L) {
                 romsRepository.getRoms().first { list ->

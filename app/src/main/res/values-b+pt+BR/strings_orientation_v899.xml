@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">Orientação da tela</string>
+    <string name="app_orientation_summary">Fixar a orientação da tela em todo o aplicativo e nos jogos</string>
+    <string-array name="app_orientation_options">
+        <item>Automática</item>
+        <item>Sempre vertical</item>
+        <item>Sempre horizontal</item>
+    </string-array>
+</resources>

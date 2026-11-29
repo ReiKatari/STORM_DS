@@ -17,6 +17,7 @@ import javax.inject.Singleton
 class SgwCatalogRepository @Inject constructor(
     private val apiClient: SgwApiClient,
     private val replacementManager: RomFileReplacementManager,
+    private val installedMetaStore: SgwInstalledMetaStore,
 ) {
     private val _snapshot = MutableStateFlow(SgwCatalogSnapshot())
     val snapshot: StateFlow<SgwCatalogSnapshot> = _snapshot.asStateFlow()
@@ -34,11 +35,13 @@ class SgwCatalogRepository @Inject constructor(
                 current.dsiGames.isNotEmpty() ||
                 current.translations.isNotEmpty()
             if (!forceRefresh && current.fetchedAtEpochMs > 0L && hasCachedCatalog && now - current.fetchedAtEpochMs < 15 * 60_000L) {
+                val installedMeta = installedMetaStore.getAll()
                 val updates = withContext(Dispatchers.Default) {
                     SgwVersionMatcher.findUpdates(
-                        localRoms,
-                        current.ndsGames + current.dsiGames,
-                        current.translations,
+                        localRoms = localRoms,
+                        mainEntries = current.ndsGames + current.dsiGames,
+                        translationEntries = current.translations,
+                        installedMetaByUri = installedMeta,
                     )
                 }
                 val updated = current.copy(updates = updates)
@@ -93,8 +96,14 @@ class SgwCatalogRepository @Inject constructor(
                         )
                         val err = errors.takeIf { nds.isEmpty() && dsi.isEmpty() && translations.isEmpty() }?.firstOrNull()
 
+                        val installedMeta = installedMetaStore.getAll()
                         val updates = withContext(Dispatchers.Default) {
-                            SgwVersionMatcher.findUpdates(localRoms, nds + dsi, translations)
+                            SgwVersionMatcher.findUpdates(
+                                localRoms = localRoms,
+                                mainEntries = nds + dsi,
+                                translationEntries = translations,
+                                installedMetaByUri = installedMeta,
+                            )
                         }
                         SgwCatalogSnapshot(
                             ndsGames = nds,
@@ -119,11 +128,13 @@ class SgwCatalogRepository @Inject constructor(
         if (current.ndsGames.isEmpty() && current.dsiGames.isEmpty() && current.translations.isEmpty()) {
             return
         }
+        val installedMeta = installedMetaStore.getAll()
         val updates = withContext(Dispatchers.Default) {
             SgwVersionMatcher.findUpdates(
-                localRoms,
-                current.ndsGames + current.dsiGames,
-                current.translations,
+                localRoms = localRoms,
+                mainEntries = current.ndsGames + current.dsiGames,
+                translationEntries = current.translations,
+                installedMetaByUri = installedMeta,
             )
         }
         _snapshot.value = current.copy(updates = updates)
@@ -169,7 +180,12 @@ class SgwCatalogRepository @Inject constructor(
             .distinct()
         val primaryUrl = combinedUrls.firstOrNull() ?: main.downloadUrl
         val fallbacks = combinedUrls.drop(1)
+        val preservedGameVersion = main.gameVersion?.takeIf { it.isNotBlank() }
+            ?: main.version.takeIf { it.isNotBlank() }
+            ?: trans.gameVersion?.takeIf { it.isNotBlank() }
         return main.copy(
+            version = preservedGameVersion ?: main.version,
+            gameVersion = preservedGameVersion,
             downloadUrl = primaryUrl,
             fallbackDownloadUrl = fallbacks.firstOrNull(),
             fallbackDownloadUrls = fallbacks,
@@ -185,6 +201,9 @@ class SgwCatalogRepository @Inject constructor(
             regions = main.regions.ifEmpty { trans.regions },
             codeName = main.codeName ?: trans.codeName,
             serialId = main.serialId ?: trans.serialId,
+            md5 = trans.md5 ?: main.md5,
+            crc = trans.crc ?: main.crc,
+            fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
         )
     }
 
@@ -202,15 +221,24 @@ class SgwCatalogRepository @Inject constructor(
             .distinct()
         val primaryUrl = combinedUrls.firstOrNull() ?: trans.downloadUrl
         val fallbacks = combinedUrls.drop(1)
+        val resolvedGameVersion = trans.gameVersion?.takeIf { it.isNotBlank() }
+            ?: main.gameVersion?.takeIf { it.isNotBlank() }
+            ?: main.version.takeIf { it.isNotBlank() }
+            ?: trans.version
         return trans.copy(
             codeName = trans.codeName ?: main.codeName,
             serialId = trans.serialId ?: main.serialId,
             regions = trans.regions.ifEmpty { main.regions },
-            version = trans.version.ifBlank { main.version },
+            version = resolvedGameVersion,
+            gameVersion = resolvedGameVersion.takeIf { it.isNotBlank() },
+            translationVersion = trans.translationVersion?.takeIf { it.isNotBlank() } ?: main.translationVersion,
             fileSizeBytes = if (trans.fileSizeBytes > 0L) trans.fileSizeBytes else main.fileSizeBytes,
             downloadUrl = primaryUrl,
             fallbackDownloadUrl = fallbacks.firstOrNull(),
             fallbackDownloadUrls = fallbacks,
+            md5 = trans.md5 ?: main.md5,
+            crc = trans.crc ?: main.crc,
+            fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
         )
     }
 }

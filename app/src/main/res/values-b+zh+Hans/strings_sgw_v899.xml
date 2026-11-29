@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_status_installed">已安装</string>
+    <string name="sgw_trans_type_text_and_textures">文本与贴图</string>
+    <string name="sgw_trans_type_text_only">文本</string>
+    <string name="sgw_trans_type_text_and_voice">文本与配音</string>
+    <string name="sgw_trans_type_voice">配音</string>
+    <string name="sgw_trans_type_full">完整汉化</string>
+    <string name="sgw_trans_type_subtitles">字幕</string>
+</resources>

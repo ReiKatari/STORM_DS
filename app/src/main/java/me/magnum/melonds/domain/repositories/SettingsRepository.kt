@@ -23,6 +23,8 @@ interface SettingsRepository {
     fun setDefaultDsiProfile(profileId: String?)
 
     fun getTheme(): Theme
+    fun getAppOrientation(): AppOrientation = AppOrientation.AUTO
+    fun observeAppOrientation(): Flow<AppOrientation> = kotlinx.coroutines.flow.flowOf(AppOrientation.AUTO)
     fun getFastForwardSpeedMultiplier(): Float
     fun getFrameLimitSpeedMultiplier(): Float
     fun isMuteOnFastForwardEnabled(): Boolean

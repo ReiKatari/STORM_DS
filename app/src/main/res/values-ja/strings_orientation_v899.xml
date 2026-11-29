@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">画面の向き</string>
+    <string name="app_orientation_summary">アプリとゲーム全体の画面の向きを固定します</string>
+    <string-array name="app_orientation_options">
+        <item>自動</item>
+        <item>常に縦向き</item>
+        <item>常に横向き</item>
+    </string-array>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">Bildschirmausrichtung</string>
+    <string name="app_orientation_summary">Bildschirmausrichtung dauerhaft für App und Spiele festlegen</string>
+    <string-array name="app_orientation_options">
+        <item>Automatisch</item>
+        <item>Immer vertikal</item>
+        <item>Immer horizontal</item>
+    </string-array>
+</resources>

@@ -20,6 +20,12 @@ enum class SgwSourceKind {
     TRANSLATION,
 }
 
+enum class SgwEntryInstallStatus {
+    NOT_INSTALLED,
+    INSTALLED,
+    UPDATE_AVAILABLE,
+}
+
 data class SgwTranslationRelease(
     val id: Int,
     val gameId: Int,
@@ -32,6 +38,8 @@ data class SgwTranslationRelease(
     val translationType: String? = null,
     val progress: Int? = null,
     val fileName: String? = null,
+    val md5: String? = null,
+    val crc: String? = null,
 )
 
 data class SgwGameEntry(
@@ -58,6 +66,24 @@ data class SgwGameEntry(
     val translationProgress: Int? = null,
     val translationNotes: String? = null,
     val fallbackDownloadUrls: List<String> = emptyList(),
+    val md5: String? = null,
+    val crc: String? = null,
+    val fileName: String? = null,
+    val gameVersion: String? = null,
+)
+
+data class SgwInstalledMeta(
+    val romUri: String,
+    val fileName: String,
+    val gameId: Int,
+    val releaseId: Int,
+    val platform: SgwPlatform,
+    val version: String,
+    val translationVersion: String?,
+    val regions: List<String>,
+    val isTranslated: Boolean,
+    val md5: String?,
+    val crc: String?,
 )
 
 data class SgwUpdateCandidate(

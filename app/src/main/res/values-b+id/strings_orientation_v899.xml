@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_orientation_title">Orientasi layar</string>
+    <string name="app_orientation_summary">Kunci orientasi layar secara permanen di seluruh aplikasi dan game</string>
+    <string-array name="app_orientation_options">
+        <item>Otomatis</item>
+        <item>Selalu vertikal</item>
+        <item>Selalu horizontal</item>
+    </string-array>
+</resources>

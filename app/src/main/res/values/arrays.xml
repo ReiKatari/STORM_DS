@@ -643,4 +643,10 @@
         <item>standard</item>
         <item>lite</item>
     </string-array>
+
+    <string-array name="app_orientation_values">
+        <item>auto</item>
+        <item>portrait</item>
+        <item>landscape</item>
+    </string-array>
 </resources>

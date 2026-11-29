@@ -3203,7 +3203,23 @@ open class EmulatorActivity : AppCompatActivity() {
 
     private var isRotationLocked = false
 
+    private fun applyOrientationOrRespectGlobalLock(desiredOrientation: Int, lockRotation: Boolean) {
+        if (me.magnum.melonds.ui.theme.AppOrientationManager.isLocked(this)) {
+            isRotationLocked = true
+            me.magnum.melonds.ui.theme.AppOrientationManager.applyToActivity(this)
+        } else {
+            isRotationLocked = lockRotation
+            requestedOrientation = desiredOrientation
+        }
+    }
+
     private fun toggleRotationLock() {
+        if (me.magnum.melonds.ui.theme.AppOrientationManager.isLocked(this)) {
+            isRotationLocked = true
+            me.magnum.melonds.ui.theme.AppOrientationManager.applyToActivity(this)
+            Toast.makeText(this, getString(R.string.toast_rotation_locked), Toast.LENGTH_SHORT).show()
+            return
+        }
         isRotationLocked = !isRotationLocked
         if (isRotationLocked) {
             val currentOrientation = resources.configuration.orientation
@@ -3223,33 +3239,27 @@ open class EmulatorActivity : AppCompatActivity() {
         currentScreenLayoutMode = mode
         when (mode) {
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.EVEN_LANDSCAPE -> {
-                isRotationLocked = true
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, lockRotation = true)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_even_landscape)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.UNEVEN_LANDSCAPE -> {
-                isRotationLocked = true
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, lockRotation = true)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_uneven_landscape)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.EVEN_PORTRAIT_LOCKED -> {
-                isRotationLocked = true
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, lockRotation = true)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_even_portrait_locked)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.PROPORTIONAL_LANDSCAPE -> {
-                isRotationLocked = true
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, lockRotation = true)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_proportional_landscape)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.FULLSCREEN_LANDSCAPE -> {
-                isRotationLocked = true
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, lockRotation = true)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_fullscreen_landscape)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.AUTO_ROTATE -> {
-                isRotationLocked = false
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, lockRotation = false)
                 Toast.makeText(this, getString(R.string.toast_layout_applied, getString(R.string.layout_auto_rotate)), Toast.LENGTH_SHORT).show()
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.OPEN_LAYOUT_EDITOR -> {
