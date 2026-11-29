@@ -7,4 +7,25 @@
     <string name="sgw_trans_type_voice">Doppiaggio</string>
     <string name="sgw_trans_type_full">Traduzione completa</string>
     <string name="sgw_trans_type_subtitles">Sottotitoli</string>
+    <string name="sgw_filter_all">Tutti</string>
+    <string name="sgw_filter_translations">Traduzioni</string>
+    <string name="sgw_filter_installed">Installati</string>
+    <string name="sgw_filter_all_regions">Tutte le regioni</string>
+    <string name="sgw_filter_reset">Ripristina</string>
+    <string name="sgw_sort_dialog_title">Ordina catalogo</string>
+    <string name="sgw_sort_title_asc">Nome A-Z</string>
+    <string name="sgw_sort_title_desc">Nome Z-A</string>
+    <string name="sgw_sort_translations_first">Prima le traduzioni</string>
+    <string name="sgw_sort_installed_first">Prima gli installati</string>
+    <string name="sgw_sort_size_desc">Dimensione decrescente</string>
+    <string name="sgw_sort_size_asc">Dimensione crescente</string>
+    <string name="sgw_catalog_count_summary">Totale: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_shown_count_fmt">Mostrati: %1$d di %2$d</string>
+    <string name="sgw_copy_id">Copia</string>
+    <string name="sgw_copied">Copiato</string>
+    <string name="sgw_select_game_hint">Seleziona un gioco per vedere i dettagli e scaricare</string>
+    <string name="sgw_details_description_title">Descrizione e dettagli della versione</string>
+    <string name="sgw_downloading_short">Download...</string>
+    <string name="sgw_save_preserve_hint">Il vecchio file verrà eliminato e i salvataggi saranno mantenuti automaticamente</string>
+    <string name="sgw_translation_ver_short">Trad. %1$s</string>
 </resources>

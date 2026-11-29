@@ -1579,7 +1579,7 @@
     <string name="sgw_reason_new_version">Neuere ROM-Version verfügbar</string>
     <string name="sgw_banner_updates_available">%1$d Spiel-Updates auf STORM GAMES WORLD verfügbar</string>
     <string name="sgw_banner_open_updates">Ansehen</string>
-    <string name="sgw_badge_update">UPD</string>
+    <string name="sgw_badge_update">Update</string>
     <string name="sgw_badge_rus">RUS</string>
     <string name="sgw_err_file_missing_on_server">Datei fehlt auf dem Server oder ist vorübergehend nicht verfügbar (HTTP 404)</string>
     <string name="sgw_meta_region">Region</string>

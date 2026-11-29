@@ -1832,7 +1832,7 @@
     <string name="sgw_reason_new_version">Доступна новая версия игры</string>
     <string name="sgw_banner_updates_available">Доступно обновлений игр с STORM GAMES WORLD: %1$d</string>
     <string name="sgw_banner_open_updates">Открыть</string>
-    <string name="sgw_badge_update">ОБН</string>
+    <string name="sgw_badge_update">Обновление</string>
     <string name="sgw_badge_rus">РУС</string>
     <string name="sgw_err_file_missing_on_server">Файл отсутствует или временно недоступен на сервере (HTTP 404)</string>
     <string name="sgw_meta_region">Регион</string>

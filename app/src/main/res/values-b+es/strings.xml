@@ -1722,7 +1722,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="sgw_reason_new_version">Nueva versión de ROM disponible</string>
     <string name="sgw_banner_updates_available">%1$d actualizaciones de juegos disponibles en STORM GAMES WORLD</string>
     <string name="sgw_banner_open_updates">Ver</string>
-    <string name="sgw_badge_update">ACT</string>
+    <string name="sgw_badge_update">Actualizar</string>
     <string name="sgw_badge_rus">RUS</string>
     <string name="sgw_err_file_missing_on_server">El archivo falta o no está disponible temporalmente en el servidor (HTTP 404)</string>
     <string name="sgw_meta_region">Región</string>

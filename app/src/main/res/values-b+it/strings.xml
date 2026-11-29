@@ -1726,7 +1726,7 @@ Importarli in STORM DS?</string>
     <string name="sgw_reason_new_version">Nuova versione ROM disponibile</string>
     <string name="sgw_banner_updates_available">%1$d aggiornamenti giochi disponibili su STORM GAMES WORLD</string>
     <string name="sgw_banner_open_updates">Apri</string>
-    <string name="sgw_badge_update">AGG</string>
+    <string name="sgw_badge_update">Aggiorna</string>
     <string name="sgw_badge_rus">RUS</string>
     <string name="sgw_err_file_missing_on_server">Il file è mancante o temporaneamente non disponibile sul server (HTTP 404)</string>
     <string name="sgw_meta_region">Regione</string>

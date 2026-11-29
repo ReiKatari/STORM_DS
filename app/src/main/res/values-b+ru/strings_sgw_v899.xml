@@ -7,4 +7,25 @@
     <string name="sgw_trans_type_voice">Озвучка</string>
     <string name="sgw_trans_type_full">Полный перевод</string>
     <string name="sgw_trans_type_subtitles">Субтитры</string>
+    <string name="sgw_filter_all">Все</string>
+    <string name="sgw_filter_translations">Переводы</string>
+    <string name="sgw_filter_installed">Установленные</string>
+    <string name="sgw_filter_all_regions">Все регионы</string>
+    <string name="sgw_filter_reset">Сбросить</string>
+    <string name="sgw_sort_dialog_title">Сортировка каталога</string>
+    <string name="sgw_sort_title_asc">Название А-Я</string>
+    <string name="sgw_sort_title_desc">Название Я-А</string>
+    <string name="sgw_sort_translations_first">Сначала переводы</string>
+    <string name="sgw_sort_installed_first">Сначала установленные</string>
+    <string name="sgw_sort_size_desc">Сначала большие</string>
+    <string name="sgw_sort_size_asc">Сначала небольшие</string>
+    <string name="sgw_catalog_count_summary">Всего: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_shown_count_fmt">Показано: %1$d из %2$d</string>
+    <string name="sgw_copy_id">Копировать</string>
+    <string name="sgw_copied">Скопировано</string>
+    <string name="sgw_select_game_hint">Выберите игру для просмотра подробностей и загрузки</string>
+    <string name="sgw_details_description_title">Описание и состав релиза</string>
+    <string name="sgw_downloading_short">Загрузка...</string>
+    <string name="sgw_save_preserve_hint">Старый файл будет удалён, сохранения перенесутся автоматически</string>
+    <string name="sgw_translation_ver_short">Перевод %1$s</string>
 </resources>

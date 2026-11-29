@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.ui.common.StormCoverPlatformPill
+import me.magnum.melonds.ui.common.resolveRomVersionLabel
 import me.magnum.melonds.ui.theme.WatermelonColors
 import me.magnum.melonds.ui.theme.WatermelonMono
 import me.magnum.melonds.ui.theme.watermelon
@@ -104,6 +107,9 @@ fun RomGridCard(
         label = "press",
     )
     var artLoaded by remember(rom.uri) { mutableStateOf(false) }
+    val showUpdateBadge = sgwUpdateReason != null &&
+        sgwUpdateReason != me.magnum.melonds.sgw.SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE
+    val topBadgeGap = if (showUpdateBadge) 21.dp else 7.dp
 
     Box(
         modifier = modifier
@@ -193,86 +199,119 @@ fun RomGridCard(
             )
         }
 
+        val isDsiPlatform = rom.isDsiWareTitle || rom.isDsiEnhanced
         Row(
-            modifier = Modifier.align(Alignment.TopStart).padding(7.dp),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 7.dp, end = 7.dp, top = topBadgeGap, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            StormCoverPlatformPill(
+                text = romPlatformLabel(rom),
+                isDsi = isDsiPlatform,
+            )
             val regionBadge = resolveRomRegionBadge(rom)
             if (regionBadge != null) {
                 RegionBadge(
                     flag = regionBadge.first,
                     code = regionBadge.second,
-                    modifier = Modifier.padding(end = 4.dp),
                 )
             }
-            PlatformBadge(text = romPlatformLabel(rom))
+        }
+
+        if (showUpdateBadge) {
+            val badgeShape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .clip(badgeShape)
+                    .background(Color(0xD90A101C))
+                    .border(0.85.dp, colors.green.copy(alpha = 0.85f), badgeShape)
+                    .clickable(enabled = onSgwUpdateClick != null) { onSgwUpdateClick?.invoke() }
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SystemUpdateAlt,
+                        contentDescription = null,
+                        tint = colors.green,
+                        modifier = Modifier.size(9.dp),
+                    )
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(me.magnum.melonds.R.string.sgw_badge_update),
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 8.5.sp,
+                        lineHeight = 10.sp,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+
+        // Top-End version stack (matching STORM SWITCH card_game_grid.xml version_container)
+        val gridVersionLabel = remember(rom.fileName, rom.name) { resolveRomVersionLabel(rom) }
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(start = 7.dp, end = 7.dp, top = topBadgeGap, bottom = 7.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (rom.isFavorite) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = null,
+                    tint = WatermelonColors.favoriteStar,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color(0xD90F172A))
+                    .border(0.7.dp, Color(0x9900E5FF), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = gridVersionLabel,
+                    color = Color(0xFF00E5FF),
+                    fontFamily = WatermelonMono,
+                    fontSize = 8.5.sp,
+                    lineHeight = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
             if (showAchievementBadge) {
-                Spacer(Modifier.width(4.dp))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFF0F172A).copy(alpha = 0.85f))
+                        .background(Color(0xD90F172A))
                         .border(0.7.dp, WatermelonColors.gold.copy(alpha = 0.70f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                        .padding(horizontal = 4.dp, vertical = 1.5.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Filled.EmojiEvents,
                             contentDescription = "Achievements",
                             tint = WatermelonColors.gold,
-                            modifier = Modifier.size(11.dp),
+                            modifier = Modifier.size(10.dp),
                         )
-                        Spacer(Modifier.width(2.5.dp))
+                        Spacer(Modifier.width(2.dp))
                         Text(
                             text = "RA",
                             style = androidx.compose.ui.text.TextStyle(
-                                fontSize = 8.5.sp,
+                                fontSize = 8.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = WatermelonColors.gold
-                            )
+                                color = WatermelonColors.gold,
+                            ),
                         )
                     }
-                }
-            }
-        }
-
-        if (rom.isFavorite || sgwUpdateReason != null) {
-            Row(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (sgwUpdateReason != null) {
-                    val badgeText = androidx.compose.ui.res.stringResource(
-                        if (sgwUpdateReason == me.magnum.melonds.sgw.SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE)
-                            me.magnum.melonds.R.string.sgw_badge_rus
-                        else
-                            me.magnum.melonds.R.string.sgw_badge_update
-                    )
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(5.dp))
-                            .background(colors.green)
-                            .clickable(enabled = onSgwUpdateClick != null) { onSgwUpdateClick?.invoke() }
-                            .padding(horizontal = 5.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = badgeText,
-                            color = MaterialTheme.colors.onPrimary,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 9.sp,
-                        )
-                    }
-                }
-                if (rom.isFavorite) {
-                    Icon(
-                        imageVector = Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = WatermelonColors.favoriteStar,
-                        modifier = Modifier.size(13.dp),
-                    )
                 }
             }
         }

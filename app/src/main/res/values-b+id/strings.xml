@@ -1743,7 +1743,7 @@ Impor ke STORM DS?</string>
     <string name="sgw_reason_new_version">Versi ROM lebih baru tersedia</string>
     <string name="sgw_banner_updates_available">%1$d pembaruan game tersedia di STORM GAMES WORLD</string>
     <string name="sgw_banner_open_updates">Buka</string>
-    <string name="sgw_badge_update">UPD</string>
+    <string name="sgw_badge_update">Pembaruan</string>
     <string name="sgw_badge_rus">RUS</string>
     <string name="sgw_err_file_missing_on_server">Berkas tidak ditemukan atau sementara tidak tersedia di server (HTTP 404)</string>
     <string name="sgw_meta_region">Wilayah</string>
