@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">Beschreibung und Release-Details</string>
     <string name="sgw_downloading_short">Lädt...</string>
     <string name="sgw_save_preserve_hint">Die alte Datei wird gelöscht und Spielstände werden automatisch übernommen</string>
-    <string name="sgw_translation_ver_short">Übers. %1$s</string>
+    <string name="sgw_translation_ver_short">Übersetzung: %1$s</string>
 </resources>

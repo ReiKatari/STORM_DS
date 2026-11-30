@@ -103,20 +103,40 @@ class StormGamesWorldViewModel @Inject constructor(
         return resolveCoverCandidates(entry).firstOrNull()
     }
 
+    private fun coverEntryKey(entry: SgwGameEntry): String {
+        return "${entry.platform.platformId}_${entry.id}_${entry.codeName.orEmpty()}"
+    }
+
     suspend fun resolveCoverCandidates(entry: SgwGameEntry): List<String> {
+        val entryKey = coverEntryKey(entry)
+        boxArtRepository.getCachedSgwCoverWinner(entryKey)?.let { cachedWinner ->
+            return listOf(cachedWinner)
+        }
+
         val candidates = LinkedHashSet<String>()
-        entry.coverUrl?.trim()?.takeIf { it.isNotBlank() }?.let { candidates.add(it) }
-        candidates.addAll(
-            boxArtRepository.buildGameTdbCoverCandidates(
-                codeName = entry.codeName,
-                serialId = entry.serialId,
-                regions = entry.regions,
-            ),
-        )
-        boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
-            ?.takeIf { it.isNotBlank() }
+        entry.coverUrl?.trim()?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
             ?.let { candidates.add(it) }
+        val tdb = boxArtRepository.buildGameTdbCoverCandidates(
+            codeName = entry.codeName,
+            serialId = entry.serialId,
+            regions = entry.regions,
+            preferThumbnail = true,
+        ).filterNot(boxArtRepository::isCoverUrlFailed)
+        candidates.addAll(tdb)
+        if (candidates.isEmpty()) {
+            boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
+                ?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
+                ?.let { candidates.add(it) }
+        }
         return candidates.toList()
+    }
+
+    fun onCoverLoadSuccess(entry: SgwGameEntry, url: String) {
+        boxArtRepository.recordSgwCoverWinner(coverEntryKey(entry), url)
+    }
+
+    fun onCoverLoadError(entry: SgwGameEntry, url: String) {
+        boxArtRepository.recordFailedCoverUrl(url)
     }
 
     fun selectTab(tab: SgwStoreTab) {

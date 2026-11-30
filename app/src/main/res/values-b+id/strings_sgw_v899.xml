@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">Deskripsi dan detail rilis</string>
     <string name="sgw_downloading_short">Mengunduh...</string>
     <string name="sgw_save_preserve_hint">File lama akan dihapus dan data simpanan akan dipertahankan secara otomatis</string>
-    <string name="sgw_translation_ver_short">Terj. %1$s</string>
+    <string name="sgw_translation_ver_short">Terjemahan: %1$s</string>
 </resources>

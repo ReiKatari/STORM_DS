@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">Description and release details</string>
     <string name="sgw_downloading_short">Loading...</string>
     <string name="sgw_save_preserve_hint">The old file will be deleted and saves will be preserved automatically</string>
-    <string name="sgw_translation_ver_short">Trans. %1$s</string>
+    <string name="sgw_translation_ver_short">Translation: %1$s</string>
 </resources>

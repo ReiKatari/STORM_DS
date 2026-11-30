@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">说明与发布详情</string>
     <string name="sgw_downloading_short">下载中...</string>
     <string name="sgw_save_preserve_hint">旧文件将被删除，存档将自动保留并迁移</string>
-    <string name="sgw_translation_ver_short">汉化 %1$s</string>
+    <string name="sgw_translation_ver_short">汉化: %1$s</string>
 </resources>

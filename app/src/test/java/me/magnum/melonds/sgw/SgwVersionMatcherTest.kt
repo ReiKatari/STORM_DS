@@ -229,20 +229,132 @@ class SgwVersionMatcherTest {
             translationReleaseId = 104,
         )
 
+        val originalMain = enrichedMain.copy(
+            id = 23,
+            hasTranslation = false,
+            translatorTeam = null,
+            translationReleaseId = null,
+            isStormTeam = false,
+            translationVersion = null,
+        )
+
         val updates = SgwVersionMatcher.findUpdatesForDescriptors(
             descriptors = listOf(desc),
-            mainEntries = listOf(enrichedMain),
+            mainEntries = listOf(originalMain, enrichedMain),
             translationEntries = listOf(trans14),
         )
         assertTrue(updates.isEmpty())
 
+        val (origStatus, origCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(originalMain, listOf(desc), updates)
+        assertEquals(SgwEntryInstallStatus.INSTALLED, origStatus)
+        assertNull(origCand)
+
         val (mainStatus, mainCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(enrichedMain, listOf(desc), updates)
-        assertEquals(SgwEntryInstallStatus.INSTALLED, mainStatus)
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, mainStatus)
         assertNull(mainCand)
 
         val (transStatus, transCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(trans14, listOf(desc), updates)
         assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, transStatus)
         assertNull(transCand)
+    }
+
+    @Test
+    fun evaluateEntryStatus_advanceWarsDaysOfRuinOriginalUsOnlyMarksOriginalInstalled() {
+        val desc = fakeDesc(
+            name = "Advance Wars - Days of Ruin",
+            fileName = "Advance Wars - Days of Ruin (USA).nds",
+            gameCode = "YW2E",
+        )
+        val original = SgwGameEntry(
+            id = 3554,
+            title = "Advance Wars - Days of Ruin",
+            normalizedTitle = "advance wars days of ruin",
+            platform = SgwPlatform.NDS,
+            version = "1.0",
+            gameVersion = "1.0",
+            releaseYear = 2008,
+            fileSizeBytes = 67_108_864L,
+            coverUrl = null,
+            downloadUrl = "https://stormgamesworld.ru/api/games/3554/download",
+            fallbackDownloadUrl = null,
+            sourceKind = SgwSourceKind.MAIN_CATALOG,
+            hasTranslation = false,
+            regions = listOf("US"),
+            codeName = "NTR-YW2E-USA",
+        )
+        val stormTranslated = original.copy(
+            id = 1113,
+            downloadUrl = "https://stormgamesworld.ru/dl/1685",
+            hasTranslation = true,
+            translatorTeam = "STORM TEAM",
+            translationReleaseId = 1685,
+            isStormTeam = true,
+            translationVersion = "1.4",
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(desc),
+            mainEntries = listOf(original, stormTranslated),
+            translationEntries = emptyList(),
+        )
+        assertTrue(updates.isEmpty())
+
+        assertEquals(
+            SgwEntryInstallStatus.INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(original, listOf(desc), updates).first,
+        )
+        assertEquals(
+            SgwEntryInstallStatus.NOT_INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(stormTranslated, listOf(desc), updates).first,
+        )
+    }
+
+    @Test
+    fun findUpdates_translatedLocalRomOffersUpdateOnTranslatedCardNotOriginal() {
+        val desc = fakeDesc(
+            name = "Advance Wars - Dual Strike [EU] [MOD - RUS 1.4]",
+            fileName = "Advance Wars - Dual Strike (EU) [MOD - M. RUS] (1.4).nds",
+            gameCode = "AWRP",
+        )
+        val original = fakeEntry(
+            id = 1114,
+            title = "Advance Wars - Dual Strike",
+            version = "1.0",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            regions = listOf("EU"),
+        )
+        val translated15Main = fakeEntry(
+            id = 3537,
+            title = "Advance Wars - Dual Strike",
+            version = "1.0",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            regions = listOf("EU"),
+            hasTranslation = true,
+            translationVersion = "1.5",
+            translationReleaseId = 1684,
+        )
+        val translated15Trans = translated15Main.copy(sourceKind = SgwSourceKind.TRANSLATION)
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(desc),
+            mainEntries = listOf(original, translated15Main),
+            translationEntries = listOf(translated15Trans),
+        )
+        assertEquals(1, updates.size)
+        assertEquals(SgwUpdateReason.TRANSLATION_UPDATE, updates.first().reason)
+
+        assertEquals(
+            SgwEntryInstallStatus.NOT_INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(original, listOf(desc), updates).first,
+        )
+        assertEquals(
+            SgwEntryInstallStatus.UPDATE_AVAILABLE,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(translated15Main, listOf(desc), updates).first,
+        )
+        assertEquals(
+            SgwEntryInstallStatus.UPDATE_AVAILABLE,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(translated15Trans, listOf(desc), updates).first,
+        )
     }
 
     @Test

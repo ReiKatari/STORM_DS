@@ -67,6 +67,8 @@ class StormGamesWorldActivity : AppCompatActivity() {
                     imageHttpClient = viewModel.imageHttpClient,
                     resolveCoverUrl = viewModel::resolveCoverUrl,
                     resolveCoverCandidates = viewModel::resolveCoverCandidates,
+                    onCoverLoadSuccess = viewModel::onCoverLoadSuccess,
+                    onCoverLoadError = viewModel::onCoverLoadError,
                     onBack = { finish() },
                     onSelectTab = viewModel::selectTab,
                     onSearchChange = viewModel::updateSearchQuery,

@@ -9,6 +9,11 @@ import me.magnum.melonds.github.dtos.AssetDto
 import me.magnum.melonds.github.dtos.ReleaseDto
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutorCompletionService
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 
 object StormUpdateMirrorClient {
     private const val USER_AGENT = "STORM-DS-Updater"
@@ -98,16 +103,36 @@ object StormUpdateMirrorClient {
             STORM_GAMES_WORLD_ALT_RELEASES_API_URL to 15_000,
             STORM_GAMES_WORLD_ALT_API_URL to 15_000,
         )
+        val pool = Executors.newFixedThreadPool(urls.size) { runnable ->
+            Thread(runnable, "SgwMirrorProbe").apply { isDaemon = true }
+        }
+        val ecs = ExecutorCompletionService<Pair<List<ReleaseDto>, Boolean>>(pool)
+        val futures = ArrayList<Future<Pair<List<ReleaseDto>, Boolean>>>(urls.size)
         var anyParsed = false
-        for ((apiUrl, readTimeoutMs) in urls) {
-            val attempt = runCatching { fetchStormGamesWorldReleasesFromUrlWithStatus(apiUrl, readTimeoutMs) }
-            if (attempt.isSuccess) {
-                val (releases, parsedOk) = attempt.getOrDefault(emptyList<ReleaseDto>() to false)
+        try {
+            for ((apiUrl, readTimeoutMs) in urls) {
+                futures.add(
+                    ecs.submit(
+                        Callable {
+                            runCatching { fetchStormGamesWorldReleasesFromUrlWithStatus(apiUrl, readTimeoutMs) }
+                                .getOrDefault(emptyList<ReleaseDto>() to false)
+                        },
+                    ),
+                )
+            }
+            repeat(urls.size) {
+                val future = ecs.poll(18, TimeUnit.SECONDS) ?: return@repeat
+                val (releases, parsedOk) = runCatching { future.get() }
+                    .getOrDefault(emptyList<ReleaseDto>() to false)
                 if (parsedOk) anyParsed = true
                 if (releases.isNotEmpty()) {
+                    futures.forEach { it.cancel(true) }
                     return releases to true
                 }
             }
+        } finally {
+            futures.forEach { it.cancel(true) }
+            pool.shutdownNow()
         }
         return emptyList<ReleaseDto>() to anyParsed
     }

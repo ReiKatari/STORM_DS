@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">Descripción y detalles del lanzamiento</string>
     <string name="sgw_downloading_short">Cargando...</string>
     <string name="sgw_save_preserve_hint">El archivo anterior se eliminará y las partidas guardadas se conservarán automáticamente</string>
-    <string name="sgw_translation_ver_short">Trad. %1$s</string>
+    <string name="sgw_translation_ver_short">Traducción: %1$s</string>
 </resources>

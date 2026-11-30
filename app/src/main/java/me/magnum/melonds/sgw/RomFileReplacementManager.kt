@@ -29,9 +29,13 @@ import me.magnum.melonds.ui.quickresume.QuickResumeStore
 import me.magnum.melonds.ui.romlist.boxart.BoxArtRepository
 import me.magnum.melonds.utils.FileUtils
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -324,9 +328,10 @@ class RomFileReplacementManager @Inject constructor(
     }
 
     private fun prepareRomPayload(partFile: File, suggestedName: String?, entry: SgwGameEntry): Pair<File, String> {
+        val ioBuf = ParallelRangeDownloader.IO_BUFFER_BYTES
         val isZip = isZipFile(partFile) || (suggestedName?.endsWith(".zip", ignoreCase = true) == true)
         if (isZip) {
-            ZipInputStream(FileInputStream(partFile).buffered()).use { zis ->
+            ZipInputStream(FileInputStream(partFile).buffered(ioBuf)).use { zis ->
                 var zipEntry = zis.nextEntry
                 while (zipEntry != null) {
                     if (!zipEntry.isDirectory) {
@@ -334,8 +339,8 @@ class RomFileReplacementManager @Inject constructor(
                         if (cleanName != null) {
                             val ext = cleanName.substringAfterLast('.').lowercase()
                             val outTemp = File(partFile.parentFile, "extracted_${entry.id}_${entry.translationReleaseId ?: 0}.$ext")
-                            FileOutputStream(outTemp, false).use { out ->
-                                zis.copyTo(out)
+                            BufferedOutputStream(FileOutputStream(outTemp, false), ioBuf).use { out ->
+                                copyBuffered(zis, out, ioBuf)
                                 out.flush()
                             }
                             if (outTemp.length() > 0L) {
@@ -360,8 +365,8 @@ class RomFileReplacementManager @Inject constructor(
                             val ext = cleanName.substringAfterLast('.').lowercase()
                             val outTemp = File(partFile.parentFile, "extracted_${entry.id}_${entry.translationReleaseId ?: 0}.$ext")
                             sevenZ.getInputStream(sevenZEntry).use { input ->
-                                FileOutputStream(outTemp, false).use { out ->
-                                    input.copyTo(out)
+                                BufferedOutputStream(FileOutputStream(outTemp, false), ioBuf).use { out ->
+                                    copyBuffered(input, out, ioBuf)
                                     out.flush()
                                 }
                             }
@@ -387,8 +392,8 @@ class RomFileReplacementManager @Inject constructor(
                             val ext = cleanName.substringAfterLast('.').lowercase()
                             val outTemp = File(partFile.parentFile, "extracted_${entry.id}_${entry.translationReleaseId ?: 0}.$ext")
                             archive.getInputStream(header).use { input ->
-                                FileOutputStream(outTemp, false).use { out ->
-                                    input.copyTo(out)
+                                BufferedOutputStream(FileOutputStream(outTemp, false), ioBuf).use { out ->
+                                    copyBuffered(input, out, ioBuf)
                                     out.flush()
                                 }
                             }
@@ -408,6 +413,17 @@ class RomFileReplacementManager @Inject constructor(
             ?: "${entry.title}.$defaultExt"
         val name = normalizeRomFilename(rawCandidate, defaultExt)
         return partFile to name
+    }
+
+    private fun copyBuffered(input: InputStream, output: OutputStream, bufferSize: Int = ParallelRangeDownloader.IO_BUFFER_BYTES) {
+        val buf = ByteArray(bufferSize)
+        while (true) {
+            val read = input.read(buf)
+            if (read < 0) break
+            if (read > 0) {
+                output.write(buf, 0, read)
+            }
+        }
     }
 
     private fun sanitizeArchiveRomEntryName(rawEntryName: String): String? {
@@ -578,12 +594,18 @@ class RomFileReplacementManager @Inject constructor(
     }
 
     private fun writeFileIntoDocumentDirClean(dirDoc: DocumentFile, source: File, fileName: String): DocumentFile? {
+        val ioBuf = ParallelRangeDownloader.IO_BUFFER_BYTES
         if (dirDoc.uri.scheme == "file" && !dirDoc.uri.path.isNullOrBlank()) {
             val dest = File(dirDoc.uri.path!!, fileName)
-            source.inputStream().use { input ->
-                FileOutputStream(dest, false).use { output ->
-                    input.copyTo(output)
-                    output.flush()
+            if (dest.exists()) {
+                dest.delete()
+            }
+            if (!source.renameTo(dest)) {
+                BufferedInputStream(FileInputStream(source), ioBuf).use { input ->
+                    BufferedOutputStream(FileOutputStream(dest, false), ioBuf).use { output ->
+                        copyBuffered(input, output, ioBuf)
+                        output.flush()
+                    }
                 }
             }
             return DocumentFile.fromFile(dest)
@@ -609,9 +631,9 @@ class RomFileReplacementManager @Inject constructor(
             }.getOrNull()
             ?: return null
 
-        outStream.use { out ->
-            source.inputStream().use { input ->
-                input.copyTo(out)
+        BufferedOutputStream(outStream, ioBuf).use { out ->
+            BufferedInputStream(FileInputStream(source), ioBuf).use { input ->
+                copyBuffered(input, out, ioBuf)
                 out.flush()
             }
         }

@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -25,7 +26,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/8.9.11 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.0.0 (Android)"
 
         private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
         private val FULL_PAREN_META_REGEX = Regex(
@@ -268,6 +269,40 @@ class SgwApiClient @Inject constructor() {
             return ParsedModTranslation(null, null, null)
         }
 
+        internal data class ResolvedTranslationMeta(
+            val hasTranslation: Boolean,
+            val translator: String?,
+            val translationVersion: String?,
+        )
+
+        internal fun resolveParsedTranslation(
+            apiTranslator: String?,
+            apiTranslationVersion: String?,
+            explicitHasTranslation: Boolean,
+            modTranslation: ParsedModTranslation,
+            sourceKind: SgwSourceKind,
+        ): ResolvedTranslationMeta {
+            val translator = apiTranslator?.takeIf { it.isNotBlank() } ?: modTranslation.translator
+            val explicitVersion = apiTranslationVersion?.let(::stripVersionPrefix)?.takeIf { it.isNotBlank() }
+                ?: modTranslation.version
+            val hasModTranslation = modTranslation.translator != null ||
+                modTranslation.version != null ||
+                !modTranslation.rawInfo.isNullOrBlank()
+            val hasTrans = explicitHasTranslation ||
+                sourceKind == SgwSourceKind.TRANSLATION ||
+                translator != null ||
+                hasModTranslation
+            // Default translated entries with an identified translator/source (e.g. Aliens: Infestation) to 1.0,
+            // while keeping bare legacy mod stubs (translator=null, version=null) null until deduplication.
+            val translationVersion = explicitVersion
+                ?: if (translator != null || sourceKind == SgwSourceKind.TRANSLATION) "1.0" else null
+            return ResolvedTranslationMeta(
+                hasTranslation = hasTrans,
+                translator = translator,
+                translationVersion = translationVersion,
+            )
+        }
+
         private fun optCleanStringStatic(obj: JSONObject, key: String, fallback: String = ""): String {
             if (!obj.has(key) || obj.isNull(key)) return fallback
             val value = obj.optString(key, "").trim()
@@ -285,12 +320,13 @@ class SgwApiClient @Inject constructor() {
     private val downloadClient: OkHttpClient by lazy { SgwSmartDns.createHttpClient() }
 
     val imageHttpClient: OkHttpClient by lazy {
-        SgwSmartDns.createHttpClient()
-            .newBuilder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .callTimeout(25, TimeUnit.SECONDS)
-            .build()
+        SgwSmartDns.createFastHttpClient(
+            connectTimeoutSec = 5L,
+            readTimeoutSec = 8L,
+            writeTimeoutSec = 8L,
+            callTimeoutSec = 12L,
+            maxRequestsPerHost = 16,
+        )
     }
 
     private data class ParsedTranslationRelease(
@@ -483,7 +519,7 @@ class SgwApiClient @Inject constructor() {
         partFile: File,
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit,
         isCancelled: () -> Boolean,
-    ): DownloadOutcome {
+    ): DownloadOutcome = withContext(Dispatchers.IO) {
         val urls = (
             listOf(entry.downloadUrl) +
                 entry.fallbackDownloadUrls +
@@ -492,7 +528,7 @@ class SgwApiClient @Inject constructor() {
             .filter { it.isNotBlank() }
             .distinct()
         if (urls.isEmpty()) {
-            return DownloadOutcome(success = false, errorMessage = "No download URL available")
+            return@withContext DownloadOutcome(success = false, errorMessage = "No download URL available")
         }
 
         var lastError = "Download failed"
@@ -508,11 +544,57 @@ class SgwApiClient @Inject constructor() {
                 if (urlIndex > 0) {
                     partFile.delete()
                 }
+                if (isCancelled() || !currentCoroutineContext().isActive) {
+                    return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                }
+
+                // Fresh download: probe Range support and race 4 concurrent slices when >= 4 MB.
+                if (!partFile.exists() || partFile.length() == 0L) {
+                    val probe = ParallelRangeDownloader.probeUrl(downloadClient, targetUrl, USER_AGENT)
+                    if (probe.httpCode == 404) {
+                        lastStatus = 404
+                        lastError = "HTTP 404"
+                        continue
+                    }
+                    if (probe.ok) {
+                        all404 = false
+                    }
+                    if (probe.ok &&
+                        probe.supportsRange &&
+                        probe.totalBytes >= ParallelRangeDownloader.DEFAULT_PARALLEL_THRESHOLD_BYTES
+                    ) {
+                        val parallelOk = ParallelRangeDownloader.downloadParallelToFile(
+                            client = downloadClient,
+                            url = targetUrl,
+                            targetFile = partFile,
+                            totalBytes = probe.totalBytes,
+                            maxChunks = ParallelRangeDownloader.DEFAULT_MAX_CHUNKS,
+                            userAgent = USER_AGENT,
+                            onProgress = onProgress,
+                            isCancelled = isCancelled,
+                        )
+                        if (isCancelled() || !currentCoroutineContext().isActive) {
+                            return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                        }
+                        if (parallelOk && partFile.isFile && partFile.length() > 0L) {
+                            val suggested = probe.suggestedFileName
+                                ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
+                                ?: inferFilenameFromUrl(targetUrl, entry)
+                            return@withContext DownloadOutcome(
+                                success = true,
+                                file = partFile,
+                                suggestedFileName = suggested,
+                                httpStatusCode = probe.httpCode ?: 206,
+                            )
+                        }
+                    }
+                }
+
                 var useRange = true
                 for (attempt in 0..1) {
                     if (isCancelled() || !currentCoroutineContext().isActive) {
                         activeCall.get()?.cancel()
-                        return DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
                     }
 
                     var existingBytes = if (useRange && partFile.exists()) partFile.length() else 0L
@@ -529,7 +611,7 @@ class SgwApiClient @Inject constructor() {
                     activeCall.set(call)
                     if (isCancelled() || !currentCoroutineContext().isActive) {
                         call.cancel()
-                        return DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
                     }
 
                     var retryWithoutRange = false
@@ -586,9 +668,13 @@ class SgwApiClient @Inject constructor() {
 
                             partFile.parentFile?.mkdirs()
                             body.byteStream().use { input ->
-                                FileOutputStream(partFile, appendMode).use { output ->
-                                    val buf = ByteArray(64 * 1024)
+                                BufferedOutputStream(
+                                    FileOutputStream(partFile, appendMode),
+                                    ParallelRangeDownloader.IO_BUFFER_BYTES,
+                                ).use { output ->
+                                    val buf = ByteArray(ParallelRangeDownloader.IO_BUFFER_BYTES)
                                     var copied = existingBytes
+                                    var lastEmitMs = 0L
                                     onProgress(copied, totalBytes)
                                     while (true) {
                                         if (isCancelled() || !currentCoroutineContext().isActive) {
@@ -599,9 +685,16 @@ class SgwApiClient @Inject constructor() {
                                         if (read < 0) break
                                         output.write(buf, 0, read)
                                         copied += read
-                                        onProgress(copied, totalBytes)
+                                        val nowMs = System.nanoTime() / 1_000_000L
+                                        if (nowMs - lastEmitMs >= ParallelRangeDownloader.PROGRESS_THROTTLE_MS ||
+                                            (totalBytes > 0L && copied >= totalBytes)
+                                        ) {
+                                            lastEmitMs = nowMs
+                                            onProgress(copied, totalBytes)
+                                        }
                                     }
                                     output.flush()
+                                    onProgress(copied, totalBytes)
                                 }
                             }
 
@@ -610,7 +703,7 @@ class SgwApiClient @Inject constructor() {
                                 return@use
                             }
 
-                            return DownloadOutcome(
+                            return@withContext DownloadOutcome(
                                 success = true,
                                 file = partFile,
                                 suggestedFileName = dispName,
@@ -619,13 +712,13 @@ class SgwApiClient @Inject constructor() {
                         }
                     } catch (e: CancellationException) {
                         call.cancel()
-                        return DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
                     } catch (t: Throwable) {
                         all404 = false
                         lastError = t.message ?: t::class.java.simpleName
                         if (isCancelled() || !currentCoroutineContext().isActive) {
                             call.cancel()
-                            return DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                            return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
                         }
                     } finally {
                         activeCall.compareAndSet(call, null)
@@ -641,14 +734,14 @@ class SgwApiClient @Inject constructor() {
         }
 
         if (all404) {
-            return DownloadOutcome(
+            return@withContext DownloadOutcome(
                 success = false,
                 httpStatusCode = 404,
                 errorMessage = "File is missing on server (HTTP 404)",
             )
         }
 
-        return DownloadOutcome(
+        DownloadOutcome(
             success = false,
             httpStatusCode = lastStatus,
             errorMessage = lastError,
@@ -677,7 +770,7 @@ class SgwApiClient @Inject constructor() {
         }
     }
 
-    private fun parseGamesResponse(raw: String, platform: SgwPlatform, sourceKind: SgwSourceKind): List<SgwGameEntry> {
+    internal fun parseGamesResponse(raw: String, platform: SgwPlatform, sourceKind: SgwSourceKind): List<SgwGameEntry> {
         val arr = extractArray(raw, "games", "items", "data")
         val out = ArrayList<SgwGameEntry>(arr.length())
         for (i in 0 until arr.length()) {
@@ -727,12 +820,9 @@ class SgwApiClient @Inject constructor() {
             .ifBlank { o.optCleanString("team") }
             .ifBlank { o.optCleanString("author") }
             .takeIf { it.isNotBlank() }
-        val translator = apiTranslator ?: modTranslation.translator
-
-        val translationVersion = stripVersionPrefix(o.optCleanString("translationVersion"))
-            .ifBlank { stripVersionPrefix(o.optCleanString("rusVersion")) }
+        val apiTransVersion = o.optCleanString("translationVersion")
+            .ifBlank { o.optCleanString("rusVersion") }
             .takeIf { it.isNotBlank() }
-            ?: modTranslation.version
 
         val md5 = o.optCleanString("md5").ifBlank { o.optCleanString("romMd5") }.takeIf { it.isNotBlank() }
         val crc = o.optCleanString("crc").ifBlank { o.optCleanString("crc32") }.takeIf { it.isNotBlank() }
@@ -741,13 +831,16 @@ class SgwApiClient @Inject constructor() {
             .ifBlank { o.optCleanString("romFileName") }
             .takeIf { it.isNotBlank() }
 
-        val hasModTranslation = modTranslation.translator != null ||
-            modTranslation.version != null ||
-            !modTranslation.rawInfo.isNullOrBlank()
-        val hasTrans = o.optBoolean("hasTranslation", false) ||
-            sourceKind == SgwSourceKind.TRANSLATION ||
-            translator != null ||
-            hasModTranslation
+        val resolvedTrans = resolveParsedTranslation(
+            apiTranslator = apiTranslator,
+            apiTranslationVersion = apiTransVersion,
+            explicitHasTranslation = o.optBoolean("hasTranslation", false),
+            modTranslation = modTranslation,
+            sourceKind = sourceKind,
+        )
+        val translator = resolvedTrans.translator
+        val hasTrans = resolvedTrans.hasTranslation
+        val translationVersion = resolvedTrans.translationVersion
 
         val releaseId = o.optInt("latestReleaseId", o.optInt("releaseId", 0)).takeIf { it > 0 }
         val fallbackStatic = o.optCleanString("fileUrl")

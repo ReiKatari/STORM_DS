@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
 
 namespace Storm.AuroraFluid.Kit.Services;
 
@@ -201,14 +205,25 @@ public sealed record AuroraUpdateCheckResult(
 /// </summary>
 public sealed class AuroraDualMirrorUpdater
 {
-    private static readonly HttpClient s_httpClient = new()
+    private const int IoBufferBytes = 256 * 1024;
+    private const long ParallelRangeThresholdBytes = 4L * 1024 * 1024;
+    private const int ParallelChunkCount = 4;
+
+    private static readonly HttpClient s_httpClient = new(new SocketsHttpHandler
     {
-        Timeout = TimeSpan.FromSeconds(30)
+        ConnectTimeout = TimeSpan.FromSeconds(10),
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        MaxConnectionsPerServer = 16,
+        AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+        AllowAutoRedirect = true,
+    })
+    {
+        Timeout = Timeout.InfiniteTimeSpan
     };
 
     static AuroraDualMirrorUpdater()
     {
-        s_httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-AuroraFluid-Updater/8.9.11 (Windows; Android; Linux)");
+        s_httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-AuroraFluid-Updater/9.0.0 (Windows; Android; Linux)");
     }
 
     public static bool TryParseSemanticVersion(string? raw, out Version version)
@@ -407,14 +422,16 @@ public sealed class AuroraDualMirrorUpdater
         try
         {
             var listUrl = $"https://api.github.com/repos/{githubOwner}/{githubRepo}/releases?per_page=10";
+            using var metaCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            metaCts.CancelAfter(TimeSpan.FromSeconds(15));
             using var req = new HttpRequestMessage(HttpMethod.Get, listUrl);
-            using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, metaCts.Token).ConfigureAwait(false);
 
             if (resp.IsSuccessStatusCode)
             {
                 ok = true;
-                await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                var releases = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.ListGitHubReleaseResponse, ct).ConfigureAwait(false);
+                await using var stream = await resp.Content.ReadAsStreamAsync(metaCts.Token).ConfigureAwait(false);
+                var releases = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.ListGitHubReleaseResponse, metaCts.Token).ConfigureAwait(false);
                 if (releases != null)
                 {
                     foreach (var rel in releases.Where(r => !r.Draft && !r.Prerelease))
@@ -425,7 +442,7 @@ public sealed class AuroraDualMirrorUpdater
                 }
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
@@ -439,13 +456,15 @@ public sealed class AuroraDualMirrorUpdater
             try
             {
                 var latestUrl = $"https://api.github.com/repos/{githubOwner}/{githubRepo}/releases/latest";
+                using var metaCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                metaCts.CancelAfter(TimeSpan.FromSeconds(15));
                 using var req = new HttpRequestMessage(HttpMethod.Get, latestUrl);
-                using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+                using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, metaCts.Token).ConfigureAwait(false);
                 if (resp.IsSuccessStatusCode)
                 {
                     ok = true;
-                    await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                    var rel = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.GitHubReleaseResponse, ct).ConfigureAwait(false);
+                    await using var stream = await resp.Content.ReadAsStreamAsync(metaCts.Token).ConfigureAwait(false);
+                    var rel = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.GitHubReleaseResponse, metaCts.Token).ConfigureAwait(false);
                     if (rel != null && !rel.Draft)
                     {
                         var mapped = MapGitHubRelease(rel, githubOwner, githubRepo, currentVersion);
@@ -453,7 +472,7 @@ public sealed class AuroraDualMirrorUpdater
                     }
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 throw;
             }
@@ -530,13 +549,15 @@ public sealed class AuroraDualMirrorUpdater
                 bool isAlt = mirrorUrl.Contains("storm-games.world", StringComparison.OrdinalIgnoreCase);
                 string host = isAlt ? "https://storm-games.world" : "https://stormgamesworld.ru";
 
+                using var metaCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                metaCts.CancelAfter(TimeSpan.FromSeconds(15));
                 using var req = new HttpRequestMessage(HttpMethod.Get, mirrorUrl);
-                using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+                using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, metaCts.Token).ConfigureAwait(false);
                 if (!resp.IsSuccessStatusCode) continue;
 
                 anyOk = true;
-                await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                var data = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.StormMirrorReleasesResponse, ct).ConfigureAwait(false);
+                await using var stream = await resp.Content.ReadAsStreamAsync(metaCts.Token).ConfigureAwait(false);
+                var data = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.StormMirrorReleasesResponse, metaCts.Token).ConfigureAwait(false);
                 if (data == null) continue;
 
                 var list = data.Repository?.Releases ?? data.Releases;
@@ -618,7 +639,7 @@ public sealed class AuroraDualMirrorUpdater
                 bool validPrimaryPayload = (list != null && list.Count > 0) || TryParseSemanticVersion(data.Version, out _);
                 if (candidates.Count > 0 || validPrimaryPayload) break;
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 throw;
             }
@@ -717,51 +738,41 @@ public sealed class AuroraDualMirrorUpdater
         }
 
         var tempPath = destinationFilePath + ".tmp";
+        var (rankedUrls, probeMap) = await RankDownloadMirrorsAsync(candidateUrls, cancellationToken).ConfigureAwait(false);
 
-        foreach (var url in candidateUrls)
+        foreach (var url in rankedUrls)
         {
             try
             {
                 if (File.Exists(tempPath)) File.Delete(tempPath);
 
-                using var resp = await s_httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-                if (!resp.IsSuccessStatusCode) continue;
+                MirrorProbeResult? probe = probeMap.TryGetValue(url, out var cachedProbe)
+                    ? cachedProbe
+                    : await ProbeDownloadMirrorAsync(url, cancellationToken).ConfigureAwait(false);
+                if (probe is { HttpCode: 404 }) continue;
 
-                long totalBytes = resp.Content.Headers.ContentLength ?? -1L;
-                await using var inStream = await resp.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-                await using (var outStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                bool downloaded = false;
+                if (probe is { Succeeded: true, SupportsRange: true } && probe.TotalBytes >= ParallelRangeThresholdBytes)
                 {
-                    var buffer = new byte[81920];
-                    long bytesReadTotal = 0;
-                    long lastSampleBytes = 0;
-                    long lastSampleTicks = Environment.TickCount64;
-                    double emaSpeed = 0.0;
-
-                    detailedProgress?.Report(new AuroraDownloadProgress(0, totalBytes, 0.0));
-
-                    int read;
-                    while ((read = await inStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
-                    {
-                        await outStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-                        bytesReadTotal += read;
-
-                        long nowTicks = Environment.TickCount64;
-                        long dtMs = nowTicks - lastSampleTicks;
-                        if (dtMs >= 250 || (totalBytes > 0 && bytesReadTotal >= totalBytes))
-                        {
-                            if (dtMs > 0)
-                            {
-                                double instant = ((bytesReadTotal - lastSampleBytes) / (1024.0 * 1024.0)) / (dtMs / 1000.0);
-                                emaSpeed = emaSpeed <= 0.01 ? instant : (emaSpeed * 0.65 + instant * 0.35);
-                                lastSampleTicks = nowTicks;
-                                lastSampleBytes = bytesReadTotal;
-                            }
-                            detailedProgress?.Report(new AuroraDownloadProgress(bytesReadTotal, totalBytes, emaSpeed));
-                        }
-                    }
-
-                    await outStream.FlushAsync(cancellationToken).ConfigureAwait(false);
+                    downloaded = await TryDownloadParallelRangeAsync(
+                        url,
+                        tempPath,
+                        probe.TotalBytes,
+                        detailedProgress,
+                        cancellationToken).ConfigureAwait(false);
                 }
+
+                if (!downloaded)
+                {
+                    if (File.Exists(tempPath)) File.Delete(tempPath);
+                    downloaded = await DownloadSingleStreamAsync(
+                        url,
+                        tempPath,
+                        detailedProgress,
+                        cancellationToken).ConfigureAwait(false);
+                }
+
+                if (!downloaded) continue;
 
                 if (!VerifyBinaryMagicHeader(tempPath))
                 {
@@ -808,6 +819,291 @@ public sealed class AuroraDualMirrorUpdater
         }
 
         return false;
+    }
+
+    private sealed record MirrorProbeResult(
+        string Url,
+        bool Succeeded,
+        int HttpCode,
+        bool SupportsRange,
+        long TotalBytes,
+        long ElapsedMs);
+
+    private static async Task<(List<string> RankedUrls, Dictionary<string, MirrorProbeResult> Probes)> RankDownloadMirrorsAsync(
+        List<string> candidateUrls,
+        CancellationToken ct)
+    {
+        if (candidateUrls.Count <= 1)
+        {
+            return (candidateUrls, new Dictionary<string, MirrorProbeResult>(StringComparer.OrdinalIgnoreCase));
+        }
+
+        using var probeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        probeCts.CancelAfter(TimeSpan.FromSeconds(4));
+
+        var tasks = candidateUrls.Select(u => ProbeDownloadMirrorAsync(u, probeCts.Token)).ToArray();
+        try
+        {
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Collect whichever probes finished within the 4s window
+        }
+
+        var map = new Dictionary<string, MirrorProbeResult>(StringComparer.OrdinalIgnoreCase);
+        foreach (var t in tasks)
+        {
+            if (t.IsCompletedSuccessfully)
+            {
+                map[t.Result.Url] = t.Result;
+            }
+        }
+
+        var healthy = candidateUrls
+            .Where(u => map.TryGetValue(u, out var r) && r.Succeeded)
+            .OrderBy(u => map[u].ElapsedMs)
+            .ToList();
+        var rest = candidateUrls
+            .Where(u => !map.TryGetValue(u, out var r) || (!r.Succeeded && r.HttpCode != 404))
+            .ToList();
+        var notFound = candidateUrls
+            .Where(u => map.TryGetValue(u, out var r) && r.HttpCode == 404)
+            .ToList();
+
+        var ranked = healthy.Concat(rest).Concat(notFound).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return (ranked, map);
+    }
+
+    private static async Task<MirrorProbeResult> ProbeDownloadMirrorAsync(string url, CancellationToken ct)
+    {
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            req.Headers.Range = new RangeHeaderValue(0, 0);
+            using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            int code = (int)resp.StatusCode;
+            if (!resp.IsSuccessStatusCode)
+            {
+                return new MirrorProbeResult(url, false, code, false, -1L, sw.ElapsedMilliseconds);
+            }
+
+            long total = -1L;
+            bool supportsRange = false;
+            var contentRange = resp.Content.Headers.ContentRange;
+            if (code == 206 && contentRange?.Length is > 0)
+            {
+                total = contentRange.Length.Value;
+                supportsRange = true;
+            }
+            else if (resp.Content.Headers.ContentLength is > 0)
+            {
+                total = resp.Content.Headers.ContentLength.Value;
+                supportsRange = resp.Headers.AcceptRanges.Any(a => string.Equals(a, "bytes", StringComparison.OrdinalIgnoreCase));
+            }
+
+            return new MirrorProbeResult(url, true, code, supportsRange, total, Math.Max(1L, sw.ElapsedMilliseconds));
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch
+        {
+            return new MirrorProbeResult(url, false, 0, false, -1L, Math.Max(1L, sw.ElapsedMilliseconds));
+        }
+    }
+
+    private static async Task<bool> DownloadSingleStreamAsync(
+        string url,
+        string tempPath,
+        IProgress<AuroraDownloadProgress>? detailedProgress,
+        CancellationToken cancellationToken)
+    {
+        using var resp = await s_httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        if (!resp.IsSuccessStatusCode) return false;
+
+        long totalBytes = resp.Content.Headers.ContentLength ?? -1L;
+        await using var inStream = await resp.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        await using (var outStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, IoBufferBytes, FileOptions.Asynchronous | FileOptions.SequentialScan))
+        {
+            var buffer = new byte[IoBufferBytes];
+            long bytesReadTotal = 0;
+            long lastSampleBytes = 0;
+            long lastSampleTicks = Environment.TickCount64;
+            double emaSpeed = 0.0;
+
+            detailedProgress?.Report(new AuroraDownloadProgress(0, totalBytes, 0.0));
+
+            int read;
+            while ((read = await inStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                await outStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                bytesReadTotal += read;
+
+                long nowTicks = Environment.TickCount64;
+                long dtMs = nowTicks - lastSampleTicks;
+                if (dtMs >= 250 || (totalBytes > 0 && bytesReadTotal >= totalBytes))
+                {
+                    if (dtMs > 0)
+                    {
+                        double instant = ((bytesReadTotal - lastSampleBytes) / (1024.0 * 1024.0)) / (dtMs / 1000.0);
+                        emaSpeed = emaSpeed <= 0.01 ? instant : (emaSpeed * 0.65 + instant * 0.35);
+                        lastSampleTicks = nowTicks;
+                        lastSampleBytes = bytesReadTotal;
+                    }
+                    detailedProgress?.Report(new AuroraDownloadProgress(bytesReadTotal, totalBytes, emaSpeed));
+                }
+            }
+
+            await outStream.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return File.Exists(tempPath) && new FileInfo(tempPath).Length > 0;
+    }
+
+    private static async Task<bool> TryDownloadParallelRangeAsync(
+        string url,
+        string tempPath,
+        long totalBytes,
+        IProgress<AuroraDownloadProgress>? detailedProgress,
+        CancellationToken cancellationToken)
+    {
+        var parPath = tempPath + ".par";
+        try
+        {
+            if (File.Exists(parPath)) File.Delete(parPath);
+            using (var prealloc = new FileStream(parPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
+            {
+                prealloc.SetLength(totalBytes);
+            }
+
+            int maxBySize = (int)Math.Max(1L, totalBytes / (2L * 1024 * 1024));
+            int chunkCount = Math.Min(ParallelChunkCount, maxBySize);
+            if (chunkCount <= 1)
+            {
+                File.Delete(parPath);
+                return false;
+            }
+
+            long baseChunkSize = totalBytes / chunkCount;
+            long remainder = totalBytes % chunkCount;
+            var ranges = new List<(long Start, long End)>(chunkCount);
+            long offset = 0;
+            for (int i = 0; i < chunkCount; i++)
+            {
+                long size = baseChunkSize + (i < remainder ? 1L : 0L);
+                long end = offset + size - 1L;
+                ranges.Add((offset, end));
+                offset = end + 1L;
+            }
+
+            long totalDownloaded = 0;
+            long lastSampleBytes = 0;
+            long lastSampleTicks = Environment.TickCount64;
+            double emaSpeed = 0.0;
+            object progressGate = new();
+
+            void Report(bool force = false)
+            {
+                long dl = Math.Min(Interlocked.Read(ref totalDownloaded), totalBytes);
+                long nowTicks = Environment.TickCount64;
+                if (!force && (nowTicks - Volatile.Read(ref lastSampleTicks)) < 250 && dl < totalBytes)
+                {
+                    return;
+                }
+                lock (progressGate)
+                {
+                    long innerNow = Environment.TickCount64;
+                    long innerDl = Math.Min(Interlocked.Read(ref totalDownloaded), totalBytes);
+                    long dtMs = innerNow - lastSampleTicks;
+                    if (!force && dtMs < 250 && innerDl < totalBytes) return;
+                    if (dtMs > 0)
+                    {
+                        double instant = ((innerDl - lastSampleBytes) / (1024.0 * 1024.0)) / (dtMs / 1000.0);
+                        emaSpeed = emaSpeed <= 0.01 ? instant : (emaSpeed * 0.65 + instant * 0.35);
+                        lastSampleTicks = innerNow;
+                        lastSampleBytes = innerDl;
+                    }
+                    detailedProgress?.Report(new AuroraDownloadProgress(innerDl, totalBytes, emaSpeed));
+                }
+            }
+
+            Report(force: true);
+
+            using var parallelCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            using SafeFileHandle handle = File.OpenHandle(parPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite, FileOptions.Asynchronous);
+
+            var chunkTasks = ranges.Select(r => Task.Run(async () =>
+            {
+                long expected = (r.End - r.Start) + 1L;
+                long written = 0;
+                var buffer = new byte[IoBufferBytes];
+
+                for (int attempt = 0; attempt < 3 && written < expected; attempt++)
+                {
+                    parallelCts.Token.ThrowIfCancellationRequested();
+                    long reqStart = r.Start + written;
+                    using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                    req.Headers.Range = new RangeHeaderValue(reqStart, r.End);
+                    using var resp = await s_httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, parallelCts.Token).ConfigureAwait(false);
+                    if (resp.StatusCode != HttpStatusCode.PartialContent)
+                    {
+                        throw new HttpRequestException($"Expected 206 Partial Content for range {reqStart}-{r.End}, got {(int)resp.StatusCode}");
+                    }
+
+                    await using var stream = await resp.Content.ReadAsStreamAsync(parallelCts.Token).ConfigureAwait(false);
+                    while (written < expected)
+                    {
+                        int toRead = (int)Math.Min(buffer.Length, expected - written);
+                        int read = await stream.ReadAsync(buffer.AsMemory(0, toRead), parallelCts.Token).ConfigureAwait(false);
+                        if (read <= 0) break;
+                        await RandomAccess.WriteAsync(handle, buffer.AsMemory(0, read), r.Start + written, parallelCts.Token).ConfigureAwait(false);
+                        written += read;
+                        long curTotal = Interlocked.Add(ref totalDownloaded, read);
+                        Report(force: curTotal >= totalBytes);
+                    }
+                }
+
+                if (written != expected)
+                {
+                    throw new IOException($"Incomplete range slice {r.Start}-{r.End}: {written}/{expected}");
+                }
+            }, parallelCts.Token)).ToArray();
+
+            try
+            {
+                await Task.WhenAll(chunkTasks).ConfigureAwait(false);
+            }
+            catch
+            {
+                parallelCts.Cancel();
+                throw;
+            }
+
+            if (Interlocked.Read(ref totalDownloaded) != totalBytes)
+            {
+                File.Delete(parPath);
+                return false;
+            }
+
+            Report(force: true);
+            handle.Dispose();
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+            File.Move(parPath, tempPath);
+            return File.Exists(tempPath) && new FileInfo(tempPath).Length == totalBytes;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            if (File.Exists(parPath)) { try { File.Delete(parPath); } catch { } }
+            throw;
+        }
+        catch
+        {
+            if (File.Exists(parPath)) { try { File.Delete(parPath); } catch { } }
+            return false;
+        }
     }
 
     /// <summary>

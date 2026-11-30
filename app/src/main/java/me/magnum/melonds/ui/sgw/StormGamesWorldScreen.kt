@@ -89,7 +89,9 @@ import androidx.compose.ui.unit.sp
 import coil.Coil
 import coil.ImageLoader
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
 import coil.request.ImageRequest
+import coil.size.Precision
 import kotlinx.coroutines.delay
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
@@ -187,6 +189,8 @@ fun StormGamesWorldScreen(
     resolveCoverCandidates: suspend (SgwGameEntry) -> List<String> = { entry ->
         listOfNotNull(resolveCoverUrl(entry)?.takeIf { it.isNotBlank() })
     },
+    onCoverLoadSuccess: (SgwGameEntry, String) -> Unit = { _, _ -> },
+    onCoverLoadError: (SgwGameEntry, String) -> Unit = { _, _ -> },
     onBack: () -> Unit,
     onSelectTab: (SgwStoreTab) -> Unit,
     onSearchChange: (String) -> Unit,
@@ -207,7 +211,8 @@ fun StormGamesWorldScreen(
                     okHttpClient(imageHttpClient)
                 }
             }
-            .crossfade(true)
+            .allowRgb565(true)
+            .crossfade(120)
             .build()
     }
 
@@ -297,6 +302,22 @@ fun StormGamesWorldScreen(
                     }.thenBy { it.entry.title.lowercase(Locale.ROOT) },
                 )
             }
+        }
+    }
+
+    LaunchedEffect(evaluatedCatalogItems, boxArtIndexReady) {
+        for (item in evaluatedCatalogItems.take(12)) {
+            val topUrl = resolveCoverCandidates(item.entry).firstOrNull() ?: continue
+            sgwImageLoader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(topUrl)
+                    .size(256, 256)
+                    .precision(Precision.INEXACT)
+                    .allowRgb565(true)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .build(),
+            )
         }
     }
 
@@ -735,6 +756,8 @@ fun StormGamesWorldScreen(
                         imageLoader = sgwImageLoader,
                         boxArtIndexReady = boxArtIndexReady,
                         resolveCoverCandidates = resolveCoverCandidates,
+                        onCoverLoadSuccess = onCoverLoadSuccess,
+                        onCoverLoadError = onCoverLoadError,
                         onSelectItem = { key ->
                             selectedItemKey = if (selectedItemKey == key && !isSplitLandscape) null else key
                         },
@@ -767,6 +790,8 @@ fun StormGamesWorldScreen(
                                     imageLoader = sgwImageLoader,
                                     boxArtIndexReady = boxArtIndexReady,
                                     resolveCoverCandidates = resolveCoverCandidates,
+                                    onCoverLoadSuccess = onCoverLoadSuccess,
+                                    onCoverLoadError = onCoverLoadError,
                                     showCloseButton = false,
                                     onClose = { selectedItemKey = null },
                                     onDownloadEntry = onDownloadEntry,
@@ -791,6 +816,8 @@ fun StormGamesWorldScreen(
                                     imageLoader = sgwImageLoader,
                                     boxArtIndexReady = boxArtIndexReady,
                                     resolveCoverCandidates = resolveCoverCandidates,
+                                    onCoverLoadSuccess = onCoverLoadSuccess,
+                                    onCoverLoadError = onCoverLoadError,
                                     showCloseButton = true,
                                     onClose = { selectedItemKey = null },
                                     onDownloadEntry = onDownloadEntry,
@@ -989,6 +1016,8 @@ private fun SgwListPane(
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
     resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
+    onCoverLoadSuccess: (SgwGameEntry, String) -> Unit,
+    onCoverLoadError: (SgwGameEntry, String) -> Unit,
     onSelectItem: (String) -> Unit,
     onDownloadEntry: (SgwGameEntry) -> Unit,
     onUpdateRom: (SgwUpdateCandidate) -> Unit,
@@ -1057,6 +1086,8 @@ private fun SgwListPane(
                             imageLoader = imageLoader,
                             boxArtIndexReady = boxArtIndexReady,
                             resolveCoverCandidates = resolveCoverCandidates,
+                            onCoverLoadSuccess = onCoverLoadSuccess,
+                            onCoverLoadError = onCoverLoadError,
                             onSelect = { onSelectItem(item.key) },
                             onActionClick = { onUpdateRom(item.candidate) },
                         )
@@ -1110,6 +1141,8 @@ private fun SgwListPane(
                             imageLoader = imageLoader,
                             boxArtIndexReady = boxArtIndexReady,
                             resolveCoverCandidates = resolveCoverCandidates,
+                            onCoverLoadSuccess = onCoverLoadSuccess,
+                            onCoverLoadError = onCoverLoadError,
                             onSelect = { onSelectItem(item.key) },
                             onActionClick = {
                                 if (item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE) {
@@ -1140,6 +1173,8 @@ private fun SgwGameCard(
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
     resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
+    onCoverLoadSuccess: (SgwGameEntry, String) -> Unit,
+    onCoverLoadError: (SgwGameEntry, String) -> Unit,
     onSelect: () -> Unit,
     onActionClick: () -> Unit,
 ) {
@@ -1149,7 +1184,11 @@ private fun SgwGameCard(
     val cleanVersion = (entry.gameVersion ?: entry.version)
         .let(SgwApiClient::stripVersionPrefix)
         .ifBlank { "1.0" }
-    val cleanTransVer = entry.translationVersion?.let(SgwApiClient::stripVersionPrefix).orEmpty()
+    val isTranslatedEntry = SgwVersionMatcher.isTranslatedCatalogEntry(entry)
+    val cleanTransVer = entry.translationVersion
+        ?.let(SgwApiClient::stripVersionPrefix)
+        ?.takeIf { it.isNotBlank() }
+        ?: if (isTranslatedEntry) "1.0" else ""
     val localVerClean = updateCandidate?.localVersion?.let(SgwApiClient::stripVersionPrefix)?.ifBlank { null }
     val remoteVerClean = SgwVersionMatcher.effectiveVersion(entry).ifBlank { "1.0" }
 
@@ -1181,6 +1220,8 @@ private fun SgwGameCard(
                 imageLoader = imageLoader,
                 boxArtIndexReady = boxArtIndexReady,
                 resolveCoverCandidates = resolveCoverCandidates,
+                onCoverLoadSuccess = onCoverLoadSuccess,
+                onCoverLoadError = onCoverLoadError,
                 isUpdate = installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -1428,6 +1469,8 @@ private fun SgwSelectedDetailsCard(
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
     resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
+    onCoverLoadSuccess: (SgwGameEntry, String) -> Unit,
+    onCoverLoadError: (SgwGameEntry, String) -> Unit,
     showCloseButton: Boolean,
     onClose: () -> Unit,
     onDownloadEntry: (SgwGameEntry) -> Unit,
@@ -1452,7 +1495,11 @@ private fun SgwSelectedDetailsCard(
     val cleanVersion = (entry.gameVersion ?: entry.version)
         .let(SgwApiClient::stripVersionPrefix)
         .ifBlank { "1.0" }
-    val cleanTransVer = entry.translationVersion?.let(SgwApiClient::stripVersionPrefix).orEmpty()
+    val isTranslatedEntry = SgwVersionMatcher.isTranslatedCatalogEntry(entry)
+    val cleanTransVer = entry.translationVersion
+        ?.let(SgwApiClient::stripVersionPrefix)
+        ?.takeIf { it.isNotBlank() }
+        ?: if (isTranslatedEntry) "1.0" else ""
     val copyTarget = entry.serialId?.takeIf { it.isNotBlank() }
         ?: entry.codeName?.takeIf { it.isNotBlank() }
 
@@ -1480,6 +1527,8 @@ private fun SgwSelectedDetailsCard(
                     imageLoader = imageLoader,
                     boxArtIndexReady = boxArtIndexReady,
                     resolveCoverCandidates = resolveCoverCandidates,
+                    onCoverLoadSuccess = onCoverLoadSuccess,
+                    onCoverLoadError = onCoverLoadError,
                     isUpdate = item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -2007,6 +2056,8 @@ private fun SgwEntryCoverBox(
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
     resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
+    onCoverLoadSuccess: (SgwGameEntry, String) -> Unit,
+    onCoverLoadError: (SgwGameEntry, String) -> Unit,
     isUpdate: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -2018,15 +2069,20 @@ private fun SgwEntryCoverBox(
     var candidateIndex by remember(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions) {
         mutableStateOf(0)
     }
-    LaunchedEffect(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions, boxArtIndexReady) {
+    var fallbackProbeKey by remember(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions) {
+        mutableStateOf(0)
+    }
+    LaunchedEffect(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions, boxArtIndexReady, fallbackProbeKey) {
         val resolved = resolveCoverCandidates(entry)
         if (resolved.isNotEmpty() && resolved != candidateUrls) {
             val prevSize = candidateUrls.size
+            val samePrefix = prevSize > 0 && resolved.size >= prevSize &&
+                candidateUrls.indices.all { resolved[it] == candidateUrls[it] }
             candidateUrls = resolved
-            if (candidateIndex >= resolved.size) {
-                candidateIndex = 0
-            } else if (prevSize > 0 && candidateIndex >= prevSize) {
-                candidateIndex = prevSize
+            candidateIndex = if (samePrefix && candidateIndex < resolved.size) {
+                candidateIndex
+            } else {
+                0
             }
         }
     }
@@ -2056,12 +2112,25 @@ private fun SgwEntryCoverBox(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(currentUrl)
+                    .size(256, 256)
+                    .precision(Precision.INEXACT)
+                    .allowRgb565(true)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .crossfade(120)
                     .listener(
+                        onSuccess = { _, _ ->
+                            onCoverLoadSuccess(entry, currentUrl)
+                        },
                         onError = { _, _ ->
+                            onCoverLoadError(entry, currentUrl)
                             if (candidateIndex + 1 < candidateUrls.size) {
                                 candidateIndex++
                             } else {
                                 candidateIndex = candidateUrls.size
+                                if (fallbackProbeKey < 2) {
+                                    fallbackProbeKey++
+                                }
                             }
                         },
                     )

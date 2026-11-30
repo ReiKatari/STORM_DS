@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.domain.model.rom.Rom
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,18 +76,24 @@ class SgwCatalogRepository @Inject constructor(
                         val mainByPlatformId = (rawNds + rawDsi).associateBy { it.platform to it.id }
                         val mainById = (rawNds + rawDsi).associateBy { it.id }
 
-                        val nds = rawNds.map { main ->
-                            val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
-                            enrichMainWithTranslation(main, trans)
-                        }
-                        val dsi = rawDsi.map { main ->
-                            val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
-                            enrichMainWithTranslation(main, trans)
-                        }
-                        val translations = rawTranslations.map { trans ->
-                            val main = mainByPlatformId[trans.platform to trans.id] ?: mainById[trans.id]
-                            enrichTranslationWithMain(trans, main)
-                        }
+                        val nds = deduplicateCatalogEntries(
+                            rawNds.map { main ->
+                                val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
+                                enrichMainWithTranslation(main, trans)
+                            },
+                        )
+                        val dsi = deduplicateCatalogEntries(
+                            rawDsi.map { main ->
+                                val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
+                                enrichMainWithTranslation(main, trans)
+                            },
+                        )
+                        val translations = deduplicateCatalogEntries(
+                            rawTranslations.map { trans ->
+                                val main = mainByPlatformId[trans.platform to trans.id] ?: mainById[trans.id]
+                                enrichTranslationWithMain(trans, main)
+                            },
+                        )
 
                         val errors = listOfNotNull(
                             ndsRes.exceptionOrNull()?.message,
@@ -240,5 +247,140 @@ class SgwCatalogRepository @Inject constructor(
             crc = trans.crc ?: main.crc,
             fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
         )
+    }
+
+    private data class BaseGroupKey(
+        val platform: SgwPlatform,
+        val normalizedTitle: String,
+        val regionKey: String,
+        val baseVersion: String,
+    )
+
+    private data class TranslationVariantKey(
+        val translatorKey: String,
+        val translationVersion: String,
+    )
+
+    companion object {
+        internal fun deduplicateCatalogEntries(entries: List<SgwGameEntry>): List<SgwGameEntry> {
+            if (entries.size <= 1) {
+                return entries.map(::normalizeTranslatedVersion)
+            }
+
+            val byBaseGroup = LinkedHashMap<BaseGroupKey, MutableList<SgwGameEntry>>()
+            for (entry in entries) {
+                val regionKey = entry.regions
+                    .mapNotNull(SgwVersionMatcher::normalizeRegionTag)
+                    .distinct()
+                    .sorted()
+                    .joinToString(",")
+                val baseVer = SgwVersionMatcher.baseGameVersion(entry).ifBlank { "1.0" }
+                val key = BaseGroupKey(
+                    platform = entry.platform,
+                    normalizedTitle = entry.normalizedTitle,
+                    regionKey = regionKey,
+                    baseVersion = baseVer,
+                )
+                byBaseGroup.getOrPut(key) { ArrayList() }.add(entry)
+            }
+
+            val out = ArrayList<SgwGameEntry>(entries.size)
+            for (group in byBaseGroup.values) {
+                val untranslated = ArrayList<SgwGameEntry>()
+                val translated = ArrayList<SgwGameEntry>()
+                for (item in group) {
+                    if (SgwVersionMatcher.isTranslatedCatalogEntry(item)) {
+                        translated.add(item)
+                    } else {
+                        untranslated.add(item)
+                    }
+                }
+
+                if (untranslated.isNotEmpty()) {
+                    out.add(mergeDuplicates(untranslated))
+                }
+
+                if (translated.isNotEmpty()) {
+                    val rich = translated.filterNot(::isBareLegacyStub)
+                    val activeTranslated = if (rich.isNotEmpty()) rich else translated
+                    val byVariant = LinkedHashMap<TranslationVariantKey, MutableList<SgwGameEntry>>()
+                    for (item in activeTranslated) {
+                        val tKey = item.translatorTeam?.trim()?.lowercase(Locale.ROOT).orEmpty()
+                        val vKey = item.translationVersion
+                            ?.let(SgwApiClient::stripVersionPrefix)
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "1.0"
+                        byVariant.getOrPut(TranslationVariantKey(tKey, vKey)) { ArrayList() }.add(item)
+                    }
+                    for (variantGroup in byVariant.values) {
+                        out.add(normalizeTranslatedVersion(mergeDuplicates(variantGroup)))
+                    }
+                }
+            }
+            return out
+        }
+
+        private fun isBareLegacyStub(entry: SgwGameEntry): Boolean {
+            return entry.hasTranslation &&
+                entry.translatorTeam.isNullOrBlank() &&
+                entry.translationVersion.isNullOrBlank() &&
+                entry.translationReleaseId == null
+        }
+
+        private fun normalizeTranslatedVersion(entry: SgwGameEntry): SgwGameEntry {
+            if (!SgwVersionMatcher.isTranslatedCatalogEntry(entry)) return entry
+            val clean = entry.translationVersion
+                ?.let(SgwApiClient::stripVersionPrefix)
+                ?.takeIf { it.isNotBlank() }
+                ?: "1.0"
+            return if (clean == entry.translationVersion) entry else entry.copy(translationVersion = clean)
+        }
+
+        private fun mergeDuplicates(group: List<SgwGameEntry>): SgwGameEntry {
+            if (group.size == 1) return group[0]
+            val best = group.maxWithOrNull(compareBy<SgwGameEntry> { entryRichnessScore(it) }.thenBy { -it.id })
+                ?: group[0]
+
+            val mergedUrls = group
+                .flatMap { listOf(it.downloadUrl) + it.fallbackDownloadUrls + listOfNotNull(it.fallbackDownloadUrl) }
+                .filter { it.isNotBlank() }
+                .distinct()
+            val primaryUrl = best.downloadUrl.takeIf { it.isNotBlank() } ?: mergedUrls.firstOrNull().orEmpty()
+            val fallbackUrls = mergedUrls.filter { it != primaryUrl }
+
+            return best.copy(
+                downloadUrl = primaryUrl,
+                fallbackDownloadUrl = fallbackUrls.firstOrNull(),
+                fallbackDownloadUrls = fallbackUrls,
+                codeName = best.codeName ?: group.firstNotNullOfOrNull { it.codeName?.takeIf(String::isNotBlank) },
+                serialId = best.serialId ?: group.firstNotNullOfOrNull { it.serialId?.takeIf(String::isNotBlank) },
+                coverUrl = best.coverUrl ?: group.firstNotNullOfOrNull { it.coverUrl?.takeIf(String::isNotBlank) },
+                fileSizeBytes = if (best.fileSizeBytes > 0L) best.fileSizeBytes else group.maxOf { it.fileSizeBytes },
+                md5 = best.md5 ?: group.firstNotNullOfOrNull { it.md5?.takeIf(String::isNotBlank) },
+                crc = best.crc ?: group.firstNotNullOfOrNull { it.crc?.takeIf(String::isNotBlank) },
+                fileName = best.fileName ?: group.firstNotNullOfOrNull { it.fileName?.takeIf(String::isNotBlank) },
+                regions = best.regions.ifEmpty { group.firstOrNull { it.regions.isNotEmpty() }?.regions.orEmpty() },
+                releaseYear = best.releaseYear ?: group.firstNotNullOfOrNull { it.releaseYear },
+                translationReleaseId = best.translationReleaseId ?: group.firstNotNullOfOrNull { it.translationReleaseId },
+                translationType = best.translationType ?: group.firstNotNullOfOrNull { it.translationType?.takeIf(String::isNotBlank) },
+                translationProgress = best.translationProgress ?: group.firstNotNullOfOrNull { it.translationProgress },
+                translationNotes = best.translationNotes ?: group.firstNotNullOfOrNull { it.translationNotes?.takeIf(String::isNotBlank) },
+            )
+        }
+
+        private fun entryRichnessScore(entry: SgwGameEntry): Int {
+            var score = 0
+            if (entry.isStormTeam) score += 16
+            if (!entry.translatorTeam.isNullOrBlank()) score += 8
+            if (!entry.translationVersion.isNullOrBlank()) score += 4
+            if (entry.translationReleaseId != null) score += 8
+            if (!entry.codeName.isNullOrBlank()) score += 4
+            if (!entry.serialId.isNullOrBlank()) score += 2
+            if (!entry.coverUrl.isNullOrBlank()) score += 2
+            if (entry.fileSizeBytes > 0L) score += 2
+            if (!entry.md5.isNullOrBlank() || !entry.crc.isNullOrBlank()) score += 2
+            if (!entry.fileName.isNullOrBlank()) score += 1
+            return score
+        }
     }
 }

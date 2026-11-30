@@ -15,7 +15,11 @@ import me.magnum.melonds.impl.RomIconProvider
 import me.magnum.melonds.impl.image.CoilBackgroundThumbnailFetcher
 import me.magnum.melonds.impl.image.CoilRomIconFetcher
 import me.magnum.melonds.impl.image.CoilURLMapper
+import me.magnum.melonds.sgw.SgwSmartDns
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
@@ -76,16 +80,25 @@ object CoilModule {
                     .build()
             }
             .okHttpClient {
+                val dispatcher = Dispatcher().apply {
+                    maxRequests = 64
+                    maxRequestsPerHost = 16
+                }
                 okHttpClient.newBuilder()
-                    .connectTimeout(6, TimeUnit.SECONDS)
-                    .readTimeout(10, TimeUnit.SECONDS)
-                    .callTimeout(20, TimeUnit.SECONDS)
-                    .retryOnConnectionFailure(false)
+                    .dns(SgwSmartDns)
+                    .dispatcher(dispatcher)
+                    .connectionPool(ConnectionPool(16, 5, TimeUnit.MINUTES))
+                    .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
+                    .connectTimeout(5, TimeUnit.SECONDS)
+                    .readTimeout(8, TimeUnit.SECONDS)
+                    .callTimeout(14, TimeUnit.SECONDS)
+                    .retryOnConnectionFailure(true)
                     .build()
             }
+            .allowRgb565(true)
             // Box art never changes: reuse the disk copy without revalidating it over the network.
             .respectCacheHeaders(false)
-            .crossfade(true)
+            .crossfade(120)
             .build()
     }
 

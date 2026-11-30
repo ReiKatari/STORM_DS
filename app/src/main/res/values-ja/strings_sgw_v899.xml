@@ -27,5 +27,5 @@
     <string name="sgw_details_description_title">説明とリリース内容</string>
     <string name="sgw_downloading_short">読み込み中...</string>
     <string name="sgw_save_preserve_hint">古いファイルは削除され、セーブデータは自動的に引き継がれます</string>
-    <string name="sgw_translation_ver_short">翻訳 %1$s</string>
+    <string name="sgw_translation_ver_short">翻訳: %1$s</string>
 </resources>
