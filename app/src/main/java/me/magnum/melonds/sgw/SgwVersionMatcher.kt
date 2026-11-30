@@ -36,6 +36,12 @@ object SgwVersionMatcher {
         return m?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() }
     }
 
+    fun baseGameVersion(entry: SgwGameEntry): String {
+        return SgwApiClient.stripVersionPrefix(
+            entry.gameVersion?.takeIf { it.isNotBlank() } ?: entry.version,
+        )
+    }
+
     fun effectiveVersion(entry: SgwGameEntry): String {
         return entry.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
             ?: SgwApiClient.stripVersionPrefix(entry.version)
@@ -336,18 +342,26 @@ object SgwVersionMatcher {
         mainMatch: SgwGameEntry?,
         transMatch: SgwGameEntry?,
     ): DescriptorUpdateMatch? {
-        if (transMatch != null && !matchesLocalHashOrMeta(desc, transMatch)) {
-            val remoteTransVer = effectiveVersion(transMatch)
-            if (!localTranslated) {
-                return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE, localVer)
+        if (localTranslated) {
+            if (transMatch != null && !matchesLocalHashOrMeta(desc, transMatch)) {
+                val remoteTransVer = effectiveVersion(transMatch)
+                if (isRemoteNewer(localVer, remoteTransVer)) {
+                    return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+                }
             }
-            if (isRemoteNewer(localVer, remoteTransVer)) {
-                return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+            if (mainMatch != null && !matchesLocalHashOrMeta(desc, mainMatch)) {
+                val remoteBaseVer = baseGameVersion(mainMatch)
+                if (isRemoteNewer(localVer, remoteBaseVer)) {
+                    return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
+                }
             }
+            return null
         }
+
+        // Untranslated ROMs must only receive base game version updates (never 1.0 -> 1.0 translated 1.4).
         if (mainMatch != null && !matchesLocalHashOrMeta(desc, mainMatch)) {
-            val remoteMainVer = effectiveVersion(mainMatch)
-            if (isRemoteNewer(localVer, remoteMainVer)) {
+            val remoteBaseVer = baseGameVersion(mainMatch)
+            if (isRemoteNewer(localVer, remoteBaseVer)) {
                 return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
             }
         }
@@ -391,19 +405,24 @@ object SgwVersionMatcher {
     }
 
     private fun matchesEntryForUpdate(entry: SgwGameEntry, remoteEntry: SgwGameEntry): Boolean {
-        return remoteEntry.platform == entry.platform &&
-            remoteEntry.id == entry.id &&
-            (
-                remoteEntry.sourceKind == entry.sourceKind ||
-                    (entry.translationReleaseId != null && remoteEntry.translationReleaseId == entry.translationReleaseId)
-                )
+        if (remoteEntry.platform != entry.platform || remoteEntry.id != entry.id) return false
+        if (remoteEntry.sourceKind != entry.sourceKind) return false
+        if (entry.sourceKind == SgwSourceKind.TRANSLATION &&
+            entry.translationReleaseId != null &&
+            remoteEntry.translationReleaseId != null &&
+            remoteEntry.translationReleaseId != entry.translationReleaseId
+        ) {
+            return false
+        }
+        return true
     }
 
     private fun isEntryInstalledInDescriptors(
         entry: SgwGameEntry,
         descriptors: List<LocalRomDescriptor>,
     ): Boolean {
-        val entryTargetVer = effectiveVersion(entry)
+        val isMainCatalog = entry.sourceKind == SgwSourceKind.MAIN_CATALOG
+        val entryTargetVer = if (isMainCatalog) baseGameVersion(entry) else effectiveVersion(entry)
         val entryRegions = entry.regions.mapNotNull(::normalizeRegionTag).toSet()
 
         for (desc in descriptors) {
@@ -411,11 +430,18 @@ object SgwVersionMatcher {
 
             // Check A: recorded installedMeta
             val meta = desc.installedMeta
-            if (meta != null && meta.gameId == entry.id && meta.releaseId == (entry.translationReleaseId ?: 0)) {
-                val metaEffectiveVer = meta.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: SgwApiClient.stripVersionPrefix(meta.version)
-                if (!isRemoteNewer(metaEffectiveVer, entryTargetVer)) {
-                    return true
+            if (meta != null && meta.gameId == entry.id) {
+                if (isMainCatalog) {
+                    val metaBaseVer = SgwApiClient.stripVersionPrefix(meta.version)
+                    if (!isRemoteNewer(metaBaseVer, entryTargetVer)) {
+                        return true
+                    }
+                } else if (meta.releaseId == (entry.translationReleaseId ?: 0)) {
+                    val metaEffectiveVer = meta.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
+                        ?: SgwApiClient.stripVersionPrefix(meta.version)
+                    if (!isRemoteNewer(metaEffectiveVer, entryTargetVer)) {
+                        return true
+                    }
                 }
             }
 
@@ -434,7 +460,8 @@ object SgwVersionMatcher {
             val localTranslated = (meta?.isTranslated == true) ||
                 hasTranslationMarker(desc.fileName) ||
                 hasTranslationMarker(desc.name)
-            if (localTranslated != entry.hasTranslation) continue
+            if (!isMainCatalog && !localTranslated) continue
+            if (isMainCatalog && localTranslated && !entry.hasTranslation) continue
 
             val localRegions = (meta?.regions?.mapNotNull(::normalizeRegionTag)?.toSet().orEmpty())
                 .ifEmpty { extractRegionsFromRom(desc.gameCode, desc.fileName, localDisplay) }
@@ -442,15 +469,14 @@ object SgwVersionMatcher {
                 continue
             }
 
-            val localVer = if (localTranslated) {
+            val localVer = if (!isMainCatalog && localTranslated) {
                 meta?.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
                     ?: meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
                     ?: extractVersion(desc.fileName)
                     ?: extractVersion(desc.name)
             } else {
                 meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: extractVersion(desc.fileName)
-                    ?: extractVersion(desc.name)
+                    ?: if (localTranslated) "1.0" else (extractVersion(desc.fileName) ?: extractVersion(desc.name))
             }
 
             if (isRemoteNewer(localVer, entryTargetVer)) continue

@@ -1345,6 +1345,7 @@ VulkanPresentationResult VulkanSurfacePresenter::presentFrame(
         && !inputs.needsReadback
         && !inputs.validationMode
         && !postProcessFilterRequested
+        && (VulkanRuntime::GetDepth3DMode() == VulkanRuntime::Depth3DMode::Off)
         && surfaces.size() == 1
         && hasRequiredDirectHandles
         && directPresentHasDualScreen3dSource

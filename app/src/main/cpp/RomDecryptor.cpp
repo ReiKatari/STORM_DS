@@ -353,6 +353,57 @@ static bool DecryptModcryptArea(
     return true;
 }
 
+static bool IsKnownCorruptedKdveModcrypt2(const uint8_t* header)
+{
+    // Matches DSi.cpp:1621 - Dark Void Zero [MOD - RUS] has corrupted ARM7i/Modcrypt2 at 0x8DB000;
+    // DSi::SetupDirectBoot() injects clean ARM7i and bypasses Modcrypt2 automatically.
+    return memcmp(&header[OFFSET_GAME_CODE], "KDVE", 4) == 0 && LE32(&header[0x1D0]) == 0x8DB000u;
+}
+
+static bool CanDecryptModcryptAreaFromFile(
+    FILE* f,
+    const uint8_t* header,
+    uint32_t areaOffset,
+    uint32_t areaSize,
+    uint32_t ivOffset,
+    uint64_t fileSize
+)
+{
+    if (!IsModcryptAreaEncrypted(f, areaOffset, areaSize, fileSize))
+        return false;
+
+    size_t sampleLen = std::min<size_t>(areaSize, 4096);
+    if (static_cast<uint64_t>(areaOffset) + sampleLen > fileSize)
+        return false;
+
+    std::vector<uint8_t> probeRom(areaOffset + sampleLen);
+    memcpy(probeRom.data(), header, std::min<size_t>(HEADER_SIZE, probeRom.size()));
+    if (fseek(f, static_cast<long>(areaOffset), SEEK_SET) != 0)
+        return false;
+    if (fread(&probeRom[areaOffset], 1, sampleLen, f) != sampleLen)
+        return false;
+
+    bool devKey = (header[OFFSET_DSI_CRYPTO_FLAGS] & (1 << 4)) || (header[OFFSET_APP_FLAGS] & (1 << 7));
+    static constexpr uint32_t keyCandidates[] = {
+        OFFSET_DSI_ARM9I_HASH,
+        OFFSET_DSI_DIGEST_HASH,
+        OFFSET_DSI_ARM7I_HASH,
+        OFFSET_DSI_ARM9_HASH,
+        OFFSET_DSI_ARM7_HASH,
+        OFFSET_BANNER_HASH,
+        OFFSET_HEADER_BIN_HASH,
+        OFFSET_ARM9_OVERLAY_HASH,
+        OFFSET_DSI_ARM9_NOSEC_HASH
+    };
+    uint8_t dummyKey[16];
+    for (uint32_t keyCand : keyCandidates)
+    {
+        if (TryDeriveAndTestKey(probeRom.data(), probeRom.size(), keyCand, areaOffset, static_cast<uint32_t>(sampleLen), ivOffset, devKey, dummyKey))
+            return true;
+    }
+    return false;
+}
+
 namespace MelonDSAndroid {
 namespace RomDecryptor {
 
@@ -393,9 +444,9 @@ static EncryptionStatus CheckEncryptionFromFile(FILE* f)
 
     bool isEncrypted = false;
     if (RangeFitsInFile(mod1Off, mod1Size, fileSize))
-        isEncrypted = IsModcryptAreaEncrypted(f, mod1Off, mod1Size, fileSize);
-    if (!isEncrypted && RangeFitsInFile(mod2Off, mod2Size, fileSize))
-        isEncrypted = IsModcryptAreaEncrypted(f, mod2Off, mod2Size, fileSize);
+        isEncrypted = CanDecryptModcryptAreaFromFile(f, header, mod1Off, mod1Size, OFFSET_DSI_ARM9_HASH, fileSize);
+    if (!isEncrypted && !IsKnownCorruptedKdveModcrypt2(header) && RangeFitsInFile(mod2Off, mod2Size, fileSize))
+        isEncrypted = CanDecryptModcryptAreaFromFile(f, header, mod2Off, mod2Size, OFFSET_DSI_ARM7_HASH, fileSize);
 
     if (!isEncrypted)
         return EncryptionStatus::NOT_ENCRYPTED;
@@ -551,13 +602,14 @@ static DecryptResult DecryptRomInMemory(
     }
 
     const bool modcryptEnabled = (rom[OFFSET_DSI_CRYPTO_FLAGS] & 0x01) != 0;
+    const bool skipMod2 = IsKnownCorruptedKdveModcrypt2(rom);
 
     bool mod1Encrypted = false;
     if (modcryptEnabled && mod1Active)
         mod1Encrypted = !isBufferPlaintext(&rom[mod1Off], mod1Size);
 
     bool mod2Encrypted = false;
-    if (modcryptEnabled && mod2Active)
+    if (!skipMod2 && modcryptEnabled && mod2Active)
         mod2Encrypted = !isBufferPlaintext(&rom[mod2Off], mod2Size);
 
     if (!mod1Encrypted && !mod2Encrypted)
@@ -811,12 +863,13 @@ bool DecryptRomBuffer(uint8_t* rom, size_t fileSize)
 
     const uint64_t uFileSize = static_cast<uint64_t>(fileSize);
     const bool modcryptEnabled = (rom[OFFSET_DSI_CRYPTO_FLAGS] & 0x01) != 0;
+    const bool skipMod2 = IsKnownCorruptedKdveModcrypt2(rom);
     bool mod1Encrypted = false;
     if (modcryptEnabled && RangeFitsInFile(mod1Off, mod1Size, uFileSize))
         mod1Encrypted = !isBufferPlaintext(&rom[mod1Off], mod1Size);
 
     bool mod2Encrypted = false;
-    if (modcryptEnabled && RangeFitsInFile(mod2Off, mod2Size, uFileSize))
+    if (!skipMod2 && modcryptEnabled && RangeFitsInFile(mod2Off, mod2Size, uFileSize))
         mod2Encrypted = !isBufferPlaintext(&rom[mod2Off], mod2Size);
 
     if (!mod1Encrypted && !mod2Encrypted)

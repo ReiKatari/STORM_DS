@@ -42,11 +42,15 @@ class BoxArtRepository @Inject constructor(
 ) {
     companion object {
         private const val TAG = "BoxArtRepository"
-        private const val BASE_URL_DS = "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/"
-        private const val BASE_URL_DSI = "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DSi/Named_Boxarts/"
+        private const val BASE_URL_DS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/"
+        private const val BASE_URL_DSI = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DSi/master/Named_Boxarts/"
+        private const val TREE_API_DS = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_DS/git/trees/master?recursive=1"
+        private const val TREE_API_DSI = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_DSi/git/trees/master?recursive=1"
         private const val INDEX_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
         private const val NO_MATCH = "-"
         private const val INDEX_RETRY_BACKOFF_MS = 10L * 60 * 1000
+        private val CODE4_IN_LONG_REGEX = Regex("""(?:NTR|TWL|USG)-([A-Z0-9]{4})(?:-|$)""", RegexOption.IGNORE_CASE)
+        private val CODE4_PLAIN_REGEX = Regex("""^[A-Z0-9]{4}$""", RegexOption.IGNORE_CASE)
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -58,7 +62,7 @@ class BoxArtRepository @Inject constructor(
             File(context.filesDir, "boxart").apply { mkdirs() }
         }
     }
-    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v3.txt") }
+    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v4.txt") }
     private val matchesFile: File by lazy { File(cacheDir, "matches_v3.json") }
 
     private val mutex = Mutex()
@@ -498,29 +502,97 @@ class BoxArtRepository @Inject constructor(
         return entries
     }
 
+    fun ensureIndexLoaded() {
+        if (!_indexReady.value && indexEntries == null) {
+            scope.launch {
+                loadIndex()
+            }
+        }
+    }
+
+    fun buildGameTdbCoverCandidates(
+        codeName: String?,
+        serialId: String?,
+        regions: List<String>,
+    ): List<String> {
+        val code4 = extract4CharGameCode(codeName) ?: extract4CharGameCode(serialId) ?: return emptyList()
+        val orderedRegions = LinkedHashSet<String>()
+        for (raw in regions) {
+            val u = raw.trim().uppercase()
+            when {
+                u == "US" || u == "USA" || "USA" in u -> orderedRegions.add("US")
+                u == "JP" || u == "JPN" || u == "JAPAN" || "JAPAN" in u -> orderedRegions.add("JA")
+                u == "EU" || u == "EUR" || u == "EUROPE" || "EUROPE" in u -> orderedRegions.add("EN")
+                u == "WW" || u == "WORLD" || "WORLD" in u -> {
+                    orderedRegions.add("US")
+                    orderedRegions.add("EN")
+                }
+            }
+        }
+        when (code4[3]) {
+            'E' -> orderedRegions.add("US")
+            'J' -> orderedRegions.add("JA")
+            'D' -> orderedRegions.add("DE")
+            'F' -> orderedRegions.add("FR")
+            'I' -> orderedRegions.add("IT")
+            'S' -> orderedRegions.add("ES")
+            'K' -> orderedRegions.add("KO")
+            'P', 'X', 'Y' -> orderedRegions.add("EN")
+        }
+        orderedRegions.add("US")
+        orderedRegions.add("EN")
+        orderedRegions.add("JA")
+
+        val urls = LinkedHashSet<String>()
+        for (reg in orderedRegions.take(3)) {
+            urls.add("https://art.gametdb.com/ds/box/$reg/$code4.png")
+            urls.add("https://art.gametdb.com/ds/coverM/$reg/$code4.jpg")
+        }
+        return urls.toList()
+    }
+
+    private fun extract4CharGameCode(raw: String?): String? {
+        val clean = raw?.trim().orEmpty()
+        if (clean.isBlank()) return null
+        val matched = CODE4_IN_LONG_REGEX.find(clean)?.groupValues?.getOrNull(1)
+            ?: clean.takeIf { CODE4_PLAIN_REGEX.matches(it) }
+        return matched?.uppercase()?.takeIf { it.length == 4 }
+    }
+
     private fun downloadIndex(): String? {
         return runCatching {
-            val dsLines = downloadRepoIndex(BASE_URL_DS, "DS")
-            val dsiLines = downloadRepoIndex(BASE_URL_DSI, "DSI")
+            val dsLines = downloadRepoIndex(TREE_API_DS, "DS")
+            val dsiLines = downloadRepoIndex(TREE_API_DSI, "DSI")
             if (dsLines.size < 500 && dsiLines.size < 5) return null
             (dsLines + dsiLines).joinToString("\n").takeIf { it.isNotBlank() }
         }.getOrNull()
     }
 
-    private fun downloadRepoIndex(baseUrl: String, prefix: String): List<String> {
+    private fun downloadRepoIndex(treeApiUrl: String, prefix: String): List<String> {
         return runCatching {
             val request = Request.Builder()
-                .url(baseUrl)
-                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                .url(treeApiUrl)
+                .header("Accept", "application/vnd.github+json")
+                .header("User-Agent", "STORM-DS/8.9.11")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
                 if (!response.isSuccessful || body == null) return@runCatching emptyList()
-                val html = body.string()
-                Regex("href=\"([^\"]+\\.png)\"").findAll(html)
-                    .map { "$prefix\t${it.groupValues[1]}" }
-                    .filter { !it.contains("/..") }
-                    .toList()
+                val json = JSONObject(body.string())
+                val tree = json.optJSONArray("tree") ?: return@runCatching emptyList()
+                val out = ArrayList<String>(tree.length())
+                for (i in 0 until tree.length()) {
+                    val obj = tree.optJSONObject(i) ?: continue
+                    val path = obj.optString("path", "")
+                    if (!path.startsWith("Named_Boxarts/") || !path.endsWith(".png", ignoreCase = true)) {
+                        continue
+                    }
+                    val fileName = path.removePrefix("Named_Boxarts/")
+                    if (fileName.isBlank() || fileName.contains('/')) continue
+                    val encoded = android.net.Uri.encode(fileName)
+                    out.add("$prefix\t$encoded")
+                }
+                out
             }
         }.getOrElse { emptyList() }
     }

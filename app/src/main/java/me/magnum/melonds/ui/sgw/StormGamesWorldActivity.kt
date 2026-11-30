@@ -66,6 +66,7 @@ class StormGamesWorldActivity : AppCompatActivity() {
                     boxArtIndexReady = boxArtIndexReady,
                     imageHttpClient = viewModel.imageHttpClient,
                     resolveCoverUrl = viewModel::resolveCoverUrl,
+                    resolveCoverCandidates = viewModel::resolveCoverCandidates,
                     onBack = { finish() },
                     onSelectTab = viewModel::selectTab,
                     onSearchChange = viewModel::updateSearchQuery,

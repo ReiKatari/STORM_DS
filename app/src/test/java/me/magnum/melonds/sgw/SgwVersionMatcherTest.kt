@@ -179,13 +179,70 @@ class SgwVersionMatcherTest {
     }
 
     @Test
-    fun findUpdates_detectsRussianTranslationForUntranslatedRom() {
+    fun findUpdates_doesNotSuggestTranslationUpdateForUntranslated10Rom() {
         val desc = fakeDesc("Chrono Trigger", "Chrono Trigger (USA).nds")
-        val trans = fakeEntry(22, "Chrono Trigger", "1.0", SgwSourceKind.TRANSLATION)
+        val trans = fakeEntry(
+            id = 22,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.TRANSLATION,
+            hasTranslation = true,
+            translationVersion = "1.4",
+            translationReleaseId = 104,
+        )
 
         val updates = SgwVersionMatcher.findUpdatesForDescriptors(listOf(desc), emptyList(), listOf(trans))
-        assertEquals(1, updates.size)
-        assertEquals(SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE, updates.first().reason)
+        assertTrue(updates.isEmpty())
+    }
+
+    @Test
+    fun findUpdates_andEvaluateStatus_untranslated10DoesNotUpdateToEnrichedMainWithTranslation14() {
+        val desc = fakeDesc("Chrono Trigger", "Chrono Trigger (USA).nds", gameCode = "YQUE")
+        val enrichedMain = SgwGameEntry(
+            id = 22,
+            title = "Chrono Trigger",
+            normalizedTitle = "chrono trigger",
+            platform = SgwPlatform.NDS,
+            version = "1.0",
+            gameVersion = "1.0",
+            releaseYear = 2008,
+            fileSizeBytes = 64_000_000L,
+            coverUrl = null,
+            downloadUrl = "https://stormgamesworld.ru/dl/104",
+            fallbackDownloadUrl = null,
+            sourceKind = SgwSourceKind.MAIN_CATALOG,
+            hasTranslation = true,
+            translatorTeam = "STORM TEAM",
+            translationReleaseId = 104,
+            isStormTeam = true,
+            regions = listOf("US"),
+            translationVersion = "1.4",
+        )
+        val trans14 = fakeEntry(
+            id = 22,
+            title = "Chrono Trigger",
+            version = "1.0",
+            kind = SgwSourceKind.TRANSLATION,
+            regions = listOf("US"),
+            hasTranslation = true,
+            translationVersion = "1.4",
+            translationReleaseId = 104,
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(desc),
+            mainEntries = listOf(enrichedMain),
+            translationEntries = listOf(trans14),
+        )
+        assertTrue(updates.isEmpty())
+
+        val (mainStatus, mainCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(enrichedMain, listOf(desc), updates)
+        assertEquals(SgwEntryInstallStatus.INSTALLED, mainStatus)
+        assertNull(mainCand)
+
+        val (transStatus, transCand) = SgwVersionMatcher.evaluateEntryStatusForDescriptors(trans14, listOf(desc), updates)
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, transStatus)
+        assertNull(transCand)
     }
 
     @Test
@@ -320,9 +377,8 @@ class SgwVersionMatcherTest {
         assertEquals(SgwEntryInstallStatus.INSTALLED, usStatus)
         assertNull(usCand)
 
-        assertEquals(SgwEntryInstallStatus.UPDATE_AVAILABLE, rusStatus)
-        assertNotNull(rusCand)
-        assertEquals(SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE, rusCand?.reason)
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, rusStatus)
+        assertNull(rusCand)
     }
 
     @Test

@@ -86,6 +86,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.Coil
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -183,6 +184,9 @@ fun StormGamesWorldScreen(
     boxArtIndexReady: Boolean = false,
     imageHttpClient: OkHttpClient? = null,
     resolveCoverUrl: suspend (SgwGameEntry) -> String? = { it.coverUrl },
+    resolveCoverCandidates: suspend (SgwGameEntry) -> List<String> = { entry ->
+        listOfNotNull(resolveCoverUrl(entry)?.takeIf { it.isNotBlank() })
+    },
     onBack: () -> Unit,
     onSelectTab: (SgwStoreTab) -> Unit,
     onSearchChange: (String) -> Unit,
@@ -197,7 +201,7 @@ fun StormGamesWorldScreen(
     val context = LocalContext.current
 
     val sgwImageLoader = remember(context, imageHttpClient) {
-        ImageLoader.Builder(context)
+        Coil.imageLoader(context).newBuilder()
             .apply {
                 if (imageHttpClient != null) {
                     okHttpClient(imageHttpClient)
@@ -730,7 +734,7 @@ fun StormGamesWorldScreen(
                         pills = pills,
                         imageLoader = sgwImageLoader,
                         boxArtIndexReady = boxArtIndexReady,
-                        resolveCoverUrl = resolveCoverUrl,
+                        resolveCoverCandidates = resolveCoverCandidates,
                         onSelectItem = { key ->
                             selectedItemKey = if (selectedItemKey == key && !isSplitLandscape) null else key
                         },
@@ -762,7 +766,7 @@ fun StormGamesWorldScreen(
                                     pills = pills,
                                     imageLoader = sgwImageLoader,
                                     boxArtIndexReady = boxArtIndexReady,
-                                    resolveCoverUrl = resolveCoverUrl,
+                                    resolveCoverCandidates = resolveCoverCandidates,
                                     showCloseButton = false,
                                     onClose = { selectedItemKey = null },
                                     onDownloadEntry = onDownloadEntry,
@@ -786,7 +790,7 @@ fun StormGamesWorldScreen(
                                     pills = pills,
                                     imageLoader = sgwImageLoader,
                                     boxArtIndexReady = boxArtIndexReady,
-                                    resolveCoverUrl = resolveCoverUrl,
+                                    resolveCoverCandidates = resolveCoverCandidates,
                                     showCloseButton = true,
                                     onClose = { selectedItemKey = null },
                                     onDownloadEntry = onDownloadEntry,
@@ -984,7 +988,7 @@ private fun SgwListPane(
     pills: StormPillPalette,
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
-    resolveCoverUrl: suspend (SgwGameEntry) -> String?,
+    resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
     onSelectItem: (String) -> Unit,
     onDownloadEntry: (SgwGameEntry) -> Unit,
     onUpdateRom: (SgwUpdateCandidate) -> Unit,
@@ -1052,7 +1056,7 @@ private fun SgwListPane(
                             pills = pills,
                             imageLoader = imageLoader,
                             boxArtIndexReady = boxArtIndexReady,
-                            resolveCoverUrl = resolveCoverUrl,
+                            resolveCoverCandidates = resolveCoverCandidates,
                             onSelect = { onSelectItem(item.key) },
                             onActionClick = { onUpdateRom(item.candidate) },
                         )
@@ -1105,7 +1109,7 @@ private fun SgwListPane(
                             pills = pills,
                             imageLoader = imageLoader,
                             boxArtIndexReady = boxArtIndexReady,
-                            resolveCoverUrl = resolveCoverUrl,
+                            resolveCoverCandidates = resolveCoverCandidates,
                             onSelect = { onSelectItem(item.key) },
                             onActionClick = {
                                 if (item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE) {
@@ -1135,7 +1139,7 @@ private fun SgwGameCard(
     pills: StormPillPalette,
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
-    resolveCoverUrl: suspend (SgwGameEntry) -> String?,
+    resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
     onSelect: () -> Unit,
     onActionClick: () -> Unit,
 ) {
@@ -1176,7 +1180,7 @@ private fun SgwGameCard(
                 entry = entry,
                 imageLoader = imageLoader,
                 boxArtIndexReady = boxArtIndexReady,
-                resolveCoverUrl = resolveCoverUrl,
+                resolveCoverCandidates = resolveCoverCandidates,
                 isUpdate = installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -1423,7 +1427,7 @@ private fun SgwSelectedDetailsCard(
     pills: StormPillPalette,
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
-    resolveCoverUrl: suspend (SgwGameEntry) -> String?,
+    resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
     showCloseButton: Boolean,
     onClose: () -> Unit,
     onDownloadEntry: (SgwGameEntry) -> Unit,
@@ -1475,7 +1479,7 @@ private fun SgwSelectedDetailsCard(
                     entry = entry,
                     imageLoader = imageLoader,
                     boxArtIndexReady = boxArtIndexReady,
-                    resolveCoverUrl = resolveCoverUrl,
+                    resolveCoverCandidates = resolveCoverCandidates,
                     isUpdate = item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -2002,18 +2006,28 @@ private fun SgwEntryCoverBox(
     entry: SgwGameEntry,
     imageLoader: ImageLoader,
     boxArtIndexReady: Boolean,
-    resolveCoverUrl: suspend (SgwGameEntry) -> String?,
+    resolveCoverCandidates: suspend (SgwGameEntry) -> List<String>,
     isUpdate: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
     val context = LocalContext.current
-    var resolvedCoverUrl by remember(entry.id, entry.platform, entry.coverUrl, entry.regions) {
-        mutableStateOf(entry.coverUrl?.takeIf { it.isNotBlank() })
+    var candidateUrls by remember(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions) {
+        mutableStateOf(listOfNotNull(entry.coverUrl?.takeIf { it.isNotBlank() }))
     }
-    LaunchedEffect(entry.id, entry.platform, entry.coverUrl, entry.regions, boxArtIndexReady) {
-        if (resolvedCoverUrl.isNullOrBlank()) {
-            resolvedCoverUrl = resolveCoverUrl(entry)
+    var candidateIndex by remember(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions) {
+        mutableStateOf(0)
+    }
+    LaunchedEffect(entry.id, entry.platform, entry.coverUrl, entry.codeName, entry.regions, boxArtIndexReady) {
+        val resolved = resolveCoverCandidates(entry)
+        if (resolved.isNotEmpty() && resolved != candidateUrls) {
+            val prevSize = candidateUrls.size
+            candidateUrls = resolved
+            if (candidateIndex >= resolved.size) {
+                candidateIndex = 0
+            } else if (prevSize > 0 && candidateIndex >= prevSize) {
+                candidateIndex = prevSize
+            }
         }
     }
 
@@ -2037,11 +2051,20 @@ private fun SgwEntryCoverBox(
             },
             modifier = Modifier.size(24.dp),
         )
-        val url = resolvedCoverUrl
-        if (!url.isNullOrBlank()) {
+        val currentUrl = candidateUrls.getOrNull(candidateIndex)
+        if (!currentUrl.isNullOrBlank()) {
             AsyncImage(
                 model = ImageRequest.Builder(context)
-                    .data(url)
+                    .data(currentUrl)
+                    .listener(
+                        onError = { _, _ ->
+                            if (candidateIndex + 1 < candidateUrls.size) {
+                                candidateIndex++
+                            } else {
+                                candidateIndex = candidateUrls.size
+                            }
+                        },
+                    )
                     .build(),
                 imageLoader = imageLoader,
                 contentDescription = entry.title,

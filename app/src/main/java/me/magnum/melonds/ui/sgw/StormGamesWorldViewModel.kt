@@ -87,6 +87,7 @@ class StormGamesWorldViewModel @Inject constructor(
     private val cancelRequested = AtomicBoolean(false)
 
     init {
+        boxArtRepository.ensureIndexLoaded()
         refreshCatalog(force = false)
         viewModelScope.launch {
             installedRoms
@@ -99,8 +100,23 @@ class StormGamesWorldViewModel @Inject constructor(
     }
 
     suspend fun resolveCoverUrl(entry: SgwGameEntry): String? {
-        return entry.coverUrl?.takeIf { it.isNotBlank() }
-            ?: boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
+        return resolveCoverCandidates(entry).firstOrNull()
+    }
+
+    suspend fun resolveCoverCandidates(entry: SgwGameEntry): List<String> {
+        val candidates = LinkedHashSet<String>()
+        entry.coverUrl?.trim()?.takeIf { it.isNotBlank() }?.let { candidates.add(it) }
+        candidates.addAll(
+            boxArtRepository.buildGameTdbCoverCandidates(
+                codeName = entry.codeName,
+                serialId = entry.serialId,
+                regions = entry.regions,
+            ),
+        )
+        boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { candidates.add(it) }
+        return candidates.toList()
     }
 
     fun selectTab(tab: SgwStoreTab) {

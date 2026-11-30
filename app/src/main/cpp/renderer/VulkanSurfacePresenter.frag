@@ -1612,90 +1612,155 @@ vec2 clampDepth3dUv(vec2 uv, bool topScreen)
     return clamp(uv, vec2(0.001), vec2(0.999));
 }
 
+uint readDepthPacked(bool topScreen, int y, int x)
+{
+    int cy = clamp(y, 0, 191);
+    int cx = clamp(x, 0, int(pushConstants.packedStride) - 1);
+    return topScreen ? readTopPacked(cy, cx) : readBottomPacked(cy, cx);
+}
+
+vec4 loadDepth3DColor(bool topScreen, bool screenOwns3D, vec2 localUv)
+{
+    int rW = int(max(pushConstants.rendererWidth, 1u));
+    int rH = int(max(pushConstants.rendererHeight, 1u));
+    int scaledX = int(clamp(localUv.x * float(rW), 0.0, float(rW - 1)));
+    int scaledY = int(clamp(localUv.y * float(rH), 0.0, float(rH - 1)));
+    return screenOwns3D
+        ? imageLoad(u3dImage, ivec2(scaledX, scaledY))
+        : (topScreen
+            ? imageLoad(u3dPreviousTopImage, ivec2(scaledX, scaledY))
+            : imageLoad(u3dPreviousBottomImage, ivec2(scaledX, scaledY)));
+}
+
+Rgba6 applyDepthBrightness(Rgba6 color, int brightnessMode, int brightnessFactor)
+{
+    if (brightnessMode == 1)
+        applyBrightnessUp(color, brightnessFactor);
+    else if (brightnessMode == 2)
+        applyBrightnessDown(color, brightnessFactor, 0xF);
+    return color;
+}
+
+vec3 applyDepthBrightnessRgb01(vec3 rgb, int brightnessMode, int brightnessFactor)
+{
+    if (brightnessMode == 0)
+        return rgb;
+    Rgba6 c = vec3ToColor6(clamp(rgb, 0.0, 1.0) * 63.0, 0x1F);
+    c = applyDepthBrightness(c, brightnessMode, brightnessFactor);
+    return color6ToRgb01(c);
+}
+
 vec2 sampleDepthAndHud(vec2 uv, bool topScreen, bool screenOwns3D)
 {
     vec2 localUv = resolveDepthScreenLocalUv(uv, topScreen);
     int sx = int(clamp(localUv.x * 256.0, 0.0, 255.0));
     int sy = int(clamp(localUv.y * 192.0, 0.0, 191.0));
-    Rgba6 v1 = unpackColor6(topScreen ? readTopPacked(sy, sx) : readBottomPacked(sy, sx));
-    Rgba6 v3 = unpackColor6(topScreen ? readTopPacked(sy, 512 + sx) : readBottomPacked(sy, 512 + sx));
+    Rgba6 v1 = unpackColor6(readDepthPacked(topScreen, sy, sx));
+    Rgba6 v2 = unpackColor6(readDepthPacked(topScreen, sy, 256 + sx));
+    Rgba6 v3 = unpackColor6(readDepthPacked(topScreen, sy, 512 + sx));
 
-    if (hasStructured2DAbovePlane(v3) && isStructured2DVisible(v1))
+    if ((hasStructured2D3DSlot(v3) && hasStructured2DAbovePlane(v3) && isStructured2DVisible(v2))
+        || (isStructured2DOnly(v3) && isStructured2DVisible(v1)))
     {
         return vec2(0.0, 1.0);
     }
 
-    int rW = int(max(pushConstants.rendererWidth, 1u));
-    int rH = int(max(pushConstants.rendererHeight, 1u));
-    int scaledX = int(clamp(localUv.x * float(rW), 0.0, float(rW - 1)));
-    int scaledY = int(clamp(localUv.y * float(rH), 0.0, float(rH - 1)));
-    vec4 raw3D = screenOwns3D
-        ? imageLoad(u3dImage, ivec2(scaledX, scaledY))
-        : (topScreen
-            ? imageLoad(u3dPreviousTopImage, ivec2(scaledX, scaledY))
-            : imageLoad(u3dPreviousBottomImage, ivec2(scaledX, scaledY)));
-
-    if (raw3D.a > 0.01)
+    vec4 raw3D = loadDepth3DColor(topScreen, screenOwns3D, localUv);
+    if (raw3D.a >= 0.06)
     {
-        float persp = clamp(1.0 - localUv.y, 0.0, 1.0);
-        float rawLuma = dot(raw3D.rgb, vec3(0.299, 0.587, 0.114));
-        float depth = mix(-0.22, 0.52, clamp(persp * 0.94 + rawLuma * 0.06, 0.0, 1.0));
+        float depth = mix(-0.16, 0.34, clamp(localUv.y, 0.0, 1.0));
         return vec2(depth, 0.0);
     }
-    return vec2(-0.34, 0.0);
+    return vec2(-0.22, 0.0);
 }
 
 float estimateSceneDepthFactor(vec2 uv)
 {
     bool topScreen = resolvePresenterTopScreen(uv);
-    bool screenOwns3D = topScreen ? ((pushConstants.screenSwap & 1u) != 0u) : ((pushConstants.screenSwap & 1u) == 0u);
+    bool screenOwns3D = topScreen ? (pushConstants.liveSourceScreenSwap != 0u) : (pushConstants.liveSourceScreenSwap == 0u);
     return sampleDepthAndHud(uv, topScreen, screenOwns3D).x;
 }
 
-vec3 resolveParallaxUv(vec2 srcUv, vec2 shiftVec, bool topScreen, bool screenOwns3D)
+vec3 composeDepth3dLayerColor(
+    vec2 srcUv,
+    vec2 localShift,
+    bool topScreen,
+    bool screenOwns3D,
+    out float outDepthFactor,
+    out bool outHandled
+)
 {
-    vec2 orig = sampleDepthAndHud(srcUv, topScreen, screenOwns3D);
-    if (orig.y > 0.5)
+    outHandled = false;
+    outDepthFactor = 0.0;
+
+    vec2 localUv = resolveDepthScreenLocalUv(srcUv, topScreen);
+    int sx = int(clamp(localUv.x * 256.0, 0.0, 255.0));
+    int sy = int(clamp(localUv.y * 192.0, 0.0, 191.0));
+
+    uint masterBrightness = readDepthPacked(topScreen, sy, 256 * 3);
+    int displayMode = int((masterBrightness >> 16u) & 0x3u);
+    if (displayMode != 1)
+        return vec3(0.0);
+
+    Rgba6 v1 = unpackColor6(readDepthPacked(topScreen, sy, sx));
+    Rgba6 v2 = unpackColor6(readDepthPacked(topScreen, sy, 256 + sx));
+    Rgba6 v3 = unpackColor6(readDepthPacked(topScreen, sy, 512 + sx));
+
+    if (!hasStructured2D3DSlot(v3))
     {
-        return vec3(srcUv, 0.0);
+        // Pure 2D screen/scanline: keep native presenter crisp with no halo or neighbor probing
+        return vec3(0.0);
     }
 
-    vec2 uvNear = clampDepth3dUv(srcUv + shiftVec * 0.45, topScreen);
-    vec2 pNear = sampleDepthAndHud(uvNear, topScreen, screenOwns3D);
-    if (pNear.y < 0.5 && pNear.x > orig.x + 0.14)
+    int brightnessMode = int(((masterBrightness >> 8u) & 0xFFu) >> 6u);
+    int brightnessFactor = min(16, int(masterBrightness & 0x1Fu));
+    bool compMode2StructuredPair = (masterBrightness & kMetaFlagCompMode2StructuredPair) != 0u;
+    int effBrightMode = compMode2StructuredPair ? 0 : brightnessMode;
+
+    int compMode = v3.a & 0xF;
+    bool structured2DAbove = hasStructured2DAbovePlane(v3);
+    bool structured2DProtectedBlack = hasStructured2DProtectedBlack(v3);
+    bool hasHudAbove = structured2DAbove && (isStructured2DVisible(v2) || structured2DProtectedBlack);
+
+    // Layer 1: 2D background / below-3D plane (never pulls 3D foreground texels into background)
+    vec2 belowUv = clamp(localUv - localShift * 0.22, vec2(0.001), vec2(0.999));
+    int bsx = int(clamp(belowUv.x * 256.0, 0.0, 255.0));
+    int bsy = int(clamp(belowUv.y * 192.0, 0.0, 191.0));
+    Rgba6 b1 = unpackColor6(readDepthPacked(topScreen, bsy, bsx));
+    vec3 layer1 = isStructured2DVisible(b1)
+        ? color6ToRgb01(b1)
+        : (isStructured2DVisible(v1) ? color6ToRgb01(v1) : vec3(0.0));
+
+    // Layer 2: Continuous-depth 3D framebuffer alpha-blended cleanly over Layer 1
+    float fgDepth = mix(-0.16, 0.34, clamp(localUv.y, 0.0, 1.0));
+    vec2 fgUv = clamp(localUv + localShift * fgDepth, vec2(0.001), vec2(0.999));
+    vec4 raw3D = loadDepth3DColor(topScreen, screenOwns3D, fgUv);
+    bool has3dTexel = (raw3D.a >= 0.06);
+    vec3 layer2 = has3dTexel ? mix(layer1, raw3D.rgb, clamp(raw3D.a, 0.0, 1.0)) : layer1;
+
+    // Layer 3: Sharp unshifted 2D HUD / foreground plane on top
+    if (hasHudAbove)
     {
-        vec2 candUv = clampDepth3dUv(srcUv + shiftVec * pNear.x, topScreen);
-        vec2 cand = sampleDepthAndHud(candUv, topScreen, screenOwns3D);
-        if (cand.y < 0.5 && cand.x > orig.x + 0.10)
-            return vec3(candUv, cand.x);
+        vec3 hudRgb = color6ToRgb01(v2);
+        vec3 combined;
+        if (compMode == 1)
+        {
+            float eva = clamp(float(v3.g) / 16.0, 0.0, 1.0);
+            float evb = clamp(float(v3.b) / 16.0, 0.0, 1.0);
+            combined = clamp(hudRgb * eva + layer2 * evb, 0.0, 1.0);
+        }
+        else
+        {
+            combined = hudRgb;
+        }
+        outDepthFactor = 0.0;
+        outHandled = true;
+        return applyDepthBrightnessRgb01(combined, effBrightMode, brightnessFactor);
     }
 
-    vec2 uvMid = clampDepth3dUv(srcUv + shiftVec * 0.22, topScreen);
-    vec2 pMid = sampleDepthAndHud(uvMid, topScreen, screenOwns3D);
-    if (pMid.y < 0.5 && pMid.x > orig.x + 0.14)
-    {
-        vec2 candUv = clampDepth3dUv(srcUv + shiftVec * pMid.x, topScreen);
-        vec2 cand = sampleDepthAndHud(candUv, topScreen, screenOwns3D);
-        if (cand.y < 0.5 && cand.x > orig.x + 0.10)
-            return vec3(candUv, cand.x);
-    }
-
-    vec2 targetUv = clampDepth3dUv(srcUv + shiftVec * orig.x, topScreen);
-    vec2 dest = sampleDepthAndHud(targetUv, topScreen, screenOwns3D);
-    if (orig.x > 0.0)
-    {
-        if (dest.y > 0.5)
-            return vec3(srcUv, orig.x);
-        return vec3(targetUv, dest.x);
-    }
-
-    if (dest.y > 0.5 || dest.x > orig.x + 0.14)
-    {
-        vec2 bgUv = clampDepth3dUv(srcUv - shiftVec * max(abs(orig.x), 0.18), topScreen);
-        vec2 bg = sampleDepthAndHud(bgUv, topScreen, screenOwns3D);
-        return (bg.y < 0.5 && bg.x <= orig.x + 0.14) ? vec3(bgUv, orig.x) : vec3(srcUv, orig.x);
-    }
-    return vec3(targetUv, orig.x);
+    outDepthFactor = has3dTexel ? fgDepth : -0.22;
+    outHandled = true;
+    return applyDepthBrightnessRgb01(layer2, effBrightMode, brightnessFactor);
 }
 
 vec3 applyConsoleColorProfile(vec3 rgb, uint profile)
@@ -1772,25 +1837,26 @@ void main()
     float depthFactor = 0.0;
     float sheen = 0.0;
     float sbsDivider = 1.0;
+    bool depthLayerHandled = false;
+    vec3 depthLayerRgb = vec3(0.0);
     bool depthTopScreen = resolvePresenterTopScreen(inFragUv);
-    bool depthOwns3D = depthTopScreen ? ((pushConstants.screenSwap & 1u) != 0u) : ((pushConstants.screenSwap & 1u) == 0u);
+    bool depthOwns3D = depthTopScreen ? (pushConstants.liveSourceScreenSwap != 0u) : (pushConstants.liveSourceScreenSwap == 0u);
     if (pushConstants.drawMode != 0u && depthMode != 0u)
     {
         if (depthMode == 1u)
         {
             float tiltX = float(bitfieldExtract(int(pushConstants.screenSwap), 8, 8)) * 0.01;
             float tiltY = float(bitfieldExtract(int(pushConstants.screenSwap), 16, 8)) * 0.01;
-            vec2 parallaxVec = vec2(tiltX, -tiltY) * (0.006 + 0.020 * strengthNorm);
-            if (isCompositeAtlasDrawMode())
-            {
-                vec4 bounds = screenUvBounds(depthTopScreen);
-                parallaxVec.y *= max(bounds.w - bounds.y, 0.0001);
-            }
-            vec3 parallaxResolved = resolveParallaxUv(inFragUv, parallaxVec, depthTopScreen, depthOwns3D);
-            baseUv = parallaxResolved.xy;
-            depthFactor = parallaxResolved.z;
-            gridUv = baseUv;
-            sheen = clamp((tiltX * (inFragUv.x - 0.5) + tiltY * (inFragUv.y - 0.5)) * 0.11 * strengthNorm, -0.055, 0.055) * max(depthFactor, 0.0);
+            vec2 localShift = vec2(tiltX, -tiltY) * (0.005 + 0.016 * strengthNorm);
+            depthLayerRgb = composeDepth3dLayerColor(
+                inFragUv,
+                localShift,
+                depthTopScreen,
+                depthOwns3D,
+                depthFactor,
+                depthLayerHandled
+            );
+            sheen = clamp((tiltX * (inFragUv.x - 0.5) + tiltY * (inFragUv.y - 0.5)) * 0.10 * strengthNorm, -0.05, 0.05) * max(depthFactor, 0.0);
         }
         else if (depthMode == 2u)
         {
@@ -1801,18 +1867,33 @@ void main()
             bool rightEye = inFragUv.x >= 0.5;
             float eyeSign = rightEye ? 1.0 : -1.0;
             vec2 sbsUv = vec2(rightEye ? ((inFragUv.x - 0.5) * 2.0) : (inFragUv.x * 2.0), inFragUv.y);
-            float dispScale = eyeSign * (0.004 + 0.018 * strengthNorm);
-            vec3 parallaxResolved = resolveParallaxUv(sbsUv, vec2(dispScale, 0.0), depthTopScreen, depthOwns3D);
-            baseUv = parallaxResolved.xy;
-            depthFactor = parallaxResolved.z;
-            gridUv = baseUv;
+            bool sbsTopScreen = resolvePresenterTopScreen(sbsUv);
+            bool sbsOwns3D = sbsTopScreen ? (pushConstants.liveSourceScreenSwap != 0u) : (pushConstants.liveSourceScreenSwap == 0u);
+            float dispScale = eyeSign * (0.004 + 0.014 * strengthNorm);
+            depthLayerRgb = composeDepth3dLayerColor(
+                sbsUv,
+                vec2(dispScale, 0.0),
+                sbsTopScreen,
+                sbsOwns3D,
+                depthFactor,
+                depthLayerHandled
+            );
+            baseUv = sbsUv;
+            gridUv = sbsUv;
             if (abs(inFragUv.x - 0.5) < 0.0018)
                 sbsDivider = 0.0;
         }
     }
 
     fragUv = baseUv;
-    runPresenterCore();
+    if (depthLayerHandled)
+    {
+        outColor = vec4(depthLayerRgb, fragAlpha);
+    }
+    else
+    {
+        runPresenterCore();
+    }
     if (pushConstants.drawMode == 0u || (depthMode == 0u && colorProfile == 0u && lcdGridMode == 0u))
         return;
 
@@ -1841,7 +1922,7 @@ void main()
         float scScale = float(max(pushConstants.scale, 1u));
         int scXL = int(clamp(localUv.x * float(rW) - shiftPx * scScale, 0.0, float(rW - 1)));
         int scXR = int(clamp(localUv.x * float(rW) + shiftPx * scScale, 0.0, float(rW - 1)));
-        bool screenOwns3D = topScreen ? ((pushConstants.screenSwap & 1u) != 0u) : ((pushConstants.screenSwap & 1u) == 0u);
+        bool screenOwns3D = topScreen ? (pushConstants.liveSourceScreenSwap != 0u) : (pushConstants.liveSourceScreenSwap == 0u);
         vec4 r3L = screenOwns3D ? imageLoad(u3dImage, ivec2(scXL, scY)) : (topScreen ? imageLoad(u3dPreviousTopImage, ivec2(scXL, scY)) : imageLoad(u3dPreviousBottomImage, ivec2(scXL, scY)));
         vec4 r3R = screenOwns3D ? imageLoad(u3dImage, ivec2(scXR, scY)) : (topScreen ? imageLoad(u3dPreviousTopImage, ivec2(scXR, scY)) : imageLoad(u3dPreviousBottomImage, ivec2(scXR, scY)));
         vec3 leftSrgb = mix(finalColor.rgb, (r3L.a > 0.01) ? r3L.rgb : pL, 0.80);
