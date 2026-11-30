@@ -1,6 +1,8 @@
 package me.magnum.melonds.ui.romlist
 
 import me.magnum.melonds.domain.model.RomFilter
+import me.magnum.melonds.domain.model.RomModFilter
+import me.magnum.melonds.domain.model.RomModFilterOption
 import me.magnum.melonds.domain.model.RomViewMode
 import me.magnum.melonds.domain.model.SortingMode
 import me.magnum.melonds.domain.model.SortingOrder
@@ -28,6 +30,9 @@ data class RomBrowserUiState(
     val searchQuery: String = "",
     val viewMode: RomViewMode = RomViewMode.GRID,
     val filter: RomFilter = RomFilter.ALL,
+    val modFilter: RomModFilter = RomModFilter.NONE,
+    val availableModOptions: List<RomModFilterOption> = emptyList(),
+    val totalModRomsCount: Int = 0,
     val sortingMode: SortingMode = SortingMode.ALPHABETICALLY,
     val sortingOrder: SortingOrder = SortingOrder.ASCENDING,
     val continuePlaying: List<Rom> = emptyList(),

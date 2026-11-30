@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rom_filter_mods_all">全部 MOD</string>
+    <string name="rom_filter_mod_empty">未找到符合所选 MOD 筛选条件的游戏。</string>
+</resources>

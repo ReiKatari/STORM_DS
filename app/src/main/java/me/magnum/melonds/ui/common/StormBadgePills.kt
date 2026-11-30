@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.domain.model.rom.RomModTagExtractor
 import me.magnum.melonds.sgw.SgwApiClient
 import me.magnum.melonds.sgw.SgwVersionMatcher
 import me.magnum.melonds.ui.theme.Manrope
@@ -152,6 +153,53 @@ fun StormCoverPlatformPill(
             lineHeight = 10.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
+        )
+    }
+}
+
+@Composable
+fun StormCoverModPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    val isRus = RomModTagExtractor.isRussianModTag(text)
+    val bgColor = if (isRus) Color(0xE6047857) else Color(0xE6B45309)
+    val borderColor = if (isRus) Color(0xB334D399) else Color(0xB3FBBF24)
+    val shape = RoundedCornerShape(if (compact) 4.dp else 5.dp)
+
+    val fontSize = if (compact) {
+        when {
+            text.length <= 10 -> 7.sp
+            text.length <= 13 -> 6.5.sp
+            text.length <= 17 -> 5.8.sp
+            else -> 5.3.sp
+        }
+    } else {
+        7.5.sp
+    }
+
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(bgColor)
+            .border(if (compact) 0.6.dp else 0.7.dp, borderColor, shape)
+            .padding(
+                horizontal = if (compact) 3.dp else 4.5.dp,
+                vertical = if (compact) 1.dp else 1.5.dp,
+            ),
+    ) {
+        Text(
+            text = text,
+            color = Color.White,
+            fontFamily = Manrope,
+            fontSize = fontSize,
+            lineHeight = (fontSize.value + 1.5f).sp,
+            letterSpacing = if (compact) (-0.15).sp else 0.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

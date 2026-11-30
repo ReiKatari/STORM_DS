@@ -55,6 +55,7 @@ public sealed class StormDsUiState
 
     public NavSectionKind ActiveNavSection { get; private set; } = NavSectionKind.Library;
     public RomFilter ActiveFilter { get; private set; } = RomFilter.All;
+    public string? ActiveModFilter { get; private set; }
     public SortingMode ActiveSorting { get; private set; } = SortingMode.Title;
     public BentoViewMode ActiveViewMode { get; private set; } = BentoViewMode.BentoCards;
     public string SearchQuery { get; private set; } = string.Empty;
@@ -326,6 +327,19 @@ public sealed class StormDsUiState
     public void SetFilter(RomFilter filter)
     {
         ActiveFilter = filter;
+        if (filter == RomFilter.All)
+        {
+            ActiveModFilter = null;
+        }
+        FilterChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    public void SetModFilter(string? modFilter)
+    {
+        ActiveModFilter = string.Equals(ActiveModFilter, modFilter, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : modFilter;
         FilterChanged?.Invoke();
         StateChanged?.Invoke();
     }
@@ -486,7 +500,7 @@ public sealed class StormDsUiState
 
     public IReadOnlyList<RomMetadataRecord> GetFilteredRoms()
     {
-        var roms = LibraryService.Query(SearchQuery, ActiveFilter, ActiveSorting, AppConfig.Language);
+        var roms = LibraryService.Query(SearchQuery, ActiveFilter, ActiveSorting, AppConfig.Language, ActiveModFilter);
 
         if (ActiveNavSection == NavSectionKind.Favorites)
         {

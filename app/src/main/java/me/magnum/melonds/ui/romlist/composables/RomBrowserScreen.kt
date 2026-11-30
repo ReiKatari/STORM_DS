@@ -149,6 +149,7 @@ fun RomBrowserScreen(
     onRomLongPress: (Rom) -> Unit,
     onRomConfigClick: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (me.magnum.melonds.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRefresh: () -> Unit,
@@ -645,8 +646,17 @@ fun RomBrowserScreen(
                         ) {
                             FilterChipsRow(
                                 selected = state.filter,
+                                hasActiveModFilter = state.modFilter != me.magnum.melonds.domain.model.RomModFilter.NONE,
                                 onFilterSelected = onFilterSelected,
                             )
+                            if (state.availableModOptions.isNotEmpty()) {
+                                ModFilterChipsRow(
+                                    selected = state.modFilter,
+                                    totalModCount = state.totalModRomsCount,
+                                    options = state.availableModOptions,
+                                    onModFilterSelected = onModFilterSelected,
+                                )
+                            }
                             if (showSectionHeader) {
                                 val romsCount = state.entries.drop(folderCount).size
                                 LibrarySectionHeader(
@@ -671,7 +681,7 @@ fun RomBrowserScreen(
                             ) {
                                 if (state.entries.isEmpty()) {
                                     Column(modifier = Modifier.fillMaxSize()) {
-                                        EmptyState(filter = state.filter, isScanning = isEffectivelyRefreshing)
+                                        EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
                                     }
                                 } else {
                                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -768,8 +778,17 @@ fun RomBrowserScreen(
                     ) {
                         FilterChipsRow(
                             selected = state.filter,
+                            hasActiveModFilter = state.modFilter != me.magnum.melonds.domain.model.RomModFilter.NONE,
                             onFilterSelected = onFilterSelected,
                         )
+                        if (state.availableModOptions.isNotEmpty()) {
+                            ModFilterChipsRow(
+                                selected = state.modFilter,
+                                totalModCount = state.totalModRomsCount,
+                                options = state.availableModOptions,
+                                onModFilterSelected = onModFilterSelected,
+                            )
+                        }
                         if (showContinueShelf) {
                             ContinuePlayingShelf(
                                 roms = state.continuePlaying,
@@ -810,7 +829,7 @@ fun RomBrowserScreen(
                     ) {
                         if (state.entries.isEmpty() && !showContinueShelf) {
                             Column(modifier = Modifier.fillMaxSize()) {
-                                EmptyState(filter = state.filter, isScanning = isEffectivelyRefreshing)
+                                EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
                             }
                         } else {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -1063,6 +1082,7 @@ private fun GridContent(
     onRomClick: (Rom) -> Unit,
     onRomLongPress: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (me.magnum.melonds.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRomVisible: (Rom) -> Unit,
@@ -1197,6 +1217,7 @@ private fun ListContent(
     onRomLongPress: (Rom) -> Unit,
     onRomConfigClick: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (me.magnum.melonds.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRomVisible: (Rom) -> Unit,
@@ -1452,7 +1473,11 @@ private fun letterForIndex(alphabetIndex: Map<Char, Int>, currentIndex: Int): Ch
 }
 
 @Composable
-private fun EmptyState(filter: RomFilter, isScanning: Boolean = false) {
+private fun EmptyState(
+    filter: RomFilter,
+    modFilter: me.magnum.melonds.domain.model.RomModFilter = me.magnum.melonds.domain.model.RomModFilter.NONE,
+    isScanning: Boolean = false,
+) {
     val colors = watermelon
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         if (isScanning) {
@@ -1460,16 +1485,20 @@ private fun EmptyState(filter: RomFilter, isScanning: Boolean = false) {
                 color = colors.red,
             )
         } else {
-            val msg = when (filter) {
-                RomFilter.ALL -> stringResource(R.string.no_roms_found)
-                RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
-                RomFilter.DS_ONLY -> stringResource(R.string.rom_filter_ds_empty)
-                RomFilter.DSI_ENHANCED_ONLY -> stringResource(R.string.rom_filter_dsi_enhanced_empty)
-                RomFilter.DSIWARE_ONLY -> stringResource(R.string.rom_filter_dsiware_empty)
-                RomFilter.WITH_RETRO_ACHIEVEMENTS -> stringResource(R.string.rom_filter_retro_achievements_empty)
-                RomFilter.RECENTLY_PLAYED,
-                RomFilter.UNPLAYED,
-                RomFilter.HAS_SAVES -> stringResource(R.string.no_roms_found)
+            val msg = if (modFilter != me.magnum.melonds.domain.model.RomModFilter.NONE) {
+                stringResource(R.string.rom_filter_mod_empty)
+            } else {
+                when (filter) {
+                    RomFilter.ALL -> stringResource(R.string.no_roms_found)
+                    RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
+                    RomFilter.DS_ONLY -> stringResource(R.string.rom_filter_ds_empty)
+                    RomFilter.DSI_ENHANCED_ONLY -> stringResource(R.string.rom_filter_dsi_enhanced_empty)
+                    RomFilter.DSIWARE_ONLY -> stringResource(R.string.rom_filter_dsiware_empty)
+                    RomFilter.WITH_RETRO_ACHIEVEMENTS -> stringResource(R.string.rom_filter_retro_achievements_empty)
+                    RomFilter.RECENTLY_PLAYED,
+                    RomFilter.UNPLAYED,
+                    RomFilter.HAS_SAVES -> stringResource(R.string.no_roms_found)
+                }
             }
             Text(
                 text = msg,

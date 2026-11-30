@@ -26,7 +26,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.0.0 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.0.1 (Android)"
 
         private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
         private val FULL_PAREN_META_REGEX = Regex(

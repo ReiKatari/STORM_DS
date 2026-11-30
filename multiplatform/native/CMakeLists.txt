@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(storm_ds_core
-    VERSION 9.0.0
+    VERSION 9.0.1
     DESCRIPTION "STORM DS Cross-Platform C++26 Native Emulation Core"
     LANGUAGES C CXX)
 

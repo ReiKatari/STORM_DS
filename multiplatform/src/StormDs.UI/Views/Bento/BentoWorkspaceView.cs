@@ -27,10 +27,13 @@ namespace StormDs.UI.Views.Bento;
 public class BentoWorkspaceView : Grid
 {
     private readonly WrapPanel _chipsPanel;
+    private readonly WrapPanel _modChipsPanel;
     private readonly WrapPanel _romsWrapPanel;
     private readonly ScrollViewer _cardsScrollViewer;
     private readonly CollectorTableView _collectorTable;
     private readonly List<(RomFilter Filter, Border Chip, TextBlock LabelText)> _chips = [];
+    private readonly List<(string ModFilter, Border Chip, TextBlock LabelText)> _modChips = [];
+    private string _lastModChipsKey = string.Empty;
     private readonly List<TextBlock> _actionLabels = [];
     private readonly Border _viewModeToggle;
     private readonly Border _scanFolderBtn;
@@ -40,7 +43,7 @@ public class BentoWorkspaceView : Grid
     public BentoWorkspaceView()
     {
         Margin = new Thickness(16, 0, 16, 0);
-        RowDefinitions = new RowDefinitions("Auto,Auto,*");
+        RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
 
         // 1. Controls Bar: Wrapping Filter Chips + View Toggle + ROM Folder
         var controlsBar = new Grid
@@ -180,6 +183,17 @@ public class BentoWorkspaceView : Grid
         Children.Add(controlsBar);
         Grid.SetRow(controlsBar, 0);
 
+        // 1b. Dynamic Quick MOD Filter Chips Bar
+        _modChipsPanel = new WrapPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 4),
+            IsVisible = false
+        };
+        Children.Add(_modChipsPanel);
+        Grid.SetRow(_modChipsPanel, 1);
+
         // 2. Top Bento Cards Row: Hero Card + Hardware Card (stacks responsively below 800 DIP)
         var topBentoGrid = new Grid
         {
@@ -228,7 +242,7 @@ public class BentoWorkspaceView : Grid
         };
 
         Children.Add(topBentoGrid);
-        Grid.SetRow(topBentoGrid, 1);
+        Grid.SetRow(topBentoGrid, 2);
 
         // 3. Lower Content: Bento ROM Grid OR Collector Table
         // Notice Law 12: ScrollViewer with right clearance Padding="0,0,18,0"
@@ -256,7 +270,7 @@ public class BentoWorkspaceView : Grid
         contentContainer.Children.Add(_collectorTable);
 
         Children.Add(contentContainer);
-        Grid.SetRow(contentContainer, 2);
+        Grid.SetRow(contentContainer, 3);
 
         StormDsUiState.Instance.FilterChanged += RefreshGrid;
         StormDsUiState.Instance.StateChanged += RefreshGrid;
@@ -334,7 +348,7 @@ public class BentoWorkspaceView : Grid
 
         foreach (var item in _chips)
         {
-            bool isSelected = item.Filter == active;
+            bool isSelected = item.Filter == active && (item.Filter != RomFilter.All || string.IsNullOrEmpty(StormDsUiState.Instance.ActiveModFilter));
             item.LabelText.Foreground = isSelected
                 ? StormThemeBrushes.PrimaryText
                 : StormThemeBrushes.BodyText;
@@ -349,6 +363,86 @@ public class BentoWorkspaceView : Grid
                 item.Chip.BorderBrush = StormThemeBrushes.SubtleBorder;
             }
         }
+
+        string? activeMod = StormDsUiState.Instance.ActiveModFilter;
+        foreach (var item in _modChips)
+        {
+            bool isSelected = string.Equals(item.ModFilter, activeMod, StringComparison.OrdinalIgnoreCase);
+            bool isRus = item.ModFilter == RomModTagExtractor.AnyModSentinel || RomModTagExtractor.IsRussianModTag(item.ModFilter);
+            Color modAccent = isRus ? Color.Parse("#10B981") : Color.Parse("#F59E0B");
+            item.LabelText.Foreground = isSelected
+                ? StormThemeBrushes.PrimaryText
+                : StormThemeBrushes.BodyText;
+            if (isSelected)
+            {
+                item.Chip.Background = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)80 : (byte)42, modAccent.R, modAccent.G, modAccent.B));
+                item.Chip.BorderBrush = new SolidColorBrush(modAccent);
+            }
+            else
+            {
+                item.Chip.Background = StormThemeBrushes.CardSurface;
+                item.Chip.BorderBrush = new SolidColorBrush(Color.FromArgb(100, modAccent.R, modAccent.G, modAccent.B));
+            }
+        }
+    }
+
+    private void RebuildModChipsIfNeeded()
+    {
+        var (totalModCount, options) = StormDsUiState.Instance.LibraryService.GetAvailableModOptions();
+        string key = $"{totalModCount}|{string.Join(",", options.Select(o => $"{o.Tag}:{o.Count}"))}";
+        if (key == _lastModChipsKey) return;
+        _lastModChipsKey = key;
+
+        _modChipsPanel.Children.Clear();
+        _modChips.Clear();
+
+        if (options.Count == 0)
+        {
+            _modChipsPanel.IsVisible = false;
+            return;
+        }
+
+        _modChipsPanel.IsVisible = true;
+        AddModChip(RomModTagExtractor.AnyModSentinel, $"Все MOD ({totalModCount})");
+        foreach (var (tag, count) in options)
+        {
+            AddModChip(tag, $"{tag} ({count})");
+        }
+    }
+
+    private void AddModChip(string modFilter, string label)
+    {
+        var chip = new Border
+        {
+            Height = 28,
+            Padding = new Thickness(10, 3),
+            Margin = new Thickness(0, 0, 8, 4),
+            CornerRadius = new CornerRadius(14),
+            Background = Brushes.Transparent,
+            BorderBrush = StormThemeBrushes.SubtleBorder,
+            BorderThickness = new Thickness(1),
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+
+        var labelText = new TextBlock
+        {
+            Text = label,
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = StormThemeBrushes.BodyText,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        chip.Child = labelText;
+
+        chip.PointerPressed += (s, e) =>
+        {
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            StormDsUiState.Instance.SetModFilter(modFilter);
+            UpdateChipStyles();
+        };
+
+        _modChipsPanel.Children.Add(chip);
+        _modChips.Add((modFilter, chip, labelText));
     }
 
     private void UpdateViewModeVisual()
@@ -367,6 +461,7 @@ public class BentoWorkspaceView : Grid
             return;
         }
 
+        RebuildModChipsIfNeeded();
         UpdateChipStyles();
         UpdateViewModeVisual();
 

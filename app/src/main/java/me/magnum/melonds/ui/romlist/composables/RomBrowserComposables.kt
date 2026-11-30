@@ -87,10 +87,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.RomFilter
+import me.magnum.melonds.domain.model.RomModFilter
+import me.magnum.melonds.domain.model.RomModFilterOption
 import me.magnum.melonds.domain.model.RomViewMode
 import me.magnum.melonds.domain.model.SortingMode
 import me.magnum.melonds.domain.model.SortingOrder
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.domain.model.rom.RomModTagExtractor
+import me.magnum.melonds.ui.common.StormCoverModPill
 import me.magnum.melonds.ui.common.WatermelonMark
 import me.magnum.melonds.ui.theme.SpaceGrotesk
 import me.magnum.melonds.ui.theme.WatermelonMono
@@ -337,6 +341,7 @@ fun WatermelonChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selectedBg: Color = watermelon.red,
+    unselectedBorderColor: Color? = null,
     fontSize: androidx.compose.ui.unit.TextUnit = 10.5.sp,
     cornerRadius: androidx.compose.ui.unit.Dp = 20.dp,
     horizontalPadding: androidx.compose.ui.unit.Dp = 13.dp,
@@ -367,7 +372,13 @@ fun WatermelonChip(
             }
             .clip(shape)
             .background(bgColor)
-            .let { if (isFocused) it.border(1.dp, colors.red, shape) else it }
+            .let {
+                when {
+                    isFocused -> it.border(1.dp, colors.red, shape)
+                    !selected && unselectedBorderColor != null -> it.border(0.8.dp, unselectedBorderColor, shape)
+                    else -> it
+                }
+            }
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
     ) {
         Text(
@@ -386,6 +397,7 @@ fun WatermelonChip(
 @Composable
 fun FilterChipsRow(
     selected: RomFilter,
+    hasActiveModFilter: Boolean = false,
     onFilterSelected: (RomFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -419,11 +431,67 @@ fun FilterChipsRow(
                 RomFilter.DSIWARE_ONLY -> "🕹️ Nintendo DSiWare"
                 RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
             }
+            val isSelected = if (filter == RomFilter.ALL) {
+                selected == RomFilter.ALL && !hasActiveModFilter
+            } else {
+                filter == selected
+            }
             WatermelonChip(
                 label = displayText,
-                selected = filter == selected,
+                selected = isSelected,
                 selectedBg = accentColor,
                 onClick = { onFilterSelected(filter) },
+            )
+        }
+    }
+}
+
+@Composable
+fun ModFilterChipsRow(
+    selected: RomModFilter,
+    totalModCount: Int,
+    options: List<RomModFilterOption>,
+    onModFilterSelected: (RomModFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    val rusSelectedBg = Color(0xFF059669)
+    val rusBorderColor = Color(0x6610B981)
+    val otherSelectedBg = Color(0xFFD97706)
+    val otherBorderColor = Color(0x66F59E0B)
+    val allModsLabel = stringResource(R.string.rom_filter_mods_all)
+
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        item(key = "mod_all") {
+            WatermelonChip(
+                label = "🧩 $allModsLabel ($totalModCount)",
+                selected = selected == RomModFilter.ANY_MOD,
+                selectedBg = rusSelectedBg,
+                unselectedBorderColor = rusBorderColor,
+                fontSize = 9.5.sp,
+                cornerRadius = 16.dp,
+                horizontalPadding = 10.dp,
+                verticalPadding = 5.5.dp,
+                onClick = { onModFilterSelected(RomModFilter.ANY_MOD) },
+            )
+        }
+        items(options, key = { it.tag }) { option ->
+            val isRus = RomModTagExtractor.isRussianModTag(option.tag)
+            val isSelected = selected is RomModFilter.SPECIFIC && selected.tag.equals(option.tag, ignoreCase = true)
+            WatermelonChip(
+                label = "${option.tag} (${option.count})",
+                selected = isSelected,
+                selectedBg = if (isRus) rusSelectedBg else otherSelectedBg,
+                unselectedBorderColor = if (isRus) rusBorderColor else otherBorderColor,
+                fontSize = 9.5.sp,
+                cornerRadius = 16.dp,
+                horizontalPadding = 10.dp,
+                verticalPadding = 5.5.dp,
+                onClick = { onModFilterSelected(RomModFilter.SPECIFIC(option.tag)) },
             )
         }
     }
@@ -750,11 +818,26 @@ private fun ContinuePlayingCard(
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio),
             )
-            PlatformBadge(
-                text = romPlatformLabel(rom),
-                fontSize = 8.sp,
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 6.dp),
-            )
+            val continueModLabel = remember(rom.fileName, rom.name, rom.config.customName) {
+                RomModTagExtractor.primaryModTag(rom)
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 6.dp, top = 6.dp, end = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                PlatformBadge(
+                    text = romPlatformLabel(rom),
+                    fontSize = 8.sp,
+                )
+                if (continueModLabel != null) {
+                    StormCoverModPill(
+                        text = continueModLabel,
+                        compact = false,
+                    )
+                }
+            }
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)

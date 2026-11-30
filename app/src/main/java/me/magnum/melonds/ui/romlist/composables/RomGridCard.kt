@@ -50,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.domain.model.rom.RomModTagExtractor
+import me.magnum.melonds.ui.common.StormCoverModPill
 import me.magnum.melonds.ui.common.StormCoverPlatformPill
 import me.magnum.melonds.ui.common.resolveRomVersionLabel
 import me.magnum.melonds.ui.theme.WatermelonColors
@@ -200,25 +202,10 @@ fun RomGridCard(
         }
 
         val isDsiPlatform = rom.isDsiWareTitle || rom.isDsiEnhanced
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 7.dp, end = 7.dp, top = topBadgeGap, bottom = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            StormCoverPlatformPill(
-                text = romPlatformLabel(rom),
-                isDsi = isDsiPlatform,
-            )
-            val regionBadge = resolveRomRegionBadge(rom)
-            if (regionBadge != null) {
-                RegionBadge(
-                    flag = regionBadge.first,
-                    code = regionBadge.second,
-                )
-            }
+        val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
+            RomModTagExtractor.primaryModTag(rom)
         }
+        val gridVersionLabel = remember(rom.fileName, rom.name) { resolveRomVersionLabel(rom) }
 
         if (showUpdateBadge) {
             val badgeShape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
@@ -253,64 +240,99 @@ fun RomGridCard(
             }
         }
 
-        // Top-End version stack (matching STORM SWITCH card_game_grid.xml version_container)
-        val gridVersionLabel = remember(rom.fileName, rom.name) { resolveRomVersionLabel(rom) }
-        Column(
+        // Top badges row: Left (DS/DSiWare + Region, then MOD underneath); Right (Star, Version, RA)
+        Row(
             modifier = Modifier
-                .align(Alignment.TopEnd)
+                .align(Alignment.TopStart)
+                .fillMaxWidth()
                 .padding(start = 7.dp, end = 7.dp, top = topBadgeGap, bottom = 7.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
         ) {
-            if (rom.isFavorite) {
-                Icon(
-                    imageVector = Icons.Filled.Star,
-                    contentDescription = null,
-                    tint = WatermelonColors.favoriteStar,
-                    modifier = Modifier.size(13.dp),
-                )
-            }
-            Box(
+            Column(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xD90F172A))
-                    .border(0.7.dp, Color(0x9900E5FF), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                    .weight(1f)
+                    .padding(end = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Text(
-                    text = gridVersionLabel,
-                    color = Color(0xFF00E5FF),
-                    fontFamily = WatermelonMono,
-                    fontSize = 8.5.sp,
-                    lineHeight = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    StormCoverPlatformPill(
+                        text = romPlatformLabel(rom),
+                        isDsi = isDsiPlatform,
+                    )
+                    val regionBadge = resolveRomRegionBadge(rom)
+                    if (regionBadge != null) {
+                        RegionBadge(
+                            flag = regionBadge.first,
+                            code = regionBadge.second,
+                        )
+                    }
+                }
+                if (modLabel != null) {
+                    StormCoverModPill(
+                        text = modLabel,
+                        compact = false,
+                    )
+                }
             }
-            if (showAchievementBadge) {
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                if (rom.isFavorite) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = WatermelonColors.favoriteStar,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
                         .background(Color(0xD90F172A))
-                        .border(0.7.dp, WatermelonColors.gold.copy(alpha = 0.70f), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 4.dp, vertical = 1.5.dp),
+                        .border(0.7.dp, Color(0x9900E5FF), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.EmojiEvents,
-                            contentDescription = "Achievements",
-                            tint = WatermelonColors.gold,
-                            modifier = Modifier.size(10.dp),
-                        )
-                        Spacer(Modifier.width(2.dp))
-                        Text(
-                            text = "RA",
-                            style = androidx.compose.ui.text.TextStyle(
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = WatermelonColors.gold,
-                            ),
-                        )
+                    Text(
+                        text = gridVersionLabel,
+                        color = Color(0xFF00E5FF),
+                        fontFamily = WatermelonMono,
+                        fontSize = 8.5.sp,
+                        lineHeight = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                if (showAchievementBadge) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xD90F172A))
+                            .border(0.7.dp, WatermelonColors.gold.copy(alpha = 0.70f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 4.dp, vertical = 1.5.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Filled.EmojiEvents,
+                                contentDescription = "Achievements",
+                                tint = WatermelonColors.gold,
+                                modifier = Modifier.size(10.dp),
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                text = "RA",
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = WatermelonColors.gold,
+                                ),
+                            )
+                        }
                     }
                 }
             }

@@ -208,6 +208,7 @@ class RomListFragment : Fragment() {
                             }
                         },
                         onFilterSelected = { filter -> romListViewModel.setFilter(filter) },
+                        onModFilterSelected = { modFilter -> romListViewModel.toggleModFilter(modFilter) },
                         onSortSelected = { mode -> romListViewModel.setRomSorting(mode) },
                         onNavigateUp = {},
                         onRefresh = {

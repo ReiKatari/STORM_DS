@@ -155,7 +155,8 @@ public sealed class RomLibraryService
         string searchQuery = "",
         RomFilter filter = RomFilter.All,
         SortingMode sorting = SortingMode.Title,
-        string preferredLang = "en")
+        string preferredLang = "en",
+        string? modFilter = null)
     {
         IEnumerable<RomMetadataRecord> query;
         lock (_syncLock)
@@ -173,6 +174,12 @@ public sealed class RomLibraryService
             RomFilter.WithAchievements => query.Where(r => !string.IsNullOrWhiteSpace(r.GameCode)),
             _ => query
         };
+
+        // 1b. MOD Filter
+        if (!string.IsNullOrWhiteSpace(modFilter))
+        {
+            query = query.Where(r => RomModTagExtractor.MatchesModFilter(RomModTagExtractor.ExtractModTags(r), modFilter));
+        }
 
         // 2. Search query
         if (!string.IsNullOrWhiteSpace(searchQuery))
@@ -196,6 +203,30 @@ public sealed class RomLibraryService
         };
 
         return query.ToList();
+    }
+
+    public (int TotalModCount, IReadOnlyList<(string Tag, int Count)> Options) GetAvailableModOptions()
+    {
+        List<RomMetadataRecord> snapshot;
+        lock (_syncLock)
+        {
+            snapshot = _roms.ToList();
+        }
+
+        int totalModCount = 0;
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var rom in snapshot)
+        {
+            var tags = RomModTagExtractor.ExtractModTags(rom);
+            if (tags.Count == 0) continue;
+            totalModCount++;
+            foreach (var tag in tags)
+            {
+                counts[tag] = counts.TryGetValue(tag, out int c) ? c + 1 : 1;
+            }
+        }
+
+        return (totalModCount, RomModTagExtractor.SortModFilterOptions(counts));
     }
 
     /// <summary>

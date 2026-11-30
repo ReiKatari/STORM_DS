@@ -75,7 +75,35 @@ public class BentoRomCard : AuroraGlassCard
             _iconImage.Source = BitmapHelper.CreateBgraBitmap(bgra, 128, 128);
         }
 
-        iconContainer.Child = _iconImage;
+        var iconGrid = new Grid();
+        iconGrid.Children.Add(_iconImage);
+
+        string? modTag = RomModTagExtractor.PrimaryModTag(rom.FileName, rom.TitleEnglish, rom.HeaderTitle);
+        if (!string.IsNullOrEmpty(modTag))
+        {
+            bool isRusMod = RomModTagExtractor.IsRussianModTag(modTag);
+            var modBadge = new Border
+            {
+                Background = new SolidColorBrush(isRusMod ? Color.FromArgb(230, 4, 120, 87) : Color.FromArgb(230, 180, 83, 9)),
+                BorderBrush = new SolidColorBrush(isRusMod ? Color.Parse("#34D399") : Color.Parse("#FBBF24")),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(4, 1),
+                Margin = new Thickness(3, 0, 3, 3),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Bottom
+            };
+            modBadge.Child = new TextBlock
+            {
+                Text = modTag,
+                FontSize = 8.5,
+                FontWeight = FontWeight.Bold,
+                Foreground = Brushes.White
+            };
+            iconGrid.Children.Add(modBadge);
+        }
+
+        iconContainer.Child = iconGrid;
         rootGrid.Children.Add(iconContainer);
         Grid.SetRow(iconContainer, 0);
 
