@@ -1657,6 +1657,7 @@ private fun getInputName(input: Input): String? {
         Input.TOGGLE_HARDWARE_TURBO -> R.string.input_toggle_hardware_turbo
         Input.CYCLE_LAYOUT -> R.string.input_cycle_layout
         Input.EXIT_GAME -> R.string.input_exit_game
+        Input.TOGGLE_POKEWALKER -> R.string.pokewalker_input_toggle
         else -> return null
     }
 

@@ -536,7 +536,7 @@ public class SettingsView : Grid
 
         p.Children.Add(CreateComboBoxRow(
             "Стиль экранных кнопок:",
-            new[] { "Aurora 3D Glass", "Cyber Neon", "Минимальный контур" },
+            new[] { "Aurora 3D Glass", "Cyber Neon", "Минимальный контур", "Pokewalker Classic (NTR-032)", "Pokewalker HeartGold и SoulSilver" },
             (int)cfg.TouchOverlayPreset,
             (idx) => cfg.TouchOverlayPreset = (TouchOverlayPreset)idx));
 
@@ -810,6 +810,24 @@ public class SettingsView : Grid
         p.Children.Add(CreatePathSettingRow("Образ картриджа GBA Slot-2 (.gba):", cfg.GbaRomPath, new[] { "*.gba" }, t => { cfg.GbaRomPath = t; CommitSave(); }));
         p.Children.Add(CreatePathSettingRow("Сохранение GBA Slot-2 (.sav):", cfg.GbaSavePath, new[] { "*.sav" }, t => { cfg.GbaSavePath = t; CommitSave(); }));
         p.Children.Add(CreateSliderRow("Уровень солнечного света Boktai (Lux):", 0, 10, cfg.SolarLuxLevel, "/10", (v) => cfg.SolarLuxLevel = (int)Math.Round(v)));
+
+        p.Children.Add(CreateSectionTitle("Nintendo Pokewalker (WEARABLES · NTR-032)"));
+        p.Children.Add(CreateCheckBoxRow(StormDs.Core.Localization.StormDsLoc.T("PokewalkerEnabledLabel"), cfg.PokewalkerEnabled, (v) => { cfg.PokewalkerEnabled = v; StormDsUiState.Instance.PokewalkerService.SetEnabled(v); }));
+        p.Children.Add(CreateComboBoxRow(
+            StormDs.Core.Localization.StormDsLoc.T("PokewalkerSkinLabel"),
+            new[] { "NTR-032 Classic", "HeartGold Edition", "SoulSilver Edition" },
+            (int)cfg.PokewalkerSkin,
+            (idx) => cfg.PokewalkerSkin = (PokewalkerSkinVariant)idx));
+        p.Children.Add(CreateCheckBoxRow("Автоматически включать ИК-порт Pokewalker при запуске", cfg.PokewalkerAutoIrLink, (v) => cfg.PokewalkerAutoIrLink = v));
+
+        var resetPwBtn = new AuroraVolumetricButton { Height = 30, Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        resetPwBtn.Content = new TextBlock { Text = StormDs.Core.Localization.StormDsLoc.T("PokewalkerReset"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        resetPwBtn.Click += (_, _) =>
+        {
+            StormDsUiState.Instance.PokewalkerService.Reset();
+            StormDsUiState.Instance.NotifyStatus(StormDs.Core.Localization.StormDsLoc.T("PokewalkerReset"));
+        };
+        p.Children.Add(resetPwBtn);
     }
 
     // --- Tab 6: Netplay & RetroAchievements ---

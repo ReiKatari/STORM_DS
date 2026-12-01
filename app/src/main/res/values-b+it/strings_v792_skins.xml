@@ -27,6 +27,9 @@
         <item>New Nintendo 3DS XL (Majora\'s Mask Oro)</item>
         <item>New Nintendo 3DS XL (Pikachu Giallo)</item>
         <item>Nintendo Switch OLED (Tears of the Kingdom)</item>
+        <item>Nintendo Pokewalker (NTR-032 Classico)</item>
+        <item>Nintendo Pokewalker (Edizione HeartGold)</item>
+        <item>Nintendo Pokewalker (Edizione SoulSilver)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -55,5 +58,8 @@
         <item>n3ds_majoras_mask</item>
         <item>n3ds_pikachu</item>
         <item>switch_totk_oled</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
     </string-array>
 </resources>

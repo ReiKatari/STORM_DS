@@ -29,6 +29,7 @@ public class EmulationPauseOverlay : Border
     public event Action? CheatsRequested;
     public event Action? ToggleLidRequested;
     public event Action? MicBlowRequested;
+    public event Action? PokewalkerRequested;
     public event Action<int>? SaveSlotRequested;
     public event Action<int>? LoadSlotRequested;
     public event Action? RewindRequested;
@@ -165,6 +166,7 @@ public class EmulationPauseOverlay : Border
         }));
         tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.AiTranslatorSpark, "ИИ-перевод кадра", "Захват экрана и перевод (T)", () => TranslateFrameRequested?.Invoke()));
         tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.CheatMatrix, "Читы ActionReplay", "Активация чит-кодов", () => CheatsRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.Pokewalker, "Nintendo Pokewalker", "NTR-032 (WEARABLES · ИК)", () => PokewalkerRequested?.Invoke()));
 
         stack.Children.Add(tuningGrid);
 

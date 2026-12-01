@@ -326,6 +326,14 @@ public static class AuroraIconCatalog
             Color.Parse("#84CC16"),
             Color.Parse("#F7FEE7")
         );
+        s_entries[AuroraIconKind.Pokewalker] = new AuroraIconEntry(
+            AuroraIconKind.Pokewalker,
+            "M 12 3 A 9 9 0 1 1 11.99 3 Z M 3 12 H 21 M 8 7 H 16 V 13 H 8 Z",
+            "M 7 16 A 1 1 0 1 1 8.99 16 A 1 1 0 0 1 7 16 Z M 11 16.5 A 1.3 1.3 0 1 1 13.6 16.5 A 1.3 1.3 0 0 1 11 16.5 Z M 15 16 A 1 1 0 1 1 16.99 16 A 1 1 0 0 1 15 16 Z",
+            Color.Parse("#EF4444"),
+            Color.Parse("#F8FAFC"),
+            Color.Parse("#9DB08E")
+        );
         s_entries[AuroraIconKind.Slot2Ram] = new AuroraIconEntry(
             AuroraIconKind.Slot2Ram,
             "M 2 7 H 22 V 17 H 2 Z M 5 17 V 20 M 8 17 V 20 M 11 17 V 20 M 14 17 V 20 M 17 17 V 20 M 20 17 V 20",

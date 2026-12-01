@@ -233,6 +233,14 @@ class ModernButtonsView @JvmOverloads constructor(
                 platePaint.color = Color.parseColor("#33004E64")
                 plateStrokePaint.color = Color.parseColor("#4D00A896")
             }
+            ButtonColorStyle.POKEWALKER_CLASSIC -> {
+                platePaint.color = Color.parseColor("#33D92B2B")
+                plateStrokePaint.color = Color.parseColor("#66FF3B5C")
+            }
+            ButtonColorStyle.POKEWALKER_JOHTO -> {
+                platePaint.color = Color.parseColor("#33B45309")
+                plateStrokePaint.color = Color.parseColor("#66F59E0B")
+            }
             else -> {
                 platePaint.color = Color.parseColor("#26111318")
                 plateStrokePaint.color = Color.parseColor("#33FFFFFF")
@@ -347,6 +355,18 @@ class ModernButtonsView @JvmOverloads constructor(
                         Input.X -> Color.parseColor("#80EA580C")
                         else -> Color.parseColor("#80FB923C")
                     }
+                    ButtonColorStyle.POKEWALKER_CLASSIC -> when (input) {
+                        Input.A -> Color.parseColor("#80FF3B5C")
+                        Input.B -> Color.parseColor("#80F8FAFC")
+                        Input.X -> Color.parseColor("#80475569")
+                        else -> Color.parseColor("#809DB08E")
+                    }
+                    ButtonColorStyle.POKEWALKER_JOHTO -> when (input) {
+                        Input.A -> Color.parseColor("#80F59E0B")
+                        Input.B -> Color.parseColor("#80CBD5E1")
+                        Input.X -> Color.parseColor("#8038BDF8")
+                        else -> Color.parseColor("#80EF4444")
+                    }
                     else -> Color.parseColor("#6600E5FF")
                 }
                 activeGlowPaint.color = glowCol
@@ -421,6 +441,18 @@ class ModernButtonsView @JvmOverloads constructor(
                     Input.X -> Pair(Color.parseColor("#FCA5A5"), Color.parseColor("#DC2626"))
                     else -> Pair(Color.parseColor("#FED7AA"), Color.parseColor("#EA580C"))
                 }
+                ButtonColorStyle.POKEWALKER_CLASSIC -> when (input) {
+                    Input.A -> Pair(Color.parseColor("#EF4444"), Color.parseColor("#991B1B"))
+                    Input.B -> Pair(Color.parseColor("#F8FAFC"), Color.parseColor("#CBD5E1"))
+                    Input.X -> Pair(Color.parseColor("#334155"), Color.parseColor("#0F172A"))
+                    else -> Pair(Color.parseColor("#9DB08E"), Color.parseColor("#47553F"))
+                }
+                ButtonColorStyle.POKEWALKER_JOHTO -> when (input) {
+                    Input.A -> Pair(Color.parseColor("#F59E0B"), Color.parseColor("#B45309"))
+                    Input.B -> Pair(Color.parseColor("#CBD5E1"), Color.parseColor("#64748B"))
+                    Input.X -> Pair(Color.parseColor("#38BDF8"), Color.parseColor("#0284C7"))
+                    else -> Pair(Color.parseColor("#E53935"), Color.parseColor("#8E0000"))
+                }
                 else -> Pair(Color.parseColor("#334155"), Color.parseColor("#0F172A"))
             }
 
@@ -482,6 +514,8 @@ class ModernButtonsView @JvmOverloads constructor(
                     ButtonColorStyle.STORM_CYBERPUNK_NEON -> Color.parseColor("#FCEE0A")
                     ButtonColorStyle.STORM_FROST_GLACIER -> Color.parseColor("#38BDF8")
                     ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#F59E0B")
+                    ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
+                    ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
                     else -> Color.parseColor("#00E5FF")
                 }
                 canvas.drawCircle(bx, by, buttonRadius, activeStrokePaint)
@@ -501,6 +535,10 @@ class ModernButtonsView @JvmOverloads constructor(
                         Input.B -> Color.parseColor("#0F172A")
                         else -> Color.WHITE
                     }
+                    ButtonColorStyle.POKEWALKER_CLASSIC -> when (input) {
+                        Input.B -> Color.parseColor("#0F172A")
+                        else -> Color.WHITE
+                    }
                     ButtonColorStyle.STORM_CYBERPUNK_NEON -> when (input) {
                         Input.A -> Color.parseColor("#0F172A")
                         else -> Color.WHITE
@@ -517,6 +555,10 @@ class ModernButtonsView @JvmOverloads constructor(
                     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
                     ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#F2C9D8")
                     ButtonColorStyle.SNES_SUPER, ButtonColorStyle.STORM_ARCADE_RETRO -> when (input) {
+                        Input.B -> Color.parseColor("#0F172A")
+                        else -> Color.WHITE
+                    }
+                    ButtonColorStyle.POKEWALKER_CLASSIC -> when (input) {
                         Input.B -> Color.parseColor("#0F172A")
                         else -> Color.WHITE
                     }

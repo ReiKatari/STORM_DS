@@ -30,7 +30,8 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
     BUTTON_B(listOf(Input.B)),
     BUTTON_X(listOf(Input.X)),
     BUTTON_Y(listOf(Input.Y)),
-    SLOT2_ANALOG(emptyList());
+    SLOT2_ANALOG(emptyList()),
+    BUTTON_POKEWALKER(listOf(Input.TOGGLE_POKEWALKER));
 
     fun isScreen(): Boolean {
         return this == TOP_SCREEN || this == BOTTOM_SCREEN || this == HYBRID_SCREEN

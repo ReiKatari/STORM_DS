@@ -14,6 +14,8 @@ namespace StormDs.Core.Configuration;
 [JsonSerializable(typeof(StormDsAppConfig))]
 [JsonSerializable(typeof(ScreenLayoutMode))]
 [JsonSerializable(typeof(ScreenScaleMode))]
+[JsonSerializable(typeof(TouchOverlayPreset))]
+[JsonSerializable(typeof(PokewalkerSkinVariant))]
 [JsonSerializable(typeof(PerRomProfile))]
 [JsonSerializable(typeof(VulkanCompatDatabase))]
 [JsonSerializable(typeof(VulkanCompatProfileEntry))]

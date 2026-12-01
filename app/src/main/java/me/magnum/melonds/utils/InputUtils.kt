@@ -33,5 +33,6 @@ fun getLayoutComponentName(layoutComponent: LayoutComponent): Int {
         LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> R.string.input_toggle_extra_buttons
         LayoutComponent.BUTTON_LOCK_ROTATION -> R.string.input_lock_rotation
         LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> R.string.input_toggle_analog_stick
+        LayoutComponent.BUTTON_POKEWALKER -> R.string.pokewalker_layout_button
     }
 }

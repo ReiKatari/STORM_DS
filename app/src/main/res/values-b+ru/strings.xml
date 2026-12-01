@@ -1265,6 +1265,8 @@
         <item>STORM Royal Gold (Золотой и обсидиан)</item>
         <item>STORM Sakura Blossom (Цветущая сакура / Светлая)</item>
         <item>STORM Solar Fusion (Солнечный спектр / Светлая)</item>
+        <item>Pokewalker (Классический NTR-032)</item>
+        <item>Pokewalker (HeartGold и SoulSilver)</item>
     </string-array>
     <string-array name="button_color_theme_values">
         <item>3ds_aqua</item>
@@ -1291,6 +1293,8 @@
         <item>gold_luxury</item>
         <item>sakura_blossom</item>
         <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
     </string-array>
     <string name="rom_display_name_mode">Отображение названий игр</string>
     <string name="rom_display_name_mode_file_name">Название файла (без расширения)</string>

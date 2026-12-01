@@ -665,6 +665,7 @@ class LayoutEditorManagerView(
             Input.TOGGLE_HARDWARE_TURBO -> context.getString(R.string.input_toggle_hardware_turbo)
             Input.CYCLE_LAYOUT -> context.getString(R.string.input_cycle_layout)
             Input.EXIT_GAME -> context.getString(R.string.input_exit_game)
+            Input.TOGGLE_POKEWALKER -> context.getString(R.string.pokewalker_input_toggle)
             else -> input.name
         }
     }

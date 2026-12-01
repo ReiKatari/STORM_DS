@@ -6,6 +6,7 @@ import me.magnum.melonds.ui.emulator.PauseMenuOption
 enum class RomPauseMenuOption(override val textResource: Int) : PauseMenuOption {
     SETTINGS(R.string.settings),
     ROM_SETTINGS(R.string.rom_settings),
+    POKEWALKER(R.string.pokewalker_pause_menu),
     SAVE_STATE(R.string.save_state),
     LOAD_STATE(R.string.load_state),
     QUICK_SLOT_CAROUSEL(R.string.quick_slot_carousel_title),

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pokewalker_title">Nintendo Pokewalker</string>
+    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_model_code">NTR-032</string>
+    <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
+    <string name="pokewalker_layout_button">Pokewalker</string>
+    <string name="pokewalker_input_toggle">切换 Pokewalker</string>
+    <string name="pokewalker_rom_settings_summary_enabled">已启用 · %1$d 步 · %2$d W · %3$s</string>
+    <string name="pokewalker_rom_settings_summary_disabled">已禁用 · 红外计步器</string>
+    <string name="pokewalker_open_overlay">打开 Pokewalker 穿戴界面</string>
+    <string name="pokewalker_apply_official_profile">应用官方 Pokewalker 配置文件</string>
+    <string name="pokewalker_apply_profile_done">已应用官方 Pokewalker 配置文件</string>
+    <string name="pokewalker_enable_ir">启用 Pokewalker 红外通信</string>
+    <string name="pokewalker_disable_ir">禁用 Pokewalker 红外通信</string>
+    <string name="pokewalker_ir_connect">红外连接</string>
+    <string name="pokewalker_ir_stop">停止红外</string>
+    <string name="pokewalker_ir_state_off">红外关闭</string>
+    <string name="pokewalker_ir_state_idle">红外就绪</string>
+    <string name="pokewalker_ir_state_advertising">搜索中</string>
+    <string name="pokewalker_ir_state_connected">已连接</string>
+    <string name="pokewalker_ir_state_synced">已同步</string>
+    <string name="pokewalker_steps_label">%1$d 步</string>
+    <string name="pokewalker_watts_label">%1$d W</string>
+    <string name="pokewalker_caught_label">捕获: %1$d</string>
+    <string name="pokewalker_items_label">道具: %1$d</string>
+    <string name="pokewalker_packets_label">红外数据包: %1$d</string>
+    <string name="pokewalker_edition_classic">经典款</string>
+    <string name="pokewalker_edition_heartgold">心金</string>
+    <string name="pokewalker_edition_soulsilver">魂银</string>
+    <string name="pokewalker_mode_home">散步</string>
+    <string name="pokewalker_mode_radar">宝可雷达 (10 W)</string>
+    <string name="pokewalker_mode_dowsing">寻宝 (3 W)</string>
+    <string name="pokewalker_mode_connect">红外连接</string>
+    <string name="pokewalker_mode_trainer">训练家卡</string>
+    <string name="pokewalker_add_steps_100">+100 步</string>
+    <string name="pokewalker_add_steps_500">+500 步</string>
+    <string name="pokewalker_add_steps_1000">+1000 步</string>
+    <string name="pokewalker_add_steps_5000">+5000 步</string>
+    <string name="pokewalker_sensor_start">开启手机计步传感器</string>
+    <string name="pokewalker_sensor_stop">关闭手机计步传感器</string>
+    <string name="pokewalker_reset">重置 Pokewalker</string>
+    <string name="pokewalker_pref_category">穿戴配件 (WEARABLES)</string>
+    <string name="pokewalker_pref_enabled">启用 Nintendo Pokewalker (NTR-032)</string>
+    <string name="pokewalker_pref_enabled_summary">模拟官方 Pokewalker 红外收发器与 64 KB EEPROM</string>
+    <string name="pokewalker_pref_skin_title">官方 Pokewalker 版本</string>
+    <string-array name="pokewalker_edition_entries">
+        <item>NTR-032 经典款</item>
+        <item>心金版</item>
+        <item>魂银版</item>
+    </string-array>
+    <string-array name="pokewalker_edition_values">
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
+    </string-array>
+</resources>

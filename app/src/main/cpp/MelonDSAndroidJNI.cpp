@@ -32,6 +32,8 @@
 #include <MelonDS.h>
 #include <MelonDSAudio.h>
 #include <RomGbaSlotConfig.h>
+#include <PokewalkerIR.h>
+#include <VulkanRuntimeControls.h>
 #include <android/asset_manager_jni.h>
 #include "UriFileHandler.h"
 #include "JniEnvHandler.h"
@@ -3561,20 +3563,106 @@ Java_me_magnum_melonds_MelonEmulator_setHardwareMotionState(
 JNIEXPORT void JNICALL
 Java_me_magnum_melonds_MelonEmulator_setIrPedometerStepCount(JNIEnv*, jclass, jint steps)
 {
-    MelonDSAndroid::VulkanRuntime::SetIrPedometerStepCount(static_cast<u32>(std::max(0, static_cast<int>(steps))));
+    const u32 safeSteps = static_cast<u32>(std::max(0, static_cast<int>(steps)));
+    melonDS::PokewalkerDevice::Instance().SetSteps(safeSteps);
 }
 
 JNIEXPORT jint JNICALL
 Java_me_magnum_melonds_MelonEmulator_addIrPedometerSteps(JNIEnv*, jclass, jint delta)
 {
-    MelonDSAndroid::VulkanRuntime::AddIrPedometerSteps(static_cast<u32>(std::max(0, static_cast<int>(delta))));
-    return static_cast<jint>(MelonDSAndroid::VulkanRuntime::GetIrPedometerStepCount());
+    const u32 safeDelta = static_cast<u32>(std::max(0, static_cast<int>(delta)));
+    return static_cast<jint>(melonDS::PokewalkerDevice::Instance().AddSteps(safeDelta));
 }
 
 JNIEXPORT jint JNICALL
 Java_me_magnum_melonds_MelonEmulator_getIrPedometerStepCount(JNIEnv*, jclass)
 {
     return static_cast<jint>(MelonDSAndroid::VulkanRuntime::GetIrPedometerStepCount());
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setPokewalkerEnabled(JNIEnv*, jclass, jboolean enabled)
+{
+    melonDS::PokewalkerDevice::Instance().SetEnabled(enabled == JNI_TRUE);
+}
+
+JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MelonEmulator_isPokewalkerEnabled(JNIEnv*, jclass)
+{
+    return melonDS::PokewalkerDevice::Instance().IsEnabled() ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setPokewalkerIrLinkActive(JNIEnv*, jclass, jboolean active)
+{
+    melonDS::PokewalkerDevice::Instance().SetIrLinkActive(active == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_pressPokewalkerButton(JNIEnv*, jclass, jint button)
+{
+    melonDS::PokewalkerDevice::Instance().PressButton(static_cast<int>(button));
+}
+
+JNIEXPORT jint JNICALL
+Java_me_magnum_melonds_MelonEmulator_addPokewalkerSteps(JNIEnv*, jclass, jint delta)
+{
+    const u32 safeDelta = static_cast<u32>(std::max(0, static_cast<int>(delta)));
+    return static_cast<jint>(melonDS::PokewalkerDevice::Instance().AddSteps(safeDelta));
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_setPokewalkerSteps(JNIEnv*, jclass, jint steps)
+{
+    const u32 safeSteps = static_cast<u32>(std::max(0, static_cast<int>(steps)));
+    melonDS::PokewalkerDevice::Instance().SetSteps(safeSteps);
+}
+
+JNIEXPORT jintArray JNICALL
+Java_me_magnum_melonds_MelonEmulator_getPokewalkerStateSnapshot(JNIEnv* env, jclass)
+{
+    jintArray out = env->NewIntArray(13);
+    if (!out) return nullptr;
+    int32_t snap[13] {};
+    melonDS::PokewalkerDevice::Instance().GetSnapshot(snap);
+    jint jSnap[13];
+    for (int i = 0; i < 13; ++i)
+    {
+        jSnap[i] = static_cast<jint>(snap[i]);
+    }
+    env->SetIntArrayRegion(out, 0, 13, jSnap);
+    return out;
+}
+
+JNIEXPORT void JNICALL
+Java_me_magnum_melonds_MelonEmulator_resetPokewalker(JNIEnv*, jclass)
+{
+    melonDS::PokewalkerDevice::Instance().Reset();
+}
+
+JNIEXPORT jboolean JNICALL
+Java_me_magnum_melonds_MelonEmulator_loadPokewalkerEeprom(JNIEnv* env, jclass, jbyteArray data)
+{
+    if (!data) return JNI_FALSE;
+    const jsize len = env->GetArrayLength(data);
+    if (len < static_cast<jsize>(melonDS::PokewalkerDevice::kEepromSize)) return JNI_FALSE;
+    std::vector<u8> buf(static_cast<size_t>(len));
+    env->GetByteArrayRegion(data, 0, len, reinterpret_cast<jbyte*>(buf.data()));
+    return melonDS::PokewalkerDevice::Instance().LoadEeprom(buf.data(), buf.size()) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_me_magnum_melonds_MelonEmulator_savePokewalkerEeprom(JNIEnv* env, jclass)
+{
+    std::vector<u8> buf(melonDS::PokewalkerDevice::kEepromSize);
+    if (!melonDS::PokewalkerDevice::Instance().SaveEeprom(buf.data(), buf.size()))
+    {
+        return nullptr;
+    }
+    jbyteArray out = env->NewByteArray(static_cast<jsize>(buf.size()));
+    if (!out) return nullptr;
+    env->SetByteArrayRegion(out, 0, static_cast<jsize>(buf.size()), reinterpret_cast<const jbyte*>(buf.data()));
+    return out;
 }
 
 JNIEXPORT void JNICALL

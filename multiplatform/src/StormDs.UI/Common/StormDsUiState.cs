@@ -52,6 +52,7 @@ public sealed class StormDsUiState
     public RetroAchievementsService RetroAchievementsService { get; }
     public AiTranslatorService AiTranslatorService { get; }
     public Slot2PeripheralService Slot2Service { get; }
+    public PokewalkerService PokewalkerService { get; }
 
     public NavSectionKind ActiveNavSection { get; private set; } = NavSectionKind.Library;
     public RomFilter ActiveFilter { get; private set; } = RomFilter.All;
@@ -103,6 +104,7 @@ public sealed class StormDsUiState
         RetroAchievementsService = new RetroAchievementsService();
         AiTranslatorService = new AiTranslatorService();
         Slot2Service = new Slot2PeripheralService();
+        PokewalkerService = new PokewalkerService();
 
         SyncServicesFromConfig();
         EngineService.IsHardcoreModeProvider = () => RetroAchievementsService.IsHardcoreMode;
@@ -129,6 +131,7 @@ public sealed class StormDsUiState
         Slot2Service.GbaRomPath = AppConfig.GbaRomPath;
         Slot2Service.GbaSavePath = AppConfig.GbaSavePath;
         Slot2Service.SolarLuxLevel = AppConfig.SolarLuxLevel;
+        PokewalkerService.ApplyConfig(AppConfig, SelectedRom != null ? LoadRomProfile(SelectedRom.GameCode) : null, SelectedRom?.GameCode);
 
         if (AppConfig.LanDiscoveryEnabled)
         {
@@ -387,7 +390,8 @@ public sealed class StormDsUiState
         var targetRom = rom ?? SelectedRom;
         PerRomProfile? profile = targetRom != null ? LoadRomProfile(targetRom.GameCode) : null;
 
-        EngineService.Initialize(AppConfig, profile);
+                EngineService.Initialize(AppConfig, profile);
+        PokewalkerService.ApplyConfig(AppConfig, profile, targetRom?.GameCode);
 
         bool success = false;
         if (bootBios)
@@ -435,6 +439,7 @@ public sealed class StormDsUiState
 
     public void StopEmulation()
     {
+        PokewalkerService.SaveEepromToDisk();
         EngineService.Shutdown();
         IsEmulationActive = false;
         IsPaused = false;
@@ -454,6 +459,19 @@ public sealed class StormDsUiState
         IsHiddenToTray = hidden;
         HiddenToTrayChanged?.Invoke(hidden);
         StateChanged?.Invoke();
+    }
+
+    public void ApplyOfficialPokewalkerProfile(PokewalkerSkinVariant variant)
+    {
+        AppConfig.PokewalkerEnabled = true;
+        AppConfig.PokewalkerSkin = variant;
+        AppConfig.TouchOverlayPreset = variant == PokewalkerSkinVariant.Classic
+            ? TouchOverlayPreset.PokewalkerClassic
+            : TouchOverlayPreset.PokewalkerJohto;
+        PokewalkerService.SetEnabled(true);
+        SaveConfig();
+        NotifyDisplayConfigChanged();
+        NotifyStatus(StormDs.Core.Localization.StormDsLoc.T("PokewalkerProfileApplied"));
     }
 
     public void ApplyLiveCheats()

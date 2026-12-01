@@ -216,6 +216,23 @@ public class RomDetailsModal : AuroraGlassCard
         };
         stack.Children.Add(cheatsCb);
 
+        var pwRow = new Grid { ColumnDefinitions = new ColumnDefinitions("180,*"), Margin = new Thickness(0, 4) };
+        pwRow.Children.Add(new TextBlock { Text = "Nintendo Pokewalker (WEARABLES):", FontSize = 11.5, Foreground = StormThemeBrushes.SecondaryText, VerticalAlignment = VerticalAlignment.Center });
+        var pwCombo = new ComboBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = new[]
+            {
+                "Использовать глобальный",
+                "Включен (IR + EEPROM)",
+                "Отключен"
+            },
+            SelectedIndex = profile.PokewalkerEnabled.HasValue ? (profile.PokewalkerEnabled.Value ? 1 : 2) : 0
+        };
+        pwRow.Children.Add(pwCombo);
+        Grid.SetColumn(pwCombo, 1);
+        stack.Children.Add(pwRow);
+
         var saveBtn = new AuroraVolumetricButton { Height = 32, Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
         saveBtn.Content = new TextBlock { Text = "Сохранить профиль игры", FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         saveBtn.Click += (_, _) =>
@@ -225,6 +242,7 @@ public class RomDetailsModal : AuroraGlassCard
             profile.GameCode = _rom.GameCode;
             profile.Slot2AddonType = sel <= 0 ? null : (Slot2AddonType)(sel - 1);
             profile.CheatsEnabled = cheatsCb.IsChecked;
+            profile.PokewalkerEnabled = pwCombo.SelectedIndex switch { 1 => true, 2 => false, _ => null };
             StormDsUiState.Instance.SaveRomProfile(profile);
             StormDsUiState.Instance.ApplyLiveCheats();
             StormDsUiState.Instance.SaveConfig();

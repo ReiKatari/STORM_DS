@@ -49,6 +49,7 @@ public class DualScreenSessionView : Grid
     private readonly WriteableBitmap _bottomBitmap;
 
     private readonly TouchControlsOverlay _touchControls;
+    private readonly PokewalkerWearablePanel _pokewalkerPanel;
     private readonly EmulationPauseOverlay _pauseOverlay;
     private readonly Border _fpsHudOverlay;
     private readonly TextBlock _fpsHudText;
@@ -137,12 +138,14 @@ public class DualScreenSessionView : Grid
         _filterPillText = filterPair.Label;
         var swapPair = CreateBarPill(AuroraIconKind.SwapScreens, "Поменять (Tab)", Color.Parse("#818CF8"), SwapScreens);
         var detachPair = CreateBarPill(AuroraIconKind.DetachWindow, "2-е окно", Color.Parse("#06B6D4"), ToggleDetachScreen);
+        var pwPair = CreateBarPill(AuroraIconKind.Pokewalker, "Pokewalker", Color.Parse("#FF3B5C"), TogglePokewalkerPanel);
 
         leftControls.Children.Add(layoutPair.Btn);
         leftControls.Children.Add(scalePair.Btn);
         leftControls.Children.Add(filterPair.Btn);
         leftControls.Children.Add(swapPair.Btn);
         leftControls.Children.Add(detachPair.Btn);
+        leftControls.Children.Add(pwPair.Btn);
 
         barGrid.Children.Add(leftControls);
         Grid.SetColumn(leftControls, 0);
@@ -296,6 +299,10 @@ public class DualScreenSessionView : Grid
         _touchControls.InputChanged += _ => PushCombinedInput();
         viewportHost.Children.Add(_touchControls);
 
+        _pokewalkerPanel = new PokewalkerWearablePanel { IsVisible = false };
+        _pokewalkerPanel.DismissRequested += () => _pokewalkerPanel.IsVisible = false;
+        viewportHost.Children.Add(_pokewalkerPanel);
+
         // Live FPS HUD Overlay (toggled by F3 / ToggleFps)
         _fpsHudText = new TextBlock
         {
@@ -369,6 +376,11 @@ public class DualScreenSessionView : Grid
         _pauseOverlay.RewindRequested += PerformRewind;
         _pauseOverlay.ToggleLidRequested += PerformToggleLid;
         _pauseOverlay.MicBlowRequested += PerformMicBlow;
+        _pauseOverlay.PokewalkerRequested += () =>
+        {
+            ResumeFromPause();
+            TogglePokewalkerPanel();
+        };
         _pauseOverlay.TranslateFrameRequested += () => _ = PerformAiTranslateFrameAsync();
         _pauseOverlay.CheatsRequested += () =>
         {
@@ -630,6 +642,22 @@ public class DualScreenSessionView : Grid
 
         _touchControls.IsVisible = OperatingSystem.IsAndroid() || cfg.ShowTouchOverlayOnDesktop;
         _touchControls.ApplyConfig(cfg);
+        _pokewalkerPanel.RefreshView();
+
+        IBrush rimBrush = cfg.TouchOverlayPreset switch
+        {
+            TouchOverlayPreset.PokewalkerClassic => new SolidColorBrush(Color.Parse("#FF3B5C")),
+            TouchOverlayPreset.PokewalkerJohto => new SolidColorBrush(Color.Parse(cfg.PokewalkerSkin == PokewalkerSkinVariant.SoulSilver ? "#38BDF8" : "#F59E0B")),
+            _ => new SolidColorBrush(Color.FromArgb(80, 255, 255, 255))
+        };
+        Thickness rimThickness = (cfg.TouchOverlayPreset == TouchOverlayPreset.PokewalkerClassic ||
+                                  cfg.TouchOverlayPreset == TouchOverlayPreset.PokewalkerJohto)
+            ? new Thickness(2.0)
+            : new Thickness(1.0);
+        _topScreenContainer.BorderBrush = rimBrush;
+        _topScreenContainer.BorderThickness = rimThickness;
+        _bottomScreenContainer.BorderBrush = rimBrush;
+        _bottomScreenContainer.BorderThickness = rimThickness;
 
         var interp = cfg.ScreenFilter switch
         {
@@ -1199,6 +1227,15 @@ public class DualScreenSessionView : Grid
         _screensSwapped = !_screensSwapped;
         AuroraTactileFeedbackService.Instance.PlayTabWhoosh();
         PresentCachedFrameWithoutHistoryMutation();
+    }
+
+    private void TogglePokewalkerPanel()
+    {
+        _pokewalkerPanel.IsVisible = !_pokewalkerPanel.IsVisible;
+        if (_pokewalkerPanel.IsVisible)
+        {
+            _pokewalkerPanel.RefreshView();
+        }
     }
 
     private void ToggleDetachScreen()

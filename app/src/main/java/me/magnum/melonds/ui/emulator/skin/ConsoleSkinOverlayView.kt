@@ -63,7 +63,12 @@ enum class ConsoleSkinTheme {
     N3DS_HYRULE,
     N3DS_MAJORAS_MASK,
     N3DS_PIKACHU,
-    N3DS_AQUA;
+    N3DS_AQUA,
+
+    // Official Nintendo Pokewalker (WEARABLES / NTR-032) Series
+    POKEWALKER_CLASSIC,
+    POKEWALKER_HEARTGOLD,
+    POKEWALKER_SOULSILVER;
 
     companion object {
         fun fromKey(key: String?): ConsoleSkinTheme {
@@ -94,6 +99,9 @@ enum class ConsoleSkinTheme {
                 "n3ds_aqua" -> N3DS_AQUA
                 "n3ds_black" -> N3DS_BLACK
                 "ds_lite_black" -> DS_LITE_BLACK
+                "pokewalker_classic" -> POKEWALKER_CLASSIC
+                "pokewalker_heartgold" -> POKEWALKER_HEARTGOLD
+                "pokewalker_soulsilver" -> POKEWALKER_SOULSILVER
                 else -> AURORA_AUTO_THEME
             }
         }
@@ -105,7 +113,8 @@ private enum class ConsoleSkinFamily {
     SWITCH,
     DS_LITE,
     DSI_XL,
-    N3DS
+    N3DS,
+    POKEWALKER
 }
 
 private data class ConsoleSkinPalette(
@@ -502,6 +511,72 @@ private fun resolveSkinPalette(
             hasPortraitSideRail = true,
             screenRimColor = Color(0xFF0B1113),
             controlsColor = Color(0xFF1F2937)
+        )
+        ConsoleSkinTheme.POKEWALKER_CLASSIC -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFD92B2B),
+            secondaryBody = Color(0xFFB71C1C),
+            bezelAccent = Color(0xFF1C2028),
+            innerBevelDark = Color(0xCC0D1015),
+            innerBevelLight = Color(0xBBFFFFFF),
+            brandTitle = "POKEWALKER · NTR-032",
+            family = ConsoleSkinFamily.POKEWALKER,
+            isLightSkin = false,
+            leftBody = Color(0xFFD92B2B),
+            leftBodyShade = Color(0xFFA61717),
+            rightBody = Color(0xFFF2F4F8),
+            rightBodyShade = Color(0xFFD7DEE8),
+            accentGlow = Color(0xFFFF3B5C),
+            brandTextColor = Color(0xFFFFFFFF),
+            hingeShadow = Color(0xCC090B0F),
+            railAccentLeft = Color(0xFFFF3B5C),
+            railAccentRight = Color(0xFF1C2028),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9DB08E),
+            controlsColor = Color(0xFFF2F4F8)
+        )
+        ConsoleSkinTheme.POKEWALKER_HEARTGOLD -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFD4A017),
+            secondaryBody = Color(0xFFA8790B),
+            bezelAccent = Color(0xFF1A1815),
+            innerBevelDark = Color(0xCC0B0A08),
+            innerBevelLight = Color(0xCCFDF2C6),
+            brandTitle = "POKEWALKER · HEARTGOLD",
+            family = ConsoleSkinFamily.POKEWALKER,
+            isLightSkin = false,
+            leftBody = Color(0xFFD4A017),
+            leftBodyShade = Color(0xFF9E7006),
+            rightBody = Color(0xFFF7F1E1),
+            rightBodyShade = Color(0xFFE4D9BF),
+            accentGlow = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFFFBEB),
+            hingeShadow = Color(0xCC0B0A08),
+            railAccentLeft = Color(0xFFF59E0B),
+            railAccentRight = Color(0xFF1A1815),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFFA7B892),
+            controlsColor = Color(0xFFF7F1E1)
+        )
+        ConsoleSkinTheme.POKEWALKER_SOULSILVER -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF9BA8B8),
+            secondaryBody = Color(0xFF748498),
+            bezelAccent = Color(0xFF182235),
+            innerBevelDark = Color(0xCC080E1A),
+            innerBevelLight = Color(0xCCF1F5F9),
+            brandTitle = "POKEWALKER · SOULSILVER",
+            family = ConsoleSkinFamily.POKEWALKER,
+            isLightSkin = false,
+            leftBody = Color(0xFF9BA8B8),
+            leftBodyShade = Color(0xFF6B7B90),
+            rightBody = Color(0xFFEEF3F9),
+            rightBodyShade = Color(0xFFD6E1EE),
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFFF8FAFC),
+            hingeShadow = Color(0xCC090F1A),
+            railAccentLeft = Color(0xFF38BDF8),
+            railAccentRight = Color(0xFF182235),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9DB08E),
+            controlsColor = Color(0xFFEEF3F9)
         )
     }
 }
@@ -1044,6 +1119,38 @@ private fun DrawScope.drawLandscapeSideWing(
                 )
             }
         }
+        ConsoleSkinFamily.POKEWALKER -> {
+            // Top dark ruby IR window + white lower hemisphere accent line + Pokeball clasp stud
+            val equatorY = h * 0.50f
+            if (!isLeft) {
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(palette.rightBody, palette.rightBodyShade)),
+                    topLeft = Offset(wingX, equatorY),
+                    size = Size(wingW, h - equatorY)
+                )
+            }
+            drawRect(
+                color = palette.bezelAccent,
+                topLeft = Offset(wingX, equatorY - 3.5f * density),
+                size = Size(wingW, 7f * density)
+            )
+            // IR emitter pill on top edge of wing
+            val irW = (wingW * 0.44f).coerceIn(10f * density, 26f * density)
+            drawRoundRect(
+                color = Color(0xFF2B0712),
+                topLeft = Offset(centerX - irW / 2f, 5f * density),
+                size = Size(irW, 6f * density),
+                cornerRadius = CornerRadius(3f * density, 3f * density)
+            )
+            drawGlowingLed(
+                center = Offset(centerX, 8f * density),
+                baseColor = palette.accentGlow,
+                alpha = ledAlpha,
+                density = density,
+                radiusDp = 1.8f,
+                hasHalo = true
+            )
+        }
     }
 }
 
@@ -1346,6 +1453,35 @@ private fun DrawScope.drawPortraitLayout(
                     strokeWidth = 1.4f * density
                 )
             }
+            ConsoleSkinFamily.POKEWALKER -> {
+                val irW = (w * 0.14f).coerceIn(28f * density, 64f * density)
+                val irH = (safeTopH * 0.34f).coerceIn(4f * density, 10f * density)
+                val irY = if (safeTopH >= 28f * density) safeTopH * 0.16f else 2f * density
+                drawRoundRect(
+                    color = Color(0xFF280610),
+                    topLeft = Offset(w / 2f - irW / 2f, irY),
+                    size = Size(irW, irH),
+                    cornerRadius = CornerRadius(irH * 0.5f, irH * 0.5f)
+                )
+                drawGlowingLed(
+                    center = Offset(w / 2f, irY + irH * 0.5f),
+                    baseColor = palette.accentGlow,
+                    alpha = wifiAlpha,
+                    density = density,
+                    radiusDp = 1.6f,
+                    hasHalo = true
+                )
+                val textY = if (safeTopH >= 28f * density) safeTopH * 0.72f else topCenterY
+                drawBrandText(
+                    text = palette.brandTitle,
+                    centerX = w / 2f,
+                    centerY = textY,
+                    maxHeightPx = if (safeTopH >= 28f * density) safeTopH * 0.36f else safeTopH * 0.58f,
+                    maxWidthPx = w * 0.68f,
+                    palette = palette,
+                    density = density
+                )
+            }
             ConsoleSkinFamily.DS_LITE, ConsoleSkinFamily.DSI_XL, ConsoleSkinFamily.N3DS -> {
                 val hasSideSpeakers = upperScreen.x >= 20f * density
                 val speakerScale = (safeTopH / (16f * density)).coerceIn(0.55f, 0.90f)
@@ -1520,6 +1656,25 @@ private fun DrawScope.drawPortraitLayout(
                         hasHalo = true
                     )
                 }
+            }
+            ConsoleSkinFamily.POKEWALKER -> {
+                // Pokewalker Equator Black Belt + Central Circular Pokeball Clasp Button
+                drawRect(
+                    color = palette.bezelAccent,
+                    topLeft = Offset(0f, gapTop),
+                    size = Size(w, totalGapH)
+                )
+                if (clearGapH >= 6f * density) {
+                    val claspR = (clearGapH * 0.42f).coerceIn(3.5f * density, 10f * density)
+                    drawCircle(color = palette.bezelAccent, radius = claspR * 1.25f, center = Offset(w / 2f, hingeCenterY))
+                    drawCircle(color = palette.rightBody, radius = claspR, center = Offset(w / 2f, hingeCenterY))
+                    drawCircle(color = palette.accentGlow.copy(alpha = 0.75f), radius = claspR * 0.48f, center = Offset(w / 2f, hingeCenterY))
+                }
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(palette.rightBody, palette.rightBodyShade)),
+                    topLeft = Offset(0f, gapBottom),
+                    size = Size(w, (h - gapBottom).coerceAtLeast(0f))
+                )
             }
             ConsoleSkinFamily.DS_LITE, ConsoleSkinFamily.DSI_XL, ConsoleSkinFamily.N3DS -> {
                 // Authentic 3D Cylindrical Clamshell Hinge
@@ -1989,6 +2144,15 @@ private fun DrawScope.drawScreenWellBezel(
             topLeft = Offset(x - innerHalf, y - innerHalf),
             size = Size(sw + 2f * innerHalf, sh + 2f * innerHalf),
             style = Stroke(width = innerRimStroke)
+        )
+    } else if (palette.family == ConsoleSkinFamily.POKEWALKER) {
+        val sageRimStroke = 1.6f * density
+        val sageHalf = sageRimStroke / 2f
+        drawRect(
+            color = palette.screenRimColor,
+            topLeft = Offset(x - sageHalf, y - sageHalf),
+            size = Size(sw + 2f * sageHalf, sh + 2f * sageHalf),
+            style = Stroke(width = sageRimStroke)
         )
     } else {
         drawRect(

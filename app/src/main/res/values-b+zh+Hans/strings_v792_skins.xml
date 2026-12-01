@@ -27,6 +27,9 @@
         <item>New Nintendo 3DS XL (梅祖拉的假面限定金)</item>
         <item>New Nintendo 3DS XL (皮卡丘黄)</item>
         <item>Nintendo Switch OLED (王国之泪限定版)</item>
+        <item>Nintendo Pokewalker (NTR-032 经典款)</item>
+        <item>Nintendo Pokewalker (心金版)</item>
+        <item>Nintendo Pokewalker (魂银版)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -55,5 +58,8 @@
         <item>n3ds_majoras_mask</item>
         <item>n3ds_pikachu</item>
         <item>switch_totk_oled</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
     </string-array>
 </resources>

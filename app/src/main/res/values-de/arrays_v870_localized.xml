@@ -242,6 +242,8 @@
         <item>STORM Royal Gold (Gold and Obsidian)</item>
         <item>STORM Sakura Blossom (Cherry Blossom / Light)</item>
         <item>STORM Solar Fusion (Solar Spectrum / Light)</item>
+        <item>Pokewalker (NTR-032 Klassisch)</item>
+        <item>Pokewalker (HeartGold und SoulSilver)</item>
     </string-array>
     <string-array name="video_fsr_quality_mode_options" tools:ignore="InconsistentArrays">
         <item>Ultra-Qualität (3.0x)</item>

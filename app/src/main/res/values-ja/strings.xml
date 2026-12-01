@@ -1502,6 +1502,8 @@
         <item>STORM Royal Gold (Gold and Obsidian)</item>
         <item>STORM Sakura Blossom (Cherry Blossom / Light)</item>
         <item>STORM Solar Fusion (Solar Spectrum / Light)</item>
+        <item>Pokewalker (NTR-032 クラシック)</item>
+        <item>Pokewalker (HeartGold・SoulSilver)</item>
     </string-array>
     <string-array name="button_color_theme_values">
         <item>3ds_aqua</item>
@@ -1528,6 +1530,8 @@
         <item>gold_luxury</item>
         <item>sakura_blossom</item>
         <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
     </string-array>
 
     <!-- Translator Error Strings -->

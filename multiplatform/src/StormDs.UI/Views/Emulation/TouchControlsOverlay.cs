@@ -166,6 +166,16 @@ public class TouchControlsOverlay : Grid
                     box.BorderBrush = new SolidColorBrush(Color.FromArgb(160, accent.R, accent.G, accent.B));
                     box.BorderThickness = new Thickness(1.0);
                     break;
+                case TouchOverlayPreset.PokewalkerClassic:
+                    box.Background = new SolidColorBrush(Color.FromArgb(180, 185, 28, 28));
+                    box.BorderBrush = new SolidColorBrush(Color.Parse("#F8FAFC"));
+                    box.BorderThickness = new Thickness(2.0);
+                    break;
+                case TouchOverlayPreset.PokewalkerJohto:
+                    box.Background = new SolidColorBrush(Color.FromArgb(175, 180, 83, 9));
+                    box.BorderBrush = new SolidColorBrush(Color.Parse("#38BDF8"));
+                    box.BorderThickness = new Thickness(2.0);
+                    break;
                 default:
                     box.Background = new SolidColorBrush(Color.FromArgb(90, 20, 24, 38));
                     box.BorderBrush = new SolidColorBrush(Color.FromArgb(145, accent.R, accent.G, accent.B));

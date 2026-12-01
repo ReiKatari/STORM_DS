@@ -122,6 +122,20 @@ internal fun resolveButtonSwatches(key: String): ButtonSwatchColors {
             capY = Color(0xFFFDBA74) to Color(0xFFC2410C),
             glow = Color(0xFFF59E0B),
         )
+        "pokewalker_classic" -> ButtonSwatchColors(
+            capA = Color(0xFFEF4444) to Color(0xFF991B1B),
+            capB = Color(0xFFF8FAFC) to Color(0xFFCBD5E1),
+            capX = Color(0xFF334155) to Color(0xFF0F172A),
+            capY = Color(0xFF9DB08E) to Color(0xFF47553F),
+            glow = Color(0xFFFF3B5C),
+        )
+        "pokewalker_johto" -> ButtonSwatchColors(
+            capA = Color(0xFFF59E0B) to Color(0xFFB45309),
+            capB = Color(0xFFCBD5E1) to Color(0xFF64748B),
+            capX = Color(0xFF38BDF8) to Color(0xFF0284C7),
+            capY = Color(0xFFE53935) to Color(0xFF8E0000),
+            glow = Color(0xFFF59E0B),
+        )
         else -> solid(0xFF334155, 0xFF0F172A, 0xFF00E5FF) // cyber_cyan
     }
 }

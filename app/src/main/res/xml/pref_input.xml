@@ -213,4 +213,27 @@
                 app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+            android:title="@string/pokewalker_pref_category"
+            app:iconSpaceReserved="false">
+
+        <SwitchPreference
+                android:key="pokewalker_enabled"
+                android:title="@string/pokewalker_pref_enabled"
+                android:summary="@string/pokewalker_pref_enabled_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="true" />
+
+        <ListPreference
+                android:key="pokewalker_skin_variant"
+                android:title="@string/pokewalker_pref_skin_title"
+                android:summary="%s"
+                android:entries="@array/pokewalker_edition_entries"
+                android:entryValues="@array/pokewalker_edition_values"
+                android:defaultValue="pokewalker_classic"
+                android:dependency="pokewalker_enabled"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

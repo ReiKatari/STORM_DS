@@ -77,4 +77,5 @@ public enum AuroraIconKind
     LidHinge,
     RomCartridge,
     DsiWareBadge,
+    Pokewalker
 }

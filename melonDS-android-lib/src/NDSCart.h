@@ -242,6 +242,10 @@ public:
 private:
     u32 IRVersion = 0;
     u8 IRCmd = 0;
+    u8 IRTxBuf[256] {};
+    u32 IRTxLen = 0;
+    u8 IRRxBuf[256] {};
+    u32 IRRxLen = 0;
 };
 
 // CartRetailBT - Pok�mon Typing Adventure (SPI BT controller)

@@ -266,6 +266,20 @@ class ModernDpadView @JvmOverloads constructor(
                 wellPaint.color = Color.parseColor("#33004E64")
                 wellStrokePaint.color = Color.parseColor("#4D00A896")
             }
+            ButtonColorStyle.POKEWALKER_CLASSIC -> {
+                bodyPaint.color = Color.parseColor("#E6D92B2B")
+                bevelLightPaint.color = Color.parseColor("#80FFFFFF")
+                centerDishPaint.color = Color.parseColor("#CC991B1B")
+                wellPaint.color = Color.parseColor("#33D92B2B")
+                wellStrokePaint.color = Color.parseColor("#66FF3B5C")
+            }
+            ButtonColorStyle.POKEWALKER_JOHTO -> {
+                bodyPaint.color = Color.parseColor("#E6B45309")
+                bevelLightPaint.color = Color.parseColor("#80FDE68A")
+                centerDishPaint.color = Color.parseColor("#CC78350F")
+                wellPaint.color = Color.parseColor("#33B45309")
+                wellStrokePaint.color = Color.parseColor("#66F59E0B")
+            }
             else -> {
                 bodyPaint.color = Color.parseColor("#E6232730")
                 bevelLightPaint.color = Color.parseColor("#66FFFFFF")
@@ -384,6 +398,8 @@ class ModernDpadView @JvmOverloads constructor(
                     ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#66706FD3")
                     ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#66FFD700")
                     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#6600D2D3")
+                    ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#80FF3B5C")
+                    ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#80F59E0B")
                     else -> Color.parseColor("#6600E5FF")
                 }
                 activeGlowPaint.color = glowCol

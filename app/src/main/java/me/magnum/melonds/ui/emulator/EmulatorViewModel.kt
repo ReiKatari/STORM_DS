@@ -2436,6 +2436,7 @@ class EmulatorViewModel @Inject constructor(
                     RomPauseMenuOption.SCREEN_LAYOUT -> _uiEvent.tryEmit(EmulatorUiEvent.ShowScreenLayoutDialog)
                     RomPauseMenuOption.RENDERER_DEBUG -> _uiEvent.tryEmit(EmulatorUiEvent.ShowRendererDebugMenu)
                     RomPauseMenuOption.RESET_COMPATIBILITY -> resetCurrentRomCompatibilityMode()
+                    RomPauseMenuOption.POKEWALKER,
                     RomPauseMenuOption.QUICK_SLOT_CAROUSEL,
                     RomPauseMenuOption.LOAD_PERIODIC_AUTOSAVE,
                     RomPauseMenuOption.TAKE_SCREENSHOT,
@@ -6979,6 +6980,7 @@ class EmulatorViewModel @Inject constructor(
     private fun filterRomPauseMenuOption(option: RomPauseMenuOption, rendererDebugToolsEnabled: Boolean): Boolean {
         return when (option) {
             RomPauseMenuOption.ROM_SETTINGS -> _emulatorState.value is EmulatorState.RunningRom
+            RomPauseMenuOption.POKEWALKER -> _emulatorState.value is EmulatorState.RunningRom
             RomPauseMenuOption.SAVE_STATE -> emulatorSession.areSaveStatesAllowed()
             RomPauseMenuOption.REWIND -> settingsRepository.isRewindEnabled() && emulatorSession.areSaveStateLoadsAllowed()
             RomPauseMenuOption.LOAD_STATE -> true

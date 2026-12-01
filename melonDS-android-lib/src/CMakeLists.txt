@@ -52,6 +52,7 @@ add_library(core STATIC
     WMService.cpp
     NDSCart.cpp
     NDSCartR4.cpp
+    PokewalkerIR.cpp
     Platform.h
     ROMList.h
     ROMList.cpp

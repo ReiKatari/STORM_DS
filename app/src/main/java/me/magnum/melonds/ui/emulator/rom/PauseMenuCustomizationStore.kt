@@ -27,6 +27,7 @@ class PauseMenuCustomizationStore(
             RomPauseMenuOption.RENDERER_DEBUG,
             RomPauseMenuOption.RESET_COMPATIBILITY,
             RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS,
+            RomPauseMenuOption.POKEWALKER,
         )
     }
 

@@ -513,6 +513,10 @@ open class EmulatorActivity : AppCompatActivity() {
             binding.viewLayoutControls.invalidate()
         }
 
+        override fun onTogglePokewalker() {
+            togglePokewalkerOverlay()
+        }
+
         fun clearFastForwardHold() {
             if (!fastForwardHoldPressed) {
                 return
@@ -593,6 +597,7 @@ open class EmulatorActivity : AppCompatActivity() {
         setupRenderedIrOverlay()
         setupResolutionHud()
         setupConsoleSkin()
+        syncPokewalkerStateOnResume()
         isExtendedPauseMenuState.value = settingsRepository.isExtendedPauseMenuEnabled()
         me.magnum.melonds.ui.common.views.ButtonThemeManager.init(this)
         binding.viewLayoutControls.invalidateInputControlViews()
@@ -735,6 +740,10 @@ open class EmulatorActivity : AppCompatActivity() {
     private val consoleSkinThemeState = mutableStateOf(me.magnum.melonds.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
     private val activeSlot2AddonState = mutableStateOf(0)
     private val showSlot2PeripheralOverlayState = mutableStateOf(false)
+    private val showPokewalkerOverlayState = mutableStateOf(false)
+    private val pokewalkerEnabledState = mutableStateOf(true)
+    private val pokewalkerSkinVariantState = mutableStateOf(me.magnum.melonds.domain.model.PokewalkerSkinVariant.CLASSIC)
+    private var pokewalkerEepromLoadedForSession = false
     private var solarSensorOverrideLevel = -1 // -1 = Auto (phone ambient light sensor), 0..10 = manual bars
     private var quickSlotCarouselOpenedFromPauseMenu = false
     private var hybridTouchOverrideApplied = false
@@ -1435,6 +1444,14 @@ open class EmulatorActivity : AppCompatActivity() {
                                     viewModel.resumeEmulator()
                                     return@PauseMenuOverlay
                                 }
+                                if (option == me.magnum.melonds.ui.emulator.rom.RomPauseMenuOption.POKEWALKER) {
+                                    isFrameAdvanceHudVisible.value = false
+                                    frameAdvanceCounterState.intValue = 0
+                                    dismissPauseMenu()
+                                    showPokewalkerOverlayState.value = true
+                                    viewModel.resumeEmulator()
+                                    return@PauseMenuOverlay
+                                }
                                 if (option == me.magnum.melonds.ui.emulator.rom.RomPauseMenuOption.LOAD_PERIODIC_AUTOSAVE) {
                                     dismissPauseMenu()
                                     raHardcoreConfirmOpenedFromPauseMenu = true
@@ -1644,6 +1661,52 @@ open class EmulatorActivity : AppCompatActivity() {
                         },
                         onDismissOverlay = {
                             showSlot2PeripheralOverlayState.value = false
+                        },
+                    )
+                }
+
+                if (
+                    showPokewalkerOverlayState.value &&
+                    !hasComposeOverlayOpen() &&
+                    !showBootAnimation.value
+                ) {
+                    me.magnum.melonds.ui.emulator.ui.PokewalkerWearableOverlay(
+                        initialSnapshot = me.magnum.melonds.domain.model.PokewalkerSnapshot.fromNativeArray(
+                            runCatching { MelonEmulator.getPokewalkerStateSnapshot() }.getOrNull(),
+                        ),
+                        skinVariant = pokewalkerSkinVariantState.value,
+                        stepSensorActive = peripheralSensorBridge.isPedometerActive.value,
+                        onPollSnapshot = {
+                            me.magnum.melonds.domain.model.PokewalkerSnapshot.fromNativeArray(
+                                runCatching { MelonEmulator.getPokewalkerStateSnapshot() }.getOrNull(),
+                            )
+                        },
+                        onPressButton = { buttonIndex ->
+                            runCatching { MelonEmulator.pressPokewalkerButton(buttonIndex) }
+                        },
+                        onToggleIrLink = {
+                            val current = me.magnum.melonds.domain.model.PokewalkerSnapshot.fromNativeArray(
+                                runCatching { MelonEmulator.getPokewalkerStateSnapshot() }.getOrNull(),
+                            )
+                            val active = current.irLinkState != me.magnum.melonds.domain.model.PokewalkerIrLinkState.ADVERTISING &&
+                                current.irLinkState != me.magnum.melonds.domain.model.PokewalkerIrLinkState.CONNECTED &&
+                                current.irLinkState != me.magnum.melonds.domain.model.PokewalkerIrLinkState.SYNCED
+                            runCatching { MelonEmulator.setPokewalkerIrLinkActive(active) }
+                        },
+                        onAddSteps = { delta ->
+                            runCatching { MelonEmulator.addPokewalkerSteps(delta) }
+                        },
+                        onToggleStepSensor = {
+                            togglePokewalkerPhoneStepSensor()
+                        },
+                        onCycleSkinVariant = {
+                            cyclePokewalkerSkinVariant()
+                        },
+                        onApplyOfficialProfile = {
+                            applyOfficialPokewalkerProfile(pokewalkerSkinVariantState.value)
+                        },
+                        onDismiss = {
+                            showPokewalkerOverlayState.value = false
                         },
                     )
                 }
@@ -2734,6 +2797,7 @@ open class EmulatorActivity : AppCompatActivity() {
         setupRenderedIrOverlay()
         setupResolutionHud()
         setupConsoleSkin()
+        syncPokewalkerStateOnResume()
         isExtendedPauseMenuState.value = settingsRepository.isExtendedPauseMenuEnabled()
         me.magnum.melonds.ui.common.views.ButtonThemeManager.init(this)
         binding.viewLayoutControls.invalidateInputControlViews()
@@ -4350,7 +4414,21 @@ open class EmulatorActivity : AppCompatActivity() {
                 showSolarSensorChoiceOverlay()
             })
             val currentSteps = runCatching { MelonEmulator.getIrPedometerStepCount() }.getOrDefault(0).coerceAtLeast(0)
-            add(romSettingsMenuLabel(getString(R.string.rom_settings_ir_pedometer_title), resources.getQuantityString(R.plurals.ir_pedometer_steps, currentSteps, currentSteps)) to {
+            val pwSnap = me.magnum.melonds.domain.model.PokewalkerSnapshot.fromNativeArray(
+                runCatching { MelonEmulator.getPokewalkerStateSnapshot() }.getOrNull(),
+            )
+            val pwTitle = "${getString(R.string.pokewalker_title)} (${getString(R.string.pokewalker_wearables_badge)})"
+            val pwSummary = if (pwSnap.enabled) {
+                getString(
+                    R.string.pokewalker_rom_settings_summary_enabled,
+                    pwSnap.steps.coerceAtLeast(currentSteps),
+                    pwSnap.watts,
+                    pokewalkerIrStatusLabel(pwSnap.irLinkState),
+                )
+            } else {
+                getString(R.string.pokewalker_rom_settings_summary_disabled)
+            }
+            add(romSettingsMenuLabel(pwTitle, pwSummary) to {
                 showIrPedometerChoiceOverlay()
             })
         }
@@ -4760,6 +4838,14 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             }
             runCatching { MelonEmulator.setSlot2AddonType(autoSlot2) }
         }
+        val pwPrefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val pwPrefEnabled = pwPrefs.getBoolean("pokewalker_enabled", true)
+        pokewalkerEnabledState.value = pwPrefEnabled
+        if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom.gameCode) && pwPrefEnabled) {
+            runCatching { MelonEmulator.setPokewalkerEnabled(true) }
+        } else {
+            runCatching { MelonEmulator.setPokewalkerEnabled(pwPrefEnabled) }
+        }
     }
 
     private fun vulkan3dDepthModeLabels(): List<String> = listOf(
@@ -5008,48 +5094,135 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         )
     }
 
+    private fun pokewalkerIrStatusLabel(state: me.magnum.melonds.domain.model.PokewalkerIrLinkState): String {
+        return when (state) {
+            me.magnum.melonds.domain.model.PokewalkerIrLinkState.OFF -> getString(R.string.pokewalker_ir_state_off)
+            me.magnum.melonds.domain.model.PokewalkerIrLinkState.IDLE -> getString(R.string.pokewalker_ir_state_idle)
+            me.magnum.melonds.domain.model.PokewalkerIrLinkState.ADVERTISING -> getString(R.string.pokewalker_ir_state_advertising)
+            me.magnum.melonds.domain.model.PokewalkerIrLinkState.CONNECTED -> getString(R.string.pokewalker_ir_state_connected)
+            me.magnum.melonds.domain.model.PokewalkerIrLinkState.SYNCED -> getString(R.string.pokewalker_ir_state_synced)
+        }
+    }
+
+    private fun syncPokewalkerStateOnResume() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val enabled = prefs.getBoolean("pokewalker_enabled", true)
+        val variant = me.magnum.melonds.domain.model.PokewalkerSkinVariant.fromKey(
+            prefs.getString("pokewalker_skin_variant", "pokewalker_classic"),
+        )
+        pokewalkerEnabledState.value = enabled
+        pokewalkerSkinVariantState.value = variant
+        if (!pokewalkerEepromLoadedForSession) {
+            pokewalkerEepromLoadedForSession = true
+            PokewalkerStorage.loadIntoCore(this)
+        }
+        runCatching { MelonEmulator.setPokewalkerEnabled(enabled) }
+    }
+
+    private fun togglePokewalkerOverlay() {
+        showPokewalkerOverlayState.value = !showPokewalkerOverlayState.value
+    }
+
+    private fun togglePokewalkerPhoneStepSensor() {
+        if (peripheralSensorBridge.isPedometerActive.value) {
+            peripheralSensorBridge.stopStepCounter()
+            Toast.makeText(this, R.string.pedometer_real_sensor_disabled, Toast.LENGTH_SHORT).show()
+        } else if (peripheralSensorBridge.hasActivityRecognitionPermission()) {
+            peripheralSensorBridge.startStepCounter()
+            Toast.makeText(this, R.string.pedometer_real_sensor_enabled, Toast.LENGTH_SHORT).show()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            requestActivityRecognitionPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
+        }
+    }
+
+    private fun cyclePokewalkerSkinVariant() {
+        val all = me.magnum.melonds.domain.model.PokewalkerSkinVariant.entries
+        val next = all[(all.indexOf(pokewalkerSkinVariantState.value) + 1) % all.size]
+        pokewalkerSkinVariantState.value = next
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .edit()
+            .putString("pokewalker_skin_variant", next.key)
+            .apply()
+    }
+
+    private fun applyOfficialPokewalkerProfile(variant: me.magnum.melonds.domain.model.PokewalkerSkinVariant) {
+        pokewalkerEnabledState.value = true
+        pokewalkerSkinVariantState.value = variant
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .edit()
+            .putBoolean("pokewalker_enabled", true)
+            .putString("pokewalker_skin_variant", variant.key)
+            .putBoolean("video_console_skin_enabled", true)
+            .putString("video_console_skin_type", variant.consoleSkinKey)
+            .putString("button_color_theme", variant.buttonThemeKey)
+            .apply()
+        runCatching { MelonEmulator.setPokewalkerEnabled(true) }
+        me.magnum.melonds.ui.common.views.ButtonThemeManager.init(this)
+        setupConsoleSkin()
+        binding.viewLayoutControls.invalidateInputControlViews()
+        Toast.makeText(this, R.string.pokewalker_apply_profile_done, Toast.LENGTH_SHORT).show()
+    }
+
     private fun showIrPedometerChoiceOverlay() {
         val pedometerActive = peripheralSensorBridge.isPedometerActive.value
-        val toggleLabel = if (pedometerActive) {
-            getString(R.string.pedometer_real_sensor_title) + " (" + getString(R.string.v870_toggle_on) + ")"
+        val snap = me.magnum.melonds.domain.model.PokewalkerSnapshot.fromNativeArray(
+            runCatching { MelonEmulator.getPokewalkerStateSnapshot() }.getOrNull(),
+        )
+        val isIrActive = snap.irLinkState == me.magnum.melonds.domain.model.PokewalkerIrLinkState.ADVERTISING ||
+            snap.irLinkState == me.magnum.melonds.domain.model.PokewalkerIrLinkState.CONNECTED ||
+            snap.irLinkState == me.magnum.melonds.domain.model.PokewalkerIrLinkState.SYNCED
+        val toggleSensorLabel = if (pedometerActive) {
+            getString(R.string.pokewalker_sensor_stop)
         } else {
-            getString(R.string.pedometer_real_sensor_title) + " (" + getString(R.string.v870_toggle_off) + ")"
+            getString(R.string.pokewalker_sensor_start)
         }
         val labels = listOf(
-            toggleLabel,
-            getString(R.string.compat_ir_pedometer_add_100),
-            getString(R.string.compat_ir_pedometer_add_500),
-            getString(R.string.compat_ir_pedometer_add_1000),
-            getString(R.string.compat_ir_pedometer_add_5000),
-            getString(R.string.compat_ir_pedometer_reset),
+            getString(R.string.pokewalker_open_overlay),
+            getString(R.string.pokewalker_apply_official_profile),
+            getString(if (snap.enabled) R.string.pokewalker_disable_ir else R.string.pokewalker_enable_ir),
+            getString(if (isIrActive) R.string.pokewalker_ir_stop else R.string.pokewalker_ir_connect),
+            toggleSensorLabel,
+            getString(R.string.pokewalker_add_steps_100),
+            getString(R.string.pokewalker_add_steps_500),
+            getString(R.string.pokewalker_add_steps_1000),
+            getString(R.string.pokewalker_add_steps_5000),
+            getString(R.string.pokewalker_reset),
         )
         pushConsoleOverlay(
             ConsoleOverlayNode.Choice(
-                title = getString(R.string.compat_ir_pedometer_title),
+                title = "${getString(R.string.pokewalker_title)} (${getString(R.string.pokewalker_model_code)})",
                 labels = labels,
                 selectedIndex = 0,
                 onSelect = { which ->
                     when (which) {
                         0 -> {
-                            if (pedometerActive) {
-                                peripheralSensorBridge.stopStepCounter()
-                                android.widget.Toast.makeText(this@EmulatorActivity, R.string.pedometer_real_sensor_disabled, android.widget.Toast.LENGTH_SHORT).show()
-                            } else {
-                                if (peripheralSensorBridge.hasActivityRecognitionPermission()) {
-                                    peripheralSensorBridge.startStepCounter()
-                                    android.widget.Toast.makeText(this@EmulatorActivity, R.string.pedometer_real_sensor_enabled, android.widget.Toast.LENGTH_SHORT).show()
-                                } else {
-                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                                        requestActivityRecognitionPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
-                                    }
-                                }
+                            popConsoleOverlay()
+                            while (consoleOverlayStack.isNotEmpty()) {
+                                consoleOverlayStack.removeAt(consoleOverlayStack.lastIndex)
                             }
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.PAUSE_MENU)
+                            showPokewalkerOverlayState.value = true
+                            viewModel.resumeEmulator()
+                            return@Choice
                         }
-                        1 -> runCatching { MelonEmulator.addIrPedometerSteps(100) }
-                        2 -> runCatching { MelonEmulator.addIrPedometerSteps(500) }
-                        3 -> runCatching { MelonEmulator.addIrPedometerSteps(1000) }
-                        4 -> runCatching { MelonEmulator.addIrPedometerSteps(5000) }
-                        5 -> runCatching { MelonEmulator.setIrPedometerStepCount(0) }
+                        1 -> applyOfficialPokewalkerProfile(pokewalkerSkinVariantState.value)
+                        2 -> {
+                            val nextEnabled = !snap.enabled
+                            pokewalkerEnabledState.value = nextEnabled
+                            PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
+                                .edit().putBoolean("pokewalker_enabled", nextEnabled).apply()
+                            runCatching { MelonEmulator.setPokewalkerEnabled(nextEnabled) }
+                        }
+                        3 -> runCatching { MelonEmulator.setPokewalkerIrLinkActive(!isIrActive) }
+                        4 -> togglePokewalkerPhoneStepSensor()
+                        5 -> runCatching { MelonEmulator.addPokewalkerSteps(100) }
+                        6 -> runCatching { MelonEmulator.addPokewalkerSteps(500) }
+                        7 -> runCatching { MelonEmulator.addPokewalkerSteps(1000) }
+                        8 -> runCatching { MelonEmulator.addPokewalkerSteps(5000) }
+                        9 -> {
+                            runCatching { MelonEmulator.resetPokewalker() }
+                            PokewalkerStorage.deleteEeprom(this@EmulatorActivity)
+                        }
                     }
                     handler.post { refreshRomSettingsMenuIfOpen() }
                 },
@@ -6956,6 +7129,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
         unregisterLowBatteryMonitor()
         peripheralSensorBridge.stopAll()
+        PokewalkerStorage.saveFromCore(this)
         motionSensorManager.stopListening()
         cancelStartupPresentationRefreshes()
         stopShaderDiagnosticsPolling()

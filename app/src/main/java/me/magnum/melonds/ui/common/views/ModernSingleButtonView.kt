@@ -178,6 +178,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#E6575FCF")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#E68B0000")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#E6006266")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#E6D92B2B")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#E6B45309")
             else -> Color.parseColor("#E6232730")
         }
         val pressedBg = when (style) {
@@ -196,6 +198,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#E62C2C54")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#E64A0000")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#E6002B36")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#E6991B1B")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#E678350F")
             else -> Color.parseColor("#E61A3A4D")
         }
         val normalStroke = when (style) {
@@ -215,6 +219,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#80706FD3")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#80FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#8000D2D3")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#80FF3B5C")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#80F59E0B")
             else -> Color.parseColor("#66FFFFFF")
         }
         val glowColor = when (style) {
@@ -234,6 +240,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#66706FD3")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#66FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#6600D2D3")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#80FF3B5C")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#80F59E0B")
             else -> Color.parseColor("#6600E5FF")
         }
         val activeStroke = when (style) {
@@ -253,6 +261,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#706FD3")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00D2D3")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
             else -> Color.parseColor("#FF00E5FF")
         }
 
@@ -380,6 +390,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_POKEWALKER -> drawPokewalkerIcon(canvas, cx, cy, iconSize)
                 else -> {
                     val label = getLabel().ifBlank { "BTN" }
                     drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
@@ -512,6 +523,18 @@ class ModernSingleButtonView @JvmOverloads constructor(
                     Input.X -> Color.parseColor("#80EA580C")
                     else -> Color.parseColor("#80FB923C")
                 }
+                ButtonColorStyle.POKEWALKER_CLASSIC -> when (faceInput) {
+                    Input.A -> Color.parseColor("#80FF3B5C")
+                    Input.B -> Color.parseColor("#80F8FAFC")
+                    Input.X -> Color.parseColor("#80475569")
+                    else -> Color.parseColor("#809DB08E")
+                }
+                ButtonColorStyle.POKEWALKER_JOHTO -> when (faceInput) {
+                    Input.A -> Color.parseColor("#80F59E0B")
+                    Input.B -> Color.parseColor("#80CBD5E1")
+                    Input.X -> Color.parseColor("#8038BDF8")
+                    else -> Color.parseColor("#80EF4444")
+                }
                 else -> Color.parseColor("#6600E5FF")
             }
             activeGlowPaint.color = glowCol
@@ -585,6 +608,18 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 Input.X -> Pair(Color.parseColor("#FCA5A5"), Color.parseColor("#DC2626"))
                 else -> Pair(Color.parseColor("#FED7AA"), Color.parseColor("#EA580C"))
             }
+            ButtonColorStyle.POKEWALKER_CLASSIC -> when (faceInput) {
+                Input.A -> Pair(Color.parseColor("#EF4444"), Color.parseColor("#991B1B"))
+                Input.B -> Pair(Color.parseColor("#F8FAFC"), Color.parseColor("#CBD5E1"))
+                Input.X -> Pair(Color.parseColor("#334155"), Color.parseColor("#0F172A"))
+                else -> Pair(Color.parseColor("#9DB08E"), Color.parseColor("#47553F"))
+            }
+            ButtonColorStyle.POKEWALKER_JOHTO -> when (faceInput) {
+                Input.A -> Pair(Color.parseColor("#F59E0B"), Color.parseColor("#B45309"))
+                Input.B -> Pair(Color.parseColor("#CBD5E1"), Color.parseColor("#64748B"))
+                Input.X -> Pair(Color.parseColor("#38BDF8"), Color.parseColor("#0284C7"))
+                else -> Pair(Color.parseColor("#E53935"), Color.parseColor("#8E0000"))
+            }
             else -> Pair(Color.parseColor("#334155"), Color.parseColor("#0F172A"))
         }
 
@@ -642,6 +677,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 ButtonColorStyle.STORM_CYBERPUNK_NEON -> Color.parseColor("#FCEE0A")
                 ButtonColorStyle.STORM_FROST_GLACIER -> Color.parseColor("#38BDF8")
                 ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#F59E0B")
+                ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
+                ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
                 else -> activeStrokePaint.color
             }
             canvas.drawCircle(cx, cy, radius, activeStrokePaint)
@@ -659,7 +696,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
             ButtonColorStyle.GAMEBOY_DMG -> if (buttonGlow > 0f) Color.WHITE else Color.parseColor("#F2C9D8")
-            ButtonColorStyle.SNES_SUPER, ButtonColorStyle.STORM_ARCADE_RETRO -> if (faceInput == Input.B) Color.parseColor("#0F172A") else Color.WHITE
+            ButtonColorStyle.SNES_SUPER, ButtonColorStyle.STORM_ARCADE_RETRO, ButtonColorStyle.POKEWALKER_CLASSIC -> if (faceInput == Input.B) Color.parseColor("#0F172A") else Color.WHITE
             ButtonColorStyle.STORM_CYBERPUNK_NEON -> if (faceInput == Input.A) Color.parseColor("#0F172A") else Color.WHITE
             ButtonColorStyle.STORM_AURORA_SPECTRUM, ButtonColorStyle.STORM_FROST_GLACIER,
             ButtonColorStyle.STORM_SAKURA_BLOSSOM, ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#0F172A")
@@ -934,5 +971,24 @@ class ModernSingleButtonView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, r * 0.52f, capPaint)
         canvas.drawCircle(cx, cy, r * 0.52f, capStroke)
         canvas.drawCircle(cx, cy, r * 0.22f, ringPaint)
+    }
+
+    private fun drawPokewalkerIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val r = size * 0.45f
+        val ringPaint = Paint(iconPaint).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f
+        }
+        val fillPaint = Paint(iconPaint).apply {
+            style = Paint.Style.FILL
+        }
+        canvas.drawCircle(cx, cy, r, ringPaint)
+        // Equator band + LCD box + 3 tiny dots
+        canvas.drawLine(cx - r, cy, cx + r, cy, ringPaint)
+        val lcdRect = RectF(cx - r * 0.44f, cy - r * 0.48f, cx + r * 0.44f, cy + r * 0.20f)
+        canvas.drawRoundRect(lcdRect, 3f, 3f, ringPaint)
+        canvas.drawCircle(cx - r * 0.38f, cy + r * 0.48f, r * 0.11f, fillPaint)
+        canvas.drawCircle(cx, cy + r * 0.50f, r * 0.15f, fillPaint)
+        canvas.drawCircle(cx + r * 0.38f, cy + r * 0.48f, r * 0.11f, fillPaint)
     }
 }

@@ -9,12 +9,12 @@ public sealed record LanguageInfo(string Code, string NativeName, string English
 
 /// <summary>
 /// 12-Language localization dictionary for STORM DS adhering to Sentence case, 0% '&' (always 'и' / 'and'),
-/// and version '9.0.1' without 'v' per ecosystem laws.
+/// and version '9.1.0' without 'v' per ecosystem laws.
 /// Supported languages: ru, en, de, fr, zh, ko, ja, es, it, pt, hi, id.
 /// </summary>
 public static class StormDsLoc
 {
-    public const string AppVersion = "9.0.1";
+    public const string AppVersion = "9.1.0";
 
     public static event Action<string>? LanguageChanged;
 
@@ -172,7 +172,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Состояние успешно сохранено",
             ["StateLoaded"] = "Состояние успешно восстановлено",
             ["AchievementUnlocked"] = "Достижение разблокировано!",
-            ["VersionLabel"] = "Версия 9.0.1",
+            ["VersionLabel"] = "Версия 9.1.0",
             ["GpuProbePending"] = "Определение ГПУ...",
             ["GpuDeviceLabel"] = "ГПУ",
             ["SoftwareRendererCpu"] = "Программный растеризатор (ЦП)",
@@ -255,7 +255,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "МБ",
             ["UpdateModalUnitMbPerSec"] = "МБ/с",
             ["UpdateModalDownloadIntegrityError"] = "Не удалось скачать или проверить целостность пакета обновления.",
-            ["UpdateModalDownloadErrorFormat"] = "Ошибка загрузки обновления: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Ошибка загрузки обновления: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Связь ИК",
+            ["PokewalkerIrStop"] = "Стоп ИК",
+            ["PokewalkerApplyProfile"] = "Применить официальный профиль Pokewalker",
+            ["PokewalkerProfileApplied"] = "Официальный профиль Pokewalker применен",
+            ["PokewalkerReset"] = "Сбросить Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Включить Nintendo Pokewalker (NTR-032 и EEPROM 64 КБ)",
+            ["PokewalkerSkinLabel"] = "Издание Pokewalker:"
         },
         ["en"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -344,7 +354,7 @@ public static class StormDsLoc
             ["StateSaved"] = "State saved successfully",
             ["StateLoaded"] = "State restored successfully",
             ["AchievementUnlocked"] = "Achievement unlocked!",
-            ["VersionLabel"] = "Version 9.0.1",
+            ["VersionLabel"] = "Version 9.1.0",
             ["GpuProbePending"] = "Probing GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software Rasterizer (CPU)",
@@ -427,7 +437,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "Failed to download or verify the update package integrity.",
-            ["UpdateModalDownloadErrorFormat"] = "Update download error: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Update download error: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Connect IR",
+            ["PokewalkerIrStop"] = "Stop IR",
+            ["PokewalkerApplyProfile"] = "Apply official Pokewalker profile",
+            ["PokewalkerProfileApplied"] = "Official Pokewalker profile applied",
+            ["PokewalkerReset"] = "Reset Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Enable Nintendo Pokewalker (NTR-032 and 64 KB EEPROM)",
+            ["PokewalkerSkinLabel"] = "Pokewalker edition:"
         },
         ["de"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -516,7 +536,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Spielstand erfolgreich gespeichert",
             ["StateLoaded"] = "Spielstand erfolgreich geladen",
             ["AchievementUnlocked"] = "Erfolg freigeschaltet!",
-            ["VersionLabel"] = "Version 9.0.1",
+            ["VersionLabel"] = "Version 9.1.0",
             ["GpuProbePending"] = "GPU wird erkannt...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software-Rasterizer (CPU)",
@@ -599,7 +619,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "Update-Paket konnte nicht heruntergeladen oder verifiziert werden.",
-            ["UpdateModalDownloadErrorFormat"] = "Fehler beim Herunterladen des Updates: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Fehler beim Herunterladen des Updates: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "IR verbinden",
+            ["PokewalkerIrStop"] = "IR stoppen",
+            ["PokewalkerApplyProfile"] = "Offizielles Pokewalker-Profil anwenden",
+            ["PokewalkerProfileApplied"] = "Offizielles Pokewalker-Profil angewendet",
+            ["PokewalkerReset"] = "Pokewalker zurucksetzen",
+            ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 und 64 KB EEPROM) aktivieren",
+            ["PokewalkerSkinLabel"] = "Pokewalker-Edition:"
         },
         ["fr"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -688,7 +718,7 @@ public static class StormDsLoc
             ["StateSaved"] = "État enregistré avec succès",
             ["StateLoaded"] = "État restauré avec succès",
             ["AchievementUnlocked"] = "Succès débloqué !",
-            ["VersionLabel"] = "Version 9.0.1",
+            ["VersionLabel"] = "Version 9.1.0",
             ["GpuProbePending"] = "Détection du GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rendu logiciel (CPU)",
@@ -771,7 +801,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "Mo",
             ["UpdateModalUnitMbPerSec"] = "Mo/s",
             ["UpdateModalDownloadIntegrityError"] = "Échec du téléchargement ou de la vérification du paquet.",
-            ["UpdateModalDownloadErrorFormat"] = "Erreur de téléchargement : {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Erreur de téléchargement : {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Connexion IR",
+            ["PokewalkerIrStop"] = "Arreter IR",
+            ["PokewalkerApplyProfile"] = "Appliquer le profil officiel Pokewalker",
+            ["PokewalkerProfileApplied"] = "Profil officiel Pokewalker applique",
+            ["PokewalkerReset"] = "Reinitialiser Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Activer Nintendo Pokewalker (NTR-032 et EEPROM 64 Ko)",
+            ["PokewalkerSkinLabel"] = "Edition Pokewalker:"
         },
         ["zh"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -860,7 +900,7 @@ public static class StormDsLoc
             ["StateSaved"] = "即时存档已保存",
             ["StateLoaded"] = "即时存档已加载",
             ["AchievementUnlocked"] = "已解锁成就！",
-            ["VersionLabel"] = "版本 9.0.1",
+            ["VersionLabel"] = "版本 9.1.0",
             ["GpuProbePending"] = "正在检测 GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "软件光栅化 (CPU)",
@@ -943,7 +983,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "无法下载或校验更新包完整性。",
-            ["UpdateModalDownloadErrorFormat"] = "更新下载错误: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "更新下载错误: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "红外连接",
+            ["PokewalkerIrStop"] = "停止红外",
+            ["PokewalkerApplyProfile"] = "应用官方 Pokewalker 配置文件",
+            ["PokewalkerProfileApplied"] = "已应用官方 Pokewalker 配置文件",
+            ["PokewalkerReset"] = "重置 Pokewalker",
+            ["PokewalkerEnabledLabel"] = "启用 Nintendo Pokewalker (NTR-032 与 64 KB EEPROM)",
+            ["PokewalkerSkinLabel"] = "Pokewalker 版本:"
         },
         ["ko"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1032,7 +1082,7 @@ public static class StormDsLoc
             ["StateSaved"] = "상태가 저장되었습니다",
             ["StateLoaded"] = "상태를 불러왔습니다",
             ["AchievementUnlocked"] = "업적 달성!",
-            ["VersionLabel"] = "버전 9.0.1",
+            ["VersionLabel"] = "버전 9.1.0",
             ["GpuProbePending"] = "GPU 감지 중...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "소프트웨어 래스터라이저 (CPU)",
@@ -1115,7 +1165,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "업데이트 패키지를 다운로드하거나 무결성을 확인하지 못했습니다.",
-            ["UpdateModalDownloadErrorFormat"] = "업데이트 다운로드 오류: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "업데이트 다운로드 오류: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "IR 연결",
+            ["PokewalkerIrStop"] = "IR 중지",
+            ["PokewalkerApplyProfile"] = "공식 Pokewalker 프로필 적용",
+            ["PokewalkerProfileApplied"] = "공식 Pokewalker 프로필이 적용되었습니다",
+            ["PokewalkerReset"] = "Pokewalker 초기화",
+            ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 및 64 KB EEPROM) 사용",
+            ["PokewalkerSkinLabel"] = "Pokewalker 에디션:"
         },
         ["ja"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1204,7 +1264,7 @@ public static class StormDsLoc
             ["StateSaved"] = "ステートを保存しました",
             ["StateLoaded"] = "ステートを復元しました",
             ["AchievementUnlocked"] = "実績を解除しました！",
-            ["VersionLabel"] = "バージョン 9.0.1",
+            ["VersionLabel"] = "バージョン 9.1.0",
             ["GpuProbePending"] = "GPUを検出中...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "ソフトウェアラスタライザ (CPU)",
@@ -1287,7 +1347,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "更新パッケージのダウンロードまたは整合性検証に失敗しました。",
-            ["UpdateModalDownloadErrorFormat"] = "ダウンロードエラー: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "ダウンロードエラー: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "IR接続",
+            ["PokewalkerIrStop"] = "IR停止",
+            ["PokewalkerApplyProfile"] = "公式ポケウォーカープロファイルを適用",
+            ["PokewalkerProfileApplied"] = "公式ポケウォーカープロファイルを適用しました",
+            ["PokewalkerReset"] = "ポケウォーカーをリセット",
+            ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032・64 KB EEPROM) を有効化",
+            ["PokewalkerSkinLabel"] = "ポケウォーカーエディション:"
         },
         ["es"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1376,7 +1446,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado guardado correctamente",
             ["StateLoaded"] = "Estado restaurado correctamente",
             ["AchievementUnlocked"] = "¡Logro desbloqueado!",
-            ["VersionLabel"] = "Versión 9.0.1",
+            ["VersionLabel"] = "Versión 9.1.0",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Renderizado por software (CPU)",
@@ -1459,7 +1529,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "No se pudo descargar o verificar la integridad del paquete.",
-            ["UpdateModalDownloadErrorFormat"] = "Error al descargar la actualización: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Error al descargar la actualización: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Conectar IR",
+            ["PokewalkerIrStop"] = "Detener IR",
+            ["PokewalkerApplyProfile"] = "Aplicar perfil oficial Pokewalker",
+            ["PokewalkerProfileApplied"] = "Perfil oficial Pokewalker aplicado",
+            ["PokewalkerReset"] = "Reiniciar Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Activar Nintendo Pokewalker (NTR-032 y EEPROM de 64 KB)",
+            ["PokewalkerSkinLabel"] = "Edicion Pokewalker:"
         },
         ["it"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1548,7 +1628,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Stato salvato correttamente",
             ["StateLoaded"] = "Stato ripristinato correttamente",
             ["AchievementUnlocked"] = "Obiettivo sbloccato!",
-            ["VersionLabel"] = "Versione 9.0.1",
+            ["VersionLabel"] = "Versione 9.1.0",
             ["GpuProbePending"] = "Rilevamento GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizer software (CPU)",
@@ -1631,7 +1711,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "Impossibile scaricare o verificare l integrità del pacchetto.",
-            ["UpdateModalDownloadErrorFormat"] = "Errore download aggiornamento: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Errore download aggiornamento: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Connetti IR",
+            ["PokewalkerIrStop"] = "Ferma IR",
+            ["PokewalkerApplyProfile"] = "Applica profilo ufficiale Pokewalker",
+            ["PokewalkerProfileApplied"] = "Profilo ufficiale Pokewalker applicato",
+            ["PokewalkerReset"] = "Ripristina Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Attiva Nintendo Pokewalker (NTR-032 ed EEPROM 64 KB)",
+            ["PokewalkerSkinLabel"] = "Edizione Pokewalker:"
         },
         ["pt"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1720,7 +1810,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado salvo com sucesso",
             ["StateLoaded"] = "Estado restaurado com sucesso",
             ["AchievementUnlocked"] = "Conquista desbloqueada!",
-            ["VersionLabel"] = "Versão 9.0.1",
+            ["VersionLabel"] = "Versão 9.1.0",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizador por software (CPU)",
@@ -1803,7 +1893,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "Falha ao baixar ou verificar a integridade do pacote.",
-            ["UpdateModalDownloadErrorFormat"] = "Erro ao baixar atualização: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Erro ao baixar atualização: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Conectar IR",
+            ["PokewalkerIrStop"] = "Parar IR",
+            ["PokewalkerApplyProfile"] = "Aplicar perfil oficial Pokewalker",
+            ["PokewalkerProfileApplied"] = "Perfil oficial Pokewalker aplicado",
+            ["PokewalkerReset"] = "Reiniciar Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Ativar Nintendo Pokewalker (NTR-032 e EEPROM 64 KB)",
+            ["PokewalkerSkinLabel"] = "Edicao Pokewalker:"
         },
         ["hi"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1892,7 +1992,7 @@ public static class StormDsLoc
             ["StateSaved"] = "स्थिति सफलतापूर्वक सहेजी गई",
             ["StateLoaded"] = "स्थिति सफलतापूर्वक लोड की गई",
             ["AchievementUnlocked"] = "उपलब्धि अनलॉक हुई!",
-            ["VersionLabel"] = "संस्करण 9.0.1",
+            ["VersionLabel"] = "संस्करण 9.1.0",
             ["GpuProbePending"] = "GPU का पता लगाया जा रहा है...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "सॉफ़्टवेयर रेंडरर (CPU)",
@@ -1975,7 +2075,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/s",
             ["UpdateModalDownloadIntegrityError"] = "अपडेट पैकेज डाउनलोड या सत्यापित करने में विफल।",
-            ["UpdateModalDownloadErrorFormat"] = "अपडेट डाउनलोड त्रुटि: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "अपडेट डाउनलोड त्रुटि: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "IR कनेक्ट करें",
+            ["PokewalkerIrStop"] = "IR रोकें",
+            ["PokewalkerApplyProfile"] = "आधिकारिक Pokewalker प्रोफ़ाइल लागू करें",
+            ["PokewalkerProfileApplied"] = "आधिकारिक Pokewalker प्रोफ़ाइल लागू की गई",
+            ["PokewalkerReset"] = "Pokewalker रीसेट करें",
+            ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 और 64 KB EEPROM) सक्षम करें",
+            ["PokewalkerSkinLabel"] = "Pokewalker संस्करण:"
         },
         ["id"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -2064,7 +2174,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Status berhasil disimpan",
             ["StateLoaded"] = "Status berhasil dimuat",
             ["AchievementUnlocked"] = "Pencapaian terbuka!",
-            ["VersionLabel"] = "Versi 9.0.1",
+            ["VersionLabel"] = "Versi 9.1.0",
             ["GpuProbePending"] = "Mendeteksi GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Perender Perangkat Lunak (CPU)",
@@ -2147,7 +2257,17 @@ public static class StormDsLoc
             ["UpdateModalUnitMb"] = "MB",
             ["UpdateModalUnitMbPerSec"] = "MB/d",
             ["UpdateModalDownloadIntegrityError"] = "Gagal mengunduh atau memverifikasi integritas paket pembaruan.",
-            ["UpdateModalDownloadErrorFormat"] = "Kesalahan unduhan pembaruan: {0}"
+            ["UpdateModalDownloadErrorFormat"] = "Kesalahan unduhan pembaruan: {0}",
+            ["PokewalkerTitle"] = "Nintendo Pokewalker",
+            ["PokewalkerWearablesBadge"] = "WEARABLES",
+            ["PokewalkerModelCode"] = "NTR-032",
+            ["PokewalkerIrConnect"] = "Hubungkan IR",
+            ["PokewalkerIrStop"] = "Hentikan IR",
+            ["PokewalkerApplyProfile"] = "Terapkan profil resmi Pokewalker",
+            ["PokewalkerProfileApplied"] = "Profil resmi Pokewalker diterapkan",
+            ["PokewalkerReset"] = "Reset Pokewalker",
+            ["PokewalkerEnabledLabel"] = "Aktifkan Nintendo Pokewalker (NTR-032 dan EEPROM 64 KB)",
+            ["PokewalkerSkinLabel"] = "Edisi Pokewalker:"
         }
     };
 }

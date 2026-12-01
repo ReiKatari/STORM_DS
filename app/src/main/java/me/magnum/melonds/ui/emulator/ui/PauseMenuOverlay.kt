@@ -58,6 +58,7 @@ import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
@@ -143,6 +144,7 @@ internal fun pauseOptionIcon(option: PauseMenuOption): ImageVector {
         RomPauseMenuOption.VIEW_ACHIEVEMENTS -> Icons.Filled.EmojiEvents
         RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS -> Icons.Filled.Refresh
         RomPauseMenuOption.CALIBRATE_GYRO -> Icons.Filled.TouchApp
+        RomPauseMenuOption.POKEWALKER -> Icons.Filled.Sensors
         RomPauseMenuOption.PRESETS -> Icons.Filled.Gamepad
         RomPauseMenuOption.SCREEN_LAYOUT, FirmwarePauseMenuOption.SCREEN_LAYOUT -> Icons.Filled.ScreenRotation
         RomPauseMenuOption.ROM_SETTINGS -> Icons.Filled.Tune
@@ -201,6 +203,7 @@ private fun getOptionCategory(option: PauseMenuOption): PauseMenuCategory {
         FirmwarePauseMenuOption.SCREEN_LAYOUT -> PauseMenuCategory.SCREEN_AND_CONTROLS
 
         RomPauseMenuOption.ROM_SETTINGS,
+        RomPauseMenuOption.POKEWALKER,
         RomPauseMenuOption.CHEATS,
         RomPauseMenuOption.VIEW_ACHIEVEMENTS,
         RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS,

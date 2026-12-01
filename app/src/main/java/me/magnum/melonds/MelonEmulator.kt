@@ -418,6 +418,36 @@ object MelonEmulator {
     external fun getIrPedometerStepCount(): Int
 
     @JvmStatic
+    external fun setPokewalkerEnabled(enabled: Boolean)
+
+    @JvmStatic
+    external fun isPokewalkerEnabled(): Boolean
+
+    @JvmStatic
+    external fun setPokewalkerIrLinkActive(active: Boolean)
+
+    @JvmStatic
+    external fun pressPokewalkerButton(button: Int)
+
+    @JvmStatic
+    external fun addPokewalkerSteps(delta: Int): Int
+
+    @JvmStatic
+    external fun setPokewalkerSteps(steps: Int)
+
+    @JvmStatic
+    external fun getPokewalkerStateSnapshot(): IntArray
+
+    @JvmStatic
+    external fun resetPokewalker()
+
+    @JvmStatic
+    external fun loadPokewalkerEeprom(data: ByteArray): Boolean
+
+    @JvmStatic
+    external fun savePokewalkerEeprom(): ByteArray?
+
+    @JvmStatic
     external fun setSlot2AddonType(addonType: Int)
 
     @JvmStatic

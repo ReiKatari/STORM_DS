@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(storm_ds_core
-    VERSION 9.0.1
+    VERSION 9.1.0
     DESCRIPTION "STORM DS Cross-Platform C++26 Native Emulation Core"
     LANGUAGES C CXX)
 
@@ -99,6 +99,7 @@ set(STORM_CORE_SOURCES
     "${MELONDS_CORE_DIR}/src/NDS.cpp"
     "${MELONDS_CORE_DIR}/src/NDSCart.cpp"
     "${MELONDS_CORE_DIR}/src/NDSCartR4.cpp"
+    "${MELONDS_CORE_DIR}/src/PokewalkerIR.cpp"
     "${MELONDS_CORE_DIR}/src/ROMList.cpp"
     "${MELONDS_CORE_DIR}/src/FreeBIOS.cpp"
     "${MELONDS_CORE_DIR}/src/RTC.cpp"

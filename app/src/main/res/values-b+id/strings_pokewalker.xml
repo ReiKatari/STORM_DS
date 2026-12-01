@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pokewalker_title">Nintendo Pokewalker</string>
+    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_model_code">NTR-032</string>
+    <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
+    <string name="pokewalker_layout_button">Pokewalker</string>
+    <string name="pokewalker_input_toggle">Tampilkan Pokewalker</string>
+    <string name="pokewalker_rom_settings_summary_enabled">Aktif · %1$d langkah · %2$d W · %3$s</string>
+    <string name="pokewalker_rom_settings_summary_disabled">Nonaktif · pedometer IR</string>
+    <string name="pokewalker_open_overlay">Buka perangkat Pokewalker</string>
+    <string name="pokewalker_apply_official_profile">Terapkan profil resmi Pokewalker</string>
+    <string name="pokewalker_apply_profile_done">Profil resmi Pokewalker diterapkan</string>
+    <string name="pokewalker_enable_ir">Aktifkan pemancar IR Pokewalker</string>
+    <string name="pokewalker_disable_ir">Nonaktifkan pemancar IR Pokewalker</string>
+    <string name="pokewalker_ir_connect">Hubungkan IR</string>
+    <string name="pokewalker_ir_stop">Hentikan IR</string>
+    <string name="pokewalker_ir_state_off">IR Mati</string>
+    <string name="pokewalker_ir_state_idle">IR Siap</string>
+    <string name="pokewalker_ir_state_advertising">Mencari</string>
+    <string name="pokewalker_ir_state_connected">Terhubung</string>
+    <string name="pokewalker_ir_state_synced">Tersinkron</string>
+    <string name="pokewalker_steps_label">%1$d langkah</string>
+    <string name="pokewalker_watts_label">%1$d W</string>
+    <string name="pokewalker_caught_label">Tertangkap: %1$d</string>
+    <string name="pokewalker_items_label">Item: %1$d</string>
+    <string name="pokewalker_packets_label">Paket IR: %1$d</string>
+    <string name="pokewalker_edition_classic">Klasik</string>
+    <string name="pokewalker_edition_heartgold">HeartGold</string>
+    <string name="pokewalker_edition_soulsilver">SoulSilver</string>
+    <string name="pokewalker_mode_home">Jalan</string>
+    <string name="pokewalker_mode_radar">Pokeradar (10 W)</string>
+    <string name="pokewalker_mode_dowsing">Detektor item (3 W)</string>
+    <string name="pokewalker_mode_connect">Tautan IR</string>
+    <string name="pokewalker_mode_trainer">Kartu pelatih</string>
+    <string name="pokewalker_add_steps_100">+100 langkah</string>
+    <string name="pokewalker_add_steps_500">+500 langkah</string>
+    <string name="pokewalker_add_steps_1000">+1000 langkah</string>
+    <string name="pokewalker_add_steps_5000">+5000 langkah</string>
+    <string name="pokewalker_sensor_start">Mulai sensor langkah ponsel</string>
+    <string name="pokewalker_sensor_stop">Hentikan sensor langkah ponsel</string>
+    <string name="pokewalker_reset">Reset Pokewalker</string>
+    <string name="pokewalker_pref_category">Aksesori wearable (WEARABLES)</string>
+    <string name="pokewalker_pref_enabled">Aktifkan Nintendo Pokewalker (NTR-032)</string>
+    <string name="pokewalker_pref_enabled_summary">Emulasi transceiver IR resmi Pokewalker dan EEPROM 64 KB</string>
+    <string name="pokewalker_pref_skin_title">Edisi resmi Pokewalker</string>
+    <string-array name="pokewalker_edition_entries">
+        <item>NTR-032 Klasik</item>
+        <item>Edisi HeartGold</item>
+        <item>Edisi SoulSilver</item>
+    </string-array>
+    <string-array name="pokewalker_edition_values">
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
+    </string-array>
+</resources>

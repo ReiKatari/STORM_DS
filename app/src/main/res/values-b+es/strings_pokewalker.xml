@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pokewalker_title">Nintendo Pokewalker</string>
+    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_model_code">NTR-032</string>
+    <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
+    <string name="pokewalker_layout_button">Pokewalker</string>
+    <string name="pokewalker_input_toggle">Mostrar Pokewalker</string>
+    <string name="pokewalker_rom_settings_summary_enabled">Activo · %1$d pasos · %2$d W · %3$s</string>
+    <string name="pokewalker_rom_settings_summary_disabled">Desactivado · podometro IR</string>
+    <string name="pokewalker_open_overlay">Abrir dispositivo Pokewalker</string>
+    <string name="pokewalker_apply_official_profile">Aplicar perfil oficial Pokewalker</string>
+    <string name="pokewalker_apply_profile_done">Perfil oficial Pokewalker aplicado</string>
+    <string name="pokewalker_enable_ir">Activar transceptor IR Pokewalker</string>
+    <string name="pokewalker_disable_ir">Desactivar transceptor IR Pokewalker</string>
+    <string name="pokewalker_ir_connect">Conectar IR</string>
+    <string name="pokewalker_ir_stop">Detener IR</string>
+    <string name="pokewalker_ir_state_off">IR Apagado</string>
+    <string name="pokewalker_ir_state_idle">IR Listo</string>
+    <string name="pokewalker_ir_state_advertising">Buscando</string>
+    <string name="pokewalker_ir_state_connected">Conectado</string>
+    <string name="pokewalker_ir_state_synced">Sincronizado</string>
+    <string name="pokewalker_steps_label">%1$d pasos</string>
+    <string name="pokewalker_watts_label">%1$d W</string>
+    <string name="pokewalker_caught_label">Capturas: %1$d</string>
+    <string name="pokewalker_items_label">Objetos: %1$d</string>
+    <string name="pokewalker_packets_label">Paquetes IR: %1$d</string>
+    <string name="pokewalker_edition_classic">Clasico</string>
+    <string name="pokewalker_edition_heartgold">HeartGold</string>
+    <string name="pokewalker_edition_soulsilver">SoulSilver</string>
+    <string name="pokewalker_mode_home">Paseo</string>
+    <string name="pokewalker_mode_radar">Pokeradar (10 W)</string>
+    <string name="pokewalker_mode_dowsing">Zahori (3 W)</string>
+    <string name="pokewalker_mode_connect">Enlace IR</string>
+    <string name="pokewalker_mode_trainer">Ficha de entrenador</string>
+    <string name="pokewalker_add_steps_100">+100 pasos</string>
+    <string name="pokewalker_add_steps_500">+500 pasos</string>
+    <string name="pokewalker_add_steps_1000">+1000 pasos</string>
+    <string name="pokewalker_add_steps_5000">+5000 pasos</string>
+    <string name="pokewalker_sensor_start">Activar podometro del telefono</string>
+    <string name="pokewalker_sensor_stop">Detener podometro del telefono</string>
+    <string name="pokewalker_reset">Reiniciar Pokewalker</string>
+    <string name="pokewalker_pref_category">Accesorios portatiles (WEARABLES)</string>
+    <string name="pokewalker_pref_enabled">Activar Nintendo Pokewalker (NTR-032)</string>
+    <string name="pokewalker_pref_enabled_summary">Emular transceptor IR oficial Pokewalker y EEPROM de 64 KB</string>
+    <string name="pokewalker_pref_skin_title">Edicion oficial Pokewalker</string>
+    <string-array name="pokewalker_edition_entries">
+        <item>NTR-032 Clasico</item>
+        <item>Edicion HeartGold</item>
+        <item>Edicion SoulSilver</item>
+    </string-array>
+    <string-array name="pokewalker_edition_values">
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
+    </string-array>
+</resources>

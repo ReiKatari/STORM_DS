@@ -919,6 +919,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
             LayoutComponent.BUTTON_LOCK_ROTATION -> Input.LOCK_ROTATION
             LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> Input.TOGGLE_EXTRA_BUTTONS
             LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> Input.TOGGLE_ANALOG_STICK
+            LayoutComponent.BUTTON_POKEWALKER -> Input.TOGGLE_POKEWALKER
             else -> null
         }
     }

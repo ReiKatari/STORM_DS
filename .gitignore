@@ -116,4 +116,6 @@ multiplatform/native/build*/
 multiplatform/native/dist/
 multiplatform/installer/Payload/
 multiplatform/native/src/*_compat.cpp
+.storm-secrets/
+*storm_git_token*
 

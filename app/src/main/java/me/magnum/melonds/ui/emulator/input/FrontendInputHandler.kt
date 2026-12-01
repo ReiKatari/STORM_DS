@@ -25,6 +25,7 @@ abstract class FrontendInputHandler : IInputListener {
             Input.TAKE_SCREENSHOT -> onTakeScreenshot()
             Input.CYCLE_LAYOUT -> onCycleLayout()
             Input.EXIT_GAME -> onExitGame()
+            Input.TOGGLE_POKEWALKER -> onTogglePokewalker()
             else -> {}
         }
     }
@@ -59,4 +60,5 @@ abstract class FrontendInputHandler : IInputListener {
     open fun onTakeScreenshot() {}
     open fun onCycleLayout() {}
     open fun onExitGame() {}
+    open fun onTogglePokewalker() {}
 }

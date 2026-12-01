@@ -60,6 +60,8 @@ class Slot2AnalogView(context: Context) : View(context) {
             ButtonColorStyle.GOLD_LUXURY -> Color.parseColor("#FFD700")
             ButtonColorStyle.EMERALD_MATRIX -> Color.parseColor("#00E676")
             ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
             else -> Color.parseColor("#00E5FF")
         }
         ringPaint.color = accent

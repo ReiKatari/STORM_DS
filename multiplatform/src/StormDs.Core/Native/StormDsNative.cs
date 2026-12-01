@@ -397,6 +397,92 @@ public static unsafe partial class StormDsNative
     [LibraryImport(LibraryName, EntryPoint = "storm_ds_nand_repair_saves")]
     private static partial int storm_ds_nand_repair_saves_raw(byte* nandPathUtf8, uint titleIdLow);
 
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_set_enabled")]
+    private static partial void storm_ds_pokewalker_set_enabled_raw(int enabled);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_set_ir_link")]
+    private static partial void storm_ds_pokewalker_set_ir_link_raw(int active);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_press_button")]
+    private static partial void storm_ds_pokewalker_press_button_raw(int button);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_add_steps")]
+    private static partial uint storm_ds_pokewalker_add_steps_raw(uint delta);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_set_steps")]
+    private static partial void storm_ds_pokewalker_set_steps_raw(uint steps);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_get_state")]
+    private static partial int storm_ds_pokewalker_get_state_raw(int* out13Ints);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_reset")]
+    private static partial void storm_ds_pokewalker_reset_raw();
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_load_eeprom")]
+    private static partial int storm_ds_pokewalker_load_eeprom_raw(byte* data, int len);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_pokewalker_save_eeprom")]
+    private static partial int storm_ds_pokewalker_save_eeprom_raw(byte* outData, int maxLen);
+
+    public static void PokewalkerSetEnabled(bool enabled)
+    {
+        if (IsAvailable) storm_ds_pokewalker_set_enabled_raw(enabled ? 1 : 0);
+    }
+
+    public static void PokewalkerSetIrLink(bool active)
+    {
+        if (IsAvailable) storm_ds_pokewalker_set_ir_link_raw(active ? 1 : 0);
+    }
+
+    public static void PokewalkerPressButton(int button)
+    {
+        if (IsAvailable) storm_ds_pokewalker_press_button_raw(button);
+    }
+
+    public static uint PokewalkerAddSteps(uint delta)
+    {
+        return IsAvailable ? storm_ds_pokewalker_add_steps_raw(delta) : 0;
+    }
+
+    public static void PokewalkerSetSteps(uint steps)
+    {
+        if (IsAvailable) storm_ds_pokewalker_set_steps_raw(steps);
+    }
+
+    public static bool PokewalkerGetState(Span<int> out13)
+    {
+        if (!IsAvailable || out13.Length < 13) return false;
+        fixed (int* p = out13)
+        {
+            return storm_ds_pokewalker_get_state_raw(p) == 1;
+        }
+    }
+
+    public static void PokewalkerReset()
+    {
+        if (IsAvailable) storm_ds_pokewalker_reset_raw();
+    }
+
+    public static bool PokewalkerLoadEeprom(ReadOnlySpan<byte> data)
+    {
+        if (!IsAvailable || data.Length < 65536) return false;
+        fixed (byte* p = data)
+        {
+            return storm_ds_pokewalker_load_eeprom_raw(p, data.Length) == 1;
+        }
+    }
+
+    public static byte[]? PokewalkerSaveEeprom()
+    {
+        if (!IsAvailable) return null;
+        var buf = new byte[65536];
+        fixed (byte* p = buf)
+        {
+            int written = storm_ds_pokewalker_save_eeprom_raw(p, buf.Length);
+            return written == 65536 ? buf : null;
+        }
+    }
+
     public static uint storm_ds_get_abi_version() => (uint)storm_ds_get_abi_version_raw();
 
     public static int storm_ds_probe_vulkan(StormDsVulkanCaps* outCaps)

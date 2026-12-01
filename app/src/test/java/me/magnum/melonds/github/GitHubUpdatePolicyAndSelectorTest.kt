@@ -28,21 +28,21 @@ class GitHubUpdatePolicyAndSelectorTest {
 
     @Test
     fun selector_respectsSkippedVersionUntilCleared() {
-        val candidateVersion = Version(Version.ReleaseType.FINAL, 9, 0, 1)
-        val installedVersion = Version(Version.ReleaseType.FINAL, 9, 0, 0)
+        val candidateVersion = Version(Version.ReleaseType.FINAL, 9, 1, 0)
+        val installedVersion = Version(Version.ReleaseType.FINAL, 9, 0, 1)
         val release = ReleaseDto(
-            tagName = "9.0.1",
-            name = "STORM DS 9.0.1",
+            tagName = "9.1.0",
+            name = "STORM DS 9.1.0",
             body = "Release notes",
             prerelease = false,
-            createdAt = "2026-11-28T10:00:00Z",
-            publishedAt = "2026-11-28T10:00:00Z",
-            htmlUrl = "https://github.com/ReiKatari/STORM_DS/releases/tag/9.0.1",
+            createdAt = "2026-12-01T10:00:00Z",
+            publishedAt = "2026-12-01T10:00:00Z",
+            htmlUrl = "https://github.com/ReiKatari/STORM_DS/releases/tag/9.1.0",
             assets = listOf(
                 AssetDto(
                     id = 1L,
-                    url = "https://github.com/ReiKatari/STORM_DS/releases/download/9.0.1/STORM_DS_9.0.1.apk",
-                    name = "STORM_DS_9.0.1.apk",
+                    url = "https://github.com/ReiKatari/STORM_DS/releases/download/9.1.0/STORM_DS_9.1.0.apk",
+                    name = "STORM_DS_9.1.0.apk",
                     contentType = "application/vnd.android.package-archive",
                     size = 75_000_000L,
                 ),

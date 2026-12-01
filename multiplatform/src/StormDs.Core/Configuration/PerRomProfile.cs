@@ -26,5 +26,7 @@ public sealed class PerRomProfile
     public int? SolarLuxLevel { get; set; }
     public ScreenLayoutMode? ScreenLayoutMode { get; set; }
     public bool? CheatsEnabled { get; set; }
+    public bool? PokewalkerEnabled { get; set; }
+    public PokewalkerSkinVariant? PokewalkerSkin { get; set; }
     public string CustomNotes { get; set; } = string.Empty;
 }

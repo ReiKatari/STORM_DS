@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Top IR transceiver window -->
+    <path
+        android:fillColor="#FF3B5C"
+        android:pathData="M9.5,2.2 L14.5,2.2 A1,1 0 0,1 15.5,3.2 L15.5,4 L8.5,4 L8.5,3.2 A1,1 0 0,1 9.5,2.2 Z" />
+    <!-- Outer Pokeball circular body -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:fillColor="#00000000"
+        android:pathData="M12,4 A8.5,8.5 0 1,1 11.999,4 Z" />
+    <!-- LCD screen bezel -->
+    <path
+        android:fillColor="#9DB08E"
+        android:pathData="M7.8,7.2 L16.2,7.2 A1,1 0 0,1 17.2,8.2 L17.2,13.6 A1,1 0 0,1 16.2,14.6 L7.8,14.6 A1,1 0 0,1 6.8,13.6 L6.8,8.2 A1,1 0 0,1 7.8,7.2 Z" />
+    <!-- LCD dot accent -->
+    <path
+        android:fillColor="#1E2B1A"
+        android:pathData="M10,9.5 h4 v2.6 h-4 z" />
+    <!-- Three physical buttons (Left, Center, Right) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.5,17 A1,1 0 1,1 7.499,17 Z M12,17.2 A1.35,1.35 0 1,1 11.999,17.2 Z M16.5,17 A1,1 0 1,1 16.499,17 Z" />
+</vector>

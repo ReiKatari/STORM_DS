@@ -135,6 +135,16 @@ STORM_API int32_t storm_ds_nand_import_title(const char* nand_path, const char* 
 STORM_API int32_t storm_ds_nand_delete_title(const char* nand_path, uint32_t title_id_low);
 STORM_API int32_t storm_ds_nand_repair_saves(const char* nand_path, uint32_t title_id_low);
 
+STORM_API void storm_ds_pokewalker_set_enabled(int32_t enabled);
+STORM_API void storm_ds_pokewalker_set_ir_link(int32_t active);
+STORM_API void storm_ds_pokewalker_press_button(int32_t button);
+STORM_API uint32_t storm_ds_pokewalker_add_steps(uint32_t delta);
+STORM_API void storm_ds_pokewalker_set_steps(uint32_t steps);
+STORM_API int32_t storm_ds_pokewalker_get_state(int32_t* out_13_ints);
+STORM_API void storm_ds_pokewalker_reset(void);
+STORM_API int32_t storm_ds_pokewalker_load_eeprom(const uint8_t* data, int32_t len);
+STORM_API int32_t storm_ds_pokewalker_save_eeprom(uint8_t* out_data, int32_t max_len);
+
 #ifdef __cplusplus
 }
 #endif

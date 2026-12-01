@@ -27,6 +27,7 @@
 #include "FATStorage.h"
 #include "Utils.h"
 #include "VulkanRuntimeControls.h"
+#include "PokewalkerIR.h"
 
 namespace melonDS
 {
@@ -1232,6 +1233,8 @@ void CartRetailIR::Reset()
     CartRetail::Reset();
 
     IRCmd = 0;
+    IRTxLen = 0;
+    IRRxLen = 0;
 }
 
 void CartRetailIR::DoSavestate(Savestate* file)
@@ -1254,8 +1257,6 @@ u8 CartRetailIR::SPIWrite(u8 val, u32 pos, bool last)
         return 0;
     }
 
-    // TODO: emulate actual IR comm
-
     switch (IRCmd)
     {
     case 0x00: // pass-through
@@ -1266,6 +1267,56 @@ u8 CartRetailIR::SPIWrite(u8 val, u32 pos, bool last)
     case 0x03: // IR connection / pedometer status
     case 0x04: // IR disconnect / clear
     {
+        auto& pw = PokewalkerDevice::Instance();
+        if (IRVersion >= 2 && pw.IsEnabled())
+        {
+            if (IRCmd == 0x03)
+            {
+                return pw.HasPendingRx() ? 0x01 : 0x02;
+            }
+            if (IRCmd == 0x01)
+            {
+                if (pos == 1)
+                {
+                    if (IRRxLen == 0)
+                    {
+                        IRRxLen = static_cast<u32>(pw.PopPendingRx(IRRxBuf, sizeof(IRRxBuf)));
+                    }
+                    const u8 lenByte = static_cast<u8>(std::min<u32>(IRRxLen, 0xFFu));
+                    if (last) IRRxLen = 0;
+                    return lenByte;
+                }
+                const u32 idx = pos - 2;
+                const u8 out = (idx < IRRxLen) ? IRRxBuf[idx] : 0x00;
+                if (last) IRRxLen = 0;
+                return out;
+            }
+            if (IRCmd == 0x02)
+            {
+                if (pos == 1)
+                {
+                    IRTxLen = 0;
+                }
+                if (IRTxLen < sizeof(IRTxBuf))
+                {
+                    IRTxBuf[IRTxLen++] = val;
+                }
+                if (last && IRTxLen > 0)
+                {
+                    pw.ProcessIrTxPacket(IRTxBuf, IRTxLen);
+                    IRTxLen = 0;
+                }
+                return 0x00;
+            }
+            if (IRCmd == 0x04)
+            {
+                IRTxLen = 0;
+                IRRxLen = 0;
+                pw.EndIrSession();
+                return 0x00;
+            }
+        }
+
         const u32 steps = MelonDSAndroid::VulkanRuntime::GetIrPedometerStepCount();
         if (IRCmd == 0x03)
             return 0x02; // IR ready / active link

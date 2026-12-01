@@ -19,6 +19,8 @@
 #include "DSi.h"
 #include "NDSCart.h"
 #include "GBACart.h"
+#include "PokewalkerIR.h"
+#include "VulkanRuntimeControls.h"
 #include "Savestate.h"
 #include "Platform.h"
 #include "Args.h"
@@ -548,6 +550,11 @@ STORM_API void storm_ds_set_motion_and_slot2(void* handle, int32_t slot2_addon, 
     s->gyro_y = gyro_y;
     s->gyro_z = gyro_z;
     s->pedometer_steps = pedometer_steps;
+    MelonDSAndroid::VulkanRuntime::SetSolarSensorLuxLevel(solar_lux);
+    if (pedometer_steps > 0)
+    {
+        melonDS::PokewalkerDevice::Instance().SetSteps(pedometer_steps);
+    }
 }
 
 STORM_API void storm_ds_set_mic_state(void* handle, int32_t mic_mode, const int16_t* pcm_samples, int32_t sample_count)
@@ -858,6 +865,55 @@ STORM_API int32_t storm_ds_nand_repair_saves(const char* nand_path, uint32_t tit
     mount.CreateSaveFile(privPath, 512 * 1024);
 
     return 1;
+}
+
+STORM_API void storm_ds_pokewalker_set_enabled(int32_t enabled)
+{
+    melonDS::PokewalkerDevice::Instance().SetEnabled(enabled != 0);
+}
+
+STORM_API void storm_ds_pokewalker_set_ir_link(int32_t active)
+{
+    melonDS::PokewalkerDevice::Instance().SetIrLinkActive(active != 0);
+}
+
+STORM_API void storm_ds_pokewalker_press_button(int32_t button)
+{
+    melonDS::PokewalkerDevice::Instance().PressButton(button);
+}
+
+STORM_API uint32_t storm_ds_pokewalker_add_steps(uint32_t delta)
+{
+    return melonDS::PokewalkerDevice::Instance().AddSteps(delta);
+}
+
+STORM_API void storm_ds_pokewalker_set_steps(uint32_t steps)
+{
+    melonDS::PokewalkerDevice::Instance().SetSteps(steps);
+}
+
+STORM_API int32_t storm_ds_pokewalker_get_state(int32_t* out_13_ints)
+{
+    if (!out_13_ints) return 0;
+    melonDS::PokewalkerDevice::Instance().GetSnapshot(out_13_ints);
+    return 1;
+}
+
+STORM_API void storm_ds_pokewalker_reset(void)
+{
+    melonDS::PokewalkerDevice::Instance().Reset();
+}
+
+STORM_API int32_t storm_ds_pokewalker_load_eeprom(const uint8_t* data, int32_t len)
+{
+    if (!data || len <= 0) return 0;
+    return melonDS::PokewalkerDevice::Instance().LoadEeprom(data, static_cast<size_t>(len)) ? 1 : 0;
+}
+
+STORM_API int32_t storm_ds_pokewalker_save_eeprom(uint8_t* out_data, int32_t max_len)
+{
+    if (!out_data || max_len < static_cast<int32_t>(melonDS::PokewalkerDevice::kEepromSize)) return 0;
+    return melonDS::PokewalkerDevice::Instance().SaveEeprom(out_data, static_cast<size_t>(max_len)) ? static_cast<int32_t>(melonDS::PokewalkerDevice::kEepromSize) : 0;
 }
 
 }

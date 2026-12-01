@@ -28,7 +28,9 @@ enum class ButtonColorStyle {
     STORM_CYBERPUNK_NEON,
     STORM_FROST_GLACIER,
     STORM_SAKURA_BLOSSOM,
-    STORM_SOLAR_FUSION
+    STORM_SOLAR_FUSION,
+    POKEWALKER_CLASSIC,
+    POKEWALKER_JOHTO
 }
 
 object ButtonThemeManager {
@@ -80,6 +82,8 @@ object ButtonThemeManager {
             "frost_glacier" -> ButtonColorStyle.STORM_FROST_GLACIER
             "sakura_blossom" -> ButtonColorStyle.STORM_SAKURA_BLOSSOM
             "solar_fusion" -> ButtonColorStyle.STORM_SOLAR_FUSION
+            "pokewalker_classic" -> ButtonColorStyle.POKEWALKER_CLASSIC
+            "pokewalker_johto" -> ButtonColorStyle.POKEWALKER_JOHTO
             else -> ButtonColorStyle.CYBER_CYAN
         }
     }

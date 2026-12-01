@@ -85,7 +85,16 @@ public enum TouchOverlayPreset
 {
     Aurora3DGlass = 0,
     CyberNeon = 1,
-    MinimalOutline = 2
+    MinimalOutline = 2,
+    PokewalkerClassic = 3,
+    PokewalkerJohto = 4
+}
+
+public enum PokewalkerSkinVariant
+{
+    Classic = 0,
+    HeartGold = 1,
+    SoulSilver = 2
 }
 
 public enum ConsoleMode
@@ -195,11 +204,14 @@ public sealed class StormDsAppConfig
     public bool JitEnable { get; set; } = true;
     public bool RandomizeMacAddress { get; set; }
 
-    // Slot-2 Peripherals
+    // Slot-2 Peripherals & Wearable IR Accessories
     public Slot2AddonType Slot2AddonType { get; set; } = Slot2AddonType.None;
     public string GbaRomPath { get; set; } = string.Empty;
     public string GbaSavePath { get; set; } = string.Empty;
     public int SolarLuxLevel { get; set; } = 5;
+    public bool PokewalkerEnabled { get; set; } = true;
+    public bool PokewalkerAutoIrLink { get; set; } = false;
+    public PokewalkerSkinVariant PokewalkerSkin { get; set; } = PokewalkerSkinVariant.Classic;
 
     // Cheats and RetroAchievements
     public bool CheatsEnabled { get; set; } = true;
