@@ -67,7 +67,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,7 +94,13 @@ import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.size.Precision
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.sgw.SgwApiClient
@@ -212,12 +220,19 @@ fun StormGamesWorldScreen(
                 }
             }
             .allowRgb565(true)
-            .crossfade(120)
+            .respectCacheHeaders(false)
+            .crossfade(false)
             .build()
     }
 
-    val localDescriptors = remember(installedRoms, installedMetaByUri) {
-        SgwVersionMatcher.romsToDescriptors(installedRoms, installedMetaByUri)
+    val localDescriptors by produceState(
+        initialValue = emptyList<SgwVersionMatcher.LocalRomDescriptor>(),
+        installedRoms,
+        installedMetaByUri,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            SgwVersionMatcher.romsToDescriptors(installedRoms, installedMetaByUri)
+        }
     }
 
     var statusFilter by remember { mutableStateOf(SgwStatusFilter.ALL) }
@@ -232,8 +247,9 @@ fun StormGamesWorldScreen(
         regionFilter != SgwRegionFilter.ALL ||
         q.isNotBlank()
 
-    // Filter + evaluate status + sort for catalog tabs
-    val evaluatedCatalogItems = remember(
+    // Filter + evaluate status + sort off the main thread so rapid badge/ROM matching never drops frames
+    val evaluatedCatalogItems by produceState(
+        initialValue = emptyList<SgwSelectedItem.Catalog>(),
         snapshot,
         selectedTab,
         q,
@@ -242,82 +258,96 @@ fun StormGamesWorldScreen(
         sortMode,
         localDescriptors,
     ) {
-        if (selectedTab == SgwStoreTab.UPDATES) {
-            emptyList()
-        } else {
-            val raw = when (selectedTab) {
-                SgwStoreTab.NDS -> snapshot.ndsGames
-                SgwStoreTab.DSI -> snapshot.dsiGames
-                SgwStoreTab.TRANSLATIONS -> snapshot.translations
-                SgwStoreTab.UPDATES -> emptyList()
-            }
-            val mapped = raw.mapNotNull { entry ->
-                if (q.isNotBlank() && !entry.matchesQuery(q)) return@mapNotNull null
-                if (!entry.matchesRegionFilter(regionFilter)) return@mapNotNull null
-                val (status, updCandidate) = SgwVersionMatcher.evaluateEntryStatus(
-                    entry = entry,
-                    descriptors = localDescriptors,
-                    updates = snapshot.updates,
-                )
-                val statusOk = when (statusFilter) {
-                    SgwStatusFilter.ALL -> true
-                    SgwStatusFilter.STORM_TEAM -> entry.isStormTeam
-                    SgwStatusFilter.TRANSLATIONS -> entry.hasTranslation
-                    SgwStatusFilter.INSTALLED ->
-                        status == SgwEntryInstallStatus.INSTALLED ||
-                            status == SgwEntryInstallStatus.UPDATE_AVAILABLE
+        value = withContext(Dispatchers.Default) {
+            if (selectedTab == SgwStoreTab.UPDATES) {
+                emptyList()
+            } else {
+                val raw = when (selectedTab) {
+                    SgwStoreTab.NDS -> snapshot.ndsGames
+                    SgwStoreTab.DSI -> snapshot.dsiGames
+                    SgwStoreTab.TRANSLATIONS -> snapshot.translations
+                    SgwStoreTab.UPDATES -> emptyList()
                 }
-                if (!statusOk) return@mapNotNull null
-                SgwSelectedItem.Catalog(
-                    key = entryStableKey(entry),
-                    entry = entry,
-                    installStatus = status,
-                    updateCandidate = updCandidate,
-                )
-            }
-            when (sortMode) {
-                SgwSortMode.TITLE_ASC -> mapped.sortedBy { it.entry.title.lowercase(Locale.ROOT) }
-                SgwSortMode.TITLE_DESC -> mapped.sortedByDescending { it.entry.title.lowercase(Locale.ROOT) }
-                SgwSortMode.TRANSLATIONS_FIRST -> mapped.sortedWith(
-                    compareByDescending<SgwSelectedItem.Catalog> { it.entry.isStormTeam }
-                        .thenByDescending { it.entry.hasTranslation }
-                        .thenBy { it.entry.title.lowercase(Locale.ROOT) },
-                )
-                SgwSortMode.INSTALLED_FIRST -> mapped.sortedWith(
-                    compareBy<SgwSelectedItem.Catalog> {
-                        when (it.installStatus) {
-                            SgwEntryInstallStatus.UPDATE_AVAILABLE -> 0
-                            SgwEntryInstallStatus.INSTALLED -> 1
-                            SgwEntryInstallStatus.NOT_INSTALLED -> 2
-                        }
-                    }.thenBy { it.entry.title.lowercase(Locale.ROOT) },
-                )
-                SgwSortMode.SIZE_DESC -> mapped.sortedWith(
-                    compareByDescending<SgwSelectedItem.Catalog> { it.entry.fileSizeBytes }
-                        .thenBy { it.entry.title.lowercase(Locale.ROOT) },
-                )
-                SgwSortMode.SIZE_ASC -> mapped.sortedWith(
-                    compareBy<SgwSelectedItem.Catalog> {
-                        if (it.entry.fileSizeBytes > 0L) it.entry.fileSizeBytes else Long.MAX_VALUE
-                    }.thenBy { it.entry.title.lowercase(Locale.ROOT) },
-                )
+                val mapped = raw.mapNotNull { entry ->
+                    if (q.isNotBlank() && !entry.matchesQuery(q)) return@mapNotNull null
+                    if (!entry.matchesRegionFilter(regionFilter)) return@mapNotNull null
+                    val (status, updCandidate) = SgwVersionMatcher.evaluateEntryStatus(
+                        entry = entry,
+                        descriptors = localDescriptors,
+                        updates = snapshot.updates,
+                    )
+                    val statusOk = when (statusFilter) {
+                        SgwStatusFilter.ALL -> true
+                        SgwStatusFilter.STORM_TEAM -> entry.isStormTeam
+                        SgwStatusFilter.TRANSLATIONS -> entry.hasTranslation
+                        SgwStatusFilter.INSTALLED ->
+                            status == SgwEntryInstallStatus.INSTALLED ||
+                                status == SgwEntryInstallStatus.UPDATE_AVAILABLE
+                    }
+                    if (!statusOk) return@mapNotNull null
+                    SgwSelectedItem.Catalog(
+                        key = entryStableKey(entry),
+                        entry = entry,
+                        installStatus = status,
+                        updateCandidate = updCandidate,
+                    )
+                }
+                when (sortMode) {
+                    SgwSortMode.TITLE_ASC -> mapped.sortedBy { it.entry.title.lowercase(Locale.ROOT) }
+                    SgwSortMode.TITLE_DESC -> mapped.sortedByDescending { it.entry.title.lowercase(Locale.ROOT) }
+                    SgwSortMode.TRANSLATIONS_FIRST -> mapped.sortedWith(
+                        compareByDescending<SgwSelectedItem.Catalog> { it.entry.isStormTeam }
+                            .thenByDescending { it.entry.hasTranslation }
+                            .thenBy { it.entry.title.lowercase(Locale.ROOT) },
+                    )
+                    SgwSortMode.INSTALLED_FIRST -> mapped.sortedWith(
+                        compareBy<SgwSelectedItem.Catalog> {
+                            when (it.installStatus) {
+                                SgwEntryInstallStatus.UPDATE_AVAILABLE -> 0
+                                SgwEntryInstallStatus.INSTALLED -> 1
+                                SgwEntryInstallStatus.NOT_INSTALLED -> 2
+                            }
+                        }.thenBy { it.entry.title.lowercase(Locale.ROOT) },
+                    )
+                    SgwSortMode.SIZE_DESC -> mapped.sortedWith(
+                        compareByDescending<SgwSelectedItem.Catalog> { it.entry.fileSizeBytes }
+                            .thenBy { it.entry.title.lowercase(Locale.ROOT) },
+                    )
+                    SgwSortMode.SIZE_ASC -> mapped.sortedWith(
+                        compareBy<SgwSelectedItem.Catalog> {
+                            if (it.entry.fileSizeBytes > 0L) it.entry.fileSizeBytes else Long.MAX_VALUE
+                        }.thenBy { it.entry.title.lowercase(Locale.ROOT) },
+                    )
+                }
             }
         }
     }
 
     LaunchedEffect(evaluatedCatalogItems, boxArtIndexReady) {
-        for (item in evaluatedCatalogItems.take(12)) {
-            val topUrl = resolveCoverCandidates(item.entry).firstOrNull() ?: continue
-            sgwImageLoader.enqueue(
-                ImageRequest.Builder(context)
-                    .data(topUrl)
-                    .size(256, 256)
-                    .precision(Precision.INEXACT)
-                    .allowRgb565(true)
-                    .diskCachePolicy(CachePolicy.ENABLED)
-                    .memoryCachePolicy(CachePolicy.ENABLED)
-                    .build(),
-            )
+        val topItems = evaluatedCatalogItems.take(24)
+        if (topItems.isEmpty()) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            val gate = Semaphore(8)
+            coroutineScope {
+                for (item in topItems) {
+                    launch {
+                        gate.withPermit {
+                            val topUrl = resolveCoverCandidates(item.entry).firstOrNull() ?: return@withPermit
+                            sgwImageLoader.enqueue(
+                                ImageRequest.Builder(context)
+                                    .data(topUrl)
+                                    .size(160, 160)
+                                    .precision(Precision.INEXACT)
+                                    .allowRgb565(true)
+                                    .diskCachePolicy(CachePolicy.ENABLED)
+                                    .memoryCachePolicy(CachePolicy.ENABLED)
+                                    .crossfade(false)
+                                    .build(),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -2109,32 +2139,39 @@ private fun SgwEntryCoverBox(
         )
         val currentUrl = candidateUrls.getOrNull(candidateIndex)
         if (!currentUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
+            val latestEntry by rememberUpdatedState(entry)
+            val latestOnSuccess by rememberUpdatedState(onCoverLoadSuccess)
+            val latestOnError by rememberUpdatedState(onCoverLoadError)
+            val latestCandidateCount by rememberUpdatedState(candidateUrls.size)
+            val request = remember(context, currentUrl) {
+                ImageRequest.Builder(context)
                     .data(currentUrl)
-                    .size(256, 256)
+                    .size(160, 160)
                     .precision(Precision.INEXACT)
                     .allowRgb565(true)
                     .diskCachePolicy(CachePolicy.ENABLED)
                     .memoryCachePolicy(CachePolicy.ENABLED)
-                    .crossfade(120)
+                    .crossfade(false)
                     .listener(
                         onSuccess = { _, _ ->
-                            onCoverLoadSuccess(entry, currentUrl)
+                            latestOnSuccess(latestEntry, currentUrl)
                         },
                         onError = { _, _ ->
-                            onCoverLoadError(entry, currentUrl)
-                            if (candidateIndex + 1 < candidateUrls.size) {
+                            latestOnError(latestEntry, currentUrl)
+                            if (candidateIndex + 1 < latestCandidateCount) {
                                 candidateIndex++
                             } else {
-                                candidateIndex = candidateUrls.size
+                                candidateIndex = latestCandidateCount
                                 if (fallbackProbeKey < 2) {
                                     fallbackProbeKey++
                                 }
                             }
                         },
                     )
-                    .build(),
+                    .build()
+            }
+            AsyncImage(
+                model = request,
                 imageLoader = imageLoader,
                 contentDescription = entry.title,
                 contentScale = ContentScale.Crop,

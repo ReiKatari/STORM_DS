@@ -15,6 +15,7 @@ using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
 using Storm.AuroraFluid.Kit.Themes;
 using StormDs.Core.Library;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Bento;
@@ -62,6 +63,7 @@ public class BentoWorkspaceView : Grid
         AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "Картриджи NDS", Color.Parse("#10B981"));
         AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "DSi Enhanced", Color.Parse("#F59E0B"));
         AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "DSiWare", Color.Parse("#A855F7"));
+        AddChip(RomFilter.Pokewalker, AuroraIconKind.Slot2Pedometer, StormDsLoc.T("FilterPokewalker"), Color.Parse("#14B8A6"));
         AddChip(RomFilter.Favorites, AuroraIconKind.ShieldVerified, "Избранное", Color.Parse("#EF4444"));
         AddChip(RomFilter.WithAchievements, AuroraIconKind.SpeedGauge, "С достижениями", Color.Parse("#06B6D4"));
 

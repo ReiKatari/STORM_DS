@@ -223,7 +223,7 @@ public sealed class AuroraDualMirrorUpdater
 
     static AuroraDualMirrorUpdater()
     {
-        s_httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-AuroraFluid-Updater/9.1.0 (Windows; Android; Linux)");
+        s_httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-AuroraFluid-Updater/9.1.1 (Windows; Android; Linux)");
     }
 
     public static bool TryParseSemanticVersion(string? raw, out Version version)
@@ -533,9 +533,11 @@ public sealed class AuroraDualMirrorUpdater
     {
         string[] mirrorUrls =
         {
+            $"https://stormgamesworld.ru/api/programs/releases?repo={githubRepo}&latest=1",
             $"https://stormgamesworld.ru/api/programs/releases?repo={githubRepo}",
-            $"https://stormgamesworld.ru/api/programs?repo={githubRepo}",
+            $"https://storm-games.world/api/programs/releases?repo={githubRepo}&latest=1",
             $"https://storm-games.world/api/programs/releases?repo={githubRepo}",
+            $"https://stormgamesworld.ru/api/programs?repo={githubRepo}",
             $"https://storm-games.world/api/programs?repo={githubRepo}"
         };
 
@@ -557,22 +559,80 @@ public sealed class AuroraDualMirrorUpdater
 
                 anyOk = true;
                 await using var stream = await resp.Content.ReadAsStreamAsync(metaCts.Token).ConfigureAwait(false);
-                var data = await JsonSerializer.DeserializeAsync(stream, AuroraUpdateJsonContext.Default.StormMirrorReleasesResponse, metaCts.Token).ConfigureAwait(false);
-                if (data == null) continue;
+                using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: metaCts.Token).ConfigureAwait(false);
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) continue;
 
-                var list = data.Repository?.Releases ?? data.Releases;
-                if (list != null && list.Count > 0)
+                static string GetJsonStr(JsonElement obj, string prop)
                 {
-                    foreach (var item in list.Where(r => !r.IsPrerelease))
-                    {
-                        if (!TryParseSemanticVersion(item.Version, out var remoteVer) || remoteVer <= currentVersion) continue;
+                    return obj.ValueKind == JsonValueKind.Object &&
+                           obj.TryGetProperty(prop, out var val) &&
+                           val.ValueKind == JsonValueKind.String
+                        ? (val.GetString() ?? string.Empty)
+                        : string.Empty;
+                }
 
-                        var mappedAssets = (item.Assets ?? []).Select(a => new GitHubAssetInfo
+                static bool GetJsonBool(JsonElement obj, string prop)
+                {
+                    return obj.ValueKind == JsonValueKind.Object &&
+                           obj.TryGetProperty(prop, out var val) &&
+                           val.ValueKind == JsonValueKind.True;
+                }
+
+                static long GetJsonLong(JsonElement obj, string prop)
+                {
+                    return obj.ValueKind == JsonValueKind.Object &&
+                           obj.TryGetProperty(prop, out var val) &&
+                           val.ValueKind == JsonValueKind.Number &&
+                           val.TryGetInt64(out long n)
+                        ? n
+                        : 0L;
+                }
+
+                var releaseElements = new List<JsonElement>();
+                if (root.TryGetProperty("repository", out var repoProp) &&
+                    repoProp.ValueKind == JsonValueKind.Object &&
+                    repoProp.TryGetProperty("releases", out var repoRels) &&
+                    repoRels.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in repoRels.EnumerateArray()) releaseElements.Add(el);
+                }
+                else if (root.TryGetProperty("releases", out var topRels) &&
+                         topRels.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in topRels.EnumerateArray()) releaseElements.Add(el);
+                }
+                else if (root.TryGetProperty("release", out var singleRel) &&
+                         singleRel.ValueKind == JsonValueKind.Object)
+                {
+                    releaseElements.Add(singleRel);
+                }
+
+                if (releaseElements.Count > 0)
+                {
+                    foreach (var item in releaseElements)
+                    {
+                        if (item.ValueKind != JsonValueKind.Object || GetJsonBool(item, "isPrerelease")) continue;
+                        string rawVersion = GetJsonStr(item, "version");
+                        if (!TryParseSemanticVersion(rawVersion, out var remoteVer) || remoteVer <= currentVersion) continue;
+
+                        var mappedAssets = new List<GitHubAssetInfo>();
+                        if (item.TryGetProperty("assets", out var assetsProp) && assetsProp.ValueKind == JsonValueKind.Array)
                         {
-                            Name = a.Name,
-                            DownloadUrl = NormalizeMirrorDownloadUrl(a.DownloadUrl, a.Name, host, githubRepo),
-                            Size = a.Size
-                        }).ToList();
+                            foreach (var a in assetsProp.EnumerateArray())
+                            {
+                                string aName = GetJsonStr(a, "name").Trim();
+                                if (string.IsNullOrEmpty(aName)) continue;
+                                string rawDl = GetJsonStr(a, "downloadUrl");
+                                if (string.IsNullOrWhiteSpace(rawDl)) rawDl = GetJsonStr(a, "browser_download_url");
+                                mappedAssets.Add(new GitHubAssetInfo
+                                {
+                                    Name = aName,
+                                    DownloadUrl = NormalizeMirrorDownloadUrl(rawDl, aName, host, githubRepo),
+                                    Size = GetJsonLong(a, "size")
+                                });
+                            }
+                        }
 
                         var asset = SelectBestWindowsAsset(mappedAssets);
                         if (asset == null)
@@ -591,21 +651,19 @@ public sealed class AuroraDualMirrorUpdater
                             };
                         }
 
-                        DateTimeOffset? published = DateTimeOffset.TryParse(
-                            !string.IsNullOrWhiteSpace(item.PublishedAt) ? item.PublishedAt : item.CreatedAt,
-                            out var dto)
-                            ? dto
-                            : null;
+                        string pubStr = GetJsonStr(item, "publishedAt");
+                        if (string.IsNullOrWhiteSpace(pubStr)) pubStr = GetJsonStr(item, "createdAt");
+                        DateTimeOffset? published = DateTimeOffset.TryParse(pubStr, out var dto) ? dto : null;
 
                         candidates.Add(new AuroraUpdateCheckResult(
                             IsUpdateAvailable: true,
                             CurrentVersion: currentVersion,
                             LatestVersion: remoteVer,
                             DownloadUrl: asset.DownloadUrl,
-                            Changelog: item.Notes ?? string.Empty,
+                            Changelog: GetJsonStr(item, "notes"),
                             ExpectedSha256: null,
                             SourceMirror: "STORM GAMES WORLD",
-                            ReleasePageUrl: $"{host}/programs?repo={githubRepo}&tag={item.Version}",
+                            ReleasePageUrl: $"{host}/programs?repo={githubRepo}&tag={rawVersion}",
                             AssetName: asset.Name,
                             AssetSizeBytes: asset.Size,
                             PublishedAtUtc: published,
@@ -613,30 +671,36 @@ public sealed class AuroraDualMirrorUpdater
                         ));
                     }
                 }
-                else if (TryParseSemanticVersion(data.Version, out var singleVer) && singleVer > currentVersion && !string.IsNullOrWhiteSpace(data.DownloadUrl))
+                else
                 {
-                    string normUrl = NormalizeMirrorDownloadUrl(data.DownloadUrl, Path.GetFileName(data.DownloadUrl), host, githubRepo);
-                    string singleFileName = Path.GetFileName(normUrl);
-                    if (!IsNonWindowsAssetName(singleFileName))
+                    string flatVer = GetJsonStr(root, "version");
+                    string flatDl = GetJsonStr(root, "downloadUrl");
+                    if (TryParseSemanticVersion(flatVer, out var singleVer) && singleVer > currentVersion && !string.IsNullOrWhiteSpace(flatDl))
                     {
-                        candidates.Add(new AuroraUpdateCheckResult(
-                            IsUpdateAvailable: true,
-                            CurrentVersion: currentVersion,
-                            LatestVersion: singleVer,
-                            DownloadUrl: normUrl,
-                            Changelog: data.Changelog ?? string.Empty,
-                            ExpectedSha256: string.IsNullOrWhiteSpace(data.Sha256) ? null : data.Sha256,
-                            SourceMirror: "STORM GAMES WORLD",
-                            ReleasePageUrl: $"{host}/programs?repo={githubRepo}",
-                            AssetName: singleFileName,
-                            AssetSizeBytes: 0,
-                            PublishedAtUtc: null,
-                            CheckSucceeded: true
-                        ));
+                        string normUrl = NormalizeMirrorDownloadUrl(flatDl, Path.GetFileName(flatDl), host, githubRepo);
+                        string singleFileName = Path.GetFileName(normUrl);
+                        if (!IsNonWindowsAssetName(singleFileName))
+                        {
+                            string flatSha = GetJsonStr(root, "sha256");
+                            candidates.Add(new AuroraUpdateCheckResult(
+                                IsUpdateAvailable: true,
+                                CurrentVersion: currentVersion,
+                                LatestVersion: singleVer,
+                                DownloadUrl: normUrl,
+                                Changelog: GetJsonStr(root, "changelog"),
+                                ExpectedSha256: string.IsNullOrWhiteSpace(flatSha) ? null : flatSha,
+                                SourceMirror: "STORM GAMES WORLD",
+                                ReleasePageUrl: $"{host}/programs?repo={githubRepo}",
+                                AssetName: singleFileName,
+                                AssetSizeBytes: 0,
+                                PublishedAtUtc: null,
+                                CheckSucceeded: true
+                            ));
+                        }
                     }
                 }
 
-                bool validPrimaryPayload = (list != null && list.Count > 0) || TryParseSemanticVersion(data.Version, out _);
+                bool validPrimaryPayload = releaseElements.Count > 0 || TryParseSemanticVersion(GetJsonStr(root, "version"), out _);
                 if (candidates.Count > 0 || validPrimaryPayload) break;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -663,6 +727,13 @@ public sealed class AuroraDualMirrorUpdater
         if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
             trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
+            if (Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+                (uri.Host is "0.0.0.0" or "127.0.0.1" or "localhost"))
+            {
+                return uri.AbsolutePath.StartsWith("/uploads/programs/", StringComparison.OrdinalIgnoreCase)
+                    ? $"{host}{uri.PathAndQuery}"
+                    : $"{host}/uploads/programs/{repo}/{fileName}";
+            }
             return trimmed;
         }
         if (trimmed.StartsWith('/'))

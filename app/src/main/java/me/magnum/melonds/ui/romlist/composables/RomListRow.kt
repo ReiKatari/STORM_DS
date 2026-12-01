@@ -159,13 +159,20 @@ fun RomListRow(
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
             )
-            StormCoverPlatformPill(
-                text = romPlatformLabel(rom),
-                isDsi = isDsiPlatform,
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(3.dp),
-            )
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                StormCoverPlatformPill(
+                    text = romPlatformLabel(rom),
+                    isDsi = isDsiPlatform,
+                )
+                if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom.gameCode, rom.name, rom.fileName)) {
+                    me.magnum.melonds.ui.common.StormCoverWearablesPill(compact = true)
+                }
+            }
             if (rom.isFavorite) {
                 Box(
                     modifier = Modifier

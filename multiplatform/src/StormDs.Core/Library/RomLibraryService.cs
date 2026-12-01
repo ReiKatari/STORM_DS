@@ -4,6 +4,7 @@
 using System.Text.Json;
 using StormDs.Core.Configuration;
 using StormDs.Core.Paths;
+using StormDs.Core.Subsystems;
 
 namespace StormDs.Core.Library;
 
@@ -14,7 +15,8 @@ public enum RomFilter
     DsiEnhanced = 2,
     DsiWare = 3,
     Favorites = 4,
-    WithAchievements = 5
+    WithAchievements = 5,
+    Pokewalker = 6
 }
 
 public enum SortingMode
@@ -170,6 +172,7 @@ public sealed class RomLibraryService
             RomFilter.NdsOnly => query.Where(r => r.UnitCode == NdsUnitCode.Nds),
             RomFilter.DsiEnhanced => query.Where(r => r.UnitCode == NdsUnitCode.DsiEnhanced),
             RomFilter.DsiWare => query.Where(r => r.UnitCode == NdsUnitCode.DsiWare),
+            RomFilter.Pokewalker => query.Where(r => PokewalkerService.IsPokewalkerRom(r.GameCode, r.TitleEnglish, r.FileName)),
             RomFilter.Favorites => query.Where(r => r.IsFavorite),
             RomFilter.WithAchievements => query.Where(r => !string.IsNullOrWhiteSpace(r.GameCode)),
             _ => query

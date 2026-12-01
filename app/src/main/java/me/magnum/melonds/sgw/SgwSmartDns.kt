@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 object SgwSmartDns : Dns {
     private const val SGW_HOST = "stormgamesworld.ru"
     private const val SGW_FALLBACK_IP = "87.255.6.63"
-    private const val DNS_TIMEOUT_SECONDS = 4L
+    private const val DNS_TIMEOUT_MS = 1500L
     private const val DNS_CACHE_TTL_MS = 5 * 60_000L
 
     private data class CachedDnsEntry(
@@ -46,7 +46,7 @@ object SgwSmartDns : Dns {
             Dns.SYSTEM.lookup(hostname)
         }
         return try {
-            val system = future.get(DNS_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            val system = future.get(DNS_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             val resolved = if (isSgwHost(hostname)) {
                 val nonLocal = system.filterNot { it.isLoopbackAddress || it.isAnyLocalAddress }
                 val fallbackIp = InetAddress.getByName(SGW_FALLBACK_IP)
@@ -107,7 +107,7 @@ object SgwSmartDns : Dns {
         maxRequestsPerHost: Int = 16,
     ): OkHttpClient {
         val dispatcher = Dispatcher().apply {
-            maxRequests = 64
+            maxRequests = 80
             this.maxRequestsPerHost = maxRequestsPerHost
         }
         return OkHttpClient.Builder()

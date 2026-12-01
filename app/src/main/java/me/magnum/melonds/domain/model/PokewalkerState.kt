@@ -82,9 +82,24 @@ data class PokewalkerSnapshot(
 }
 
 object PokewalkerRomDetector {
-    fun isPokewalkerRom(gameCode: String?): Boolean {
-        val code = gameCode?.trim()?.uppercase() ?: return false
-        return code.startsWith("IPK") || code.startsWith("IPG")
+    fun isPokewalkerRom(
+        gameCode: String?,
+        title: String? = null,
+        fileName: String? = null,
+    ): Boolean {
+        val code = gameCode?.trim()?.uppercase()
+        if (!code.isNullOrBlank() && (code.startsWith("IPK") || code.startsWith("IPG"))) {
+            return true
+        }
+        val combined = listOfNotNull(title, fileName).joinToString(" ").trim().lowercase()
+        if (combined.isBlank()) return false
+        return combined.contains("pokewalker") ||
+            (combined.contains("pokemon") && (
+                combined.contains("heartgold") ||
+                    combined.contains("heart gold") ||
+                    combined.contains("soulsilver") ||
+                    combined.contains("soul silver")
+                ))
     }
 
     fun isIrCartridgeRom(gameCode: String?): Boolean {

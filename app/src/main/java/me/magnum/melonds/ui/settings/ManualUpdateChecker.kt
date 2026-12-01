@@ -56,7 +56,7 @@ object ManualUpdateChecker {
         fun updatesRepository(): UpdatesRepository
     }
 
-    private const val FALLBACK_VERSION = "9.1.0"
+    private const val FALLBACK_VERSION = "9.1.1"
 
     private val backgroundScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var activeCheckJob: Job? = null

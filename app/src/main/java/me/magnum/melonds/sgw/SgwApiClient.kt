@@ -26,7 +26,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.1.0 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.1.1 (Android)"
 
         private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
         private val FULL_PAREN_META_REGEX = Regex(
@@ -321,11 +321,11 @@ class SgwApiClient @Inject constructor() {
 
     val imageHttpClient: OkHttpClient by lazy {
         SgwSmartDns.createFastHttpClient(
-            connectTimeoutSec = 5L,
-            readTimeoutSec = 8L,
-            writeTimeoutSec = 8L,
-            callTimeoutSec = 12L,
-            maxRequestsPerHost = 16,
+            connectTimeoutSec = 3L,
+            readTimeoutSec = 4L,
+            writeTimeoutSec = 4L,
+            callTimeoutSec = 6L,
+            maxRequestsPerHost = 24,
         )
     }
 

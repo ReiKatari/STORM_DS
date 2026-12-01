@@ -68,4 +68,78 @@ class GitHubUpdatePolicyAndSelectorTest {
         assertNotNull(clearedResult)
         assertEquals(candidateVersion, clearedResult?.version)
     }
+
+    @Test
+    fun selector_preservesBothGitHubAndStormGamesWorldSourcesWithLowercaseUrl() {
+        val currentVersion = Version(Version.ReleaseType.FINAL, 9, 1, 0)
+        val githubRelease = ReleaseDto(
+            tagName = "9.1.1",
+            name = "STORM DS 9.1.1",
+            body = "GitHub notes",
+            prerelease = false,
+            createdAt = "2026-12-01T12:00:00Z",
+            publishedAt = "2026-12-01T12:00:00Z",
+            htmlUrl = "https://github.com/ReiKatari/STORM_DS/releases/tag/9.1.1",
+            assets = listOf(
+                AssetDto(
+                    id = 10L,
+                    url = "https://github.com/ReiKatari/STORM_DS/releases/download/9.1.1/STORM_DS_9.1.1.apk",
+                    name = "STORM_DS_9.1.1.apk",
+                    contentType = APK_CONTENT_TYPE,
+                    size = 80_000_000L,
+                ),
+            ),
+        )
+        val sgwRelease = ReleaseDto(
+            tagName = "9.1.1",
+            name = "STORM DS 9.1.1",
+            body = "SGW notes",
+            prerelease = false,
+            createdAt = "2026-12-01T12:01:00Z",
+            publishedAt = "2026-12-01T12:01:00Z",
+            htmlUrl = "https://stormgamesworld.ru/programs?repo=STORM_DS&tag=9.1.1",
+            assets = listOf(
+                AssetDto(
+                    id = 11L,
+                    url = "https://stormgamesworld.ru/uploads/programs/storm_ds/STORM_DS_9.1.1.apk",
+                    name = "STORM_DS_9.1.1.apk",
+                    contentType = APK_CONTENT_TYPE,
+                    size = 80_000_000L,
+                ),
+            ),
+        )
+        val sgwApiFallbackRelease = sgwRelease.copy(
+            assets = listOf(
+                AssetDto(
+                    id = 12L,
+                    url = "https://stormgamesworld.ru/api/programs/git?repo=STORM_DS&action=download_asset&releaseId=rel_1&assetId=asset_1",
+                    name = "STORM_DS_9.1.1.apk",
+                    contentType = APK_CONTENT_TYPE,
+                    size = 80_000_000L,
+                ),
+            ),
+        )
+
+        val candidate = GitHubReleaseSelector.selectProduction(
+            releases = listOf(githubRelease, sgwRelease),
+            currentVersion = currentVersion,
+            channel = GitHubUpdateChannel.STABLE,
+            skippedVersion = null,
+            preferLegacyApk = false,
+        )
+        assertNotNull(candidate)
+        assertEquals(2, candidate?.mirrorSources?.size)
+        assertTrue(candidate?.mirrorSources?.containsKey(UpdateDownloadSource.GITHUB) == true)
+        assertTrue(candidate?.mirrorSources?.containsKey(UpdateDownloadSource.STORM_GAMES_WORLD) == true)
+
+        val fallbackCandidate = GitHubReleaseSelector.selectProduction(
+            releases = listOf(githubRelease, sgwApiFallbackRelease),
+            currentVersion = currentVersion,
+            channel = GitHubUpdateChannel.STABLE,
+            skippedVersion = null,
+            preferLegacyApk = false,
+        )
+        assertNotNull(fallbackCandidate)
+        assertTrue(fallbackCandidate?.mirrorSources?.containsKey(UpdateDownloadSource.STORM_GAMES_WORLD) == true)
+    }
 }

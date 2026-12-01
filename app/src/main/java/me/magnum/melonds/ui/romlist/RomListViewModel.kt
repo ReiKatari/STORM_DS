@@ -679,6 +679,11 @@ class RomListViewModel @Inject constructor(
             RomFilter.DS_ONLY -> !rom.isDsiWareTitle && !rom.isInstalledDsiWareShortcut && !rom.isDsiEnhanced
             RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced
             RomFilter.DSIWARE_ONLY -> rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut
+            RomFilter.POKEWALKER -> me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(
+                rom.gameCode,
+                rom.name,
+                rom.fileName,
+            )
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotEmpty()
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L

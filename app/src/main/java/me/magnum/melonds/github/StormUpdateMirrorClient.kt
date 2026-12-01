@@ -181,6 +181,8 @@ object StormUpdateMirrorClient {
         val root = JSONObject(body)
         val repoObj = root.optJSONObject("repository") ?: root
         val releasesArr = repoObj.optJSONArray("releases")
+            ?: root.optJSONArray("releases")
+            ?: root.optJSONObject("release")?.let { org.json.JSONArray().put(it) }
             ?: return emptyList<ReleaseDto>() to root.optBoolean("success", false)
         val isAltHost = apiUrl.contains("storm-games.world")
         val releaseUrlPrefix = if (isAltHost) STORM_GAMES_WORLD_ALT_RELEASE_URL_PREFIX else STORM_GAMES_WORLD_RELEASE_URL_PREFIX
@@ -207,6 +209,7 @@ object StormUpdateMirrorClient {
                     val name = assetObj.optCleanString("name", "").trim()
                     if (name.isEmpty()) continue
                     val rawDownloadUrl = assetObj.optCleanString("downloadUrl", "").trim()
+                        .ifBlank { assetObj.optCleanString("browser_download_url", "").trim() }
                     val resolvedUrl = normalizeStormGamesWorldDownloadUrl(rawDownloadUrl, name, isAltHost)
                     val size = assetObj.optLong("size", 0L)
                     val contentType = assetObj.optCleanString("contentType", APK_CONTENT_TYPE).ifBlank { APK_CONTENT_TYPE }

@@ -410,6 +410,7 @@ fun FilterChipsRow(
         RomFilter.DS_ONLY to R.string.rom_filter_ds,
         RomFilter.DSI_ENHANCED_ONLY to R.string.rom_filter_dsi_enhanced,
         RomFilter.DSIWARE_ONLY to R.string.rom_filter_dsiware,
+        RomFilter.POKEWALKER to R.string.rom_filter_pokewalker,
         RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
     )
     val accentColor = Color(me.magnum.melonds.ui.theme.AppThemeManager.getAccentColor())
@@ -429,6 +430,7 @@ fun FilterChipsRow(
                 RomFilter.DS_ONLY -> "🎮 Nintendo DS"
                 RomFilter.DSI_ENHANCED_ONLY -> "⚡ Nintendo DSi Enhanced"
                 RomFilter.DSIWARE_ONLY -> "🕹️ Nintendo DSiWare"
+                RomFilter.POKEWALKER -> "⌚ $titleText"
                 RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
             }
             val isSelected = if (filter == RomFilter.ALL) {

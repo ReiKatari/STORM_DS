@@ -124,13 +124,34 @@ public sealed class PokewalkerService
         }
     }
 
+    public static bool IsPokewalkerRom(string? gameCode, string? title = null, string? fileName = null)
+    {
+        if (!string.IsNullOrWhiteSpace(gameCode))
+        {
+            string code = gameCode.Trim();
+            if (code.StartsWith("IPK", StringComparison.OrdinalIgnoreCase) ||
+                code.StartsWith("IPG", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        string combined = $"{title} {fileName}".Trim();
+        if (string.IsNullOrEmpty(combined)) return false;
+
+        return combined.Contains("pokewalker", StringComparison.OrdinalIgnoreCase) ||
+            (combined.Contains("pokemon", StringComparison.OrdinalIgnoreCase) &&
+             (combined.Contains("heartgold", StringComparison.OrdinalIgnoreCase) ||
+              combined.Contains("heart gold", StringComparison.OrdinalIgnoreCase) ||
+              combined.Contains("soulsilver", StringComparison.OrdinalIgnoreCase) ||
+              combined.Contains("soul silver", StringComparison.OrdinalIgnoreCase)));
+    }
+
     public void ApplyConfig(StormDsAppConfig cfg, PerRomProfile? profile = null, string? gameCode = null)
     {
         EnsureEepromLoaded();
         bool baseEnabled = profile?.PokewalkerEnabled ?? cfg.PokewalkerEnabled;
-        bool isPokewalkerRom = !string.IsNullOrWhiteSpace(gameCode) &&
-            (gameCode.StartsWith("IPK", StringComparison.OrdinalIgnoreCase) ||
-             gameCode.StartsWith("IPG", StringComparison.OrdinalIgnoreCase));
+        bool isPokewalkerRom = IsPokewalkerRom(gameCode);
         StormDsNative.PokewalkerSetEnabled(baseEnabled || (isPokewalkerRom && cfg.PokewalkerEnabled));
         if (cfg.PokewalkerAutoIrLink && baseEnabled)
         {

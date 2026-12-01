@@ -78,6 +78,29 @@ public class BentoRomCard : AuroraGlassCard
         var iconGrid = new Grid();
         iconGrid.Children.Add(_iconImage);
 
+        if (StormDs.Core.Subsystems.PokewalkerService.IsPokewalkerRom(rom.GameCode, rom.TitleEnglish, rom.FileName))
+        {
+            var wearableBadge = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(230, 15, 118, 110)),
+                BorderBrush = new SolidColorBrush(Color.Parse("#2DD4BF")),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(4, 1),
+                Margin = new Thickness(3, 3, 3, 0),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top
+            };
+            wearableBadge.Child = new TextBlock
+            {
+                Text = "WEARABLES",
+                FontSize = 7.5,
+                FontWeight = FontWeight.Bold,
+                Foreground = Brushes.White
+            };
+            iconGrid.Children.Add(wearableBadge);
+        }
+
         string? modTag = RomModTagExtractor.PrimaryModTag(rom.FileName, rom.TitleEnglish, rom.HeaderTitle);
         if (!string.IsNullOrEmpty(modTag))
         {

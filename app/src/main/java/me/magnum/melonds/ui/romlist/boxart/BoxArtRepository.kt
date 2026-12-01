@@ -6,9 +6,12 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,29 +56,31 @@ class BoxArtRepository @Inject constructor(
         private val CODE4_IN_LONG_REGEX = Regex("""(?:NTR|TWL|USG)-([A-Z0-9]{4})(?:-|$)""", RegexOption.IGNORE_CASE)
         private val CODE4_PLAIN_REGEX = Regex("""^[A-Z0-9]{4}$""", RegexOption.IGNORE_CASE)
         private const val MAX_FAILED_COVER_URLS = 2000
+        private const val FAILED_URL_TTL_MS = 24L * 60 * 60 * 1000
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Always keep index, matches, winners and failed-URL caches on fast internal storage
+    // rather than scoped external FUSE storage, avoiding multi-second cold-start I/O stalls.
     private val cacheDir: File by lazy {
-        val primary = File(android.os.Environment.getExternalStorageDirectory(), "STORM DS/covers/boxart")
-        if (runCatching { primary.mkdirs(); primary.exists() && primary.canWrite() }.getOrDefault(false)) {
-            primary
-        } else {
-            File(context.filesDir, "boxart").apply { mkdirs() }
-        }
+        File(context.filesDir, "boxart").apply { mkdirs() }
     }
     private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v4.txt") }
     private val matchesFile: File by lazy { File(cacheDir, "matches_v3.json") }
     private val sgwWinnersFile: File by lazy { File(cacheDir, "sgw_cover_winners_v1.json") }
+    private val sgwFailedFile: File by lazy { File(cacheDir, "sgw_cover_failed_v1.json") }
 
     private val mutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, String>()
     private val sgwCoverCache = ConcurrentHashMap<String, String>()
     private val sgwCoverWinners = ConcurrentHashMap<String, String>()
-    private val failedCoverUrls: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap())
+    private val failedCoverUrls = ConcurrentHashMap<String, Long>()
+    private val sgwCachesReady = CompletableDeferred<Unit>()
     private val sgwWinnersLoaded = AtomicBoolean(false)
     private val sgwWinnersPersistQueued = AtomicBoolean(false)
     private val sgwWinnersDirty = AtomicBoolean(false)
+    private val sgwFailedPersistQueued = AtomicBoolean(false)
+    private val sgwFailedDirty = AtomicBoolean(false)
     private val indexLock = Any()
     @Volatile private var indexEntries: List<IndexEntry>? = null
     private val exactIndexMap = HashMap<String, IndexEntry>()
@@ -88,8 +93,9 @@ class BoxArtRepository @Inject constructor(
     private val persistQueued = AtomicBoolean(false)
     private val httpClient by lazy {
         SharedOkHttpClient.instance.newBuilder()
-            .readTimeout(45, TimeUnit.SECONDS)
-            .callTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
             .build()
     }
 
@@ -116,17 +122,37 @@ class BoxArtRepository @Inject constructor(
 
     init {
         scope.launch {
-            val oldCacheDir = File(context.filesDir, "boxart")
-            if (oldCacheDir.exists()) {
-                runCatching {
-                    oldCacheDir.copyRecursively(cacheDir, overwrite = false)
-                    oldCacheDir.deleteRecursively()
-                }
-            }
-            loadMatches()
+            migrateExternalCacheToInternalIfNeeded()
             loadSgwWinners()
+            loadFailedUrls()
+            sgwCachesReady.complete(Unit)
+            loadMatches()
             loadIndex()
         }
+    }
+
+    private fun migrateExternalCacheToInternalIfNeeded() {
+        runCatching {
+            val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "STORM DS/covers/boxart")
+            if (!externalDir.isDirectory) return
+            val filesToMigrate = listOf(
+                "named_boxarts_index_v4.txt",
+                "matches_v3.json",
+                "sgw_cover_winners_v1.json",
+            )
+            for (name in filesToMigrate) {
+                val dest = File(cacheDir, name)
+                if (dest.isFile && dest.length() > 0L) continue
+                val src = File(externalDir, name)
+                if (src.isFile && src.length() > 0L) {
+                    runCatching { src.copyTo(dest, overwrite = false) }
+                }
+            }
+        }
+    }
+
+    suspend fun awaitSgwCachesReady() {
+        sgwCachesReady.await()
     }
 
     fun getSanitizedCoverKey(rom: Rom): String {
@@ -525,12 +551,14 @@ class BoxArtRepository @Inject constructor(
             loadSgwWinnersAsync()
         }
         val winner = sgwCoverWinners[entryKey]?.takeIf { it.isNotBlank() } ?: return null
-        return if (failedCoverUrls.contains(winner)) null else winner
+        return if (isCoverUrlFailed(winner)) null else winner
     }
 
     fun recordSgwCoverWinner(entryKey: String, url: String) {
         if (entryKey.isBlank() || url.isBlank()) return
-        failedCoverUrls.remove(url)
+        if (failedCoverUrls.remove(url) != null) {
+            schedulePersistFailedUrls()
+        }
         val prev = sgwCoverWinners.put(entryKey, url)
         if (prev != url) {
             sgwWinnersDirty.set(true)
@@ -548,14 +576,41 @@ class BoxArtRepository @Inject constructor(
 
     fun recordFailedCoverUrl(url: String) {
         if (url.isBlank()) return
+        val now = System.currentTimeMillis()
         if (failedCoverUrls.size >= MAX_FAILED_COVER_URLS) {
-            failedCoverUrls.clear()
+            // Evict expired entries first, then oldest half instead of dropping all negative caches.
+            val iterator = failedCoverUrls.entries.iterator()
+            while (iterator.hasNext()) {
+                val entry = iterator.next()
+                if (now - entry.value >= FAILED_URL_TTL_MS) {
+                    iterator.remove()
+                }
+            }
+            if (failedCoverUrls.size >= MAX_FAILED_COVER_URLS) {
+                val oldestKeys = failedCoverUrls.entries
+                    .sortedBy { it.value }
+                    .take(MAX_FAILED_COVER_URLS / 2)
+                    .map { it.key }
+                for (k in oldestKeys) {
+                    failedCoverUrls.remove(k)
+                }
+            }
         }
-        failedCoverUrls.add(url)
+        val prev = failedCoverUrls.put(url, now)
+        if (prev == null || now - prev > 60_000L) {
+            schedulePersistFailedUrls()
+        }
     }
 
     fun isCoverUrlFailed(url: String): Boolean {
-        return url.isNotBlank() && failedCoverUrls.contains(url)
+        if (url.isBlank()) return false
+        val failedAt = failedCoverUrls[url] ?: return false
+        if (System.currentTimeMillis() - failedAt >= FAILED_URL_TTL_MS) {
+            failedCoverUrls.remove(url, failedAt)
+            schedulePersistFailedUrls()
+            return false
+        }
+        return true
     }
 
     private fun loadSgwWinnersAsync() {
@@ -583,19 +638,64 @@ class BoxArtRepository @Inject constructor(
         }
     }
 
-    private fun saveSgwWinners() {
+    private fun loadFailedUrls() {
         runCatching {
-            val json = JSONObject()
-            for ((k, v) in sgwCoverWinners.entries) {
-                json.put(k, v)
+            val f = sgwFailedFile
+            if (!f.isFile || f.length() <= 2L) return
+            val now = System.currentTimeMillis()
+            val json = JSONObject(f.readText(Charsets.UTF_8))
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val url = keys.next()
+                val ts = json.optLong(url, 0L)
+                if (url.isNotBlank() && ts > 0L && now - ts < FAILED_URL_TTL_MS) {
+                    failedCoverUrls.putIfAbsent(url, ts)
+                }
             }
-            val tmp = File(cacheDir, "${sgwWinnersFile.name}.tmp")
+        }
+    }
+
+    private fun schedulePersistFailedUrls() {
+        sgwFailedDirty.set(true)
+        if (sgwFailedPersistQueued.compareAndSet(false, true)) {
+            scope.launch {
+                delay(1500L)
+                sgwFailedPersistQueued.set(false)
+                if (sgwFailedDirty.compareAndSet(true, false)) {
+                    saveFailedUrls()
+                }
+            }
+        }
+    }
+
+    private fun saveSgwWinners() {
+        val json = JSONObject()
+        for ((k, v) in sgwCoverWinners.entries) {
+            json.put(k, v)
+        }
+        writeJsonAtomically(sgwWinnersFile, json)
+    }
+
+    private fun saveFailedUrls() {
+        val now = System.currentTimeMillis()
+        val json = JSONObject()
+        for ((url, ts) in failedCoverUrls.entries) {
+            if (now - ts < FAILED_URL_TTL_MS) {
+                json.put(url, ts)
+            }
+        }
+        writeJsonAtomically(sgwFailedFile, json)
+    }
+
+    private fun writeJsonAtomically(target: File, json: JSONObject) {
+        runCatching {
+            val tmp = File(cacheDir, "${target.name}.tmp")
             FileOutputStream(tmp, false).use { out ->
                 out.write(json.toString().toByteArray(Charsets.UTF_8))
                 out.flush()
             }
-            if (!tmp.renameTo(sgwWinnersFile)) {
-                tmp.copyTo(sgwWinnersFile, overwrite = true)
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
                 tmp.delete()
             }
         }
@@ -636,11 +736,16 @@ class BoxArtRepository @Inject constructor(
         orderedRegions.add("JA")
 
         val urls = LinkedHashSet<String>()
-        for (reg in orderedRegions.take(2)) {
-            if (preferThumbnail) {
+        val topRegions = orderedRegions.take(2)
+        if (preferThumbnail) {
+            for (reg in topRegions) {
                 urls.add("https://art.gametdb.com/ds/cover/$reg/$code4.jpg")
-                urls.add("https://art.gametdb.com/ds/coverM/$reg/$code4.jpg")
-            } else {
+            }
+            topRegions.firstOrNull()?.let { primaryReg ->
+                urls.add("https://art.gametdb.com/ds/coverM/$primaryReg/$code4.jpg")
+            }
+        } else {
+            for (reg in topRegions) {
                 urls.add("https://art.gametdb.com/ds/box/$reg/$code4.png")
                 urls.add("https://art.gametdb.com/ds/coverM/$reg/$code4.jpg")
             }
@@ -656,11 +761,13 @@ class BoxArtRepository @Inject constructor(
         return matched?.uppercase()?.takeIf { it.length == 4 }
     }
 
-    private fun downloadIndex(): String? {
-        return runCatching {
-            val dsLines = downloadRepoIndex(TREE_API_DS, "DS")
-            val dsiLines = downloadRepoIndex(TREE_API_DSI, "DSI")
-            if (dsLines.size < 500 && dsiLines.size < 5) return null
+    private suspend fun downloadIndex(): String? = coroutineScope {
+        runCatching {
+            val dsDeferred = async(Dispatchers.IO) { downloadRepoIndex(TREE_API_DS, "DS") }
+            val dsiDeferred = async(Dispatchers.IO) { downloadRepoIndex(TREE_API_DSI, "DSI") }
+            val dsLines = dsDeferred.await()
+            val dsiLines = dsiDeferred.await()
+            if (dsLines.size < 500 && dsiLines.size < 5) return@runCatching null
             (dsLines + dsiLines).joinToString("\n").takeIf { it.isNotBlank() }
         }.getOrNull()
     }
@@ -670,7 +777,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.1.0")
+                .header("User-Agent", "STORM-DS/9.1.1")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -712,9 +819,10 @@ class BoxArtRepository @Inject constructor(
             if (tokens.isEmpty()) continue
             for (entry in entries) {
                 if (entry.tokens.isEmpty()) continue
-                val intersection = tokens.intersect(entry.tokens).size.toDouble()
-                if (intersection == 0.0) continue
-                val union = tokens.union(entry.tokens).size.toDouble()
+                val intersectionCount = countTokenIntersection(tokens, entry.tokens)
+                if (intersectionCount == 0) continue
+                val intersection = intersectionCount.toDouble()
+                val union = (tokens.size + entry.tokens.size - intersectionCount).toDouble()
                 val score = intersection / union
                 if (score > bestScore) {
                     bestScore = score
@@ -724,6 +832,59 @@ class BoxArtRepository @Inject constructor(
             }
         }
         return best.takeIf { bestScore >= 0.70 }
+    }
+
+    /**
+     * Non-blocking O(1) Libretro exact lookup against the in-memory index so SGW cards can
+     * immediately queue a Libretro CDN candidate without waiting for disk/network index loads or
+     * running O(N) fuzzy token matching.
+     */
+    fun resolveExactLibretroCoverFast(
+        title: String,
+        platform: SgwPlatform,
+        regions: List<String>,
+    ): String? {
+        if (title.isBlank()) return null
+        val entries = indexEntries
+        if (entries.isNullOrEmpty()) return null
+
+        val preferredRegions = mapSgwRegionsToLibretro(regions)
+        val baseNorm = normalizeSgwCoverTitle(title)
+        if (baseNorm.isBlank()) return null
+
+        val cacheKey = "${platform.name}|${preferredRegions.joinToString(",")}|$baseNorm"
+        sgwCoverCache[cacheKey]?.let { cached ->
+            return if (cached == NO_MATCH) null else cached
+        }
+
+        val wantDsi = platform == SgwPlatform.DSI
+        val chosen = findExactSgwEntry(buildSgwTitleVariants(title), wantDsi, preferredRegions) ?: return null
+        val url = chosen.fullUrl
+        if (entries.size >= 500) {
+            sgwCoverCache[cacheKey] = url
+        }
+        return url
+    }
+
+    private fun findExactSgwEntry(
+        titleVariants: List<String>,
+        wantDsi: Boolean,
+        preferredRegions: List<String>,
+    ): IndexEntry? {
+        for (variant in titleVariants) {
+            val normA = normalize(variant)
+            val normB = normalizeSgwCoverTitle(variant)
+            val norms = if (normA == normB) listOf(normA) else listOf(normA, normB)
+            for (norm in norms) {
+                if (norm.isBlank()) continue
+                val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
+                if (!bucket.isNullOrEmpty()) {
+                    val chosen = pickBestSgwEntry(bucket, wantDsi, preferredRegions)
+                    if (chosen != null) return chosen
+                }
+            }
+        }
+        return null
     }
 
     suspend fun resolveCoverUrlForSgw(
@@ -746,21 +907,7 @@ class BoxArtRepository @Inject constructor(
         val wantDsi = platform == SgwPlatform.DSI
 
         val titleVariants = buildSgwTitleVariants(title)
-        val exactMatch = run {
-            var chosen: IndexEntry? = null
-            for (variant in titleVariants) {
-                for (norm in listOf(normalize(variant), normalizeSgwCoverTitle(variant)).distinct()) {
-                    if (norm.isBlank()) continue
-                    val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
-                    if (!bucket.isNullOrEmpty()) {
-                        chosen = pickBestSgwEntry(bucket, wantDsi, preferredRegions)
-                        if (chosen != null) break
-                    }
-                }
-                if (chosen != null) break
-            }
-            chosen
-        }
+        val exactMatch = findExactSgwEntry(titleVariants, wantDsi, preferredRegions)
 
         val resolved = exactMatch ?: findBestSgwFuzzyMatch(titleVariants, entries, wantDsi, preferredRegions)
         val url = resolved?.fullUrl
@@ -854,9 +1001,10 @@ class BoxArtRepository @Inject constructor(
             if (tokens.isEmpty()) continue
             for (entry in entries) {
                 if (entry.tokens.isEmpty()) continue
-                val inter = tokens.intersect(entry.tokens).size.toDouble()
-                if (inter == 0.0) continue
-                val union = tokens.union(entry.tokens).size.toDouble()
+                val interCount = countTokenIntersection(tokens, entry.tokens)
+                if (interCount == 0) continue
+                val inter = interCount.toDouble()
+                val union = (tokens.size + entry.tokens.size - interCount).toDouble()
                 val jaccard = inter / union
                 val contain = inter / minOf(tokens.size, entry.tokens.size).toDouble()
                 var score = jaccard * 0.72 + contain * 0.28
@@ -877,6 +1025,15 @@ class BoxArtRepository @Inject constructor(
             }
         }
         return best.takeIf { bestScore >= 0.58 }
+    }
+
+    private fun countTokenIntersection(a: Set<String>, b: Set<String>): Int {
+        val (smaller, larger) = if (a.size <= b.size) a to b else b to a
+        var count = 0
+        for (token in smaller) {
+            if (larger.contains(token)) count++
+        }
+        return count
     }
 
     private fun normalizeSgwCoverTitle(value: String): String {

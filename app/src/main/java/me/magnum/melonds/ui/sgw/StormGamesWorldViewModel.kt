@@ -108,6 +108,7 @@ class StormGamesWorldViewModel @Inject constructor(
     }
 
     suspend fun resolveCoverCandidates(entry: SgwGameEntry): List<String> {
+        boxArtRepository.awaitSgwCachesReady()
         val entryKey = coverEntryKey(entry)
         boxArtRepository.getCachedSgwCoverWinner(entryKey)?.let { cachedWinner ->
             return listOf(cachedWinner)
@@ -123,6 +124,9 @@ class StormGamesWorldViewModel @Inject constructor(
             preferThumbnail = true,
         ).filterNot(boxArtRepository::isCoverUrlFailed)
         candidates.addAll(tdb)
+        boxArtRepository.resolveExactLibretroCoverFast(entry.title, entry.platform, entry.regions)
+            ?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
+            ?.let { candidates.add(it) }
         if (candidates.isEmpty()) {
             boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
                 ?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
