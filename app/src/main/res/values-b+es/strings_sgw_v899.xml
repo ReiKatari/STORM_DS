@@ -19,7 +19,7 @@
     <string name="sgw_sort_installed_first">Instalados primero</string>
     <string name="sgw_sort_size_desc">Mayor tamaño primero</string>
     <string name="sgw_sort_size_asc">Menor tamaño primero</string>
-    <string name="sgw_catalog_count_summary">Total: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_catalog_count_summary">Total: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
     <string name="sgw_shown_count_fmt">Mostrados: %1$d de %2$d</string>
     <string name="sgw_copy_id">Copiar</string>
     <string name="sgw_copied">Copiado</string>

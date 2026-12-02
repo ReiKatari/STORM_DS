@@ -857,7 +857,7 @@ class BoxArtRepository @Inject constructor(
             return if (cached == NO_MATCH) null else cached
         }
 
-        val wantDsi = platform == SgwPlatform.DSI
+        val wantDsi = platform.isDsiFamily
         val chosen = findExactSgwEntry(buildSgwTitleVariants(title), wantDsi, preferredRegions) ?: return null
         val url = chosen.fullUrl
         if (entries.size >= 500) {
@@ -904,7 +904,7 @@ class BoxArtRepository @Inject constructor(
         }
 
         val entries = indexEntries ?: loadIndex() ?: return@withContext null
-        val wantDsi = platform == SgwPlatform.DSI
+        val wantDsi = platform.isDsiFamily
 
         val titleVariants = buildSgwTitleVariants(title)
         val exactMatch = findExactSgwEntry(titleVariants, wantDsi, preferredRegions)

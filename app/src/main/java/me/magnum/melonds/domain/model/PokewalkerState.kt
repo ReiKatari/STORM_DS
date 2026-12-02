@@ -87,11 +87,19 @@ object PokewalkerRomDetector {
         title: String? = null,
         fileName: String? = null,
     ): Boolean {
-        val code = gameCode?.trim()?.uppercase()
+        val rawCode = gameCode?.trim()?.uppercase()
+        val code = rawCode
+            ?.removePrefix("NTR-")
+            ?.removePrefix("TWL-")
+            ?.removePrefix("USG-")
         if (!code.isNullOrBlank() && (code.startsWith("IPK") || code.startsWith("IPG"))) {
             return true
         }
-        val combined = listOfNotNull(title, fileName).joinToString(" ").trim().lowercase()
+        val combined = listOfNotNull(title, fileName)
+            .joinToString(" ")
+            .trim()
+            .lowercase()
+            .replace('é', 'e')
         if (combined.isBlank()) return false
         return combined.contains("pokewalker") ||
             (combined.contains("pokemon") && (
@@ -103,7 +111,11 @@ object PokewalkerRomDetector {
     }
 
     fun isIrCartridgeRom(gameCode: String?): Boolean {
-        val code = gameCode?.trim()?.uppercase() ?: return false
+        val code = gameCode?.trim()?.uppercase()
+            ?.removePrefix("NTR-")
+            ?.removePrefix("TWL-")
+            ?.removePrefix("USG-")
+            ?: return false
         return code.startsWith("I")
     }
 }

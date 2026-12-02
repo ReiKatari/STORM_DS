@@ -185,4 +185,97 @@ class SgwCatalogDeduplicationAndParsingTest {
         }
         assertEquals(total, ranges.sumOf { it.length })
     }
+
+    @Test
+    fun classifyPlatformAndParseHumanSize_resolvesAllSupportedPlatformsAndSizes() {
+        val ds = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.NDS,
+            editions = emptyList(),
+            finalTitle = "Chrono Trigger [US] [ENG] (1.0 - NTR-YQUE-USA) (1G)",
+            title = "Chrono Trigger",
+            fileName = null,
+            codeName = "NTR-YQUE-USA",
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.NDS, ds.platform)
+        assertEquals("Nintendo DS", ds.platform.label)
+        assertEquals(64L * 1024L * 1024L, SgwApiClient.parseHumanSizeBytes("64,00 МБ"))
+
+        val dsiEnhanced = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.NDS,
+            editions = listOf("DSi Enchanced"),
+            finalTitle = "Prince of Persia - The Forgotten Sands [DSi Enchanced] [US] [ENG] (1.0) (1G)",
+            title = "Prince of Persia: The Forgotten Sands",
+            fileName = null,
+            codeName = null,
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.DSI_ENHANCED, dsiEnhanced.platform)
+        assertEquals("Nintendo DSi Enhanced", dsiEnhanced.platform.label)
+        assertTrue(dsiEnhanced.isDsiEnhanced)
+        assertEquals(32L * 1024L * 1024L, SgwApiClient.parseHumanSizeBytes("32,00 МБ"))
+
+        val heartGold = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.NDS,
+            editions = emptyList(),
+            finalTitle = "Pokemon HeartGold Version [US] [ENG] (1.0 - NTR-IPKE-USA) (1G)",
+            title = "Pokemon HeartGold Version",
+            fileName = null,
+            codeName = "NTR-IPKE-USA",
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.NDS, heartGold.platform)
+        assertTrue(heartGold.isPokewalker)
+        assertEquals(128L * 1024L * 1024L, SgwApiClient.parseHumanSizeBytes("128,00 МБ"))
+
+        val dsiWare = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.DSI,
+            editions = emptyList(),
+            finalTitle = "18th Gate [US] [ENG] (1.0) (1G)",
+            title = "18th Gate",
+            fileName = null,
+            codeName = null,
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.DSIWARE, dsiWare.platform)
+        assertEquals("Nintendo DSiWare", dsiWare.platform.label)
+        assertTrue(dsiWare.isDsiWare)
+        assertTrue(SgwApiClient.parseHumanSizeBytes("9,45 МБ") > 9_000_000L)
+
+        val dsiExclusive = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.DSI,
+            editions = emptyList(),
+            finalTitle = "System Flaw [US] [ENG] (1.0) (1G)",
+            title = "System Flaw",
+            fileName = null,
+            codeName = null,
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.DSI, dsiExclusive.platform)
+        assertEquals("Nintendo DSi", dsiExclusive.platform.label)
+
+        val pokewalker = SgwApiClient.classifyPlatform(
+            sourcePlatform = SgwPlatform.POKEWALKER,
+            editions = emptyList(),
+            finalTitle = "Nintendo Pokewalker Utility [WW] [ENG] (1.0)",
+            title = "Nintendo Pokewalker Utility",
+            fileName = null,
+            codeName = null,
+            adminComment = null,
+        )
+        assertEquals(SgwPlatform.POKEWALKER, pokewalker.platform)
+        assertEquals("Nintendo Pokewalker", pokewalker.platform.label)
+        assertTrue(pokewalker.isPokewalker)
+    }
+
+    @Test
+    fun platformFromPlatformIdOrName_resolvesAllOfficialNamesAndTypos() {
+        assertEquals(SgwPlatform.NDS, SgwPlatform.fromPlatformIdOrName(184, "Nintendo DS"))
+        assertEquals(SgwPlatform.DSI, SgwPlatform.fromPlatformIdOrName(185, "Nintendo DSi"))
+        assertEquals(SgwPlatform.DSI_ENHANCED, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSi Enhanced"))
+        assertEquals(SgwPlatform.DSI_ENHANCED, SgwPlatform.fromPlatformIdOrName(0, "DSi Enchanced"))
+        assertEquals(SgwPlatform.DSIWARE, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSiWare"))
+        assertEquals(SgwPlatform.POKEWALKER, SgwPlatform.fromPlatformIdOrName(815, "Nintendo Pokewalker"))
+        assertEquals(SgwPlatform.POKEWALKER, SgwPlatform.fromPlatformIdOrName(0, "Nintendo Pokéwalker"))
+    }
 }

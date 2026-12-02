@@ -60,9 +60,9 @@ public class BentoWorkspaceView : Grid
         };
 
         AddChip(RomFilter.All, AuroraIconKind.FilterFunnel, "Все игры", Color.Parse("#38BDF8"));
-        AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "Картриджи NDS", Color.Parse("#10B981"));
-        AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "DSi Enhanced", Color.Parse("#F59E0B"));
-        AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "DSiWare", Color.Parse("#A855F7"));
+        AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "Nintendo DS", Color.Parse("#10B981"));
+        AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "Nintendo DSi Enhanced", Color.Parse("#F59E0B"));
+        AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "Nintendo DSiWare", Color.Parse("#A855F7"));
         AddChip(RomFilter.Pokewalker, AuroraIconKind.Slot2Pedometer, StormDsLoc.T("FilterPokewalker"), Color.Parse("#14B8A6"));
         AddChip(RomFilter.Favorites, AuroraIconKind.ShieldVerified, "Избранное", Color.Parse("#EF4444"));
         AddChip(RomFilter.WithAchievements, AuroraIconKind.SpeedGauge, "С достижениями", Color.Parse("#06B6D4"));

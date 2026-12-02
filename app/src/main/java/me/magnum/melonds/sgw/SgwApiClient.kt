@@ -7,6 +7,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import me.magnum.melonds.domain.model.PokewalkerRomDetector
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -26,7 +27,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.1.1 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.2.1 (Android)"
 
         private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
         private val FULL_PAREN_META_REGEX = Regex(
@@ -303,6 +304,103 @@ class SgwApiClient @Inject constructor() {
             )
         }
 
+        private val DSI_ENHANCED_REGEX = Regex("""(?i)\bdsi[\s\-_]*en[hc]?h?anced\b""")
+        private val DSI_WARE_REGEX = Regex("""(?i)\bdsi[\s\-_]*ware\b""")
+        private val DSI_EXCLUSIVE_TAG_REGEX = Regex("""(?i)\bdsi[\s\-_]*exclusive\b""")
+        private val POKEWALKER_TAG_REGEX = Regex("""(?i)pok[eé]walker""")
+        private val TWL_ENHANCED_CODE_REGEX = Regex("""(?i)^TWL-(?![KH])[A-Z0-9]{4}(?:-[A-Z0-9]{2,4})?$""")
+        private val TWL_DSIWARE_CODE_REGEX = Regex("""(?i)^TWL-[KH][A-Z0-9]{3}(?:-[A-Z0-9]{2,4})?$""")
+        private val HUMAN_SIZE_REGEX = Regex("""^\s*([0-9]+(?:[.,][0-9]+)?)\s*([A-Za-zА-Яа-яЁё]+)\s*$""")
+        private val DSI_EXCLUSIVE_CARTRIDGE_TITLES = setOf(
+            "system flaw",
+            "picture perfect hair salon",
+            "foto showdown",
+            "face training",
+            "hidden photo",
+        )
+
+        internal data class ClassifiedPlatform(
+            val platform: SgwPlatform,
+            val isDsiEnhanced: Boolean,
+            val isDsiWare: Boolean,
+            val isPokewalker: Boolean,
+        )
+
+        internal fun classifyPlatform(
+            sourcePlatform: SgwPlatform,
+            editions: List<String>,
+            finalTitle: String,
+            title: String,
+            fileName: String?,
+            codeName: String?,
+            adminComment: String?,
+        ): ClassifiedPlatform {
+            val hints = buildList {
+                addAll(editions)
+                if (finalTitle.isNotBlank()) add(finalTitle)
+                if (title.isNotBlank()) add(title)
+                if (!fileName.isNullOrBlank()) add(fileName)
+                if (!adminComment.isNullOrBlank()) add(adminComment)
+            }
+            val normalizedTitle = SgwVersionMatcher.normalizeTitle(title)
+            val cleanCode = codeName?.trim().orEmpty()
+            val cleanFile = fileName?.trim()?.lowercase().orEmpty()
+
+            val hasEnhancedTag = hints.any { DSI_ENHANCED_REGEX.containsMatchIn(it) } ||
+                (sourcePlatform == SgwPlatform.NDS && TWL_ENHANCED_CODE_REGEX.matches(cleanCode))
+            val isDsiEnhanced = sourcePlatform == SgwPlatform.DSI_ENHANCED || hasEnhancedTag
+
+            val hasDsiWareHint = hints.any { DSI_WARE_REGEX.containsMatchIn(it) } ||
+                cleanFile.endsWith(".dsi") ||
+                cleanFile.endsWith(".app") ||
+                cleanFile.endsWith(".tmd") ||
+                TWL_DSIWARE_CODE_REGEX.matches(cleanCode)
+            val isDsiExclusiveCartridge = hints.any { DSI_EXCLUSIVE_TAG_REGEX.containsMatchIn(it) } ||
+                normalizedTitle in DSI_EXCLUSIVE_CARTRIDGE_TITLES
+            val isDsiWare = sourcePlatform == SgwPlatform.DSIWARE ||
+                hasDsiWareHint ||
+                (sourcePlatform == SgwPlatform.DSI && !isDsiEnhanced && !isDsiExclusiveCartridge)
+
+            val isPokewalker = sourcePlatform == SgwPlatform.POKEWALKER ||
+                PokewalkerRomDetector.isPokewalkerRom(codeName, title, fileName) ||
+                hints.any { POKEWALKER_TAG_REGEX.containsMatchIn(it) }
+
+            val resolvedPlatform = when {
+                sourcePlatform == SgwPlatform.POKEWALKER -> SgwPlatform.POKEWALKER
+                isDsiEnhanced -> SgwPlatform.DSI_ENHANCED
+                isDsiWare -> SgwPlatform.DSIWARE
+                else -> sourcePlatform
+            }
+
+            return ClassifiedPlatform(
+                platform = resolvedPlatform,
+                isDsiEnhanced = isDsiEnhanced,
+                isDsiWare = isDsiWare,
+                isPokewalker = isPokewalker,
+            )
+        }
+
+        internal fun parseHumanSizeBytes(raw: String): Long {
+            val m = HUMAN_SIZE_REGEX.matchEntire(raw) ?: return 0L
+            val num = m.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return 0L
+            if (num <= 0.0) return 0L
+            val unit = m.groupValues[2].uppercase()
+            val mult = when (unit) {
+                "B", "Б" -> 1.0
+                "KB", "KIB", "КБ" -> 1024.0
+                "MB", "MIB", "МБ" -> 1024.0 * 1024.0
+                "GB", "GIB", "ГБ" -> 1024.0 * 1024.0 * 1024.0
+                else -> return 0L
+            }
+            return (num * mult).toLong().coerceAtLeast(0L)
+        }
+
+        internal fun defaultPlatformIdMap(): Map<Int, SgwPlatform> = linkedMapOf(
+            SgwPlatform.NDS.platformId to SgwPlatform.NDS,
+            SgwPlatform.DSI.platformId to SgwPlatform.DSI,
+            SgwPlatform.POKEWALKER.platformId to SgwPlatform.POKEWALKER,
+        )
+
         private fun optCleanStringStatic(obj: JSONObject, key: String, fallback: String = ""): String {
             if (!obj.has(key) || obj.isNull(key)) return fallback
             val value = obj.optString(key, "").trim()
@@ -335,41 +433,79 @@ class SgwApiClient @Inject constructor() {
         val internalBuild: Int,
     )
 
-    suspend fun fetchGames(platform: SgwPlatform): Result<List<SgwGameEntry>> = withContext(Dispatchers.IO) {
+    suspend fun resolveDynamicPlatformIds(): Map<SgwPlatform, Int> = withContext(Dispatchers.IO) {
+        val resolved = linkedMapOf<SgwPlatform, Int>()
+        for (p in SgwPlatform.entries) {
+            if (p.platformId > 0) {
+                resolved[p] = p.platformId
+            }
+        }
         runCatching {
-            val url = "$BASE_URL/api/games?platformId=${platform.platformId}"
+            val body = executeGetString("$BASE_URL/api/platforms?all=true")
+            val arr = extractArray(body, "platforms", "data", "items")
+            for (i in 0 until arr.length()) {
+                val item = arr.optJSONObject(i) ?: continue
+                val id = item.optInt("id", 0)
+                val name = item.optCleanString("name")
+                if (id > 0 && name.isNotBlank()) {
+                    val matched = SgwPlatform.fromPlatformIdOrName(id, name)
+                    if (matched != null && resolved[matched] == null) {
+                        resolved[matched] = id
+                    }
+                }
+            }
+        }
+        resolved
+    }
+
+    suspend fun fetchGames(
+        platform: SgwPlatform,
+        platformIdOverride: Int = platform.platformId,
+    ): Result<List<SgwGameEntry>> = withContext(Dispatchers.IO) {
+        if (platformIdOverride <= 0) return@withContext Result.success(emptyList())
+        runCatching {
+            val url = "$BASE_URL/api/games?platformId=$platformIdOverride"
             val body = executeGetString(url)
             parseGamesResponse(body, platform, SgwSourceKind.MAIN_CATALOG)
         }
     }
 
-    suspend fun fetchTranslatedGames(platform: SgwPlatform): Result<List<SgwGameEntry>> = withContext(Dispatchers.IO) {
+    suspend fun fetchTranslatedGames(
+        platform: SgwPlatform,
+        platformIdOverride: Int = platform.platformId,
+        knownPlatformIds: Map<Int, SgwPlatform> = defaultPlatformIdMap(),
+    ): Result<List<SgwGameEntry>> = withContext(Dispatchers.IO) {
+        if (platformIdOverride <= 0) return@withContext Result.success(emptyList())
         runCatching {
-            val url = "$BASE_URL/api/translations?mode=games&platformId=${platform.platformId}&onlyTranslated=true"
+            val url = "$BASE_URL/api/translations?mode=games&platformId=$platformIdOverride&onlyTranslated=true"
             val body = executeGetString(url)
             val arr = extractArray(body, "games", "items", "data")
-            val parsed = parseTranslatedArray(arr, forcedPlatform = platform)
+            val parsed = parseTranslatedArray(arr, forcedPlatform = platform, knownPlatformIds = knownPlatformIds)
             if (parsed.isNotEmpty()) {
                 parsed
             } else {
                 val overviewBody = executeGetString("$BASE_URL/api/translations?mode=overview")
                 val overviewArr = extractArray(overviewBody, "translatedGames", "games", "items", "data")
-                parseTranslatedArray(overviewArr, forcedPlatform = null)
-                    .filter { it.platform == platform }
+                parseTranslatedArray(overviewArr, forcedPlatform = null, knownPlatformIds = knownPlatformIds)
+                    .filter { it.platform == platform || it.platform.matchFamily == platform.matchFamily }
             }
         }
     }
 
-    private fun parseTranslatedArray(arr: JSONArray, forcedPlatform: SgwPlatform?): List<SgwGameEntry> {
+    private fun parseTranslatedArray(
+        arr: JSONArray,
+        forcedPlatform: SgwPlatform?,
+        knownPlatformIds: Map<Int, SgwPlatform> = defaultPlatformIdMap(),
+    ): List<SgwGameEntry> {
         val out = ArrayList<SgwGameEntry>(arr.length())
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val platformId = o.optInt("platformId", 0)
-            val resolvedPlatform = forcedPlatform ?: when (platformId) {
-                SgwPlatform.NDS.platformId -> SgwPlatform.NDS
-                SgwPlatform.DSI.platformId -> SgwPlatform.DSI
-                else -> continue
-            }
+            val platformName = o.optCleanString("platformName")
+            val resolvedPlatform = forcedPlatform
+                ?: knownPlatformIds[platformId]
+                ?: SgwPlatform.fromPlatformIdOrName(platformId, platformName)
+                ?: continue
             val baseGame = parseGameObject(o, resolvedPlatform, SgwSourceKind.TRANSLATION) ?: continue
             val best = pickBestTranslationRelease(o.optJSONArray("translationReleases"), baseGame.id)
             val resolvedEntry = if (best != null) {
@@ -810,7 +946,23 @@ class SgwApiClient @Inject constructor() {
 
         val size = o.optLong("fileSize", 0L).takeIf { it > 0L }
             ?: o.optLong("sizeBytes", 0L).takeIf { it > 0L }
-            ?: o.optLong("fileSizeBytes", 0L)
+            ?: o.optLong("fileSizeBytes", 0L).takeIf { it > 0L }
+            ?: parseHumanSizeBytes(o.optCleanString("size"))
+
+        val editionsArr = o.optJSONArray("editions")
+        val editions = if (editionsArr != null && editionsArr.length() > 0) {
+            buildList(editionsArr.length()) {
+                for (i in 0 until editionsArr.length()) {
+                    val ed = editionsArr.optString(i, "").trim()
+                    if (ed.isNotEmpty() && !ed.equals("null", ignoreCase = true)) {
+                        add(ed)
+                    }
+                }
+            }.distinct()
+        } else {
+            emptyList()
+        }
+        val adminComment = o.optCleanString("adminComment").takeIf { it.isNotBlank() }
 
         val modsArray = o.optJSONArray("mods")
         val hasMods = modsArray != null && modsArray.length() > 0
@@ -869,11 +1021,21 @@ class SgwApiClient @Inject constructor() {
             ).filter { it.isNotBlank() && it != primaryDl }.distinct()
         }
 
+        val classified = classifyPlatform(
+            sourcePlatform = platform,
+            editions = editions,
+            finalTitle = finalTitle,
+            title = title,
+            fileName = fileName,
+            codeName = codeName,
+            adminComment = adminComment,
+        )
+
         return SgwGameEntry(
             id = id,
             title = title,
             normalizedTitle = SgwVersionMatcher.normalizeTitle(title),
-            platform = platform,
+            platform = classified.platform,
             version = version,
             releaseYear = o.optInt("year", 0).takeIf { it > 1990 },
             fileSizeBytes = size,
@@ -894,6 +1056,10 @@ class SgwApiClient @Inject constructor() {
             crc = crc,
             fileName = fileName,
             gameVersion = rawGameVersion.takeIf { it.isNotBlank() },
+            isDsiEnhanced = classified.isDsiEnhanced,
+            isDsiWare = classified.isDsiWare,
+            isPokewalker = classified.isPokewalker,
+            editions = editions,
         )
     }
 
@@ -1005,7 +1171,7 @@ class SgwApiClient @Inject constructor() {
             return tail
         }
         val safeBase = entry.title.replace(Regex("""[\\/:*?"<>|]"""), "_").trim().ifBlank { "game_${entry.id}" }
-        val ext = if (entry.platform == SgwPlatform.DSI) "dsi" else "nds"
+        val ext = if (entry.platform.isDsiFamily) "dsi" else "nds"
         return "$safeBase.$ext"
     }
 }

@@ -19,7 +19,7 @@
     <string name="sgw_sort_installed_first">インストール済みを優先</string>
     <string name="sgw_sort_size_desc">容量が大きい順</string>
     <string name="sgw_sort_size_asc">容量が小さい順</string>
-    <string name="sgw_catalog_count_summary">合計: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_catalog_count_summary">合計: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
     <string name="sgw_shown_count_fmt">表示: %1$d / %2$d</string>
     <string name="sgw_copy_id">コピー</string>
     <string name="sgw_copied">コピー完了</string>

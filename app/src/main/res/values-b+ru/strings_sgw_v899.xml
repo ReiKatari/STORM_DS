@@ -19,7 +19,7 @@
     <string name="sgw_sort_installed_first">Сначала установленные</string>
     <string name="sgw_sort_size_desc">Сначала большие</string>
     <string name="sgw_sort_size_asc">Сначала небольшие</string>
-    <string name="sgw_catalog_count_summary">Всего: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_catalog_count_summary">Всего: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
     <string name="sgw_shown_count_fmt">Показано: %1$d из %2$d</string>
     <string name="sgw_copy_id">Копировать</string>
     <string name="sgw_copied">Скопировано</string>

@@ -12,11 +12,15 @@ class PokewalkerModelTest {
     @Test
     fun romDetector_recognizesOfficialPokewalkerAndIrCarts() {
         assertTrue(PokewalkerRomDetector.isPokewalkerRom("IPKE"))
+        assertTrue(PokewalkerRomDetector.isPokewalkerRom("NTR-IPKE-USA"))
+        assertTrue(PokewalkerRomDetector.isPokewalkerRom("NTR-IPGE-USA"))
         assertTrue(PokewalkerRomDetector.isPokewalkerRom("ipgj"))
         assertTrue(PokewalkerRomDetector.isPokewalkerRom("IPKP"))
         assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Pokemon HeartGold Version (USA)", null))
+        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Pokémon HeartGold", null))
         assertTrue(PokewalkerRomDetector.isPokewalkerRom("", null, "Pokemon_SoulSilver_RUS.nds"))
         assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Nintendo Pokewalker Utility", null))
+        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Nintendo Pokéwalker", null))
         assertFalse(PokewalkerRomDetector.isPokewalkerRom("AWRP", "Advance Wars - Dual Strike", "Advance_Wars.nds"))
         assertFalse(PokewalkerRomDetector.isPokewalkerRom("IRAO"))
         assertTrue(PokewalkerRomDetector.isIrCartridgeRom("IRAO"))

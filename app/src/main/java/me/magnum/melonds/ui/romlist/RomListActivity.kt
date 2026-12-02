@@ -206,7 +206,7 @@ class RomListActivity : AppCompatActivity() {
                         is ManualUpdateResult.UpToDate -> {
                             val curVer = (runCatching {
                                 packageManager.getPackageInfo(packageName, 0).versionName
-                            }.getOrNull() ?: "9.1.1").removePrefix("v").removePrefix("V")
+                            }.getOrNull() ?: "9.2.1").removePrefix("v").removePrefix("V")
                             activeUpdateDialog?.dismiss()
                             activeUpdateDialog = showStormUpdateInfoDialog(
                                 context = this@RomListActivity,
@@ -498,8 +498,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.1.1"
-        }.getOrDefault("9.1.1")
+            pInfo.versionName ?: "9.2.1"
+        }.getOrDefault("9.2.1")
 
         val newVersionStr = getReadableVersionString(update.newVersion)
         val rawDescription = update.description.ifBlank {
@@ -536,8 +536,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.1.1"
-        }.getOrDefault("9.1.1")
+            pInfo.versionName ?: "9.2.1"
+        }.getOrDefault("9.2.1")
 
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(

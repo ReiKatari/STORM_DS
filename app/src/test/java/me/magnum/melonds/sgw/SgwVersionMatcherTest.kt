@@ -165,6 +165,20 @@ class SgwVersionMatcherTest {
         val match = SgwVersionMatcher.findUpdatesForDescriptors(listOf(dsiDesc), listOf(ndsEntry, dsiEntry), emptyList())
         assertEquals(1, match.size)
         assertEquals(SgwPlatform.DSI, match.first().remoteEntry.platform)
+
+        // Family matching across DSIWARE <-> DSI and DSI_ENHANCED <-> NDS without cross-family bleed
+        val dsiWareDesc = fakeDesc("18th Gate", "18th Gate.dsi", platform = SgwPlatform.DSIWARE)
+        val dsiWareRemote = fakeEntry(1240, "18th Gate", "1.2", SgwSourceKind.MAIN_CATALOG, platform = SgwPlatform.DSIWARE)
+        val dsiEnhancedDesc = fakeDesc("Prince of Persia", "Prince of Persia.nds", platform = SgwPlatform.DSI_ENHANCED)
+        val dsiEnhancedRemote = fakeEntry(1222, "Prince of Persia", "1.1", SgwSourceKind.MAIN_CATALOG, platform = SgwPlatform.DSI_ENHANCED)
+
+        val dsiWareMatch = SgwVersionMatcher.findUpdatesForDescriptors(listOf(dsiWareDesc), listOf(dsiWareRemote, ndsEntry), emptyList())
+        assertEquals(1, dsiWareMatch.size)
+        assertEquals(SgwPlatform.DSIWARE, dsiWareMatch.first().remoteEntry.platform)
+
+        val enhMatch = SgwVersionMatcher.findUpdatesForDescriptors(listOf(dsiEnhancedDesc), listOf(dsiEnhancedRemote, dsiEntry), emptyList())
+        assertEquals(1, enhMatch.size)
+        assertEquals(SgwPlatform.DSI_ENHANCED, enhMatch.first().remoteEntry.platform)
     }
 
     @Test

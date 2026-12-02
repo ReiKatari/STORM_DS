@@ -412,7 +412,7 @@ fun FilterChipsRow(
                 RomFilter.DS_ONLY -> "🎮 Nintendo DS"
                 RomFilter.DSI_ENHANCED_ONLY -> "⚡ Nintendo DSi Enhanced"
                 RomFilter.DSIWARE_ONLY -> "🕹️ Nintendo DSiWare"
-                RomFilter.POKEWALKER -> "⌚ $titleText"
+                RomFilter.POKEWALKER -> "⌚ Nintendo Pokewalker"
                 RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
             }
             val isSelected = if (filter == RomFilter.ALL) {

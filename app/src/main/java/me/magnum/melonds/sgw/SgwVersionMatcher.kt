@@ -140,10 +140,10 @@ object SgwVersionMatcher {
         keyId: String = rom.uri.toString(),
         installedMeta: SgwInstalledMeta? = null,
     ): LocalRomDescriptor {
-        val localPlatform = if (rom.isDsiWareTitle || rom.fileName.endsWith(".dsi", ignoreCase = true)) {
-            SgwPlatform.DSI
-        } else {
-            SgwPlatform.NDS
+        val localPlatform = when {
+            rom.isDsiWareTitle || rom.fileName.endsWith(".dsi", ignoreCase = true) -> SgwPlatform.DSIWARE
+            rom.isDsiEnhanced -> SgwPlatform.DSI_ENHANCED
+            else -> SgwPlatform.NDS
         }
         return LocalRomDescriptor(
             id = keyId,
@@ -220,10 +220,10 @@ object SgwVersionMatcher {
     ): List<DescriptorUpdateMatch> {
         if (descriptors.isEmpty()) return emptyList()
 
-        val mainByPlatformTitle = mainEntries.groupBy { it.platform to it.normalizedTitle }
-        val transByPlatformTitle = translationEntries.groupBy { it.platform to it.normalizedTitle }
-        val mainByPlatformId = mainEntries.groupBy { it.platform to it.id }
-        val transByPlatformId = translationEntries.groupBy { it.platform to it.id }
+        val mainByPlatformTitle = mainEntries.groupBy { it.platform.matchFamily to it.normalizedTitle }
+        val transByPlatformTitle = translationEntries.groupBy { it.platform.matchFamily to it.normalizedTitle }
+        val mainByPlatformId = mainEntries.groupBy { it.platform.matchFamily to it.id }
+        val transByPlatformId = translationEntries.groupBy { it.platform.matchFamily to it.id }
         val updates = ArrayList<DescriptorUpdateMatch>()
 
         for (desc in descriptors) {
@@ -248,16 +248,16 @@ object SgwVersionMatcher {
                     ?: extractVersion(desc.name)
             }
 
-            val lookupKey = desc.platform to key
+            val lookupKey = desc.platform.matchFamily to key
             val transCandidates = if (meta != null && meta.gameId > 0) {
-                (transByPlatformId[desc.platform to meta.gameId].orEmpty() +
-                    transByPlatformTitle[lookupKey].orEmpty()).distinctBy { it.platform to it.id to it.translationReleaseId }
+                (transByPlatformId[desc.platform.matchFamily to meta.gameId].orEmpty() +
+                    transByPlatformTitle[lookupKey].orEmpty()).distinctBy { Triple(it.platform.matchFamily, it.id, it.translationReleaseId) }
             } else {
                 transByPlatformTitle[lookupKey].orEmpty()
             }
             val rawMainCandidates = if (meta != null && meta.gameId > 0) {
-                (mainByPlatformId[desc.platform to meta.gameId].orEmpty() +
-                    mainByPlatformTitle[lookupKey].orEmpty()).distinctBy { it.platform to it.id to it.translationReleaseId }
+                (mainByPlatformId[desc.platform.matchFamily to meta.gameId].orEmpty() +
+                    mainByPlatformTitle[lookupKey].orEmpty()).distinctBy { Triple(it.platform.matchFamily, it.id, it.translationReleaseId) }
             } else {
                 mainByPlatformTitle[lookupKey].orEmpty()
             }
@@ -332,7 +332,7 @@ object SgwVersionMatcher {
     private fun matchesLocalHashOrMeta(desc: LocalRomDescriptor, remote: SgwGameEntry): Boolean {
         if (matchesHash(desc.hash, remote)) return true
         val meta = desc.installedMeta ?: return false
-        if (meta.gameId == remote.id && meta.platform == remote.platform) {
+        if (meta.gameId == remote.id && meta.platform.matchFamily == remote.platform.matchFamily) {
             val remoteReleaseId = remote.translationReleaseId ?: 0
             val metaEffective = meta.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
                 ?: SgwApiClient.stripVersionPrefix(meta.version)
@@ -421,7 +421,7 @@ object SgwVersionMatcher {
     }
 
     private fun matchesEntryForUpdate(entry: SgwGameEntry, remoteEntry: SgwGameEntry): Boolean {
-        if (remoteEntry.platform != entry.platform || remoteEntry.id != entry.id) return false
+        if (remoteEntry.platform.matchFamily != entry.platform.matchFamily || remoteEntry.id != entry.id) return false
         val entryTranslated = isTranslatedCatalogEntry(entry)
         val remoteTranslated = isTranslatedCatalogEntry(remoteEntry)
         if (entryTranslated != remoteTranslated) return false
@@ -444,7 +444,7 @@ object SgwVersionMatcher {
         val entryRegions = entry.regions.mapNotNull(::normalizeRegionTag).toSet()
 
         for (desc in descriptors) {
-            if (desc.isShortcut || desc.platform != entry.platform) continue
+            if (desc.isShortcut || desc.platform.matchFamily != entry.platform.matchFamily) continue
 
             // Check A: recorded installedMeta
             val meta = desc.installedMeta

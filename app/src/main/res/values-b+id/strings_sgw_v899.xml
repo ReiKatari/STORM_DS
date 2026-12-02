@@ -19,7 +19,7 @@
     <string name="sgw_sort_installed_first">Terpasang dahulu</string>
     <string name="sgw_sort_size_desc">Terbesar dahulu</string>
     <string name="sgw_sort_size_asc">Terkecil dahulu</string>
-    <string name="sgw_catalog_count_summary">Total: %1$d (DS: %2$d, DSi: %3$d)</string>
+    <string name="sgw_catalog_count_summary">Total: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
     <string name="sgw_shown_count_fmt">Ditampilkan: %1$d dari %2$d</string>
     <string name="sgw_copy_id">Salin</string>
     <string name="sgw_copied">Disalin</string>

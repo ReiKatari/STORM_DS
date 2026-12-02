@@ -54,6 +54,6 @@
         <item>pokewalker_heartgold</item>
         <item>pokewalker_soulsilver</item>
     </string-array>
-    <string name="rom_filter_pokewalker">Pokewalker (WEARABLES)</string>
+    <string name="rom_filter_pokewalker">Nintendo Pokewalker</string>
     <string name="rom_filter_pokewalker_empty">未找到支持 Nintendo Pokewalker 的游戏</string>
 </resources>

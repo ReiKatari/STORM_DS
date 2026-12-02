@@ -40,6 +40,9 @@ import javax.inject.Inject
 enum class SgwStoreTab {
     NDS,
     DSI,
+    DSI_ENHANCED,
+    DSIWARE,
+    POKEWALKER,
     TRANSLATIONS,
     UPDATES,
 }
@@ -104,7 +107,7 @@ class StormGamesWorldViewModel @Inject constructor(
     }
 
     private fun coverEntryKey(entry: SgwGameEntry): String {
-        return "${entry.platform.platformId}_${entry.id}_${entry.codeName.orEmpty()}"
+        return "${entry.platform.name}_${entry.id}_${entry.codeName.orEmpty()}"
     }
 
     suspend fun resolveCoverCandidates(entry: SgwGameEntry): List<String> {

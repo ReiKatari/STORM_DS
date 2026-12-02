@@ -115,7 +115,6 @@ import me.magnum.melonds.sgw.SgwUpdateCandidate
 import me.magnum.melonds.sgw.SgwUpdateReason
 import me.magnum.melonds.sgw.SgwVersionMatcher
 import me.magnum.melonds.ui.common.StormColorPill
-import me.magnum.melonds.ui.common.StormCoverPlatformPill
 import me.magnum.melonds.ui.common.StormPillPalette
 import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.ui.common.WatermelonRowSeparator
@@ -176,7 +175,17 @@ private sealed interface SgwSelectedItem {
 }
 
 private fun entryStableKey(entry: SgwGameEntry): String {
-    return "${entry.sourceKind}_${entry.platform.platformId}_${entry.id}_${entry.translationReleaseId ?: 0}"
+    return "${entry.sourceKind}_${entry.platform.name}_${entry.id}_${entry.translationReleaseId ?: 0}"
+}
+
+private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette): Pair<Color, Color> {
+    return when (platform) {
+        SgwPlatform.NDS -> pills.cyanBg to pills.cyanText
+        SgwPlatform.DSI -> pills.purpleBg to pills.purpleText
+        SgwPlatform.DSI_ENHANCED -> pills.amberBg to pills.amberText
+        SgwPlatform.DSIWARE -> pills.blueBg to pills.blueText
+        SgwPlatform.POKEWALKER -> pills.emeraldBg to pills.emeraldText
+    }
 }
 
 @Composable
@@ -241,7 +250,13 @@ fun StormGamesWorldScreen(
     var showSortDialog by remember { mutableStateOf(false) }
     var selectedItemKey by remember { mutableStateOf<String?>(null) }
 
-    val totalCatalogCount = snapshot.ndsGames.size + snapshot.dsiGames.size
+    val totalCatalogCount = if (snapshot.allCatalogGames.isNotEmpty()) {
+        snapshot.allCatalogGames.size
+    } else {
+        (snapshot.ndsGames + snapshot.dsiGames + snapshot.dsiEnhancedGames + snapshot.dsiWareGames + snapshot.pokewalkerGames)
+            .distinctBy { it.platform to it.id }
+            .size
+    }
     val q = searchQuery.trim().lowercase(Locale.ROOT)
     val hasActiveFilter = statusFilter != SgwStatusFilter.ALL ||
         regionFilter != SgwRegionFilter.ALL ||
@@ -265,6 +280,9 @@ fun StormGamesWorldScreen(
                 val raw = when (selectedTab) {
                     SgwStoreTab.NDS -> snapshot.ndsGames
                     SgwStoreTab.DSI -> snapshot.dsiGames
+                    SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames
+                    SgwStoreTab.DSIWARE -> snapshot.dsiWareGames
+                    SgwStoreTab.POKEWALKER -> snapshot.pokewalkerGames
                     SgwStoreTab.TRANSLATIONS -> snapshot.translations
                     SgwStoreTab.UPDATES -> emptyList()
                 }
@@ -387,6 +405,9 @@ fun StormGamesWorldScreen(
     val rawTotalForTab = when (selectedTab) {
         SgwStoreTab.NDS -> snapshot.ndsGames.size
         SgwStoreTab.DSI -> snapshot.dsiGames.size
+        SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.size
+        SgwStoreTab.DSIWARE -> snapshot.dsiWareGames.size
+        SgwStoreTab.POKEWALKER -> snapshot.pokewalkerGames.size
         SgwStoreTab.TRANSLATIONS -> snapshot.translations.size
         SgwStoreTab.UPDATES -> snapshot.updates.size
     }
@@ -492,12 +513,22 @@ fun StormGamesWorldScreen(
                                 "${downloadProgress.statusText}: ${downloadProgress.title}"
                             }
                         }
-                        totalCatalogCount > 0 -> stringResource(
-                            R.string.sgw_catalog_count_summary,
-                            totalCatalogCount,
-                            snapshot.ndsGames.size,
-                            snapshot.dsiGames.size,
-                        )
+                        totalCatalogCount > 0 -> {
+                            val uniqueCatalog = snapshot.allCatalogGames.ifEmpty {
+                                (snapshot.ndsGames + snapshot.dsiGames + snapshot.dsiEnhancedGames + snapshot.dsiWareGames + snapshot.pokewalkerGames)
+                                    .distinctBy { it.platform to it.id }
+                            }
+                            val countsByPlatform = uniqueCatalog.groupingBy { it.platform }.eachCount()
+                            val parts = SgwPlatform.entries.mapNotNull { plat ->
+                                val c = countsByPlatform[plat] ?: 0
+                                if (c > 0) "${plat.label}: $c" else null
+                            }.joinToString(", ")
+                            if (parts.isNotEmpty()) {
+                                "${stringResource(R.string.sgw_filter_all)}: $totalCatalogCount ($parts)"
+                            } else {
+                                stringResource(R.string.sgw_store_subtitle)
+                            }
+                        }
                         else -> stringResource(R.string.sgw_store_subtitle)
                     }
                     Text(
@@ -588,81 +619,70 @@ fun StormGamesWorldScreen(
                 }
             }
 
-            // Platform & Section Segmented Tabs with Live Counts
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+            // Platform & Section Segmented Tabs with Live Counts (Full Platform Names)
+            val tabs = listOf(
+                SgwStoreTab.NDS to "Nintendo DS (${snapshot.ndsGames.size})",
+                SgwStoreTab.DSI to "Nintendo DSi (${snapshot.dsiGames.size})",
+                SgwStoreTab.DSI_ENHANCED to "Nintendo DSi Enhanced (${snapshot.dsiEnhancedGames.size})",
+                SgwStoreTab.DSIWARE to "Nintendo DSiWare (${snapshot.dsiWareGames.size})",
+                SgwStoreTab.POKEWALKER to "Nintendo Pokewalker (${snapshot.pokewalkerGames.size})",
+                SgwStoreTab.TRANSLATIONS to "${stringResource(R.string.sgw_tab_translations)} (${snapshot.translations.size})",
+                SgwStoreTab.UPDATES to stringResource(R.string.sgw_tab_updates, snapshot.updates.size),
+            )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val isWideTabs = maxWidth >= 460.dp
-                val tabs = listOf(
-                    Triple(
-                        SgwStoreTab.NDS,
-                        if (isWideTabs) "Nintendo DS (${snapshot.ndsGames.size})" else "DS (${snapshot.ndsGames.size})",
-                        0.92f,
-                    ),
-                    Triple(
-                        SgwStoreTab.DSI,
-                        if (isWideTabs) "Nintendo DSi (${snapshot.dsiGames.size})" else "DSi (${snapshot.dsiGames.size})",
-                        0.92f,
-                    ),
-                    Triple(
-                        SgwStoreTab.TRANSLATIONS,
-                        "${stringResource(R.string.sgw_tab_translations)} (${snapshot.translations.size})",
-                        1.15f,
-                    ),
-                    Triple(
-                        SgwStoreTab.UPDATES,
-                        stringResource(R.string.sgw_tab_updates, snapshot.updates.size),
-                        1.25f,
-                    ),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    tabs.forEach { (tab, label, weightVal) ->
-                        val selected = selectedTab == tab
-                        val activeBorder = when {
-                            selected && tab == SgwStoreTab.DSI -> pills.purpleText
-                            selected -> colors.green
-                            else -> colors.line
-                        }
-                        val activeBg = when {
-                            selected && tab == SgwStoreTab.DSI -> pills.purpleBg
-                            selected -> colors.red
-                            else -> colors.surface
-                        }
-                        val activeTextColor = when {
-                            selected && tab == SgwStoreTab.DSI -> pills.purpleText
-                            selected -> Color.White
-                            else -> colors.text2
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(weightVal)
-                                .height(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(activeBg)
-                                .border(1.dp, activeBorder, RoundedCornerShape(10.dp))
-                                .clickable {
-                                    selectedItemKey = null
-                                    onSelectTab(tab)
-                                }
-                                .padding(horizontal = 4.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = label,
-                                color = activeTextColor,
-                                fontFamily = Manrope,
-                                fontSize = 11.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                items(tabs, key = { it.first.name }) { (tab, label) ->
+                    val selected = selectedTab == tab
+                    val activeBorder = when {
+                        selected && tab == SgwStoreTab.DSI -> pills.purpleText
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberText
+                        selected && tab == SgwStoreTab.DSIWARE -> pills.blueText
+                        selected && tab == SgwStoreTab.POKEWALKER -> pills.emeraldText
+                        selected -> colors.green
+                        else -> colors.line
+                    }
+                    val activeBg = when {
+                        selected && tab == SgwStoreTab.DSI -> pills.purpleBg
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberBg
+                        selected && tab == SgwStoreTab.DSIWARE -> pills.blueBg
+                        selected && tab == SgwStoreTab.POKEWALKER -> pills.emeraldBg
+                        selected -> colors.red
+                        else -> colors.surface
+                    }
+                    val activeTextColor = when {
+                        selected && tab == SgwStoreTab.DSI -> pills.purpleText
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberText
+                        selected && tab == SgwStoreTab.DSIWARE -> pills.blueText
+                        selected && tab == SgwStoreTab.POKEWALKER -> pills.emeraldText
+                        selected -> Color.White
+                        else -> colors.text2
+                    }
+                    Box(
+                        modifier = Modifier
+                            .height(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(activeBg)
+                            .border(1.dp, activeBorder, RoundedCornerShape(10.dp))
+                            .clickable {
+                                selectedItemKey = null
+                                onSelectTab(tab)
+                            }
+                            .padding(horizontal = 11.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            color = activeTextColor,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }
@@ -1056,8 +1076,12 @@ private fun SgwListPane(
 ) {
     val colors = watermelon
     val initialEmpty = isLoading &&
+        snapshot.allCatalogGames.isEmpty() &&
         snapshot.ndsGames.isEmpty() &&
         snapshot.dsiGames.isEmpty() &&
+        snapshot.dsiEnhancedGames.isEmpty() &&
+        snapshot.dsiWareGames.isEmpty() &&
+        snapshot.pokewalkerGames.isEmpty() &&
         snapshot.translations.isEmpty()
 
     when {
@@ -1130,6 +1154,9 @@ private fun SgwListPane(
                 val rawListEmpty = when (selectedTab) {
                     SgwStoreTab.NDS -> snapshot.ndsGames.isEmpty()
                     SgwStoreTab.DSI -> snapshot.dsiGames.isEmpty()
+                    SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.isEmpty()
+                    SgwStoreTab.DSIWARE -> snapshot.dsiWareGames.isEmpty()
+                    SgwStoreTab.POKEWALKER -> snapshot.pokewalkerGames.isEmpty()
                     SgwStoreTab.TRANSLATIONS -> snapshot.translations.isEmpty()
                     SgwStoreTab.UPDATES -> true
                 }
@@ -1239,7 +1266,7 @@ private fun SgwGameCard(
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Box Art + Platform corner pill (STORM SWITCH card_game_list/list_item_storm_world_game style)
+        // Left: Box Art (STORM SWITCH / STORM 3DS full-name card style)
         Box(
             modifier = Modifier
                 .width(64.dp)
@@ -1254,13 +1281,6 @@ private fun SgwGameCard(
                 onCoverLoadError = onCoverLoadError,
                 isUpdate = installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                 modifier = Modifier.fillMaxSize(),
-            )
-            StormCoverPlatformPill(
-                text = if (entry.platform == SgwPlatform.DSI) "DSi" else "DS",
-                isDsi = entry.platform == SgwPlatform.DSI,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(3.dp),
             )
         }
 
@@ -1282,11 +1302,26 @@ private fun SgwGameCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            // Row 1: Version, Translation Version / CodeName, Size
+            // Row 1: Full Platform Name(s), Version, Translation Version / CodeName, Size
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
+                val (platBg, platText) = sgwPlatformPillColors(entry.platform, pills)
+                StormColorPill(
+                    text = entry.platform.label,
+                    bg = platBg,
+                    textColor = platText,
+                    fontSize = 9.5.sp,
+                )
+                if (entry.isPokewalker && entry.platform != SgwPlatform.POKEWALKER) {
+                    StormColorPill(
+                        text = SgwPlatform.POKEWALKER.label,
+                        bg = pills.emeraldBg,
+                        textColor = pills.emeraldText,
+                        fontSize = 9.5.sp,
+                    )
+                }
                 val versionBadgeText = if (updateCandidate != null && !localVerClean.isNullOrBlank()) {
                     "$localVerClean -> $remoteVerClean"
                 } else {
@@ -1563,13 +1598,6 @@ private fun SgwSelectedDetailsCard(
                     isUpdate = item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                     modifier = Modifier.fillMaxSize(),
                 )
-                StormCoverPlatformPill(
-                    text = if (entry.platform == SgwPlatform.DSI) "DSi" else "DS",
-                    isDsi = entry.platform == SgwPlatform.DSI,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(3.dp),
-                )
             }
 
             Spacer(Modifier.width(12.dp))
@@ -1678,12 +1706,21 @@ private fun SgwSelectedDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val (platBg, platText) = sgwPlatformPillColors(entry.platform, pills)
                     StormColorPill(
                         text = entry.platform.label,
-                        bg = if (entry.platform == SgwPlatform.DSI) pills.purpleBg else pills.cyanBg,
-                        textColor = if (entry.platform == SgwPlatform.DSI) pills.purpleText else pills.cyanText,
+                        bg = platBg,
+                        textColor = platText,
                         fontSize = 9.5.sp,
                     )
+                    if (entry.isPokewalker && entry.platform != SgwPlatform.POKEWALKER) {
+                        StormColorPill(
+                            text = SgwPlatform.POKEWALKER.label,
+                            bg = pills.emeraldBg,
+                            textColor = pills.emeraldText,
+                            fontSize = 9.5.sp,
+                        )
+                    }
                     if (copyTarget != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -2185,6 +2222,9 @@ private fun SgwEntryCoverBox(
 
 private fun SgwGameEntry.matchesQuery(lowerQuery: String): Boolean {
     return title.lowercase(Locale.ROOT).contains(lowerQuery) ||
+        platform.label.lowercase(Locale.ROOT).contains(lowerQuery) ||
+        editions.any { it.lowercase(Locale.ROOT).contains(lowerQuery) } ||
+        (isPokewalker && "nintendo pokewalker".contains(lowerQuery)) ||
         codeName?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
         serialId?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
         translatorTeam?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||

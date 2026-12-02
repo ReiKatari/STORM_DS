@@ -148,6 +148,7 @@ class SgwInstalledMetaStore @Inject constructor(
             put("fileName", meta.fileName)
             put("gameId", meta.gameId)
             put("releaseId", meta.releaseId)
+            put("platform", meta.platform.name)
             put("platformId", meta.platform.platformId)
             put("version", meta.version)
             if (!meta.translationVersion.isNullOrBlank()) {
@@ -170,7 +171,10 @@ class SgwInstalledMetaStore @Inject constructor(
         if (romUri.isBlank() || gameId <= 0) return null
         val fileName = obj.optString("fileName", "").trim()
         val releaseId = obj.optInt("releaseId", 0)
-        val platform = SgwPlatform.fromPlatformId(obj.optInt("platformId", SgwPlatform.NDS.platformId))
+        val platform = SgwPlatform.fromStoredNameOrId(
+            storedName = obj.optString("platform", ""),
+            platformId = obj.optInt("platformId", SgwPlatform.NDS.platformId),
+        )
         val version = obj.optString("version", "").trim()
         val translationVersion = obj.optString("translationVersion", "").trim().takeIf { it.isNotBlank() }
         val regionsArr = obj.optJSONArray("regions")

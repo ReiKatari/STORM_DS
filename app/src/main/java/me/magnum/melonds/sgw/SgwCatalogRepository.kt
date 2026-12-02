@@ -2,6 +2,7 @@ package me.magnum.melonds.sgw
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,15 +33,22 @@ class SgwCatalogRepository @Inject constructor(
         return refreshMutex.withLock {
             val current = _snapshot.value
             val now = System.currentTimeMillis()
-            val hasCachedCatalog = current.ndsGames.isNotEmpty() ||
+            val hasCachedCatalog = current.allCatalogGames.isNotEmpty() ||
+                current.ndsGames.isNotEmpty() ||
                 current.dsiGames.isNotEmpty() ||
+                current.dsiEnhancedGames.isNotEmpty() ||
+                current.dsiWareGames.isNotEmpty() ||
+                current.pokewalkerGames.isNotEmpty() ||
                 current.translations.isNotEmpty()
             if (!forceRefresh && current.fetchedAtEpochMs > 0L && hasCachedCatalog && now - current.fetchedAtEpochMs < 15 * 60_000L) {
                 val installedMeta = installedMetaStore.getAll()
+                val mainEntries = current.allCatalogGames.ifEmpty {
+                    (current.ndsGames + current.dsiGames + current.dsiEnhancedGames + current.pokewalkerGames).distinctBy { it.platform to it.id }
+                }
                 val updates = withContext(Dispatchers.Default) {
                     SgwVersionMatcher.findUpdates(
                         localRoms = localRoms,
-                        mainEntries = current.ndsGames + current.dsiGames,
+                        mainEntries = mainEntries,
                         translationEntries = current.translations,
                         installedMetaByUri = installedMeta,
                     )
@@ -54,36 +62,34 @@ class SgwCatalogRepository @Inject constructor(
             try {
                 val fetched = withContext(Dispatchers.IO) {
                     coroutineScope {
-                        val ndsDeferred = async { apiClient.fetchGames(SgwPlatform.NDS) }
-                        val dsiDeferred = async { apiClient.fetchGames(SgwPlatform.DSI) }
-                        val ndsTransDeferred = async { apiClient.fetchTranslatedGames(SgwPlatform.NDS) }
-                        val dsiTransDeferred = async { apiClient.fetchTranslatedGames(SgwPlatform.DSI) }
+                        val platformIds = apiClient.resolveDynamicPlatformIds()
+                        val idToPlatform = platformIds.entries.associate { (plat, pid) -> pid to plat }
+                        val activePlatforms = platformIds.entries.filter { it.value > 0 }
 
-                        val ndsRes = ndsDeferred.await()
-                        val dsiRes = dsiDeferred.await()
-                        val ndsTransRes = ndsTransDeferred.await()
-                        val dsiTransRes = dsiTransDeferred.await()
+                        val mainDeferreds = activePlatforms.map { (plat, pid) ->
+                            async { apiClient.fetchGames(plat, pid) }
+                        }
+                        val transDeferreds = activePlatforms.map { (plat, pid) ->
+                            async { apiClient.fetchTranslatedGames(plat, pid, idToPlatform) }
+                        }
 
-                        val rawNds = ndsRes.getOrDefault(emptyList())
+                        val mainResults = mainDeferreds.awaitAll()
+                        val transResults = transDeferreds.awaitAll()
+
+                        val rawMain = mainResults
+                            .flatMap { it.getOrDefault(emptyList()) }
                             .distinctBy { it.platform to it.id }
-                        val rawDsi = dsiRes.getOrDefault(emptyList())
-                            .distinctBy { it.platform to it.id }
-                        val rawTranslations = (ndsTransRes.getOrDefault(emptyList()) + dsiTransRes.getOrDefault(emptyList()))
+                        val rawTranslations = transResults
+                            .flatMap { it.getOrDefault(emptyList()) }
                             .distinctBy { it.platform to it.id }
 
                         val transByPlatformId = rawTranslations.associateBy { it.platform to it.id }
                         val transById = rawTranslations.associateBy { it.id }
-                        val mainByPlatformId = (rawNds + rawDsi).associateBy { it.platform to it.id }
-                        val mainById = (rawNds + rawDsi).associateBy { it.id }
+                        val mainByPlatformId = rawMain.associateBy { it.platform to it.id }
+                        val mainById = rawMain.associateBy { it.id }
 
-                        val nds = deduplicateCatalogEntries(
-                            rawNds.map { main ->
-                                val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
-                                enrichMainWithTranslation(main, trans)
-                            },
-                        )
-                        val dsi = deduplicateCatalogEntries(
-                            rawDsi.map { main ->
+                        val allCatalog = deduplicateCatalogEntries(
+                            rawMain.map { main ->
                                 val trans = transByPlatformId[main.platform to main.id] ?: transById[main.id]
                                 enrichMainWithTranslation(main, trans)
                             },
@@ -95,19 +101,20 @@ class SgwCatalogRepository @Inject constructor(
                             },
                         )
 
-                        val errors = listOfNotNull(
-                            ndsRes.exceptionOrNull()?.message,
-                            dsiRes.exceptionOrNull()?.message,
-                            ndsTransRes.exceptionOrNull()?.message,
-                            dsiTransRes.exceptionOrNull()?.message,
-                        )
-                        val err = errors.takeIf { nds.isEmpty() && dsi.isEmpty() && translations.isEmpty() }?.firstOrNull()
+                        val nds = allCatalog.filter { it.platform == SgwPlatform.NDS }
+                        val dsi = allCatalog.filter { it.platform == SgwPlatform.DSI || it.platform == SgwPlatform.DSIWARE }
+                        val dsiEnhanced = allCatalog.filter { it.platform == SgwPlatform.DSI_ENHANCED || it.isDsiEnhanced }
+                        val dsiWare = allCatalog.filter { it.platform == SgwPlatform.DSIWARE || it.isDsiWare }
+                        val pokewalker = allCatalog.filter { it.platform == SgwPlatform.POKEWALKER || it.isPokewalker }
+
+                        val errors = (mainResults + transResults).mapNotNull { it.exceptionOrNull()?.message }
+                        val err = errors.takeIf { allCatalog.isEmpty() && translations.isEmpty() }?.firstOrNull()
 
                         val installedMeta = installedMetaStore.getAll()
                         val updates = withContext(Dispatchers.Default) {
                             SgwVersionMatcher.findUpdates(
                                 localRoms = localRoms,
-                                mainEntries = nds + dsi,
+                                mainEntries = allCatalog,
                                 translationEntries = translations,
                                 installedMetaByUri = installedMeta,
                             )
@@ -115,6 +122,10 @@ class SgwCatalogRepository @Inject constructor(
                         SgwCatalogSnapshot(
                             ndsGames = nds,
                             dsiGames = dsi,
+                            dsiEnhancedGames = dsiEnhanced,
+                            dsiWareGames = dsiWare,
+                            pokewalkerGames = pokewalker,
+                            allCatalogGames = allCatalog,
                             translations = translations,
                             updates = updates,
                             fetchedAtEpochMs = if (errors.isEmpty()) System.currentTimeMillis() else 0L,
@@ -132,14 +143,24 @@ class SgwCatalogRepository @Inject constructor(
 
     suspend fun recomputeUpdates(localRoms: List<Rom>) {
         val current = _snapshot.value
-        if (current.ndsGames.isEmpty() && current.dsiGames.isEmpty() && current.translations.isEmpty()) {
+        val hasAny = current.allCatalogGames.isNotEmpty() ||
+            current.ndsGames.isNotEmpty() ||
+            current.dsiGames.isNotEmpty() ||
+            current.dsiEnhancedGames.isNotEmpty() ||
+            current.dsiWareGames.isNotEmpty() ||
+            current.pokewalkerGames.isNotEmpty() ||
+            current.translations.isNotEmpty()
+        if (!hasAny) {
             return
         }
         val installedMeta = installedMetaStore.getAll()
+        val mainEntries = current.allCatalogGames.ifEmpty {
+            (current.ndsGames + current.dsiGames + current.dsiEnhancedGames + current.pokewalkerGames).distinctBy { it.platform to it.id }
+        }
         val updates = withContext(Dispatchers.Default) {
             SgwVersionMatcher.findUpdates(
                 localRoms = localRoms,
-                mainEntries = current.ndsGames + current.dsiGames,
+                mainEntries = mainEntries,
                 translationEntries = current.translations,
                 installedMetaByUri = installedMeta,
             )
@@ -211,6 +232,10 @@ class SgwCatalogRepository @Inject constructor(
             md5 = trans.md5 ?: main.md5,
             crc = trans.crc ?: main.crc,
             fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
+            isDsiEnhanced = main.isDsiEnhanced || trans.isDsiEnhanced,
+            isDsiWare = main.isDsiWare || trans.isDsiWare,
+            isPokewalker = main.isPokewalker || trans.isPokewalker,
+            editions = main.editions.ifEmpty { trans.editions },
         )
     }
 
@@ -232,7 +257,14 @@ class SgwCatalogRepository @Inject constructor(
             ?: main.gameVersion?.takeIf { it.isNotBlank() }
             ?: main.version.takeIf { it.isNotBlank() }
             ?: trans.version
+        val resolvedPlatform = when {
+            main.platform == SgwPlatform.DSI_ENHANCED ||
+                main.platform == SgwPlatform.DSIWARE ||
+                main.platform == SgwPlatform.POKEWALKER -> main.platform
+            else -> trans.platform
+        }
         return trans.copy(
+            platform = resolvedPlatform,
             codeName = trans.codeName ?: main.codeName,
             serialId = trans.serialId ?: main.serialId,
             regions = trans.regions.ifEmpty { main.regions },
@@ -246,6 +278,10 @@ class SgwCatalogRepository @Inject constructor(
             md5 = trans.md5 ?: main.md5,
             crc = trans.crc ?: main.crc,
             fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
+            isDsiEnhanced = trans.isDsiEnhanced || main.isDsiEnhanced,
+            isDsiWare = trans.isDsiWare || main.isDsiWare,
+            isPokewalker = trans.isPokewalker || main.isPokewalker,
+            editions = trans.editions.ifEmpty { main.editions },
         )
     }
 
@@ -363,9 +399,17 @@ class SgwCatalogRepository @Inject constructor(
                 releaseYear = best.releaseYear ?: group.firstNotNullOfOrNull { it.releaseYear },
                 translationReleaseId = best.translationReleaseId ?: group.firstNotNullOfOrNull { it.translationReleaseId },
                 translationType = best.translationType ?: group.firstNotNullOfOrNull { it.translationType?.takeIf(String::isNotBlank) },
-                translationProgress = best.translationProgress ?: group.firstNotNullOfOrNull { it.translationProgress },
+                translationProgress = best.progressOrDefault(group),
                 translationNotes = best.translationNotes ?: group.firstNotNullOfOrNull { it.translationNotes?.takeIf(String::isNotBlank) },
+                isDsiEnhanced = group.any { it.isDsiEnhanced },
+                isDsiWare = group.any { it.isDsiWare },
+                isPokewalker = group.any { it.isPokewalker },
+                editions = best.editions.ifEmpty { group.firstOrNull { it.editions.isNotEmpty() }?.editions.orEmpty() },
             )
+        }
+
+        private fun SgwGameEntry.progressOrDefault(group: List<SgwGameEntry>): Int? {
+            return translationProgress ?: group.firstNotNullOfOrNull { it.translationProgress }
         }
 
         private fun entryRichnessScore(entry: SgwGameEntry): Int {

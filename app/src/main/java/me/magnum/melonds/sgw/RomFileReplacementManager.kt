@@ -407,7 +407,7 @@ class RomFileReplacementManager @Inject constructor(
             throw IllegalStateException("RAR archive contains no .nds/.dsi/.srl ROM file")
         }
 
-        val defaultExt = if (entry.platform == SgwPlatform.DSI) "dsi" else "nds"
+        val defaultExt = if (entry.platform.isDsiFamily) "dsi" else "nds"
         val rawCandidate = suggestedName?.trim()?.takeIf { it.isNotBlank() }
             ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
             ?: "${entry.title}.$defaultExt"
