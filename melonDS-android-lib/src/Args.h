@@ -33,6 +33,7 @@
 #include "GPU3D_Soft.h"
 #include "SPI_Firmware.h"
 #include "SPU.h"
+#include "StormCoreConfig.h"
 
 namespace melonDS
 {
@@ -54,11 +55,11 @@ constexpr std::array<u8, N> BrokenBIOS = []() constexpr {
     return broken;
 }();
 
-/// Arguments that configure the JIT.
-/// Ignored in builds that don't have the JIT included.
+/// Arguments that configure STORM COMPILER (JIT).
+/// Ignored in builds that don't have STORM COMPILER included.
 struct JITArgs
 {
-    unsigned MaxBlockSize = 32;
+    unsigned MaxBlockSize = STORM_COMPILER_DEFAULT_BLOCK_SIZE;
     bool LiteralOptimizations = true;
     bool BranchOptimizations = true;
 

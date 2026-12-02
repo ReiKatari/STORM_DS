@@ -99,7 +99,7 @@
     <string name="pref_cat_touch_controls">Touch-Steuerung und Haptik</string>
     <string name="pref_cat_gamepads_sensors">Bewegungssensoren und Makros</string>
     <string name="pref_cat_system_misc">System und Protokolle</string>
-    <string name="pref_cat_core_compiler">CPU und Compiler</string>
+    <string name="pref_cat_core_compiler">STORM CORE und STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS und Firmware</string>
     <string name="pref_cat_sd_cards">Virtuelle SD-Karten</string>
     <string name="pref_cat_network_wfc">Nintendo WFC-Netzwerk</string>
@@ -303,7 +303,7 @@
     <string name="category_roms">ROMs</string>
     <string name="category_roms_summary">Suchverzeichnis, Symbolfilterung, Cache-Einstellungen</string>
     <string name="category_system">System</string>
-    <string name="category_system_summary">Firmware-Einstellungen, benutzerdefiniertes BIOS, JIT</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS und WFC</string>
     <string name="theme">Design</string>
     <string name="fast_forward_max_speed">Max. Geschwindigkeit für Spulvorlauf</string>
     <string name="frame_limit_speed">Emulationsgeschwindigkeit</string>
@@ -408,8 +408,8 @@
     <string name="generate_new_mac_address_description">Das Generieren einer neuen MAC-Adresse lässt Spiele annehmen, dass sie auf einem anderen System laufen.</string>
     <string name="enable_jit">JIT aktivieren</string>
     <string name="enable_jit_summary">Verbessert die Leistung, kann jedoch zu Abstürzen oder Einfrieren führen.</string>
-    <string name="enable_storm_compiler">STORM-Compiler aktivieren</string>
-    <string name="enable_storm_compiler_summary">Optimierte vektorisierte LLVM/Clang ARM64-Engine mit schnellem Speicher-Decodierungs-Pipeline.</string>
+    <string name="enable_storm_compiler">STORM COMPILER aktivieren</string>
+    <string name="enable_storm_compiler_summary">Einheitlicher STORM CORE Recompiler (ARM64 und x64) mit schneller Speicherpipeline</string>
     <string name="jit_not_supported">JIT wird nur auf 64-Bit-Geräten unterstützt.</string>
     <string name="save_internal_config_as_file">Interne Konfiguration als Datei speichern</string>
     <string name="save_internal_config_as_file_summary">Hält STORM DS.opts im Speicherstandsverzeichnis bzw. im ROM-Verzeichnis synchron, falls kein Speicherstandsverzeichnis konfiguriert ist.</string>
@@ -1591,4 +1591,6 @@
     <string name="sgw_meta_size">Dateigröße</string>
     <string name="sgw_meta_notes_show">Hinweise zur Übersetzung anzeigen</string>
     <string name="sgw_meta_notes_hide">Hinweise zur Übersetzung ausblenden</string>
+    <string name="storm_compiler_block_size_title">STORM COMPILER Blockgroesse</string>
+    <string name="storm_compiler_block_size_summary">Steuert die Blockgroesse des Recompilers (%s)</string>
 </resources>

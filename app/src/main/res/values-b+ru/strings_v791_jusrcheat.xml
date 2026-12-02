@@ -6,8 +6,8 @@
     <string name="v791_jusrcheat_filter_all">Все</string>
     <string name="v791_jusrcheat_filter_similar">Похожие регионы</string>
     <string name="v791_jusrcheat_filter_usa">USA</string>
-    <string name="v791_jusrcheat_filter_europe">Европа</string>
-    <string name="v791_jusrcheat_filter_japan">Япония</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
     <string name="v791_jusrcheat_cross_region_title">Коды похожих регионов (Cross-Region)</string>
     <string name="v791_jusrcheat_cross_region_desc">Найдены читы для других версий этой игры (%s). Вы можете включить их в один клик!</string>
     <string name="v791_jusrcheat_btn_enable_for_rom">Включить для этой игры</string>

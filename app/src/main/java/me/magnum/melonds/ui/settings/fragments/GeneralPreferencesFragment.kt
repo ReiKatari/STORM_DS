@@ -109,12 +109,84 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         }
     }
 
+    private fun registerLayoutBackupLauncher(
+        successRes: Int,
+        errorRes: Int,
+        action: suspend (android.net.Uri) -> Unit,
+    ) = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                runCatching { action(uri) }
+                    .onSuccess {
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            val ctx = context ?: return@withContext
+                            AlertDialog.Builder(ctx)
+                                .setMessage(successRes)
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show()
+                        }
+                    }
+                    .onFailure {
+                        withContext(Dispatchers.Main) {
+                            if (!isAdded) return@withContext
+                            val ctx = context ?: return@withContext
+                            Toast.makeText(ctx, errorRes, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+            }
+        }
+    }
+
+    private val backupInternalLayoutLauncher = registerLayoutBackupLauncher(
+        R.string.internal_layout_backup_success,
+        R.string.internal_layout_backup_error,
+    ) { settingsBackupManager.backupInternalLayout(it) }
+
+    private val backupExternalLayoutLauncher = registerLayoutBackupLauncher(
+        R.string.external_layout_backup_success,
+        R.string.external_layout_backup_error,
+    ) { settingsBackupManager.backupExternalLayout(it) }
+
+    private val restoreInternalLayoutLauncher = registerLayoutBackupLauncher(
+        R.string.internal_layout_restore_success,
+        R.string.internal_layout_restore_error,
+    ) { settingsBackupManager.restoreInternalLayout(it) }
+
+    private val restoreExternalLayoutLauncher = registerLayoutBackupLauncher(
+        R.string.external_layout_restore_success,
+        R.string.external_layout_restore_error,
+    ) { settingsBackupManager.restoreExternalLayout(it) }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         runCatching { setPreferencesFromResource(R.xml.pref_general, rootKey) }
+
+        findPreference<ListPreference>("app_language")?.setOnPreferenceChangeListener { _, newValue ->
+            val langTag = newValue as? String ?: me.magnum.melonds.common.AppLocaleSync.VALUE_DEFAULT
+            me.magnum.melonds.common.AppLocaleSync.applyLanguageTag(langTag)
+            true
+        }
 
         findPreference<Preference>("settings_export_json")?.setOnPreferenceClickListener {
             val dateStr = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
             exportJsonLauncher.launch("storm_ds_settings_$dateStr.json")
+            true
+        }
+
+        findPreference<Preference>("backup_internal_layout")?.setOnPreferenceClickListener {
+            backupInternalLayoutLauncher.launch(null)
+            true
+        }
+        findPreference<Preference>("backup_external_layout")?.setOnPreferenceClickListener {
+            backupExternalLayoutLauncher.launch(null)
+            true
+        }
+        findPreference<Preference>("restore_internal_layout")?.setOnPreferenceClickListener {
+            restoreInternalLayoutLauncher.launch(null)
+            true
+        }
+        findPreference<Preference>("restore_external_layout")?.setOnPreferenceClickListener {
+            restoreExternalLayoutLauncher.launch(null)
             true
         }
 

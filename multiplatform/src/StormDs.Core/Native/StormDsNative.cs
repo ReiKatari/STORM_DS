@@ -343,6 +343,12 @@ public static unsafe partial class StormDsNative
     [LibraryImport(LibraryName, EntryPoint = "storm_ds_update_config")]
     private static partial int storm_ds_update_config_raw(nint handle, StormDsNativeConfig* cfg);
 
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_set_compiler_block_size")]
+    public static partial void storm_ds_set_compiler_block_size(nint handle, int maxBlockSize);
+
+    [LibraryImport(LibraryName, EntryPoint = "storm_ds_get_compiler_block_size")]
+    public static partial int storm_ds_get_compiler_block_size(nint handle);
+
     [LibraryImport(LibraryName, EntryPoint = "storm_ds_inspect_rom_header")]
     private static partial int storm_ds_inspect_rom_header_raw(byte* data, nuint len, StormDsNativeRomMeta* outMeta, uint* outIconRgba32x32);
 

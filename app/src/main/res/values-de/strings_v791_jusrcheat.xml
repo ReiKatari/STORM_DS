@@ -6,8 +6,8 @@
     <string name="v791_jusrcheat_filter_all">Alle</string>
     <string name="v791_jusrcheat_filter_similar">Verwandte Regionen</string>
     <string name="v791_jusrcheat_filter_usa">USA</string>
-    <string name="v791_jusrcheat_filter_europe">Europa</string>
-    <string name="v791_jusrcheat_filter_japan">Japan</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
     <string name="v791_jusrcheat_cross_region_title">Regionsübergreifende Cheats</string>
     <string name="v791_jusrcheat_cross_region_desc">Cheats für andere Versionen gefunden (%s). Mit einem Fingertipp aktivieren!</string>
     <string name="v791_jusrcheat_btn_enable_for_rom">Für dieses Spiel aktivieren</string>

@@ -155,7 +155,7 @@
     <string name="category_roms">ROMs</string>
     <string name="category_roms_summary">Directorio de búsqueda, filtros de iconos, configuración de caché</string>
     <string name="category_system">Sistema</string>
-    <string name="category_system_summary">Configuración de firmware, BIOS customizado, JIT</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS y WFC</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Velocidad máxima avance rápido</string>
     <string name="frame_limit_speed">Velocidad de emulación</string>
@@ -705,7 +705,7 @@
     <string name="pref_cat_touch_controls">Controles en pantalla y vibración</string>
     <string name="pref_cat_gamepads_sensors">Sensores de movimiento y macros</string>
     <string name="pref_cat_system_misc">Sistema y registros</string>
-    <string name="pref_cat_core_compiler">CPU y compiladores</string>
+    <string name="pref_cat_core_compiler">STORM CORE y STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS y firmware</string>
     <string name="pref_cat_sd_cards">Tarjetas SD virtuales</string>
     <string name="pref_cat_network_wfc">Red Nintendo WFC</string>
@@ -816,8 +816,8 @@
     <string name="dsiware_boot_mode_autoload">Carga automática del sistema</string>
     <string name="dsiware_boot_mode_direct">Arranque directo</string>
     <string name="dsiware_boot_mode_system_menu">Menú del sistema DSi (lanzador NAND)</string>
-    <string name="enable_storm_compiler">Enable STORM Compiler</string>
-    <string name="enable_storm_compiler_summary">Motor ARM64 vectorizado LLVM/Clang optimizado con canalización rápida de decodificación de memoria.</string>
+    <string name="enable_storm_compiler">Activar STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">Recompilador unificado de STORM CORE (ARM64 y x64) con canalizacion rapida de memoria</string>
     <string name="system_dldi_sd_card_enabled">Enable DLDI / Homebrew SD</string>
     <string name="system_dldi_sd_card_enabled_summary">Mounts a virtual SD card for DLDI homebrew. Needed by apps like ZXDS.</string>
     <string name="system_dldi_sd_card_dir">DLDI SD folder</string>
@@ -1734,4 +1734,6 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="sgw_meta_size">Tamaño del archivo</string>
     <string name="sgw_meta_notes_show">Mostrar notas de traducción</string>
     <string name="sgw_meta_notes_hide">Ocultar notas de traducción</string>
+    <string name="storm_compiler_block_size_title">Tamano de bloque de STORM COMPILER</string>
+    <string name="storm_compiler_block_size_summary">Controla el tamano del bloque compilado (%s)</string>
 </resources>

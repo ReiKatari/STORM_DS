@@ -123,6 +123,7 @@ struct EmulatorConfiguration
     int rtcOffsetMinutes = 0;
     bool showBootScreen;
     bool useJit;
+    int stormCompilerBlockSize = 64;
     bool hgEngineFixEnabled;
     int consoleType;
     AudioSettings audioSettings;

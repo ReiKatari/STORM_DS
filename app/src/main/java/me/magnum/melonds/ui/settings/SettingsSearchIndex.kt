@@ -73,6 +73,7 @@ class SettingsSearchIndex(private val context: Context) {
         }
         if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) {
             excluded.add("enable_storm_compiler")
+            excluded.add("storm_compiler_block_size")
         }
         if (!AdrenoVulkanDriverSupport.isSupported(context)) {
             excluded.add("video_vulkan_driver_manager")
@@ -291,7 +292,7 @@ class SettingsSearchIndex(private val context: Context) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         val hidden = HashSet<String>()
 
-        val renderer = prefs.getString("video_renderer", "opengl")?.lowercase(Locale.ROOT) ?: "opengl"
+        val renderer = prefs.getString("video_renderer", "vulkan")?.lowercase(Locale.ROOT) ?: "vulkan"
         if (renderer != "vulkan") {
             hidden.addAll(
                 listOf(
@@ -415,10 +416,10 @@ class SettingsSearchIndex(private val context: Context) {
         if (vulkanDrsActive || prefs.getString("frameskip_mode", "off") != "manual") {
             hidden.add("frameskip_manual_value")
         }
-        if (prefs.getString("save_state_location", "save_dir") != "custom_dir") {
+        if (prefs.getString("save_state_location", "internal_dir") != "custom_dir") {
             hidden.add("save_state_custom_dir")
         }
-        if (prefs.getBoolean("sram_in_rom_dir", false)) {
+        if (prefs.getBoolean("use_rom_dir", false)) {
             hidden.add("sram_dir")
         }
         if (prefs.getBoolean("internal_randomize_mac_address", false)) {
@@ -459,9 +460,12 @@ class SettingsSearchIndex(private val context: Context) {
         if (prefs.getBoolean("ra_hardcore_enabled", false)) {
             hidden.add("frame_limit_speed_multiplier")
         }
-        if (!prefs.getBoolean("rom_cover_enabled", true)) {
-            hidden.add("rom_cover_2d_enabled")
-            hidden.add("rom_cover_3d_enabled")
+        if (!prefs.getBoolean("rom_gametdb_covers_enabled", true)) {
+            hidden.add("rom_gametdb_2d_covers_enabled")
+            hidden.add("rom_gametdb_3d_covers_enabled")
+        }
+        if (!prefs.getBoolean("enable_storm_compiler", true)) {
+            hidden.add("storm_compiler_block_size")
         }
         return hidden
     }

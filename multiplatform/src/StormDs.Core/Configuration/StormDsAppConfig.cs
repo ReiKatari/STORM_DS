@@ -139,7 +139,7 @@ public enum AiTranslatorProvider
 public sealed class StormDsAppConfig
 {
     // Video and Compat
-    public RendererBackend RendererBackend { get; set; } = RendererBackend.Auto;
+    public RendererBackend RendererBackend { get; set; } = RendererBackend.Vulkan;
     public VulkanCompatibilityTier VulkanCompatibilityTier { get; set; } = VulkanCompatibilityTier.Auto;
     public VulkanCompositorMode VulkanCompositorMode { get; set; } = VulkanCompositorMode.Auto;
     public int InternalResolutionScale { get; set; } = 1;
@@ -202,6 +202,7 @@ public sealed class StormDsAppConfig
     public string DsiNandPath { get; set; } = string.Empty;
     public int Arm9Overclock { get; set; } = 1;
     public bool JitEnable { get; set; } = true;
+    public int StormCompilerBlockSize { get; set; } = 64;
     public bool RandomizeMacAddress { get; set; }
 
     // Slot-2 Peripherals & Wearable IR Accessories

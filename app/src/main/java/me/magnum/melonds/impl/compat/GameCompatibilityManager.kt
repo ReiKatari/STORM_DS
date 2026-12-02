@@ -95,6 +95,39 @@ object GameCompatibilityManager {
         return reqGlEsVersion
     }
 
+    fun getDeviceGlEsVersionString(context: Context): String {
+        val activityManager = context.applicationContext.getSystemService(ActivityManager::class.java)
+        val raw = activityManager?.deviceConfigurationInfo?.glEsVersion?.trim()
+        if (!raw.isNullOrEmpty()) return raw
+        val packed = getDeviceGlEsVersion(context)
+        val major = (packed ushr 16) and 0xFFFF
+        val minor = packed and 0xFFFF
+        return if (major > 0) "$major.$minor" else "3.2"
+    }
+
+    fun getDeviceVulkanApiVersion(context: Context): String? {
+        val nativeVer = runCatching { MelonDSAndroidInterface.getVulkanGpuInfo()?.apiVersion?.trim() }
+            .getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+        if (nativeVer != null) return nativeVer
+
+        val pm = context.applicationContext.packageManager
+        if (!pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)) {
+            return null
+        }
+        val featureVersion = runCatching {
+            pm.systemAvailableFeatures
+                .firstOrNull { it.name == android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION }
+                ?.version
+                ?: 0
+        }.getOrDefault(0)
+        if (featureVersion <= 0) return null
+        val major = (featureVersion ushr 22) and 0x3FF
+        val minor = (featureVersion ushr 12) and 0x3FF
+        val patch = featureVersion and 0xFFF
+        return if (patch > 0) "$major.$minor.$patch" else "$major.$minor"
+    }
+
     fun isOpenGlEs32Supported(context: Context): Boolean {
         return getDeviceGlEsVersion(context) >= GLES_3_2
     }

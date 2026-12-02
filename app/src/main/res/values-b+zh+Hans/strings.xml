@@ -185,7 +185,7 @@
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">搜索目录，图标过滤，缓存设置</string>
     <string name="category_system">系统</string>
-    <string name="category_system_summary">固件设置，自定义 BIOS，JIT</string>
+    <string name="category_system_summary">STORM CORE、STORM COMPILER、BIOS 与网络设置</string>
     <string name="theme">主题</string>
     <string name="fast_forward_max_speed">快进最高速度</string>
     <string name="frame_limit_speed">模拟速度</string>
@@ -987,8 +987,8 @@
     <string name="dsiware_boot_mode_autoload">系统自动加载</string>
     <string name="dsiware_boot_mode_direct">直接启动</string>
     <string name="dsiware_boot_mode_system_menu">DSi 系统菜单（NAND 启动器）</string>
-    <string name="enable_storm_compiler">Enable STORM Compiler</string>
-    <string name="enable_storm_compiler_summary">经过优化的 LLVM/Clang 矢量化 ARM64 引擎，配备高速内存解码管线。</string>
+    <string name="enable_storm_compiler">启用 STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">统一 STORM CORE 动态重编译器 (ARM64 与 x64) 及高速内存解码管线</string>
     <string name="system_dldi_sd_card_enabled">Enable DLDI / Homebrew SD</string>
     <string name="system_dldi_sd_card_enabled_summary">Mounts a virtual SD card for DLDI homebrew. Needed by apps like ZXDS.</string>
     <string name="system_dldi_sd_card_dir">DLDI SD folder</string>
@@ -1424,7 +1424,7 @@
     <string name="pref_cat_touch_controls">屏幕按键与触觉反馈</string>
     <string name="pref_cat_gamepads_sensors">动作感应与宏按键</string>
     <string name="pref_cat_system_misc">系统与日志</string>
-    <string name="pref_cat_core_compiler">CPU 与编译器</string>
+    <string name="pref_cat_core_compiler">STORM CORE 与 STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS 与固件</string>
     <string name="pref_cat_sd_cards">虚拟 SD 卡</string>
     <string name="pref_cat_network_wfc">Nintendo WFC 网络</string>
@@ -1772,4 +1772,6 @@
     <string name="sgw_meta_size">文件大小</string>
     <string name="sgw_meta_notes_show">显示翻译说明</string>
     <string name="sgw_meta_notes_hide">隐藏翻译说明</string>
+    <string name="storm_compiler_block_size_title">STORM COMPILER 块大小</string>
+    <string name="storm_compiler_block_size_summary">设置动态重编译最大指令块长度 (%s)</string>
 </resources>

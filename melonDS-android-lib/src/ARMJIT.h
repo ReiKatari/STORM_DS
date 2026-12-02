@@ -20,12 +20,14 @@
 #define ARMJIT_H
 
 #include <algorithm>
+#include <atomic>
 #include <optional>
 #include <memory>
 #include "types.h"
 #include "MemConstants.h"
 #include "Args.h"
 #include "ARMJIT_Memory.h"
+#include "StormCoreConfig.h"
 
 #ifdef JIT_ENABLED
 #include "JitBlock.h"
@@ -73,6 +75,10 @@ private:
     bool BranchOptimizations = false;
     bool FastMemory = false;
     bool HgEngineFix = false;
+    std::atomic<uint64_t> CompiledBlocksCount {0};
+    std::atomic<uint64_t> RestoredBlocksCount {0};
+    std::atomic<uint64_t> InvalidationsCount {0};
+    std::atomic<uint64_t> CacheResetsCount {0};
 
 public:
     melonDS::NDS& NDS;
@@ -86,6 +92,17 @@ public:
     bool BranchOptimizationsEnabled() const noexcept { return BranchOptimizations; }
     bool FastMemoryEnabled() const noexcept { return FastMemory; }
     bool ShouldFoldLiteralPoolAddress(u32 cpuNum, u32 literalAddr) const noexcept;
+    StormCompilerTelemetry GetTelemetry() const noexcept
+    {
+        return StormCompilerTelemetry{
+            CompiledBlocksCount.load(std::memory_order_relaxed),
+            RestoredBlocksCount.load(std::memory_order_relaxed),
+            InvalidationsCount.load(std::memory_order_relaxed),
+            CacheResetsCount.load(std::memory_order_relaxed),
+            static_cast<unsigned>(MaxBlockSize),
+            FastMemory,
+        };
+    }
 
     void SetJITArgs(JITArgs args) noexcept;
     void SetMaxBlockSize(int size) noexcept;
@@ -199,6 +216,7 @@ public:
     template <u32, int>
     void CheckAndInvalidate(u32 addr) noexcept {}
     bool ShouldFoldLiteralPoolAddress(u32, u32) const noexcept { return true; }
+    StormCompilerTelemetry GetTelemetry() const noexcept { return StormCompilerTelemetry{}; }
 
     ARMJIT_Memory Memory;
 };

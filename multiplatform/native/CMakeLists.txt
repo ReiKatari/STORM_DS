@@ -10,9 +10,9 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 if (MSVC)
     set(CMAKE_CXX_STANDARD 23)
-    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/std:c++latest>")
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/std:c++latest>" "$<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>")
     add_compile_definitions(
-        _WIN32_WINNT=0x0601
+        _WIN32_WINNT=0x0A00
         WIN32_LEAN_AND_MEAN
         NOMINMAX
         _CRT_SECURE_NO_WARNINGS
@@ -21,6 +21,10 @@ if (MSVC)
         STORM_DS_BUILD_DLL
         VK_NO_PROTOTYPES
     )
+    if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+        enable_language(ASM_MASM)
+        set(STORM_X64_JIT_ENABLED TRUE)
+    endif()
 else()
     set(CMAKE_CXX_STANDARD 20)
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-std=c++2c>")
@@ -140,7 +144,29 @@ set(STORM_CORE_SOURCES
     "${MELONDS_CORE_DIR}/src/blip-buf/blip_buf.c"
 )
 
+if (STORM_X64_JIT_ENABLED)
+    list(APPEND STORM_CORE_SOURCES
+        "${MELONDS_CORE_DIR}/src/ARM_InstrInfo.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_Global.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_Memory.cpp"
+        "${MELONDS_CORE_DIR}/src/dolphin/CommonFuncs.cpp"
+        "${MELONDS_CORE_DIR}/src/dolphin/x64ABI.cpp"
+        "${MELONDS_CORE_DIR}/src/dolphin/x64CPUDetect.cpp"
+        "${MELONDS_CORE_DIR}/src/dolphin/x64Emitter.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_x64/ARMJIT_Compiler.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_x64/ARMJIT_ALU.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_x64/ARMJIT_LoadStore.cpp"
+        "${MELONDS_CORE_DIR}/src/ARMJIT_x64/ARMJIT_Branch.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/ARMJIT_Linkage_msvc.asm"
+    )
+endif()
+
 add_library(storm_ds_core SHARED ${STORM_CORE_SOURCES})
+
+if (STORM_X64_JIT_ENABLED)
+    target_compile_definitions(storm_ds_core PRIVATE JIT_ENABLED)
+endif()
 
 target_include_directories(storm_ds_core
     PUBLIC
@@ -157,7 +183,7 @@ target_include_directories(storm_ds_core
 target_link_libraries(storm_ds_core PRIVATE teakra)
 
 if (MSVC)
-    target_compile_options(storm_ds_core PRIVATE /FImsvc_compat.h)
+    target_compile_options(storm_ds_core PRIVATE "$<$<OR:$<COMPILE_LANGUAGE:C>,$<COMPILE_LANGUAGE:CXX>>:/FImsvc_compat.h>")
 endif()
 
 if (WIN32)

@@ -5,9 +5,9 @@
     <string name="v791_jusrcheat_search_hint">搜索游戏或代码（如 Assassin, VACE）...</string>
     <string name="v791_jusrcheat_filter_all">全部</string>
     <string name="v791_jusrcheat_filter_similar">相近区域</string>
-    <string name="v791_jusrcheat_filter_usa">美版</string>
-    <string name="v791_jusrcheat_filter_europe">欧版</string>
-    <string name="v791_jusrcheat_filter_japan">日版</string>
+    <string name="v791_jusrcheat_filter_usa">USA</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
     <string name="v791_jusrcheat_cross_region_title">跨区域关联金手指</string>
     <string name="v791_jusrcheat_cross_region_desc">发现其他区域版本的金手指（%s）。可一键为此游戏启用！</string>
     <string name="v791_jusrcheat_btn_enable_for_rom">为此游戏启用</string>

@@ -4,41 +4,6 @@
         xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
-            android:title="@string/pref_cat_system_misc"
-            app:iconSpaceReserved="false">
-
-        <ListPreference
-                android:key="app_language"
-                android:title="@string/app_language"
-                android:summary="@string/app_language_summary"
-                android:entries="@array/app_language_options"
-                android:entryValues="@array/app_language_values"
-                android:defaultValue="default"
-                app:useSimpleSummaryProvider="true"
-                app:iconSpaceReserved="false" />
-
-        <SwitchPreference
-                android:key="system_app_log_file_enabled"
-                android:title="@string/system_app_log_file_enabled"
-                android:summary="@string/system_app_log_file_enabled_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="false" />
-
-        <Preference
-                android:key="system_share_app_log"
-                android:title="@string/system_share_log_title"
-                android:summary="@string/system_share_log_summary"
-                app:iconSpaceReserved="false" />
-
-        <SwitchPreference
-                android:key="save_internal_config_as_file"
-                android:title="@string/save_internal_config_as_file"
-                android:summary="@string/save_internal_config_as_file_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
             android:title="@string/pref_cat_core_compiler"
             app:iconSpaceReserved="false">
 
@@ -59,11 +24,20 @@
                 android:defaultValue="true" />
 
         <ListPreference
+                android:key="storm_compiler_block_size"
+                android:title="@string/storm_compiler_block_size_title"
+                android:summary="@string/storm_compiler_block_size_summary"
+                android:dependency="enable_storm_compiler"
+                app:iconSpaceReserved="false"
+                android:defaultValue="64"
+                android:entries="@array/storm_compiler_block_size_options"
+                android:entryValues="@array/storm_compiler_block_size_values" />
+
+        <ListPreference
                 android:key="arm9_overclock"
                 android:title="@string/arm9_overclock_title"
                 android:summary="@string/arm9_overclock_summary"
                 app:iconSpaceReserved="false"
-                app:useSimpleSummaryProvider="true"
                 android:entries="@array/arm9_overclock_options"
                 android:entryValues="@array/arm9_overclock_values"
                 android:defaultValue="1" />
@@ -104,8 +78,6 @@
                 android:fragment="me.magnum.melonds.ui.settings.fragments.CustomFirmwarePreferencesFragment" />
     </PreferenceCategory>
 
-
-
     <PreferenceCategory
             android:title="@string/pref_cat_network_wfc"
             app:iconSpaceReserved="false">
@@ -142,43 +114,27 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-            android:title="@string/pref_cat_layout_management"
+            android:title="@string/pref_cat_system_misc"
             app:iconSpaceReserved="false">
 
         <SwitchPreference
-                android:key="system_disable_touch_gestures_on_touch_screen_area"
-                android:title="@string/system_disable_touch_gestures_on_touch_screen_area"
-                android:summary="@string/system_disable_touch_gestures_on_touch_screen_area_summary"
+                android:key="system_app_log_file_enabled"
+                android:title="@string/system_app_log_file_enabled"
+                android:summary="@string/system_app_log_file_enabled_summary"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
+
+        <Preference
+                android:key="system_share_app_log"
+                android:title="@string/system_share_log_title"
+                android:summary="@string/system_share_log_summary"
+                app:iconSpaceReserved="false" />
 
         <SwitchPreference
-                android:key="system_ignore_display_cutout_in_layouts"
-                android:title="@string/system_ignore_display_cutout_in_layouts"
-                android:summary="@string/system_ignore_display_cutout_in_layouts_summary"
+                android:key="save_internal_config_as_file"
+                android:title="@string/save_internal_config_as_file"
+                android:summary="@string/save_internal_config_as_file_summary"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
-
-        <Preference
-                android:key="backup_internal_layout"
-                android:title="@string/backup_internal_layout"
-                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="backup_external_layout"
-                android:title="@string/backup_external_layout"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="restore_internal_layout"
-                android:title="@string/restore_internal_layout"
-                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="restore_external_layout"
-                android:title="@string/restore_external_layout"
-                app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

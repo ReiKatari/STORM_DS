@@ -22,6 +22,7 @@
 #include "GPU3D.h"
 #include "GPU_OpenGL.h"
 #include "OpenGLSupport.h"
+#include <array>
 #include <vector>
 
 namespace melonDS
@@ -166,6 +167,11 @@ private:
 
     GLuint TexMemID {};
     GLuint TexPalMemID {};
+    std::array<u16, 1024 * 8> TexPalTempBuffer {};
+    std::array<u32, 4> LastTexMask {};
+    std::array<u64, 4> LastTexHash {};
+    std::array<u32, 6> LastTexPalMask {};
+    std::array<u64, 6> LastTexPalHash {};
 
     int ScaleFactor {};
     bool BetterPolygons {};

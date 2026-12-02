@@ -206,7 +206,7 @@ fun Console3DBootScreen(
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
-                                text = if (isDsi) "STORM DSi" else "STORM DS",
+                                text = if (isDsi) "STORM DSI" else "STORM DS",
                                 color = Color(0xFF38BDF8),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Black,
@@ -214,7 +214,7 @@ fun Console3DBootScreen(
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = if (isDsi) "SYSTEM FIRMWARE v1.4.5" else "SYSTEM FIRMWARE v5",
+                                text = if (isDsi) "SYSTEM FIRMWARE 1.4.5" else "SYSTEM FIRMWARE 5",
                                 color = Color(0xFF94A3B8),
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Medium,

@@ -30,4 +30,9 @@
     <string name="v780_about_copy_diagnostics_success">Ringkasan perangkat disalin ke papan klip</string>
     <string name="v780_diagnostics_vulkan_supported">Didukung</string>
     <string name="v780_diagnostics_vulkan_unsupported">Tidak didukung</string>
+    <string name="v920_renderer_api_info_format">Vulkan: %1$s (min 1.1) | OpenGL: %2$s (min 3.2)</string>
+    <string name="v920_renderer_summary_format">%1$s\nVulkan: %2$s (min 1.1) | OpenGL: %3$s (min 3.2)</string>
+    <string name="v920_diagnostics_vulkan_version_format">%1$s (%2$s, min 1.1)</string>
+    <string name="v920_diagnostics_vulkan_unsupported_format">%1$s (min 1.1)</string>
+    <string name="v920_diagnostics_opengl_version_format">%1$s (min 3.2)</string>
 </resources>

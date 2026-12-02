@@ -113,6 +113,8 @@ extern "C" {
 
 STORM_API int32_t storm_ds_get_abi_version(void);
 STORM_API int32_t storm_ds_probe_vulkan(StormDsVulkanCaps* out_caps);
+STORM_API void storm_ds_set_compiler_block_size(void* handle, int32_t max_block_size);
+STORM_API int32_t storm_ds_get_compiler_block_size(void* handle);
 STORM_API void* storm_ds_create(const StormDsConfig* cfg);
 STORM_API void storm_ds_destroy(void* handle);
 STORM_API int32_t storm_ds_update_config(void* handle, const StormDsConfig* cfg);

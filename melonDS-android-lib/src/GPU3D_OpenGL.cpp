@@ -27,6 +27,7 @@
 #include "NDS.h"
 #include "GPU.h"
 #include "GPU3D_OpenGL_shaders.h"
+#include "xxhash/xxhash.h"
 
 namespace melonDS
 {
@@ -420,8 +421,10 @@ GLRenderer::~GLRenderer()
 
 void GLRenderer::Reset(GPU& gpu)
 {
-    // This is where the compositor's Reset() method would be called,
-    // except there's no such method right now.
+    LastTexMask.fill(0);
+    LastTexHash.fill(0);
+    LastTexPalMask.fill(0);
+    LastTexPalHash.fill(0);
 }
 
 void GLRenderer::SetBetterPolygons(bool betterpolygons) noexcept
@@ -1328,57 +1331,75 @@ void GLRenderer::RenderFrame(GPU& gpu)
     ShaderConfig.uFogShift = gpu.GPU3D.RenderFogShift;
 
     glBindBuffer(GL_UNIFORM_BUFFER, ShaderConfigUBO);
-    void* unibuf = glMapBufferRange(GL_UNIFORM_BUFFER, 0, sizeof(ShaderConfig), GL_MAP_WRITE_BIT);
+    void* unibuf = glMapBufferRange(GL_UNIFORM_BUFFER, 0, sizeof(ShaderConfig), GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
     if (unibuf) memcpy(unibuf, &ShaderConfig, sizeof(ShaderConfig));
     glUnmapBuffer(GL_UNIFORM_BUFFER);
 
-    // SUCKY!!!!!!!!!!!!!!!!!!
-    // TODO: detect when VRAM blocks are modified!
+    // Track per-bank content hashes to skip redundant uploads of unmodified texture/palette VRAM
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, TexMemID);
     for (int i = 0; i < 4; i++)
     {
         u32 mask = gpu.VRAMMap_Texture[i];
-        u8* vram;
-        if (!mask) continue;
+        u8* vram = nullptr;
+        if (!mask)
+        {
+            LastTexMask[i] = 0;
+            continue;
+        }
         else if (mask & (1<<0)) vram = gpu.VRAM_A;
         else if (mask & (1<<1)) vram = gpu.VRAM_B;
         else if (mask & (1<<2)) vram = gpu.VRAM_C;
         else if (mask & (1<<3)) vram = gpu.VRAM_D;
+        if (!vram) continue;
 
+        const u64 bankHash = XXH3_64bits(vram, 1024u * 128u);
+        if (LastTexMask[i] == mask && LastTexHash[i] == bankHash)
+            continue;
+
+        LastTexMask[i] = mask;
+        LastTexHash[i] = bankHash;
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, i*128, 1024, 128, GL_RED_INTEGER, GL_UNSIGNED_BYTE, vram);
     }
 
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, TexPalMemID);
 
-    u16* tempBuffer = (u16*) malloc(1024 * 8 * 2);
+    u16* const tempBuffer = TexPalTempBuffer.data();
     for (int i = 0; i < 6; i++)
     {
         // 6 x 16K chunks
         u32 mask = gpu.VRAMMap_TexPal[i];
-        u8* vram;
-        if (!mask) continue;
+        u8* vram = nullptr;
+        if (!mask)
+        {
+            LastTexPalMask[i] = 0;
+            continue;
+        }
         else if (mask & (1<<4)) vram = &gpu.VRAM_E[(i&3)*0x4000];
         else if (mask & (1<<5)) vram = gpu.VRAM_F;
         else if (mask & (1<<6)) vram = gpu.VRAM_G;
+        if (!vram) continue;
 
-        memcpy(tempBuffer, vram, 1024 * 8 * 2);
+        const u64 palHash = XXH3_64bits(vram, 1024u * 8u * 2u);
+        if (LastTexPalMask[i] == mask && LastTexPalHash[i] == palHash)
+            continue;
+
+        LastTexPalMask[i] = mask;
+        LastTexPalHash[i] = palHash;
+        const u16* srcPal = reinterpret_cast<const u16*>(vram);
         for (int j = 0; j < 1024 * 8; j++)
         {
-            u16 value = tempBuffer[j];
-
-            u8 a = (value >> 15) & 0x1;
-            u8 b = (value >> 10) & 0x1F;
-            u8 g = (value >> 5) & 0x1F;
-            u8 r = (value >> 0) & 0x1F;
-
-            tempBuffer[j] = (r << 11) | (g << 6) | (b << 1) | a;
+            const u16 value = srcPal[j];
+            const u32 a = (value >> 15) & 0x1u;
+            const u32 b = (value >> 10) & 0x1Fu;
+            const u32 g = (value >> 5) & 0x1Fu;
+            const u32 r = value & 0x1Fu;
+            tempBuffer[j] = static_cast<u16>((r << 11) | (g << 6) | (b << 1) | a);
         }
 
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, i*8, 1024, 8, GL_RGBA, GL_UNSIGNED_SHORT_5_5_5_1, tempBuffer);
     }
-    free(tempBuffer);
 
     glDisable(GL_SCISSOR_TEST);
     glEnable(GL_DEPTH_TEST);

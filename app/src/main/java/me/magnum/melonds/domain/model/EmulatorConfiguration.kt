@@ -24,6 +24,7 @@ data class EmulatorConfiguration(
         val rewindPeriodSeconds: Int,
         val rewindWindowSeconds: Int,
         val useJit: Boolean,
+        val stormCompilerBlockSize: Int = 64,
         val hgEngineFixEnabled: Boolean,
         val consoleType: ConsoleType,
         val soundEnabled: Boolean,

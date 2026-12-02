@@ -131,6 +131,9 @@ void SaveManager::RequestFlush(const u8* savedata, u32 savelen, u32 writeoffset,
     if (savedata == nullptr || savelen == 0)
         return;
 
+    if (SecondaryBufferLock != nullptr)
+        Platform::Mutex_Lock(SecondaryBufferLock);
+
     if (Length != savelen || !Buffer)
     {
         Length = savelen;
@@ -160,6 +163,9 @@ void SaveManager::RequestFlush(const u8* savedata, u32 savelen, u32 writeoffset,
     }
 
     FlushRequested.store(true, std::memory_order_release);
+
+    if (SecondaryBufferLock != nullptr)
+        Platform::Mutex_Unlock(SecondaryBufferLock);
 }
 
 void SaveManager::CheckFlush()

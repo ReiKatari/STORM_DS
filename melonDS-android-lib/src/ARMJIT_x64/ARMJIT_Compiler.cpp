@@ -24,9 +24,16 @@
 #include "../ARMJIT_Global.h"
 
 #include <assert.h>
+#include <algorithm>
+#include <cstddef>
 #include <stdarg.h>
 
+#include "ARMJIT_Offsets.h"
 #include "../dolphin/CommonFuncs.h"
+
+static_assert(offsetof(melonDS::ARM, CPSR) == ARM_CPSR_offset, "ARM::CPSR offset mismatch with ARMJIT_Offsets.h");
+static_assert(offsetof(melonDS::ARM, Cycles) == ARM_Cycles_offset, "ARM::Cycles offset mismatch with ARMJIT_Offsets.h");
+static_assert(offsetof(melonDS::ARM, StopExecution) == ARM_StopExecution_offset, "ARM::StopExecution offset mismatch with ARMJIT_Offsets.h");
 
 using namespace Gen;
 using namespace Common;
@@ -690,12 +697,13 @@ void Compiler::CreateMethod(const char* namefmt, void* start, ...)
 
 JitBlockEntry Compiler::CompileBlock(ARM* cpu, bool thumb, FetchedInstr instrs[], int instrsCount, bool hasMemoryInstr)
 {
-    if (NearSize - (GetCodePtr() - NearStart) < 1024 * 32) // guess...
+    const size_t minSpace = std::max<size_t>(1024u * 32u, static_cast<size_t>(instrsCount) * 1024u);
+    if (NearSize - (GetCodePtr() - NearStart) < minSpace)
     {
         Log(LogLevel::Debug, "near reset\n");
         NDS.JIT.ResetBlockCache();
     }
-    if (FarSize - (FarCode - FarStart) < 1024 * 32) // guess...
+    if (FarSize - (FarCode - FarStart) < minSpace)
     {
         Log(LogLevel::Debug, "far reset\n");
         NDS.JIT.ResetBlockCache();

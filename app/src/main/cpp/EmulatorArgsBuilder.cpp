@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <assert.h>
 #include <codecvt>
 #include <optional>
@@ -647,8 +648,13 @@ std::optional<FATStorage> loadSDCard(SdCardSettings settings) noexcept
 std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const EmulatorConfiguration& configuration, int instanceId)
 {
 #ifdef JIT_ENABLED
+    unsigned compilerBlockSize = std::clamp<unsigned>(
+        static_cast<unsigned>(configuration.stormCompilerBlockSize > 0 ? configuration.stormCompilerBlockSize : 64),
+        STORM_COMPILER_MIN_BLOCK_SIZE,
+        STORM_COMPILER_MAX_BLOCK_SIZE
+    );
     JITArgs _jitArgs {
-        .MaxBlockSize = 32,
+        .MaxBlockSize = compilerBlockSize,
         .LiteralOptimizations = true,
         .BranchOptimizations = true,
         .FastMemory = true,

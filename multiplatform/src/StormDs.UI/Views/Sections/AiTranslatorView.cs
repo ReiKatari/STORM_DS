@@ -95,11 +95,7 @@ public class AiTranslatorView : ScrollViewer
                 _statusText.Text = "Запустите игру для захвата кадра OCR напрямую из ядра.";
                 return;
             }
-            var px = StormDsUiState.Instance.AiTranslatorService.CaptureScreenPixels(
-                StormDsUiState.Instance.EngineService.NativeHandle,
-                out int w,
-                out int h,
-                0);
+            var px = StormDsUiState.Instance.EngineService.TryCaptureOcrScreen(0, out int w, out int h);
             _statusText.Text = px != null
                 ? $"Кадр {w}x{h} ({px.Length} байт) успешно захвачен из видеопамяти."
                 : "Ядро вернуло пустой буфер кадра.";

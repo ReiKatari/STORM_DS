@@ -71,6 +71,7 @@ interface SettingsRepository {
     fun showBootScreen(): Boolean
     fun isJitEnabled(): Boolean
     fun isStormCompilerEnabled(): Boolean
+    fun getStormCompilerBlockSize(): Int
     fun getDsiWareBootMode(): me.magnum.melonds.domain.model.dsinand.DSiWareBootMode
     fun setDsiWareBootMode(mode: me.magnum.melonds.domain.model.dsinand.DSiWareBootMode)
 

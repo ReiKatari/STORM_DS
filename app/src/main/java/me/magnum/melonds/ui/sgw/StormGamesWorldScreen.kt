@@ -1338,9 +1338,10 @@ private fun SgwGameCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    if (entry.regions.isNotEmpty()) {
+                    val formattedRegions = formatCanonicalRegions(entry.regions)
+                    if (formattedRegions.isNotEmpty()) {
                         StormColorPill(
-                            text = entry.regions.joinToString(", "),
+                            text = formattedRegions,
                             bg = pills.blueBg,
                             textColor = pills.blueText,
                             fontSize = 9.5.sp,
@@ -1356,7 +1357,7 @@ private fun SgwGameCard(
                     }
                     val typePart = entry.translationType?.takeIf { it.isNotBlank() }?.let { formatTranslationType(it) }
                     val progPart = entry.translationProgress?.let { "$it%" }
-                    val typeProgText = listOfNotNull(typePart, progPart).joinToString(" · ")
+                    val typeProgText = listOfNotNull(typePart, progPart).joinToString(" ")
                     if (typeProgText.isNotBlank()) {
                         StormColorPill(
                             text = typeProgText,
@@ -1637,9 +1638,10 @@ private fun SgwSelectedDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (entry.regions.isNotEmpty()) {
+                    val formattedRegions = formatCanonicalRegions(entry.regions)
+                    if (formattedRegions.isNotEmpty()) {
                         StormColorPill(
-                            text = entry.regions.joinToString(", "),
+                            text = formattedRegions,
                             bg = pills.blueBg,
                             textColor = pills.blueText,
                             fontSize = 10.sp,
@@ -2186,7 +2188,38 @@ private fun SgwGameEntry.matchesQuery(lowerQuery: String): Boolean {
         codeName?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
         serialId?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
         translatorTeam?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
-        regions.any { it.lowercase(Locale.ROOT).contains(lowerQuery) }
+        regions.any { it.lowercase(Locale.ROOT).contains(lowerQuery) } ||
+        formatCanonicalRegions(regions).lowercase(Locale.ROOT).contains(lowerQuery)
+}
+
+private fun formatCanonicalRegions(regions: List<String>): String {
+    return regions.mapNotNull { raw ->
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return@mapNotNull null
+        val u = trimmed.uppercase(Locale.ROOT)
+        when (SgwVersionMatcher.normalizeRegionTag(u)) {
+            "US" -> "USA"
+            "EU" -> "EUR"
+            "JP" -> "JPN"
+            "WW" -> "WW"
+            else -> when {
+                u == "RU" || u == "RUS" || u == "RUSSIA" || u == "РОССИЯ" -> "RUS"
+                u == "KR" || u == "KOR" || u == "KOREA" -> "KOR"
+                u == "CN" || u == "CHN" || u == "CHINA" -> "CHN"
+                u == "DE" || u == "GER" || u == "GERMANY" -> "GER"
+                u == "FR" || u == "FRA" || u == "FRANCE" -> "FRA"
+                u == "IT" || u == "ITA" || u == "ITALY" -> "ITA"
+                u == "ES" || u == "SPA" || u == "SPAIN" -> "SPA"
+                u == "AU" || u == "AUS" || u == "AUSTRALIA" -> "AUS"
+                u == "TW" || u == "TWN" || u == "TAIWAN" -> "TWN"
+                u == "WLD" || u == "МИР" -> "WW"
+                u == "США" -> "USA"
+                u == "ЕВРОПА" -> "EUR"
+                u == "ЯПОНИЯ" -> "JPN"
+                else -> u
+            }
+        }
+    }.distinct().joinToString(", ")
 }
 
 private fun SgwGameEntry.matchesRegionFilter(regionFilter: SgwRegionFilter): Boolean {

@@ -108,7 +108,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
         }
 
         // 3. Save files
-        val savePref = findPreference<Preference>("settings_home_save_files") ?: findPreference("settings_home_saves")
+        val savePref = findPreference<Preference>("settings_home_save_files")
         savePref?.let { pref ->
             val autoSave = prefs.getBoolean("auto_save_state_on_exit", false)
             val autoLoad = prefs.getBoolean("auto_load_state_on_launch", false)
@@ -122,24 +122,26 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             pref.summary = saveSummary
         }
 
-        // 4. System (console type NDS/DSi, JIT status, custom BIOS status, overclock)
+        // 4. System (STORM CORE / STORM COMPILER, custom BIOS status, overclock)
         findPreference<Preference>("settings_home_system")?.let { pref ->
             val compilerEnabled = prefs.getBoolean("enable_storm_compiler", true)
+            val blockSize = prefs.getString("storm_compiler_block_size", "64") ?: "64"
             val overclock = prefs.getString("arm9_overclock", "1") ?: "1"
             val customBios = prefs.getBoolean("use_custom_bios", false)
-            val jitStr = "JIT: ${getString(if (compilerEnabled) R.string.on else R.string.off)}"
+            val compilerStatus = if (compilerEnabled) "${getString(R.string.on)} ($blockSize)" else getString(R.string.off)
+            val compilerStr = "STORM COMPILER: $compilerStatus"
             val biosStr = getString(if (customBios) R.string.v793_summary_custom_bios else R.string.v793_summary_builtin_drastic_bios)
             val systemPrefix = if (settingsRepository.isLiteModeActive()) {
                 getString(R.string.performance_mode_lite)
             } else {
-                "NDS/DSi"
+                "STORM CORE (NDS/DSi)"
             }
-            pref.summary = "$systemPrefix • $jitStr • ${overclock}x • $biosStr"
+            pref.summary = "$systemPrefix • $compilerStr • ${overclock}x • $biosStr"
         }
 
         // 5. Video (renderer, resolution scale, filtering, console skin)
         findPreference<Preference>("settings_home_video")?.let { pref ->
-            val renderer = prefs.getString("video_renderer", "opengl") ?: "opengl"
+            val renderer = prefs.getString("video_renderer", "vulkan") ?: "vulkan"
             val resolution = prefs.getString("video_internal_resolution", "2") ?: "2"
             val rendererName = getLocalizedEntry(renderer, R.array.video_renderer_values, R.array.video_renderer_options)
             val filter = prefs.getString("video_filtering", "quilez") ?: "quilez"
@@ -234,9 +236,9 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             }
         }
 
-        // 11. About (STORM DS 9.1.1 - Android version - CPU ABI - Device model - RAM)
+        // 11. About (STORM DS 9.2.0 - Android version - CPU ABI - Device model - RAM)
         findPreference<Preference>("settings_home_about")?.let { pref ->
-            val vName = (runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "9.1.1")
+            val vName = (runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "9.2.0")
                 .removePrefix("v").removePrefix("V")
             val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
             val model = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim()

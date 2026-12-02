@@ -100,7 +100,7 @@
   <string name="pref_cat_touch_controls">Наэкранные кнопки и виброотклик</string>
   <string name="pref_cat_gamepads_sensors">Датчики движения и макросы</string>
   <string name="pref_cat_system_misc">Система и логи</string>
-  <string name="pref_cat_core_compiler">Процессор и компиляторы</string>
+  <string name="pref_cat_core_compiler">STORM CORE и STORM COMPILER</string>
   <string name="pref_cat_bios_firmware">BIOS и прошивки</string>
   <string name="pref_cat_sd_cards">Виртуальные SD-карты</string>
   <string name="pref_cat_network_wfc">Сетевая игра Nintendo WFC</string>
@@ -779,7 +779,7 @@
   <string name="category_roms">Папки и список игр</string>
   <string name="category_roms_summary">Директории поиска, отображение обложек и кэш</string>
   <string name="category_system">Система и BIOS</string>
-  <string name="category_system_summary">Настройки DS/DSi, дамп прошивки, JIT-компилятор</string>
+  <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS и сеть</string>
   <string name="category_video">Видео и графика</string>
   <string name="category_video_summary">Графический движок, разрешение 3D, Vulkan и шейдеры</string>
   <string name="category_audio">Звуковые настройки</string>
@@ -886,8 +886,8 @@
   <string name="generate_new_mac_address_description">Обновить MAC-адрес сетевого адаптера</string>
   <string name="enable_jit">Включить JIT-компилятор</string>
   <string name="enable_jit_summary">Динамическая рекомпиляция ЦП для максимальной скорости</string>
-  <string name="enable_storm_compiler">Включить STORM-компилятор</string>
-  <string name="enable_storm_compiler_summary">Оптимизированный LLVM/Clang векторизованный ARM64 движок со скоростным пайплайном памяти</string>
+  <string name="enable_storm_compiler">Включить STORM COMPILER</string>
+  <string name="enable_storm_compiler_summary">Единый динамический рекомпилятор STORM CORE (ARM64 и x64) с ускоренным пайплайном памяти</string>
   <string name="jit_not_supported">JIT не поддерживается на данном устройстве</string>
   <string name="save_internal_config_as_file">Сохранять настройки в файл</string>
   <string name="save_internal_config_as_file_summary">Экспорт конфигурации эмулятора</string>
@@ -1254,17 +1254,17 @@
         <item>Nintendo Virtual Boy (Лазерный красный)</item>
         <item>Nintendo Wii (Кристально-белый и голубой)</item>
         <item>Nintendo Wii U (Темный сланец и циан)</item>
-        <item>STORM Arcade Retro (Классический аркадный автомат / 4 цвета)</item>
-        <item>STORM Aurora Spectrum (Четыре пастельных цвета / Светлая)</item>
-        <item>STORM Cyber Neon (Неоновый циан)</item>
-        <item>STORM Cyberpunk 2077 (Неон / Разноцветная)</item>
-        <item>STORM Frost Glacier (Ледяной градиент / Светлая)</item>
-        <item>STORM Gothic Crimson (Кроваво-красный и карбон)</item>
-        <item>STORM Matrix Emerald (Изумрудный неон)</item>
-        <item>STORM Midnight Amethyst (Глубокий фиолетовый)</item>
-        <item>STORM Royal Gold (Золотой и обсидиан)</item>
-        <item>STORM Sakura Blossom (Цветущая сакура / Светлая)</item>
-        <item>STORM Solar Fusion (Солнечный спектр / Светлая)</item>
+        <item>STORM ARCADE RETRO (Классический аркадный автомат / 4 цвета)</item>
+        <item>STORM AURORA SPECTRUM (Четыре пастельных цвета / Светлая)</item>
+        <item>STORM CYBER NEON (Неоновый циан)</item>
+        <item>STORM CYBERPUNK 2077 (Неон / Разноцветная)</item>
+        <item>STORM FROST GLACIER (Ледяной градиент / Светлая)</item>
+        <item>STORM GOTHIC CRIMSON (Кроваво-красный и карбон)</item>
+        <item>STORM MATRIX EMERALD (Изумрудный неон)</item>
+        <item>STORM MIDNIGHT AMETHYST (Глубокий фиолетовый)</item>
+        <item>STORM ROYAL GOLD (Золотой и обсидиан)</item>
+        <item>STORM SAKURA BLOSSOM (Цветущая сакура / Светлая)</item>
+        <item>STORM SOLAR FUSION (Солнечный спектр / Светлая)</item>
         <item>Pokewalker (Классический NTR-032)</item>
         <item>Pokewalker (HeartGold и SoulSilver)</item>
     </string-array>
@@ -1848,4 +1848,6 @@
     <string name="sgw_meta_size">Размер файла</string>
     <string name="sgw_meta_notes_show">Показать примечания к переводу</string>
     <string name="sgw_meta_notes_hide">Скрыть примечания к переводу</string>
+    <string name="storm_compiler_block_size_title">Размер блока STORM COMPILER</string>
+    <string name="storm_compiler_block_size_summary">Максимальная длина компилируемого блока (%s)</string>
 </resources>

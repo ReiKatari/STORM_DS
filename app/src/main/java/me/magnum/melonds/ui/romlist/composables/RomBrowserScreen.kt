@@ -481,18 +481,14 @@ fun RomBrowserScreen(
                     ShortcutPickerLibraryHeader(
                         isSearchActive = state.isSearchActive,
                         searchQuery = searchQuery,
-                        viewMode = state.viewMode,
                         onSearchQueryChanged = onSearchQueryChanged,
-                        onToggleViewMode = onToggleViewMode,
                     )
                 } else {
                     val nearbyRooms by MultiplayerNearby.rooms.collectAsState()
                     WatermelonLibraryHeader(
                         isSearchActive = state.isSearchActive,
                         searchQuery = searchQuery,
-                        viewMode = state.viewMode,
                         onSearchQueryChanged = onSearchQueryChanged,
-                        onToggleViewMode = onToggleViewMode,
                         onBootFirmwareDs = onBootFirmwareDs,
                         onBootFirmwareDsi = onBootFirmwareDsi,
                         onOpenSingleRom = onOpenSingleRom,
@@ -927,9 +923,7 @@ fun RomBrowserScreen(
 private fun ShortcutPickerLibraryHeader(
     isSearchActive: Boolean,
     searchQuery: String,
-    viewMode: RomViewMode,
     onSearchQueryChanged: (String?) -> Unit,
-    onToggleViewMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
@@ -1006,14 +1000,6 @@ private fun ShortcutPickerLibraryHeader(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1042,14 +1028,6 @@ private fun ShortcutPickerLibraryHeader(
 
                 IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search_roms), tint = colors.text2, modifier = Modifier.size(19.dp))
-                }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
                 }
             }
         }

@@ -74,11 +74,17 @@ struct FetchedInstr
 };
 
 // size should be 16 bytes because I'm to lazy to use mul and whatnot
+#ifdef _MSC_VER
+#pragma pack(push, 1)
+#endif
 struct __attribute__((packed)) AddressRange
 {
     TinyVector<JitBlock*> Blocks;
     u32 Code;
 };
+#ifdef _MSC_VER
+#pragma pack(pop)
+#endif
 
 
 typedef void (*InterpreterFunc)(ARM* cpu);

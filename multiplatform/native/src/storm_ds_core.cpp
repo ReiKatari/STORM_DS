@@ -6,6 +6,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -13,6 +14,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "NDS.h"
@@ -20,6 +22,7 @@
 #include "NDSCart.h"
 #include "GBACart.h"
 #include "PokewalkerIR.h"
+#include "StormCoreConfig.h"
 #include "VulkanRuntimeControls.h"
 #include "Savestate.h"
 #include "Platform.h"
@@ -78,6 +81,16 @@ struct StormDsSession
     std::string sram_path;
     std::string gba_sram_path;
     bool sram_dirty = false;
+    int32_t compiler_block_size = static_cast<int32_t>(melonDS::STORM_COMPILER_DEFAULT_BLOCK_SIZE);
+
+    std::mutex save_mtx;
+    std::condition_variable save_cv;
+    std::thread save_worker;
+    std::vector<uint8_t> pending_nds_save;
+    std::vector<uint8_t> pending_gba_save;
+    bool nds_save_pending = false;
+    bool gba_save_pending = false;
+    bool save_worker_stop = false;
 
     std::vector<std::vector<uint8_t>> rewind_buffer;
     size_t rewind_max_states = 60;
@@ -156,6 +169,92 @@ bool WriteBytesAtomically(const std::string& path, const uint8_t* data, size_t l
     }
 }
 
+void EnsureSaveWorkerStarted(StormDsSession* s)
+{
+    if (!s || s->save_worker.joinable()) return;
+    s->save_worker_stop = false;
+    s->save_worker = std::thread([s]() {
+        std::unique_lock<std::mutex> lk(s->save_mtx);
+        while (!s->save_worker_stop) {
+            s->save_cv.wait(lk, [s]() {
+                return s->save_worker_stop || s->nds_save_pending || s->gba_save_pending;
+            });
+            if (s->save_worker_stop) break;
+
+            // Coalesce bursty EEPROM/SRAM sector writes before committing to disk
+            s->save_cv.wait_for(lk, std::chrono::milliseconds(650), [s]() {
+                return s->save_worker_stop;
+            });
+
+            std::vector<uint8_t> ndsData;
+            std::string ndsPath;
+            bool doNds = false;
+            if (s->nds_save_pending && !s->sram_path.empty() && !s->pending_nds_save.empty()) {
+                ndsData = std::move(s->pending_nds_save);
+                ndsPath = s->sram_path;
+                s->nds_save_pending = false;
+                doNds = true;
+            }
+
+            std::vector<uint8_t> gbaData;
+            std::string gbaPath;
+            bool doGba = false;
+            if (s->gba_save_pending && !s->gba_sram_path.empty() && !s->pending_gba_save.empty()) {
+                gbaData = std::move(s->pending_gba_save);
+                gbaPath = s->gba_sram_path;
+                s->gba_save_pending = false;
+                doGba = true;
+            }
+            lk.unlock();
+
+            bool ndsOk = !doNds || WriteBytesAtomically(ndsPath, ndsData.data(), ndsData.size());
+            if (doGba) WriteBytesAtomically(gbaPath, gbaData.data(), gbaData.size());
+
+            lk.lock();
+            if (doNds && ndsOk && !s->nds_save_pending) {
+                s->sram_dirty = false;
+            }
+        }
+    });
+}
+
+void FlushAndStopSaveWorker(StormDsSession* s)
+{
+    if (!s) return;
+    std::vector<uint8_t> ndsData;
+    std::string ndsPath;
+    bool doNds = false;
+    std::vector<uint8_t> gbaData;
+    std::string gbaPath;
+    bool doGba = false;
+    {
+        std::lock_guard<std::mutex> lk(s->save_mtx);
+        s->save_worker_stop = true;
+        if (s->nds_save_pending && !s->sram_path.empty() && !s->pending_nds_save.empty()) {
+            ndsData = std::move(s->pending_nds_save);
+            ndsPath = s->sram_path;
+            s->nds_save_pending = false;
+            doNds = true;
+        }
+        if (s->gba_save_pending && !s->gba_sram_path.empty() && !s->pending_gba_save.empty()) {
+            gbaData = std::move(s->pending_gba_save);
+            gbaPath = s->gba_sram_path;
+            s->gba_save_pending = false;
+            doGba = true;
+        }
+    }
+    s->save_cv.notify_all();
+    if (s->save_worker.joinable()) {
+        s->save_worker.join();
+    }
+    if (doNds && WriteBytesAtomically(ndsPath, ndsData.data(), ndsData.size())) {
+        s->sram_dirty = false;
+    }
+    if (doGba) {
+        WriteBytesAtomically(gbaPath, gbaData.data(), gbaData.size());
+    }
+}
+
 }
 
 namespace StormDS::Internal
@@ -170,10 +269,11 @@ void OnWriteNDSSave(void* userdata, const uint8_t* savedata, uint32_t savelen, u
     s->sram_dirty = true;
     if (!s->sram_path.empty())
     {
-        if (WriteBytesAtomically(s->sram_path, savedata, savelen))
-        {
-            s->sram_dirty = false;
-        }
+        std::lock_guard<std::mutex> lk(s->save_mtx);
+        EnsureSaveWorkerStarted(s);
+        s->pending_nds_save.assign(savedata, savedata + savelen);
+        s->nds_save_pending = true;
+        s->save_cv.notify_one();
     }
 }
 
@@ -183,7 +283,11 @@ void OnWriteGBASave(void* userdata, const uint8_t* savedata, uint32_t savelen, u
     (void)writelen;
     auto* s = static_cast<StormDsSession*>(userdata);
     if (!s || !savedata || savelen == 0 || s->gba_sram_path.empty()) return;
-    WriteBytesAtomically(s->gba_sram_path, savedata, savelen);
+    std::lock_guard<std::mutex> lk(s->save_mtx);
+    EnsureSaveWorkerStarted(s);
+    s->pending_gba_save.assign(savedata, savedata + savelen);
+    s->gba_save_pending = true;
+    s->save_cv.notify_one();
 }
 
 int OnMicReadInput(void* userdata, int16_t* data, int maxlength)
@@ -300,7 +404,12 @@ STORM_API void* storm_ds_create(const StormDsConfig* cfg)
         if (cfg->jit_enable == 0) {
             args.JIT = std::nullopt;
         } else {
-            args.JIT = melonDS::JITArgs();
+            melonDS::JITArgs jitArgs;
+            jitArgs.MaxBlockSize = std::clamp<unsigned>(
+                static_cast<unsigned>(s->compiler_block_size > 0 ? s->compiler_block_size : 64),
+                melonDS::STORM_COMPILER_MIN_BLOCK_SIZE,
+                melonDS::STORM_COMPILER_MAX_BLOCK_SIZE);
+            args.JIT = jitArgs;
         }
         if (cfg->audio_interpolation >= 0 && cfg->audio_interpolation <= 4) {
             args.Interpolation = (melonDS::AudioInterpolation)cfg->audio_interpolation;
@@ -369,6 +478,7 @@ STORM_API void storm_ds_destroy(void* handle)
 {
     auto* s = (StormDsSession*)handle;
     if (!s) return;
+    FlushAndStopSaveWorker(s);
     if (s->nds && s->sram_dirty && !s->sram_path.empty()) {
         const uint8_t* saveBuf = s->nds->GetNDSSave();
         uint32_t saveLen = s->nds->GetNDSSaveLength();
@@ -385,6 +495,28 @@ STORM_API void storm_ds_destroy(void* handle)
     delete s;
 }
 
+STORM_API void storm_ds_set_compiler_block_size(void* handle, int32_t max_block_size)
+{
+    auto* s = (StormDsSession*)handle;
+    int32_t clamped = std::clamp<int32_t>(
+        max_block_size,
+        static_cast<int32_t>(melonDS::STORM_COMPILER_MIN_BLOCK_SIZE),
+        static_cast<int32_t>(melonDS::STORM_COMPILER_MAX_BLOCK_SIZE));
+    if (!s) return;
+    s->compiler_block_size = clamped;
+    if (s->nds && s->config.jit_enable != 0) {
+        melonDS::JITArgs jitArgs;
+        jitArgs.MaxBlockSize = static_cast<unsigned>(clamped);
+        s->nds->SetJITArgs(jitArgs);
+    }
+}
+
+STORM_API int32_t storm_ds_get_compiler_block_size(void* handle)
+{
+    auto* s = (StormDsSession*)handle;
+    return s ? s->compiler_block_size : static_cast<int32_t>(melonDS::STORM_COMPILER_DEFAULT_BLOCK_SIZE);
+}
+
 STORM_API int32_t storm_ds_update_config(void* handle, const StormDsConfig* cfg)
 {
     auto* s = (StormDsSession*)handle;
@@ -397,7 +529,16 @@ STORM_API int32_t storm_ds_update_config(void* handle, const StormDsConfig* cfg)
         if (cfg->audio_interpolation >= 0 && cfg->audio_interpolation <= 4) {
             s->nds->SPU.SetInterpolation((melonDS::AudioInterpolation)cfg->audio_interpolation);
         }
-        s->nds->SetJITArgs(cfg->jit_enable != 0 ? std::optional<melonDS::JITArgs>(melonDS::JITArgs()) : std::nullopt);
+        if (cfg->jit_enable != 0) {
+            melonDS::JITArgs jitArgs;
+            jitArgs.MaxBlockSize = std::clamp<unsigned>(
+                static_cast<unsigned>(s->compiler_block_size > 0 ? s->compiler_block_size : 64),
+                melonDS::STORM_COMPILER_MIN_BLOCK_SIZE,
+                melonDS::STORM_COMPILER_MAX_BLOCK_SIZE);
+            s->nds->SetJITArgs(jitArgs);
+        } else {
+            s->nds->SetJITArgs(std::nullopt);
+        }
         if (s->vk_renderer) {
             int scale = std::clamp(cfg->upscale_factor, 1, 8);
             s->vk_renderer->SetRenderSettings(true, true, scale, false, 0.0f, 0.0f, false, false, false, s->nds->GPU);

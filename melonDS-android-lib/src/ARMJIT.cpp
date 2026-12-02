@@ -472,7 +472,9 @@ ARMJIT::ARMJIT(melonDS::NDS& nds, std::optional<JITArgs> jit) noexcept :
         NDS(nds),
         Memory(nds),
         JITCompiler(nds),
-        MaxBlockSize(jit.has_value() ? std::clamp(jit->MaxBlockSize, 1u, 32u) : 32),
+        MaxBlockSize(jit.has_value()
+            ? std::clamp(jit->MaxBlockSize, STORM_COMPILER_MIN_BLOCK_SIZE, STORM_COMPILER_MAX_BLOCK_SIZE)
+            : STORM_COMPILER_DEFAULT_BLOCK_SIZE),
         LiteralOptimizations(jit.has_value() ? jit->LiteralOptimizations : false),
         BranchOptimizations(jit.has_value() ? jit->BranchOptimizations : false),
         FastMemory((jit.has_value() ? jit->FastMemory : false) && ARMJIT_Memory::IsFastMemSupported() && Memory.FastMem9Start != nullptr),
@@ -514,6 +516,12 @@ void ARMJIT::RetireJitBlock(JitBlock* block) noexcept
     }
     else
     {
+        if (RestoreCandidates.size() >= STORM_COMPILER_MAX_RETIRED_BLOCKS)
+        {
+            auto victim = RestoreCandidates.begin();
+            delete victim->second;
+            RestoreCandidates.erase(victim);
+        }
         RestoreCandidates[block->InstrHash] = block;
     }
 }
@@ -521,7 +529,7 @@ void ARMJIT::RetireJitBlock(JitBlock* block) noexcept
 void ARMJIT::SetJITArgs(JITArgs args) noexcept
 {
     args.FastMemory = args.FastMemory && ARMJIT_Memory::IsFastMemSupported() && Memory.FastMem9Start != nullptr;
-    args.MaxBlockSize = std::clamp(args.MaxBlockSize, 1u, 32u);
+    args.MaxBlockSize = std::clamp(args.MaxBlockSize, STORM_COMPILER_MIN_BLOCK_SIZE, STORM_COMPILER_MAX_BLOCK_SIZE);
 
     if (MaxBlockSize != args.MaxBlockSize
         || LiteralOptimizations != args.LiteralOptimizations
@@ -598,24 +606,24 @@ void ARMJIT::CompileBlock(ARM* cpu) noexcept
         map.erase(existingBlockIt);
     }
 
-    FetchedInstr instrs[MaxBlockSize];
+    FetchedInstr instrs[STORM_COMPILER_MAX_BLOCK_SIZE];
     int i = 0;
     u32 r15 = cpu->R[15];
 
-    u32 addressRanges[MaxBlockSize];
-    u32 addressMasks[MaxBlockSize];
+    u32 addressRanges[STORM_COMPILER_MAX_BLOCK_SIZE];
+    u32 addressMasks[STORM_COMPILER_MAX_BLOCK_SIZE];
     memset(addressMasks, 0, MaxBlockSize * sizeof(u32));
     u32 numAddressRanges = 0;
 
     u32 numLiterals = 0;
-    u32 literalLoadAddrs[MaxBlockSize];
+    u32 literalLoadAddrs[STORM_COMPILER_MAX_BLOCK_SIZE];
     // they are going to be hashed
-    u32 literalValues[MaxBlockSize];
-    u32 instrValues[MaxBlockSize];
+    u32 literalValues[STORM_COMPILER_MAX_BLOCK_SIZE];
+    u32 instrValues[STORM_COMPILER_MAX_BLOCK_SIZE];
     // due to instruction merging i might not reflect the amount of actual instructions
     u32 numInstrs = 0;
 
-    u32 writeAddrs[MaxBlockSize];
+    u32 writeAddrs[STORM_COMPILER_MAX_BLOCK_SIZE];
     u32 numWriteAddrs = 0, writeAddrsTranslated = 0;
 
     cpu->FillPipeline();
@@ -933,6 +941,7 @@ void ARMJIT::CompileBlock(ARM* cpu) noexcept
         JitEnableWrite();
         block->EntryPoint = JITCompiler.CompileBlock(cpu, thumb, instrs, i, hasMemoryInstr);
         JitEnableExecute();
+        CompiledBlocksCount.fetch_add(1, std::memory_order_relaxed);
 
         JIT_DEBUGPRINT("block start %p\n", block->EntryPoint);
     }
@@ -940,6 +949,7 @@ void ARMJIT::CompileBlock(ARM* cpu) noexcept
     {
         JIT_DEBUGPRINT("restored! %p\n", prevBlock);
         block = prevBlock;
+        RestoredBlocksCount.fetch_add(1, std::memory_order_relaxed);
     }
 
     assert((localAddr & 1) == 0);
@@ -1016,6 +1026,7 @@ void ARMJIT::InvalidateByAddr(u32 localAddr) noexcept
             continue;
         }
         range->Blocks.Remove(i);
+        InvalidationsCount.fetch_add(1, std::memory_order_relaxed);
 
         if (range->Blocks.Length == 0
             && !PageContainsCode(&region[(localAddr & 0x7FFF000 & ~(Memory.PageSize - 1)) / 512], Memory.PageSize))
@@ -1160,7 +1171,8 @@ template void ARMJIT::CheckAndInvalidate<1, ARMJIT_Memory::memregion_NewSharedWR
 
 void ARMJIT::ResetBlockCache() noexcept
 {
-    Log(LogLevel::Debug, "Resetting JIT block cache...\n");
+    Log(LogLevel::Debug, "Resetting STORM COMPILER block cache...\n");
+    CacheResetsCount.fetch_add(1, std::memory_order_relaxed);
 
     // could be replace through a function which only resets
     // the permissions but we're too lazy

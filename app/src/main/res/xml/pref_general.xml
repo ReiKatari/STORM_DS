@@ -8,6 +8,16 @@
             app:iconSpaceReserved="false">
 
         <ListPreference
+                android:key="app_language"
+                android:title="@string/app_language"
+                android:summary="@string/app_language_summary"
+                android:entries="@array/app_language_options"
+                android:entryValues="@array/app_language_values"
+                android:defaultValue="default"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false" />
+
+        <ListPreference
                 android:key="theme"
                 android:title="@string/theme"
                 android:summary="%s"
@@ -52,12 +62,10 @@
 
         <SwitchPreference
                 android:key="extended_pause_menu_enabled"
-                app:key="extended_pause_menu_enabled"
                 android:title="@string/pref_extended_pause_menu_title"
                 android:summary="@string/pref_extended_pause_menu_summary"
                 app:iconSpaceReserved="false"
-                android:defaultValue="false"
-                app:defaultValue="false" />
+                android:defaultValue="false" />
 
         <Preference
                 android:key="manage_pause_menu"
@@ -158,6 +166,28 @@
                 android:key="settings_reset_defaults"
                 android:title="@string/v780_settings_reset_defaults_title"
                 android:summary="@string/v780_settings_reset_defaults_summary"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="backup_internal_layout"
+                android:title="@string/backup_internal_layout"
+                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="backup_external_layout"
+                android:title="@string/backup_external_layout"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="restore_internal_layout"
+                android:title="@string/restore_internal_layout"
+                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
+                app:iconSpaceReserved="false" />
+
+        <Preference
+                android:key="restore_external_layout"
+                android:title="@string/restore_external_layout"
                 app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

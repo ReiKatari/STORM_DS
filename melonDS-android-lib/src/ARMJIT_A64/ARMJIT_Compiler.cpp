@@ -24,6 +24,7 @@
 #include "../NDS.h"
 #include "../ARMJIT_Global.h"
 
+#include <algorithm>
 #include <stdlib.h>
 
 using namespace Arm64Gen;
@@ -675,12 +676,13 @@ void Compiler::Comp_BranchSpecialBehaviour(bool taken)
 
 JitBlockEntry Compiler::CompileBlock(ARM* cpu, bool thumb, FetchedInstr instrs[], int instrsCount, bool hasMemInstr)
 {
-    if (JitMemMainSize - GetCodeOffset() < 1024 * 16)
+    const size_t minNearSpace = std::max<size_t>(1024u * 32u, static_cast<size_t>(instrsCount) * 1024u);
+    if (JitMemMainSize - GetCodeOffset() < minNearSpace)
     {
         Log(LogLevel::Debug, "JIT near memory full, resetting...\n");
         NDS.JIT.ResetBlockCache();
     }
-    if ((JitMemMainSize +  JitMemSecondarySize) - OtherCodeRegion < 1024 * 8)
+    if ((JitMemMainSize +  JitMemSecondarySize) - OtherCodeRegion < 1024u * 16u)
     {
         Log(LogLevel::Debug, "JIT far memory full, resetting...\n");
         NDS.JIT.ResetBlockCache();
@@ -695,7 +697,7 @@ JitBlockEntry Compiler::CompileBlock(ARM* cpu, bool thumb, FetchedInstr instrs[]
     RegCache = RegisterCache<Compiler, ARM64Reg>(this, instrs, instrsCount, true);
     CPSRDirty = false;
 
-    if (hasMemInstr)
+    if (hasMemInstr && NDS.JIT.FastMemoryEnabled())
         MOVP2R(RMemBase, Num == 0 ? NDS.JIT.Memory.FastMem9Start : NDS.JIT.Memory.FastMem7Start);
 
     for (int i = 0; i < instrsCount; i++)

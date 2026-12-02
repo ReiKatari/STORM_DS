@@ -154,7 +154,7 @@
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">Cari direktori, penyaringan ikon, pengaturan tembolok</string>
     <string name="category_system">Sistem</string>
-    <string name="category_system_summary">Pengaturan firmware, BIOS kustom, JIT</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS dan WFC</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Maju-cepat kecepatan maks</string>
     <string name="rewind_description">Ketika diaktifkan, status penyimpanan disimpan otomatis secara berkala. Kapan pun anda ingin kembali ke kemajuan anda dalam waktu singkat, cukup buka layar putar ulang dan pilih status yang ingin anda lanjutkan.\n\nKetahuilah bawah dengan mengaktifkan fitur ini, anda mungkin sesekali mengalami lag jika perangkat anda tidak cukup kuat. Sejumlah besar memori juga digunakan tergantung pada seberapa sering anda ingin status ditangkap dan seberapa lama harus disimpan.</string>
@@ -649,7 +649,7 @@
     <string name="pref_cat_touch_controls">Kontrol layar dan getaran haptik</string>
     <string name="pref_cat_gamepads_sensors">Sensor gerak dan makro</string>
     <string name="pref_cat_system_misc">Sistem dan log</string>
-    <string name="pref_cat_core_compiler">CPU dan kompiler</string>
+    <string name="pref_cat_core_compiler">STORM CORE dan STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS dan firmware</string>
     <string name="pref_cat_sd_cards">Kartu SD virtual</string>
     <string name="pref_cat_network_wfc">Jaringan Nintendo WFC</string>
@@ -817,8 +817,8 @@
     <string name="dsiware_boot_mode_autoload">Muat otomatis sistem</string>
     <string name="dsiware_boot_mode_direct">Boot langsung</string>
     <string name="dsiware_boot_mode_system_menu">Menu sistem DSi (peluncur NAND)</string>
-    <string name="enable_storm_compiler">Enable STORM Compiler</string>
-    <string name="enable_storm_compiler_summary">Mesin ARM64 tervektorisasi LLVM/Clang yang dioptimalkan dengan pipeline dekode memori cepat.</string>
+    <string name="enable_storm_compiler">Aktifkan STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">Rekompiler terpadu STORM CORE (ARM64 dan x64) dengan jalur memori cepat</string>
     <string name="save_internal_config_as_file">Simpan konfigurasi internal sebagai file</string>
     <string name="save_internal_config_as_file_summary">Menjaga STORM DS.opts tetap sinkron di direktori file simpanan atau di direktori ROM.</string>
     <string name="system_app_log_file_enabled">Tulis log aplikasi ke folder ROM</string>
@@ -1755,4 +1755,6 @@ Impor ke STORM DS?</string>
     <string name="sgw_meta_size">Ukuran berkas</string>
     <string name="sgw_meta_notes_show">Tampilkan catatan terjemahan</string>
     <string name="sgw_meta_notes_hide">Sembunyikan catatan terjemahan</string>
+    <string name="storm_compiler_block_size_title">Ukuran blok STORM COMPILER</string>
+    <string name="storm_compiler_block_size_summary">Mengatur panjang maksimum blok kompilasi (%s)</string>
 </resources>

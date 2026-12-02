@@ -30,4 +30,9 @@
     <string name="v780_about_copy_diagnostics_success">Сводка об устройстве скопирована в буфер обмена</string>
     <string name="v780_diagnostics_vulkan_supported">Поддерживается</string>
     <string name="v780_diagnostics_vulkan_unsupported">Не поддерживается</string>
+    <string name="v920_renderer_api_info_format">Vulkan: %1$s (мин. 1.1) | OpenGL: %2$s (мин. 3.2)</string>
+    <string name="v920_renderer_summary_format">%1$s\nVulkan: %2$s (мин. 1.1) | OpenGL: %3$s (мин. 3.2)</string>
+    <string name="v920_diagnostics_vulkan_version_format">%1$s (%2$s, мин. 1.1)</string>
+    <string name="v920_diagnostics_vulkan_unsupported_format">%1$s (мин. 1.1)</string>
+    <string name="v920_diagnostics_opengl_version_format">%1$s (мин. 3.2)</string>
 </resources>

@@ -77,7 +77,12 @@ public sealed class StormDsEngineService : IDisposable
             {
                 StormDsConfig nativeConfig = config.ToNativeConfig(profile, compat);
                 _nativeHandle = StormDsNative.storm_ds_create(in nativeConfig, config);
-                return _nativeHandle != nint.Zero;
+                if (_nativeHandle != nint.Zero)
+                {
+                    StormDsNative.storm_ds_set_compiler_block_size(_nativeHandle, Math.Clamp(config.StormCompilerBlockSize, 1, 128));
+                    return true;
+                }
+                return false;
             }
 
             return true;
@@ -188,6 +193,7 @@ public sealed class StormDsEngineService : IDisposable
             {
                 var nativeConfig = config.ToNativeConfig(profile, compat);
                 StormDsNative.storm_ds_update_config(_nativeHandle, in nativeConfig, config);
+                StormDsNative.storm_ds_set_compiler_block_size(_nativeHandle, Math.Clamp(config.StormCompilerBlockSize, 1, 128));
             }
         }
     }
@@ -301,6 +307,38 @@ public sealed class StormDsEngineService : IDisposable
             stats.FrameTimeMs = 16.6;
             stats.ActiveBackend = 3;
             return stats;
+        }
+    }
+
+    /// <summary>
+    /// Safely captures a 256x192 BGRA8888 frame for AI OCR under the engine lock.
+    /// </summary>
+    public unsafe byte[]? TryCaptureOcrScreen(int screenIndex, out int width, out int height)
+    {
+        width = 256;
+        height = 192;
+        lock (_engineLock)
+        {
+            if (!StormDsNative.IsAvailable || _nativeHandle == nint.Zero)
+            {
+                return null;
+            }
+
+            const int capacity = 256 * 192 * 4;
+            byte[] buffer = new byte[capacity];
+            fixed (byte* ptr = buffer)
+            {
+                int outW = 0;
+                int outH = 0;
+                int res = StormDsNative.storm_ds_tap_ocr_screen(_nativeHandle, screenIndex, ptr, (nuint)capacity, &outW, &outH);
+                if (res == 0 && outW > 0 && outH > 0)
+                {
+                    width = outW;
+                    height = outH;
+                    return buffer;
+                }
+            }
+            return null;
         }
     }
 

@@ -21,7 +21,7 @@
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_renderer_options"
                 android:entryValues="@array/video_renderer_values"
-                android:defaultValue="opengl"/>
+                android:defaultValue="vulkan"/>
 
         <me.magnum.melonds.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_internal_resolution"

@@ -22,7 +22,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.pref_about, rootKey)
 
-        val vName = (runCatching { requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName }.getOrNull() ?: "9.1.1")
+        val vName = (runCatching { requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName }.getOrNull() ?: "9.2.0")
             .removePrefix("v")
             .removePrefix("V")
         findPreference<Preference>("about_version")?.summary = vName
@@ -41,8 +41,14 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val ramFormatted = String.format(java.util.Locale.US, "%.1f / %.1f GB", availRamGb, totalRamGb)
 
         val pm = requireContext().packageManager
-        val vulkanSupported = pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
-        val glesVersion = actManager?.deviceConfigurationInfo?.glEsVersion ?: "3.2"
+        val vulkanApiVersion = me.magnum.melonds.impl.compat.GameCompatibilityManager.getDeviceVulkanApiVersion(requireContext())
+        val vulkanSupported = vulkanApiVersion != null || pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
+        val glesVersion = me.magnum.melonds.impl.compat.GameCompatibilityManager.getDeviceGlEsVersionString(requireContext())
+        val vkDisplay = vulkanApiVersion ?: if (vulkanSupported) {
+            getString(R.string.v780_diagnostics_vulkan_supported)
+        } else {
+            getString(R.string.v780_diagnostics_vulkan_unsupported)
+        }
         val storagePath = requireContext().getExternalFilesDir(null)?.absolutePath ?: requireContext().filesDir.absolutePath
 
         val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -53,13 +59,22 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"
 
         findPreference<Preference>("about_copy_diagnostics")?.summary =
-            "${Build.MANUFACTURER} ${Build.MODEL} • Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) • RAM: $ramFormatted • Vulkan: ${getString(if (vulkanSupported) R.string.yes else R.string.no)}"
+            "${Build.MANUFACTURER} ${Build.MODEL} • Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) • RAM: $ramFormatted • ${getString(R.string.v920_renderer_api_info_format, vkDisplay, glesVersion)}"
 
         findPreference<Preference>("about_copy_diagnostics")?.setOnPreferenceClickListener {
-            val vulkanStatus = if (vulkanSupported) {
+            val vulkanStatus = if (vulkanSupported && vulkanApiVersion != null) {
+                getString(
+                    R.string.v920_diagnostics_vulkan_version_format,
+                    getString(R.string.v780_diagnostics_vulkan_supported),
+                    vulkanApiVersion,
+                )
+            } else if (vulkanSupported) {
                 getString(R.string.v780_diagnostics_vulkan_supported)
             } else {
-                getString(R.string.v780_diagnostics_vulkan_unsupported)
+                getString(
+                    R.string.v920_diagnostics_vulkan_unsupported_format,
+                    getString(R.string.v780_diagnostics_vulkan_unsupported),
+                )
             }
 
             val diagnosticsText = buildString {
@@ -69,7 +84,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
                 appendLine("ABI: $abi (Supported: ${Build.SUPPORTED_ABIS.joinToString(", ")})")
                 appendLine("RAM: $ramFormatted (Available / Total)")
-                appendLine("OpenGL ES: $glesVersion")
+                appendLine("OpenGL: ${getString(R.string.v920_diagnostics_opengl_version_format, glesVersion)}")
                 appendLine("Vulkan: $vulkanStatus")
                 appendLine("Storage: $storagePath")
             }.trimEnd()
@@ -166,9 +181,9 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.about_credits_libraries_title)
                 .setMessage(
-                    "• melonDS Core (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
+                    "• STORM CORE & melonDS Engine (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
                     "• FreeBIOS (DraStic Open-Source Replacement BIOS)\n" +
-                    "• Dolphin ARMJIT Emitters (ARM64 & x64 JIT)\n" +
+                    "• STORM COMPILER (ARM64 & x64 Emitters powered by Dolphin ARMJIT)\n" +
                     "• Teakra (Nintendo DSi DSP Engine)\n" +
                     "• SoundTouch, blip_buf & FAAD2 Audio Processing\n" +
                     "• Khronos Vulkan, OpenGL ES, SPIR-V & PanVK\n" +

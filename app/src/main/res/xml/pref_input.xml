@@ -35,6 +35,20 @@
                 app:fragment="me.magnum.melonds.ui.settings.fragments.SoftInputBehaviourPreferencesFragment"
                 app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+                android:key="system_disable_touch_gestures_on_touch_screen_area"
+                android:title="@string/system_disable_touch_gestures_on_touch_screen_area"
+                android:summary="@string/system_disable_touch_gestures_on_touch_screen_area_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <SwitchPreference
+                android:key="system_ignore_display_cutout_in_layouts"
+                android:title="@string/system_ignore_display_cutout_in_layouts"
+                android:summary="@string/system_ignore_display_cutout_in_layouts_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -212,6 +226,7 @@
                 android:defaultValue="15"
                 app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -235,5 +250,6 @@
                 android:dependency="pokewalker_enabled"
                 app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 </PreferenceScreen>

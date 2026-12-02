@@ -30,4 +30,9 @@
     <string name="v780_about_copy_diagnostics_success">Resumo do dispositivo copiado para a área de transferência</string>
     <string name="v780_diagnostics_vulkan_supported">Suportado</string>
     <string name="v780_diagnostics_vulkan_unsupported">Não suportado</string>
+    <string name="v920_renderer_api_info_format">Vulkan: %1$s (mín. 1.1) | OpenGL: %2$s (mín. 3.2)</string>
+    <string name="v920_renderer_summary_format">%1$s\nVulkan: %2$s (mín. 1.1) | OpenGL: %3$s (mín. 3.2)</string>
+    <string name="v920_diagnostics_vulkan_version_format">%1$s (%2$s, mín. 1.1)</string>
+    <string name="v920_diagnostics_vulkan_unsupported_format">%1$s (mín. 1.1)</string>
+    <string name="v920_diagnostics_opengl_version_format">%1$s (mín. 3.2)</string>
 </resources>

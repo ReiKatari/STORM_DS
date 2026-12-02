@@ -606,6 +606,7 @@ class SharedPreferencesSettingsRepository(
             rewindPeriodSeconds = getRewindPeriod(),
             rewindWindowSeconds = getRewindWindow(),
             useJit = isJitEnabled(),
+            stormCompilerBlockSize = getStormCompilerBlockSize(),
             hgEngineFixEnabled = false,
             consoleType = consoleType,
             soundEnabled = isSoundEnabled(),
@@ -1125,13 +1126,18 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("enable_storm_compiler", true)
     }
 
+    override fun getStormCompilerBlockSize(): Int {
+        val raw = preferences.getString("storm_compiler_block_size", "64") ?: "64"
+        return (raw.toIntOrNull() ?: 64).coerceIn(1, 128)
+    }
+
     override fun getCurrentVideoRenderer(): VideoRenderer {
         if (isLiteModeActive()) {
             return VideoRenderer.SOFTWARE
         }
-        val videoRendererPreference = preferences.getString("video_renderer", "opengl")!!
+        val videoRendererPreference = preferences.getString("video_renderer", "vulkan")!!
         val requested = runCatching { VideoRenderer.valueOf(videoRendererPreference.uppercase()) }
-            .getOrDefault(VideoRenderer.OPENGL)
+            .getOrDefault(VideoRenderer.VULKAN)
         return sanitizeVideoRenderer(
             renderer = requested,
             fallback = resolveSupportedFallbackVideoRenderer(),

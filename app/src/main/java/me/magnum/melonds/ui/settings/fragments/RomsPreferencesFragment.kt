@@ -55,7 +55,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.pref_roms, rootKey)
         val cacheSizePreference = findPreference<SeekBarPreference>("rom_cache_max_size")!!
-        clearRomCachePreference = findPreference<Preference>("rom_cache_clear") ?: findPreference("clear_rom_cache")!!
+        clearRomCachePreference = findPreference<Preference>("rom_cache_clear")!!
 
         romSearchDirsPref = findPreference<StoragePickerPreference>("rom_search_dirs")
         romSearchDirsPref?.let { dirsPref ->

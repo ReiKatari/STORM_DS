@@ -2171,16 +2171,18 @@ MelonInstance::VulkanFrameTailResult MelonInstance::processFrameTail(
 
         if (vulkanOutput && nds != nullptr)
         {
-            bool fielNecesita3d =
+            static const bool c5dApagado =
                 std::getenv("MELON_C5D_APAGADO") != nullptr;
+            bool fielNecesita3d = c5dApagado;
             bool fielVisibleActualTodoNativo = false;
             static const bool sinStash =
                 std::getenv("MELON_SIN_STASH") != nullptr;
             if (sinStash)
                 fielNecesita3d = true;
 
-            vulkanOutput->faithful3dStashPrev =
-                vulkanOutput->faithful3dStash;
+            std::swap(
+                vulkanOutput->faithful3dStashPrev,
+                vulkanOutput->faithful3dStash);
             vulkanFaithfulStashPrevIdentity =
                 vulkanFaithfulStashIdentity;
             vulkanFaithfulStashPrevGpuProjection =
@@ -2189,14 +2191,20 @@ MelonInstance::VulkanFrameTailResult MelonInstance::processFrameTail(
                 vulkanFaithfulStashPrevIdentity.RenderProductEpoch,
                 vulkanFaithfulStashPrevIdentity.Sequence,
                 vulkanFaithfulStashPrevGpuProjection);
-            vulkanOutput->faithful3dStash.assign(256u * 192u, 0u);
+            if (vulkanOutput->faithful3dStash.size() != 256u * 192u)
+                vulkanOutput->faithful3dStash.assign(256u * 192u, 0u);
+            else
+                std::fill(
+                    vulkanOutput->faithful3dStash.begin(),
+                    vulkanOutput->faithful3dStash.end(),
+                    0u);
             vulkanFaithfulStashIdentity = {};
             vulkanFaithfulStashGpuProjection = false;
 
             bool fielCapturaActiva = false;
             auto& r3dActual = nds->GPU.GPU3D.GetCurrentRenderer();
             if (auto* r3dVk =
-                    dynamic_cast<melonDS::VulkanRenderer3D*>(&r3dActual))
+                    static_cast<melonDS::VulkanRenderer3D*>(&r3dActual))
             {
                 fielCapturaActiva = r3dVk->FueCapturaEsteFotograma();
 
@@ -2208,7 +2216,7 @@ MelonInstance::VulkanFrameTailResult MelonInstance::processFrameTail(
                 r3dVk->SetLecturaStashNoBloqueante(noBloqSesion);
             }
             if (!fielNecesita3d)
-            if (auto* r2dFiel = dynamic_cast<GPU2D::SoftRenderer*>(
+            if (auto* r2dFiel = static_cast<GPU2D::SoftRenderer*>(
                     &nds->GPU.GetRenderer2D()))
             {
                 fielVisibleActualTodoNativo =
@@ -2373,9 +2381,9 @@ MelonInstance::VulkanFrameTailResult MelonInstance::processFrameTail(
                 {
 
                     (void)vulkanOutput->consumirSubidaSuciaFiel();
-                    auto* r3dVkG = dynamic_cast<melonDS::VulkanRenderer3D*>(
+                    auto* r3dVkG = static_cast<melonDS::VulkanRenderer3D*>(
                         &nds->GPU.GPU3D.GetCurrentRenderer());
-                    auto* sr2dG = dynamic_cast<GPU2D::SoftRenderer*>(
+                    auto* sr2dG = static_cast<GPU2D::SoftRenderer*>(
                         &nds->GPU.GetRenderer2D());
                     if (r3dVkG != nullptr && sr2dG != nullptr
                         && r3dVkG->EsFotogramaIdentico()

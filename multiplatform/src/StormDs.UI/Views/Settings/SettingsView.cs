@@ -359,9 +359,22 @@ public class SettingsView : Grid
 
         p.Children.Add(CreateComboBoxRow(
             "Рендерер:",
-            new[] { "Авто (Рекомендуется)", "Vulkan Hardware", "OpenGL ES", "Программный рендер (ЦП)" },
+            new[] { "Авто (Рекомендуется)", "Vulkan", "OpenGL", "Программный рендер (ЦП)" },
             (int)cfg.RendererBackend,
             (idx) => cfg.RendererBackend = (RendererBackend)idx));
+
+        uint vkVerRaw = StormDsUiState.Instance.VulkanApiVersion;
+        string vkDevVer = vkVerRaw > 0
+            ? $"{(vkVerRaw >> 22) & 0x3FF}.{(vkVerRaw >> 12) & 0x3FF}.{vkVerRaw & 0xFFF}"
+            : "1.1";
+        p.Children.Add(new TextBlock
+        {
+            Text = string.Format(StormDsLoc.T("RendererApiInfoFormat"), vkDevVer),
+            FontSize = 10.5,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -2, 0, 6)
+        });
 
         p.Children.Add(CreateSliderRow("Масштаб внутреннего разрешения 3D:", 1, 8, cfg.InternalResolutionScale, "x Native (1x-8x)", (v) =>
         {
@@ -407,6 +420,14 @@ public class SettingsView : Grid
                 cfg.FsrQualityMode = Math.Clamp(idx, 0, 3);
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
+        p.Children.Add(new TextBlock
+        {
+            Text = StormDsLoc.T("FsrQualityDesc"),
+            FontSize = 10.5,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -2, 0, 6)
+        });
 
         p.Children.Add(CreateSliderRow("Резкость FSR RCAS (0-100%):", 0, 100, cfg.FsrRcasSharpness, "%", (v) =>
         {
@@ -733,24 +754,6 @@ public class SettingsView : Grid
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
 
-        p.Children.Add(CreateComboBoxRow(
-            "Фильтрация изображения DS:",
-            new[]
-            {
-                "Чёткий пиксель (Nearest)",
-                "Плавное сглаживание (Linear)",
-                "Высокое качество (Bicubic)",
-                "Шейдер Slang",
-                "AMD FSR 1 (EASU + RCAS)",
-                "AMD FSR 3 (Temporal + RCAS)"
-            },
-            (int)cfg.ScreenFilter,
-            (idx) =>
-            {
-                cfg.ScreenFilter = (ScreenFilter)idx;
-                StormDsUiState.Instance.NotifyDisplayConfigChanged();
-            }));
-
         p.Children.Add(CreateSliderRow("Размер главного экрана в гибридном режиме:", 0.55, 0.80, cfg.HybridPrimaryRatio, "доля", (v) =>
         {
             cfg.HybridPrimaryRatio = v;
@@ -770,11 +773,11 @@ public class SettingsView : Grid
         }));
     }
 
-    // --- Tab 5: System & BIOS & Slot-2 ---
+    // --- Tab 5: STORM CORE & BIOS & Slot-2 ---
     private void BuildSystemTab(StackPanel p)
     {
         var cfg = StormDsUiState.Instance.AppConfig;
-        p.Children.Add(CreateSectionTitle("Система, BIOS, DSi и Slot-2"));
+        p.Children.Add(CreateSectionTitle(StormDs.Core.Localization.StormDsLoc.T("StormCoreSectionTitle")));
 
         p.Children.Add(CreateComboBoxRow(
             "Режим консоли:",
@@ -783,7 +786,34 @@ public class SettingsView : Grid
             (idx) => cfg.ConsoleMode = (ConsoleMode)idx));
 
         p.Children.Add(CreateCheckBoxRow("Прямой запуск игр (Direct Boot без стартового меню)", cfg.DirectBoot, (v) => cfg.DirectBoot = v));
-        p.Children.Add(CreateCheckBoxRow("Включить JIT компилятор ARM для максимальной скорости", cfg.JitEnable, (v) => cfg.JitEnable = v));
+        p.Children.Add(CreateCheckBoxRow(StormDs.Core.Localization.StormDsLoc.T("StormCompilerEnableLabel"), cfg.JitEnable, (v) => cfg.JitEnable = v));
+
+        int blockIdx = cfg.StormCompilerBlockSize switch { <= 32 => 0, >= 128 => 2, _ => 1 };
+        p.Children.Add(CreateComboBoxRow(
+            StormDs.Core.Localization.StormDsLoc.T("StormCompilerBlockSizeLabel"),
+            new[]
+            {
+                StormDs.Core.Localization.StormDsLoc.T("StormCompilerBlock32"),
+                StormDs.Core.Localization.StormDsLoc.T("StormCompilerBlock64"),
+                StormDs.Core.Localization.StormDsLoc.T("StormCompilerBlock128"),
+            },
+            blockIdx,
+            (idx) =>
+            {
+                cfg.StormCompilerBlockSize = idx switch { 0 => 32, 2 => 128, _ => 64 };
+                if (StormDsUiState.Instance.IsEmulationActive && StormDsUiState.Instance.EngineService.NativeHandle != nint.Zero)
+                {
+                    StormDsUiState.Instance.EngineService.UpdateRuntimeConfig(cfg);
+                }
+            }));
+        p.Children.Add(new TextBlock
+        {
+            Text = StormDsLoc.T("StormCompilerBlockSizeDesc"),
+            FontSize = 10.5,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -2, 0, 6)
+        });
         p.Children.Add(CreateCheckBoxRow("Разрешить читы ActionReplay глобально", cfg.CheatsEnabled, (v) => { cfg.CheatsEnabled = v; StormDsUiState.Instance.ApplyLiveCheats(); }));
         p.Children.Add(CreateCheckBoxRow("Использовать внешние дампы BIOS и Firmware", cfg.UseExternalBios, (v) => cfg.UseExternalBios = v));
         p.Children.Add(CreatePathSettingRow("Путь BIOS ARM9 (bios9.bin):", cfg.Bios9Path, new[] { "*.bin" }, t => { cfg.Bios9Path = t; CommitSave(); }));
@@ -800,6 +830,14 @@ public class SettingsView : Grid
             new[] { "67 МГц (по умолчанию / 1x)", "133 МГц (режим DSi / 2x)", "200 МГц (разгон 3x)", "266 МГц (турбо-режим 4x)" },
             ocIdx,
             (idx) => cfg.Arm9Overclock = idx + 1));
+        p.Children.Add(new TextBlock
+        {
+            Text = StormDsLoc.T("Arm9OverclockDesc"),
+            FontSize = 10.5,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -2, 0, 6)
+        });
 
         p.Children.Add(CreateComboBoxRow(
             "Аксессуар Slot-2:",

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -32,6 +33,12 @@ namespace StormDs.UI.Views.Emulation;
 /// </summary>
 public class DualScreenSessionView : Grid
 {
+    [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
+    private static extern uint WinMmTimeBeginPeriod(uint uPeriod);
+
+    [DllImport("winmm.dll", EntryPoint = "timeEndPeriod")]
+    private static extern uint WinMmTimeEndPeriod(uint uPeriod);
+
     private readonly Border _quickBar;
     private readonly TextBlock _layoutPillText;
     private readonly TextBlock _scalePillText;
@@ -833,6 +840,7 @@ public class DualScreenSessionView : Grid
     private async Task EmulationWorkerLoop(CancellationToken ct)
     {
         await _workerRunGate.WaitAsync(ct).ConfigureAwait(false);
+        bool timerPeriodRaised = OperatingSystem.IsWindows() && WinMmTimeBeginPeriod(1) == 0;
         try
         {
             const double TargetFrameMs = 1000.0 / 59.8261;
@@ -850,7 +858,7 @@ public class DualScreenSessionView : Grid
                 }
 
                 var cfg = StormDsUiState.Instance.AppConfig;
-                int paceMs = cfg.FrameGenEnabled ? 8 : 16;
+                double targetPeriodMs = cfg.FrameGenEnabled ? (TargetFrameMs * 0.5) : TargetFrameMs;
 
                 workWatch.Restart();
                 double elapsed = paceWatch.Elapsed.TotalMilliseconds;
@@ -908,14 +916,22 @@ public class DualScreenSessionView : Grid
                     ProcessAndPublishEngineFrame(eng, cfg);
                 }
 
-                int delayMs = Math.Max(1, paceMs - (int)workWatch.ElapsedMilliseconds);
-                try
+                double remainingMs = targetPeriodMs - workWatch.Elapsed.TotalMilliseconds;
+                if (remainingMs > 2.0)
                 {
-                    await Task.Delay(delayMs, ct).ConfigureAwait(false);
+                    int sleepMs = Math.Max(1, (int)(remainingMs - 1.2));
+                    try
+                    {
+                        await Task.Delay(sleepMs, ct).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
                 }
-                catch (OperationCanceledException)
+                while (!ct.IsCancellationRequested && workWatch.Elapsed.TotalMilliseconds < targetPeriodMs)
                 {
-                    break;
+                    Thread.SpinWait(64);
                 }
             }
         }
@@ -924,6 +940,10 @@ public class DualScreenSessionView : Grid
         }
         finally
         {
+            if (timerPeriodRaised)
+            {
+                WinMmTimeEndPeriod(1);
+            }
             _workerRunGate.Release();
         }
     }
@@ -935,8 +955,7 @@ public class DualScreenSessionView : Grid
         for (int i = 0; i < steps; i++)
         {
             frame = Interlocked.Increment(ref _frameCounter);
-            bool playAudio = (i == steps - 1);
-            stats = eng.RunFrame(playAudio);
+            stats = eng.RunFrame(submitAudio: true);
             if (frame % 30 == 0 &&
                 StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("rewind"))
             {
@@ -965,10 +984,8 @@ public class DualScreenSessionView : Grid
             {
                 if (_currTopBgra != null && _currBotBgra != null)
                 {
-                    _prevTopBgra ??= new byte[expectedBytes];
-                    _prevBotBgra ??= new byte[expectedBytes];
-                    Buffer.BlockCopy(_currTopBgra, 0, _prevTopBgra, 0, expectedBytes);
-                    Buffer.BlockCopy(_currBotBgra, 0, _prevBotBgra, 0, expectedBytes);
+                    (_prevTopBgra, _currTopBgra) = (_currTopBgra, _prevTopBgra);
+                    (_prevBotBgra, _currBotBgra) = (_currBotBgra, _prevBotBgra);
                     _hasPrevFrame = true;
                 }
                 _currTopBgra ??= new byte[expectedBytes];
@@ -1374,7 +1391,7 @@ public class DualScreenSessionView : Grid
     private async Task PerformAiTranslateFrameAsync()
     {
         var eng = StormDsUiState.Instance.EngineService;
-        byte[]? pixels = StormDsUiState.Instance.AiTranslatorService.CaptureScreenPixels(eng.NativeHandle, out int w, out int h, _screensSwapped ? 1 : 0);
+        byte[]? pixels = eng.TryCaptureOcrScreen(_screensSwapped ? 1 : 0, out int w, out int h);
         if (pixels == null)
         {
             StormDsUiState.Instance.NotifyStatus("Нет активного видеокадра для ИИ-перевода");

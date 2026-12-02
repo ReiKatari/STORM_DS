@@ -34,113 +34,15 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
     private val helper by lazy { PreferenceFragmentHelper(this, uriPermissionManager, directoryAccessValidator) }
     private var updatingMirrorPreference = false
 
-    private val backupInternalLayoutLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                runCatching { settingsBackupManager.backupInternalLayout(uri) }
-                    .onSuccess {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.internal_layout_backup_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
-                        }
-                    }
-                    .onFailure {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            Toast.makeText(requireContext(), R.string.internal_layout_backup_error, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-            }
-        }
-    }
-
-    private val backupExternalLayoutLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                runCatching { settingsBackupManager.backupExternalLayout(uri) }
-                    .onSuccess {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.external_layout_backup_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
-                        }
-                    }
-                    .onFailure {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            Toast.makeText(requireContext(), R.string.external_layout_backup_error, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-            }
-        }
-    }
-
-    private val restoreInternalLayoutLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                runCatching { settingsBackupManager.restoreInternalLayout(uri) }
-                    .onSuccess {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.internal_layout_restore_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
-                        }
-                    }
-                    .onFailure {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            Toast.makeText(requireContext(), R.string.internal_layout_restore_error, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-            }
-        }
-    }
-
-    private val restoreExternalLayoutLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                runCatching { settingsBackupManager.restoreExternalLayout(uri) }
-                    .onSuccess {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.external_layout_restore_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
-                        }
-                    }
-                    .onFailure {
-                        withContext(Dispatchers.Main) {
-                            if (!isAdded) return@withContext
-                            Toast.makeText(requireContext(), R.string.external_layout_restore_error, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-            }
-        }
-    }
-
     override fun getTitle() = getString(R.string.category_system)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.pref_system, rootKey)
         val jitPreference = findPreference<SwitchPreference>("enable_jit")
         val stormCompilerPreference = findPreference<SwitchPreference>("enable_storm_compiler")
+        val blockSizePreference = findPreference<ListPreference>("storm_compiler_block_size")
         val mirrorPreference = findPreference<SwitchPreference>("save_internal_config_as_file")
         val sharedPrefs = preferenceManager.sharedPreferences
-
-        val appLanguagePreference = findPreference<ListPreference>("app_language")
-        appLanguagePreference?.setOnPreferenceChangeListener { _, newValue ->
-            val langTag = newValue as? String ?: me.magnum.melonds.common.AppLocaleSync.VALUE_DEFAULT
-            me.magnum.melonds.common.AppLocaleSync.applyLanguageTag(langTag)
-            true
-        }
 
         val performanceModePreference = findPreference<ListPreference>("performance_mode")
         performanceModePreference?.let { pref ->
@@ -160,8 +62,13 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             jitPreference?.isChecked = false
             stormCompilerPreference?.isChecked = false
             stormCompilerPreference?.isVisible = false
+            blockSizePreference?.isVisible = false
             sharedPrefs?.edit()?.putBoolean("enable_jit", false)?.apply()
         } else {
+            blockSizePreference?.summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
+                val entryLabel = pref.entry?.toString()?.takeIf { it.isNotBlank() } ?: pref.value.orEmpty()
+                pref.context.getString(R.string.storm_compiler_block_size_summary, entryLabel)
+            }
             val legacyJitEnabled = jitPreference?.isChecked == true || sharedPrefs?.getBoolean("enable_jit", false) == true
             if (legacyJitEnabled && stormCompilerPreference?.isChecked == false) {
                 stormCompilerPreference.isChecked = true
@@ -184,6 +91,11 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         if (arm9OverclockPref?.value == "3") {
             arm9OverclockPref.value = "2"
             sharedPrefs?.edit()?.putString("arm9_overclock", "2")?.apply()
+        }
+        arm9OverclockPref?.summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
+            val selectedEntry = pref.entry?.toString()?.takeIf { it.isNotBlank() } ?: pref.value.orEmpty()
+            val description = pref.context.getString(R.string.arm9_overclock_summary)
+            if (selectedEntry.isNotEmpty()) "$selectedEntry\n$description" else description
         }
 
         val frameskipModePreference = findPreference<ListPreference>("frameskip_mode")
@@ -276,23 +188,6 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             false
         }
 
-        findPreference<Preference>("backup_internal_layout")?.setOnPreferenceClickListener {
-            backupInternalLayoutLauncher.launch(null)
-            true
-        }
-        findPreference<Preference>("backup_external_layout")?.setOnPreferenceClickListener {
-            backupExternalLayoutLauncher.launch(null)
-            true
-        }
-        findPreference<Preference>("restore_internal_layout")?.setOnPreferenceClickListener {
-            restoreInternalLayoutLauncher.launch(null)
-            true
-        }
-        findPreference<Preference>("restore_external_layout")?.setOnPreferenceClickListener {
-            restoreExternalLayoutLauncher.launch(null)
-            true
-        }
-
         val wfcServerPref = findPreference<ListPreference>("system_wfc_server")
         val wfcCustomDnsPref = findPreference<androidx.preference.EditTextPreference>("system_wfc_custom_dns")
         val wfcTestPref = findPreference<Preference>("system_wfc_test_connection")
@@ -363,6 +258,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
 
         if (isLaunchedInGame()) {
             lockPreferenceInGame("enable_storm_compiler")
+            lockPreferenceInGame("storm_compiler_block_size")
             lockPreferenceInGame("arm9_overclock")
             lockPreferenceInGame("system_wfc_server")
             lockPreferenceInGame("system_wfc_custom_dns")

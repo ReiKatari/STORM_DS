@@ -118,6 +118,7 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
                 var hdr = (WAVEHDR*)NativeMemory.AllocZeroed((nuint)sizeof(WAVEHDR));
                 hdr->lpData = _pcmBuffers[i];
                 hdr->dwBufferLength = (uint)bufBytes;
+                waveOutPrepareHeader(_hWaveOut, hdr, (uint)sizeof(WAVEHDR));
                 _headers[i] = (nint)hdr;
             }
         }
@@ -139,7 +140,7 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
         {
             if (_hWaveOut == nint.Zero || _disposed) return;
 
-            // Reclaim finished buffers
+            // Reclaim finished buffers without unpreparing headers per frame
             for (int i = 0; i < _poolCount; i++)
             {
                 if (_inFlight[i] && _headers[i] != nint.Zero)
@@ -147,7 +148,6 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
                     var h = (WAVEHDR*)_headers[i];
                     if ((h->dwFlags & WHDR_DONE) != 0)
                     {
-                        waveOutUnprepareHeader(_hWaveOut, h, (uint)sizeof(WAVEHDR));
                         _inFlight[i] = false;
                     }
                 }
@@ -189,18 +189,17 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
 
             hdr->lpData = _pcmBuffers[chosen];
             hdr->dwBufferLength = (uint)(sampleCount * sizeof(short));
-            hdr->dwFlags = 0;
-
-            if (waveOutPrepareHeader(_hWaveOut, hdr, (uint)sizeof(WAVEHDR)) == 0)
+            if ((hdr->dwFlags & WHDR_PREPARED) == 0)
             {
-                if (waveOutWrite(_hWaveOut, hdr, (uint)sizeof(WAVEHDR)) == 0)
-                {
-                    _inFlight[chosen] = true;
-                }
-                else
-                {
-                    waveOutUnprepareHeader(_hWaveOut, hdr, (uint)sizeof(WAVEHDR));
-                }
+                hdr->dwFlags = 0;
+                if (waveOutPrepareHeader(_hWaveOut, hdr, (uint)sizeof(WAVEHDR)) != 0)
+                    return;
+            }
+            hdr->dwFlags &= ~WHDR_DONE;
+
+            if (waveOutWrite(_hWaveOut, hdr, (uint)sizeof(WAVEHDR)) == 0)
+            {
+                _inFlight[chosen] = true;
             }
         }
     }
@@ -214,15 +213,7 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
             waveOutReset(_hWaveOut);
             for (int i = 0; i < _poolCount; i++)
             {
-                if (_inFlight[i] && _headers[i] != nint.Zero)
-                {
-                    var hdr = (WAVEHDR*)_headers[i];
-                    if ((hdr->dwFlags & WHDR_PREPARED) != 0)
-                    {
-                        waveOutUnprepareHeader(_hWaveOut, hdr, (uint)sizeof(WAVEHDR));
-                    }
-                    _inFlight[i] = false;
-                }
+                _inFlight[i] = false;
             }
         }
     }

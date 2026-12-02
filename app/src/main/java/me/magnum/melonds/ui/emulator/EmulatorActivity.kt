@@ -3026,8 +3026,8 @@ open class EmulatorActivity : AppCompatActivity() {
 
     private fun setupResolutionHud() {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
-        val rendererPref = prefs.getString("video_renderer", "opengl") ?: "opengl"
-        val fallbackRenderer = runCatching { VideoRenderer.valueOf(rendererPref.uppercase()) }.getOrDefault(VideoRenderer.OPENGL)
+        val rendererPref = prefs.getString("video_renderer", "vulkan") ?: "vulkan"
+        val fallbackRenderer = runCatching { VideoRenderer.valueOf(rendererPref.uppercase()) }.getOrDefault(VideoRenderer.VULKAN)
         cachedFallbackVideoRenderer = fallbackRenderer
         val renderer = currentRuntimeRendererConfiguration?.renderer ?: fallbackRenderer
         val configuredScale = currentRuntimeRendererConfiguration?.resolutionScaling

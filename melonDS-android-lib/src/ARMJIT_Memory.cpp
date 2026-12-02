@@ -72,7 +72,7 @@
 */
 
 // Yes I know this looks messy, but better here than somewhere else in the code
-#if defined(__x86_64__)
+#if defined(__x86_64__) || defined(_M_X64)
     #if defined(_WIN32)
         #define CONTEXT_PC Rip
     #elif defined(__linux__)
@@ -163,8 +163,8 @@ void __libnx_exception_handler(ThreadExceptionDump* ctx)
 static LPVOID ExceptionHandlerHandle = nullptr;
 static HMODULE KernelBaseDll = nullptr;
 
-using VirtualAlloc2Type = PVOID WINAPI (*)(HANDLE Process, PVOID BaseAddress, SIZE_T Size, ULONG AllocationType, ULONG PageProtection, MEM_EXTENDED_PARAMETER* ExtendedParameters, ULONG ParameterCount);
-using MapViewOfFile3Type = PVOID WINAPI (*)(HANDLE FileMapping, HANDLE Process, PVOID BaseAddress, ULONG64 Offset, SIZE_T ViewSize, ULONG AllocationType, ULONG PageProtection, MEM_EXTENDED_PARAMETER* ExtendedParameters, ULONG ParameterCount);
+using VirtualAlloc2Type = PVOID (WINAPI *)(HANDLE Process, PVOID BaseAddress, SIZE_T Size, ULONG AllocationType, ULONG PageProtection, MEM_EXTENDED_PARAMETER* ExtendedParameters, ULONG ParameterCount);
+using MapViewOfFile3Type = PVOID (WINAPI *)(HANDLE FileMapping, HANDLE Process, PVOID BaseAddress, ULONG64 Offset, SIZE_T ViewSize, ULONG AllocationType, ULONG PageProtection, MEM_EXTENDED_PARAMETER* ExtendedParameters, ULONG ParameterCount);
 
 static VirtualAlloc2Type virtualAlloc2Ptr;
 static MapViewOfFile3Type mapViewOfFile3Ptr;

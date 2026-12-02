@@ -392,6 +392,23 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 }
             }
 
+            summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
+                val selectedEntry = pref.entry?.toString()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: pref.value.orEmpty()
+                val vkVersion = me.magnum.melonds.impl.compat.GameCompatibilityManager
+                    .getDeviceVulkanApiVersion(pref.context)
+                    ?: pref.context.getString(R.string.v780_diagnostics_vulkan_unsupported)
+                val glesVersion = me.magnum.melonds.impl.compat.GameCompatibilityManager
+                    .getDeviceGlEsVersionString(pref.context)
+                pref.context.getString(
+                    R.string.v920_renderer_summary_format,
+                    selectedEntry,
+                    vkVersion,
+                    glesVersion,
+                )
+            }
+
             setOnPreferenceChangeListener { _, newValue ->
                 val rendererValue = newValue as String
                 val newRenderer = enumValueOfIgnoreCase<VideoRenderer>(rendererValue)
@@ -1670,7 +1687,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         val preferences = preferenceManager.sharedPreferences
         updateShaderPickerPreferences(
-            renderer = enumValueOfIgnoreCase(preferences?.getString("video_renderer", "software") ?: "software"),
+            renderer = enumValueOfIgnoreCase(preferences?.getString("video_renderer", "vulkan") ?: "vulkan"),
             filteringValue = preferences?.getString("video_filtering", "none") ?: "none",
             retroArchShaderRootPreference = shaderRootPreference,
             retroArchShaderPresetPreference = shaderPresetPreference,
@@ -2247,7 +2264,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         val prefs = preferenceManager.sharedPreferences
-        val persistedRenderer = prefs?.getString("video_renderer", "opengl") ?: "opengl"
+        val persistedRenderer = prefs?.getString("video_renderer", "vulkan") ?: "vulkan"
         if (rendererPref.findIndexOfValue(persistedRenderer) >= 0 && rendererPref.value != persistedRenderer) {
             rendererPref.value = persistedRenderer
         }

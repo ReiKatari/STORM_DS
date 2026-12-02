@@ -83,6 +83,7 @@ pthread_t emuThread;
 
 pthread_mutex_t emuThreadMutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t emuThreadCond = PTHREAD_COND_INITIALIZER;
+pthread_cond_t emuThreadPausedCond = PTHREAD_COND_INITIALIZER;
 
 std::mutex emulatorLifecycleMutex;
 
@@ -151,13 +152,26 @@ private:
 
 bool waitForEmulationThreadPaused()
 {
+    pthread_mutex_lock(&emuThreadMutex);
     while (started.load(std::memory_order_acquire)
         && !stop.load(std::memory_order_acquire))
     {
         if (isThreadReallyPaused.load(std::memory_order_acquire))
+        {
+            pthread_mutex_unlock(&emuThreadMutex);
             return true;
-        usleep(50);
+        }
+        struct timespec ts;
+        clock_gettime(CLOCK_REALTIME, &ts);
+        ts.tv_nsec += 5000000L; // 5ms wakeup safety interval
+        if (ts.tv_nsec >= 1000000000L)
+        {
+            ts.tv_sec += 1;
+            ts.tv_nsec -= 1000000000L;
+        }
+        pthread_cond_timedwait(&emuThreadPausedCond, &emuThreadMutex, &ts);
     }
+    pthread_mutex_unlock(&emuThreadMutex);
     return false;
 }
 
@@ -1654,6 +1668,7 @@ Java_me_magnum_melonds_MelonEmulator_startEmulation(JNIEnv* env, jobject thiz, j
     {
         started = false;
         stop = true;
+        pthread_cond_broadcast(&emuThreadPausedCond);
         pthread_mutex_unlock(&emuThreadMutex);
         __android_log_print(
             ANDROID_LOG_ERROR,
@@ -2893,6 +2908,7 @@ Java_me_magnum_melonds_MelonEmulator_stopEmulation(JNIEnv* env, jobject thiz)
         debugFrameStepsRemaining = 0;
         started = false;
         pthread_cond_broadcast(&emuThreadCond);
+        pthread_cond_broadcast(&emuThreadPausedCond);
         shouldJoin = true;
     }
     pthread_mutex_unlock(&emuThreadMutex);
@@ -4112,6 +4128,7 @@ void* emulate(void*)
         if (paused) {
             cpuPolicy.setActive(false);
             isThreadReallyPaused = true;
+            pthread_cond_broadcast(&emuThreadPausedCond);
             while (
                 paused && !stop &&
                 retroAchievementsBootstrapServiceGeneration.load(std::memory_order_acquire) ==

@@ -5,9 +5,9 @@
     <string name="v791_jusrcheat_search_hint">Pesquisar jogo ou código (ex.: Assassin, VACE)...</string>
     <string name="v791_jusrcheat_filter_all">Todos</string>
     <string name="v791_jusrcheat_filter_similar">Regiões semelhantes</string>
-    <string name="v791_jusrcheat_filter_usa">EUA</string>
-    <string name="v791_jusrcheat_filter_europe">Europa</string>
-    <string name="v791_jusrcheat_filter_japan">Japão</string>
+    <string name="v791_jusrcheat_filter_usa">USA</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
     <string name="v791_jusrcheat_cross_region_title">Cheats de outras regiões</string>
     <string name="v791_jusrcheat_cross_region_desc">Cheats encontrados para outras versões do jogo (%s). Ative-os com um toque!</string>
     <string name="v791_jusrcheat_btn_enable_for_rom">Ativar para este jogo</string>

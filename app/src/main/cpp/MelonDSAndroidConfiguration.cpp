@@ -418,6 +418,11 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     finalEmulatorConfiguration.frameLimitSpeedMultiplier = frameLimitSpeed;
     finalEmulatorConfiguration.showBootScreen = showBootScreen;
     finalEmulatorConfiguration.useJit = useJit;
+    finalEmulatorConfiguration.stormCompilerBlockSize = std::clamp<int>(
+        getIntFieldOrDefault(env, emulatorConfiguration, emulatorConfigurationClass, "stormCompilerBlockSize", 64),
+        1,
+        128
+    );
     jfieldID audioSoftLimiterEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioSoftLimiterEnabled", "Z");
     jfieldID audioBassBoostEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioBassBoostEnabled", "Z");
     jfieldID audioBassBoostStrengthField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioBassBoostStrength", "I");

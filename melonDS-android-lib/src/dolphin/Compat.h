@@ -66,7 +66,7 @@
         printf(fmt "\n", ## __VA_ARGS__); \
     } while (false)
 
-#if __cplusplus < 201703L
+#if (!defined(_MSVC_LANG) && __cplusplus < 201703L) || (defined(_MSVC_LANG) && _MSVC_LANG < 201703L)
 // cheat
 namespace std
 {

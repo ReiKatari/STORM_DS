@@ -9,12 +9,12 @@ public sealed record LanguageInfo(string Code, string NativeName, string English
 
 /// <summary>
 /// 12-Language localization dictionary for STORM DS adhering to Sentence case, 0% '&' (always 'и' / 'and'),
-/// and version '9.1.1' without 'v' per ecosystem laws.
+/// and version '9.2.0' without 'v' per ecosystem laws.
 /// Supported languages: ru, en, de, fr, zh, ko, ja, es, it, pt, hi, id.
 /// </summary>
 public static class StormDsLoc
 {
-    public const string AppVersion = "9.1.1";
+    public const string AppVersion = "9.2.0";
 
     public static event Action<string>? LanguageChanged;
 
@@ -172,7 +172,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Состояние успешно сохранено",
             ["StateLoaded"] = "Состояние успешно восстановлено",
             ["AchievementUnlocked"] = "Достижение разблокировано!",
-            ["VersionLabel"] = "Версия 9.1.1",
+            ["VersionLabel"] = "Версия 9.2.0",
             ["GpuProbePending"] = "Определение ГПУ...",
             ["GpuDeviceLabel"] = "ГПУ",
             ["SoftwareRendererCpu"] = "Программный растеризатор (ЦП)",
@@ -266,7 +266,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Сбросить Pokewalker",
             ["PokewalkerEnabledLabel"] = "Включить Nintendo Pokewalker (NTR-032 и EEPROM 64 КБ)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Издание Pokewalker:"
+            ["StormCoreSectionTitle"] = "Система STORM CORE, BIOS, DSi и Slot-2",
+            ["StormCompilerEnableLabel"] = "Включить STORM COMPILER (ARM64/x64) для максимальной скорости",
+            ["StormCompilerBlockSizeLabel"] = "Размер блока STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Совместимость",
+            ["StormCompilerBlock64"] = "64 - Баланс (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Максимум скорости",
+            ["PokewalkerSkinLabel"] = "Издание Pokewalker:",
+            ["RendererApiInfoFormat"] = "API устройства: Vulkan {0} (мин. 1.1) | OpenGL: 3.2+ (мин. 3.2)",
+            ["FsrQualityDesc"] = "Определяет базовый масштаб рендера и чёткость масштабирования AMD FSR.",
+            ["Arm9OverclockDesc"] = "Разгон виртуального ЦП ARM9 для устранения просадок FPS в требовательных 3D-играх.",
+            ["StormCompilerBlockSizeDesc"] = "Максимальная длина компилируемого блока инструкций динамического рекомпилятора."
         },
         ["en"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -355,7 +365,7 @@ public static class StormDsLoc
             ["StateSaved"] = "State saved successfully",
             ["StateLoaded"] = "State restored successfully",
             ["AchievementUnlocked"] = "Achievement unlocked!",
-            ["VersionLabel"] = "Version 9.1.1",
+            ["VersionLabel"] = "Version 9.2.0",
             ["GpuProbePending"] = "Probing GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software Rasterizer (CPU)",
@@ -449,7 +459,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Reset Pokewalker",
             ["PokewalkerEnabledLabel"] = "Enable Nintendo Pokewalker (NTR-032 and 64 KB EEPROM)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Pokewalker edition:"
+            ["StormCoreSectionTitle"] = "STORM CORE System, BIOS, DSi and Slot-2",
+            ["StormCompilerEnableLabel"] = "Enable STORM COMPILER for maximum speed",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER block size:",
+            ["StormCompilerBlock32"] = "32 - Compatibility",
+            ["StormCompilerBlock64"] = "64 - Balanced (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Maximum speed",
+            ["PokewalkerSkinLabel"] = "Pokewalker edition:",
+            ["RendererApiInfoFormat"] = "Device API: Vulkan {0} (min 1.1) | OpenGL: 3.2+ (min 3.2)",
+            ["FsrQualityDesc"] = "Controls internal render resolution scaling and AMD FSR upscaling sharpness.",
+            ["Arm9OverclockDesc"] = "Overclock virtual ARM9 CPU to eliminate frame drops in demanding 3D games.",
+            ["StormCompilerBlockSizeDesc"] = "Controls maximum instruction block length in the dynamic recompiler."
         },
         ["de"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -538,7 +558,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Spielstand erfolgreich gespeichert",
             ["StateLoaded"] = "Spielstand erfolgreich geladen",
             ["AchievementUnlocked"] = "Erfolg freigeschaltet!",
-            ["VersionLabel"] = "Version 9.1.1",
+            ["VersionLabel"] = "Version 9.2.0",
             ["GpuProbePending"] = "GPU wird erkannt...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software-Rasterizer (CPU)",
@@ -632,7 +652,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Pokewalker zurucksetzen",
             ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 und 64 KB EEPROM) aktivieren",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Pokewalker-Edition:"
+            ["StormCoreSectionTitle"] = "STORM CORE System, BIOS, DSi und Slot-2",
+            ["StormCompilerEnableLabel"] = "STORM COMPILER für maximale Geschwindigkeit aktivieren",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER Blockgröße:",
+            ["StormCompilerBlock32"] = "32 - Kompatibilität",
+            ["StormCompilerBlock64"] = "64 - Ausgewogen (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Maximale Leistung",
+            ["PokewalkerSkinLabel"] = "Pokewalker-Edition:",
+            ["RendererApiInfoFormat"] = "Geräte-API: Vulkan {0} (min. 1.1) | OpenGL: 3.2+ (min. 3.2)",
+            ["FsrQualityDesc"] = "Steuert die interne Skalierung und Schärfe von AMD FSR.",
+            ["Arm9OverclockDesc"] = "ARM9-CPU übertakten, um Bildrateneinbrüche in anspruchsvollen 3D-Spielen zu verhindern.",
+            ["StormCompilerBlockSizeDesc"] = "Steuert die maximale Blocklänge im dynamischen Recompiler."
         },
         ["fr"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -721,7 +751,7 @@ public static class StormDsLoc
             ["StateSaved"] = "État enregistré avec succès",
             ["StateLoaded"] = "État restauré avec succès",
             ["AchievementUnlocked"] = "Succès débloqué !",
-            ["VersionLabel"] = "Version 9.1.1",
+            ["VersionLabel"] = "Version 9.2.0",
             ["GpuProbePending"] = "Détection du GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rendu logiciel (CPU)",
@@ -815,7 +845,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Reinitialiser Pokewalker",
             ["PokewalkerEnabledLabel"] = "Activer Nintendo Pokewalker (NTR-032 et EEPROM 64 Ko)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Edition Pokewalker:"
+            ["StormCoreSectionTitle"] = "Système STORM CORE, BIOS, DSi et Slot-2",
+            ["StormCompilerEnableLabel"] = "Activer STORM COMPILER pour une vitesse maximale",
+            ["StormCompilerBlockSizeLabel"] = "Taille de bloc STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Compatibilité",
+            ["StormCompilerBlock64"] = "64 - Équilibré (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Vitesse maximale",
+            ["PokewalkerSkinLabel"] = "Edition Pokewalker:",
+            ["RendererApiInfoFormat"] = "API appareil : Vulkan {0} (min. 1.1) | OpenGL : 3.2+ (min. 3.2)",
+            ["FsrQualityDesc"] = "Contrôle la résolution interne et la netteté de la mise à l'échelle AMD FSR.",
+            ["Arm9OverclockDesc"] = "Overclocker le CPU ARM9 pour éliminer les baisses de FPS dans les jeux 3D exigeants.",
+            ["StormCompilerBlockSizeDesc"] = "Contrôle la longueur maximale des blocs d'instructions du recompilateur."
         },
         ["zh"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -904,7 +944,7 @@ public static class StormDsLoc
             ["StateSaved"] = "即时存档已保存",
             ["StateLoaded"] = "即时存档已加载",
             ["AchievementUnlocked"] = "已解锁成就！",
-            ["VersionLabel"] = "版本 9.1.1",
+            ["VersionLabel"] = "版本 9.2.0",
             ["GpuProbePending"] = "正在检测 GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "软件光栅化 (CPU)",
@@ -998,7 +1038,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "重置 Pokewalker",
             ["PokewalkerEnabledLabel"] = "启用 Nintendo Pokewalker (NTR-032 与 64 KB EEPROM)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Pokewalker 版本:"
+            ["StormCoreSectionTitle"] = "STORM CORE 核心、BIOS、DSi 与 Slot-2",
+            ["StormCompilerEnableLabel"] = "启用 STORM COMPILER 动态重编译器以获得极致速度",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER 块大小:",
+            ["StormCompilerBlock32"] = "32 - 兼容性优先",
+            ["StormCompilerBlock64"] = "64 - 均衡模式 (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - 极速模式",
+            ["PokewalkerSkinLabel"] = "Pokewalker 版本:",
+            ["RendererApiInfoFormat"] = "设备 API: Vulkan {0} (最低 1.1) | OpenGL: 3.2+ (最低 3.2)",
+            ["FsrQualityDesc"] = "控制内部渲染缩放比例及 AMD FSR 超分辨率锐度。",
+            ["Arm9OverclockDesc"] = "超频虚拟 ARM9 CPU 以消除高负载 3D 游戏中的掉帧现象。",
+            ["StormCompilerBlockSizeDesc"] = "控制动态重编译器指令块的最大长度。"
         },
         ["ko"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1087,7 +1137,7 @@ public static class StormDsLoc
             ["StateSaved"] = "상태가 저장되었습니다",
             ["StateLoaded"] = "상태를 불러왔습니다",
             ["AchievementUnlocked"] = "업적 달성!",
-            ["VersionLabel"] = "버전 9.1.1",
+            ["VersionLabel"] = "버전 9.2.0",
             ["GpuProbePending"] = "GPU 감지 중...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "소프트웨어 래스터라이저 (CPU)",
@@ -1181,7 +1231,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Pokewalker 초기화",
             ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 및 64 KB EEPROM) 사용",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Pokewalker 에디션:"
+            ["StormCoreSectionTitle"] = "STORM CORE 시스템, BIOS, DSi 및 Slot-2",
+            ["StormCompilerEnableLabel"] = "최고 속도를 위해 STORM COMPILER 활성화",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER 블록 크기:",
+            ["StormCompilerBlock32"] = "32 - 호환성",
+            ["StormCompilerBlock64"] = "64 - 균형 (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - 최고 속도",
+            ["PokewalkerSkinLabel"] = "Pokewalker 에디션:",
+            ["RendererApiInfoFormat"] = "장치 API: Vulkan {0} (최소 1.1) | OpenGL: 3.2+ (최소 3.2)",
+            ["FsrQualityDesc"] = "내부 렌더링 해상도 비율과 AMD FSR 업스케일링 선명도를 조절합니다.",
+            ["Arm9OverclockDesc"] = "고사양 3D 게임의 프레임 드랍을 줄이기 위해 ARM9 CPU를 오버클럭합니다.",
+            ["StormCompilerBlockSizeDesc"] = "동적 리컴파일러 명령 블록의 최대 길이를 제어합니다."
         },
         ["ja"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1270,7 +1330,7 @@ public static class StormDsLoc
             ["StateSaved"] = "ステートを保存しました",
             ["StateLoaded"] = "ステートを復元しました",
             ["AchievementUnlocked"] = "実績を解除しました！",
-            ["VersionLabel"] = "バージョン 9.1.1",
+            ["VersionLabel"] = "バージョン 9.2.0",
             ["GpuProbePending"] = "GPUを検出中...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "ソフトウェアラスタライザ (CPU)",
@@ -1364,7 +1424,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "ポケウォーカーをリセット",
             ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032・64 KB EEPROM) を有効化",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "ポケウォーカーエディション:"
+            ["StormCoreSectionTitle"] = "STORM CORE システム・BIOS・DSi・Slot-2",
+            ["StormCompilerEnableLabel"] = "最高速度のため STORM COMPILER を有効化",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER ブロックサイズ:",
+            ["StormCompilerBlock32"] = "32 - 互換性重視",
+            ["StormCompilerBlock64"] = "64 - バランス (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - 最高速度",
+            ["PokewalkerSkinLabel"] = "ポケウォーカーエディション:",
+            ["RendererApiInfoFormat"] = "デバイス API: Vulkan {0} (最小 1.1) | OpenGL: 3.2+ (最小 3.2)",
+            ["FsrQualityDesc"] = "内部レンダリング解像度倍率と AMD FSR アップスケールのシャープさを調整します。",
+            ["Arm9OverclockDesc"] = "高負荷な 3D ゲームでの処理落ちを防ぐため ARM9 CPU をオーバークロックします。",
+            ["StormCompilerBlockSizeDesc"] = "動的リコンパイラの命令ブロック最大長を制御します。"
         },
         ["es"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1453,7 +1523,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado guardado correctamente",
             ["StateLoaded"] = "Estado restaurado correctamente",
             ["AchievementUnlocked"] = "¡Logro desbloqueado!",
-            ["VersionLabel"] = "Versión 9.1.1",
+            ["VersionLabel"] = "Versión 9.2.0",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Renderizado por software (CPU)",
@@ -1547,7 +1617,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Reiniciar Pokewalker",
             ["PokewalkerEnabledLabel"] = "Activar Nintendo Pokewalker (NTR-032 y EEPROM de 64 KB)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Edicion Pokewalker:"
+            ["StormCoreSectionTitle"] = "Sistema STORM CORE, BIOS, DSi y Slot-2",
+            ["StormCompilerEnableLabel"] = "Activar STORM COMPILER para máxima velocidad",
+            ["StormCompilerBlockSizeLabel"] = "Tamaño de bloque STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Compatibilidad",
+            ["StormCompilerBlock64"] = "64 - Equilibrado (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Velocidad máxima",
+            ["PokewalkerSkinLabel"] = "Edicion Pokewalker:",
+            ["RendererApiInfoFormat"] = "API del dispositivo: Vulkan {0} (mín. 1.1) | OpenGL: 3.2+ (mín. 3.2)",
+            ["FsrQualityDesc"] = "Controla la escala de resolución interna y la nitidez de AMD FSR.",
+            ["Arm9OverclockDesc"] = "Acelera la CPU ARM9 para eliminar caídas de fotogramas en juegos 3D exigentes.",
+            ["StormCompilerBlockSizeDesc"] = "Controla la longitud máxima de bloque de instrucciones del recompilador."
         },
         ["it"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1636,7 +1716,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Stato salvato correttamente",
             ["StateLoaded"] = "Stato ripristinato correttamente",
             ["AchievementUnlocked"] = "Obiettivo sbloccato!",
-            ["VersionLabel"] = "Versione 9.1.1",
+            ["VersionLabel"] = "Versione 9.2.0",
             ["GpuProbePending"] = "Rilevamento GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizer software (CPU)",
@@ -1730,7 +1810,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Ripristina Pokewalker",
             ["PokewalkerEnabledLabel"] = "Attiva Nintendo Pokewalker (NTR-032 ed EEPROM 64 KB)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Edizione Pokewalker:"
+            ["StormCoreSectionTitle"] = "Sistema STORM CORE, BIOS, DSi e Slot-2",
+            ["StormCompilerEnableLabel"] = "Attiva STORM COMPILER per la massima velocità",
+            ["StormCompilerBlockSizeLabel"] = "Dimensione blocco STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Compatibilità",
+            ["StormCompilerBlock64"] = "64 - Bilanciato (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Massima velocità",
+            ["PokewalkerSkinLabel"] = "Edizione Pokewalker:",
+            ["RendererApiInfoFormat"] = "API dispositivo: Vulkan {0} (min 1.1) | OpenGL: 3.2+ (min 3.2)",
+            ["FsrQualityDesc"] = "Controlla la scala di risoluzione interna e la nitidezza di AMD FSR.",
+            ["Arm9OverclockDesc"] = "Overclocca la CPU ARM9 per eliminare i cali di frame nei giochi 3D più impegnativi.",
+            ["StormCompilerBlockSizeDesc"] = "Controlla la lunghezza massima dei blocchi di istruzioni del ricompilatore."
         },
         ["pt"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -1819,7 +1909,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado salvo com sucesso",
             ["StateLoaded"] = "Estado restaurado com sucesso",
             ["AchievementUnlocked"] = "Conquista desbloqueada!",
-            ["VersionLabel"] = "Versão 9.1.1",
+            ["VersionLabel"] = "Versão 9.2.0",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizador por software (CPU)",
@@ -1913,7 +2003,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Reiniciar Pokewalker",
             ["PokewalkerEnabledLabel"] = "Ativar Nintendo Pokewalker (NTR-032 e EEPROM 64 KB)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Edicao Pokewalker:"
+            ["StormCoreSectionTitle"] = "Sistema STORM CORE, BIOS, DSi e Slot-2",
+            ["StormCompilerEnableLabel"] = "Ativar STORM COMPILER para velocidade máxima",
+            ["StormCompilerBlockSizeLabel"] = "Tamanho do bloco STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Compatibilidade",
+            ["StormCompilerBlock64"] = "64 - Equilibrado (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Velocidade máxima",
+            ["PokewalkerSkinLabel"] = "Edicao Pokewalker:",
+            ["RendererApiInfoFormat"] = "API do dispositivo: Vulkan {0} (mín. 1.1) | OpenGL: 3.2+ (mín. 3.2)",
+            ["FsrQualityDesc"] = "Controla a escala de resolução interna e a nitidez do AMD FSR.",
+            ["Arm9OverclockDesc"] = "Fazer overclock da CPU ARM9 para eliminar quedas de quadros em jogos 3D pesados.",
+            ["StormCompilerBlockSizeDesc"] = "Controla o comprimento máximo do bloco de instruções do recompilador."
         },
         ["hi"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -2002,7 +2102,7 @@ public static class StormDsLoc
             ["StateSaved"] = "स्थिति सफलतापूर्वक सहेजी गई",
             ["StateLoaded"] = "स्थिति सफलतापूर्वक लोड की गई",
             ["AchievementUnlocked"] = "उपलब्धि अनलॉक हुई!",
-            ["VersionLabel"] = "संस्करण 9.1.1",
+            ["VersionLabel"] = "संस्करण 9.2.0",
             ["GpuProbePending"] = "GPU का पता लगाया जा रहा है...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "सॉफ़्टवेयर रेंडरर (CPU)",
@@ -2096,7 +2196,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Pokewalker रीसेट करें",
             ["PokewalkerEnabledLabel"] = "Nintendo Pokewalker (NTR-032 और 64 KB EEPROM) सक्षम करें",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Pokewalker संस्करण:"
+            ["StormCoreSectionTitle"] = "STORM CORE सिस्टम, BIOS, DSi और Slot-2",
+            ["StormCompilerEnableLabel"] = "अधिकतम गति के लिए STORM COMPILER सक्षम करें",
+            ["StormCompilerBlockSizeLabel"] = "STORM COMPILER ब्लॉक आकार:",
+            ["StormCompilerBlock32"] = "32 - संगतता",
+            ["StormCompilerBlock64"] = "64 - संतुलित (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - अधिकतम गति",
+            ["PokewalkerSkinLabel"] = "Pokewalker संस्करण:",
+            ["RendererApiInfoFormat"] = "डिवाइस API: Vulkan {0} (न्यूनतम 1.1) | OpenGL: 3.2+ (न्यूनतम 3.2)",
+            ["FsrQualityDesc"] = "आंतरिक रेंडर रिज़ॉल्यूशन स्केलिंग और AMD FSR शार्पनेस को नियंत्रित करता है।",
+            ["Arm9OverclockDesc"] = "भारी 3D गेम में फ्रेम ड्रॉप कम करने के लिए ARM9 CPU को ओवरक्लॉक करें।",
+            ["StormCompilerBlockSizeDesc"] = "डायनामिक रीकंपाइलर निर्देश ब्लॉक की अधिकतम लंबाई नियंत्रित करता है।"
         },
         ["id"] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -2185,7 +2295,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Status berhasil disimpan",
             ["StateLoaded"] = "Status berhasil dimuat",
             ["AchievementUnlocked"] = "Pencapaian terbuka!",
-            ["VersionLabel"] = "Versi 9.1.1",
+            ["VersionLabel"] = "Versi 9.2.0",
             ["GpuProbePending"] = "Mendeteksi GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Perender Perangkat Lunak (CPU)",
@@ -2279,7 +2389,17 @@ public static class StormDsLoc
             ["PokewalkerReset"] = "Reset Pokewalker",
             ["PokewalkerEnabledLabel"] = "Aktifkan Nintendo Pokewalker (NTR-032 dan EEPROM 64 KB)",
             ["FilterPokewalker"] = "Pokewalker (WEARABLES)",
-            ["PokewalkerSkinLabel"] = "Edisi Pokewalker:"
+            ["StormCoreSectionTitle"] = "Sistem STORM CORE, BIOS, DSi dan Slot-2",
+            ["StormCompilerEnableLabel"] = "Aktifkan STORM COMPILER untuk kecepatan maksimal",
+            ["StormCompilerBlockSizeLabel"] = "Ukuran blok STORM COMPILER:",
+            ["StormCompilerBlock32"] = "32 - Kompatibilitas",
+            ["StormCompilerBlock64"] = "64 - Seimbang (STORM CORE)",
+            ["StormCompilerBlock128"] = "128 - Kecepatan maksimal",
+            ["PokewalkerSkinLabel"] = "Edisi Pokewalker:",
+            ["RendererApiInfoFormat"] = "API Perangkat: Vulkan {0} (min 1.1) | OpenGL: 3.2+ (min 3.2)",
+            ["FsrQualityDesc"] = "Mengatur skala resolusi internal dan ketajaman peningkatan skala AMD FSR.",
+            ["Arm9OverclockDesc"] = "Overclock CPU ARM9 untuk menghilangkan penurunan frame pada game 3D berat.",
+            ["StormCompilerBlockSizeDesc"] = "Mengontrol panjang maksimum blok instruksi rekompiler dinamis."
         }
     };
 }

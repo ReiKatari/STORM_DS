@@ -105,9 +105,7 @@ import kotlin.time.Duration
 fun WatermelonLibraryHeader(
     isSearchActive: Boolean,
     searchQuery: String,
-    viewMode: RomViewMode,
     onSearchQueryChanged: (String?) -> Unit,
-    onToggleViewMode: () -> Unit,
     onBootFirmwareDs: () -> Unit,
     onBootFirmwareDsi: () -> Unit,
     onOpenSingleRom: () -> Unit = {},
@@ -198,14 +196,6 @@ fun WatermelonLibraryHeader(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -282,14 +272,6 @@ fun WatermelonLibraryHeader(
                 }
                 IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search_roms), tint = colors.text2, modifier = Modifier.size(19.dp))
-                }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
                 }
                 Box {
                     IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {

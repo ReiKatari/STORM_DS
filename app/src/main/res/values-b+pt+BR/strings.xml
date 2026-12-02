@@ -113,7 +113,7 @@
     <string name="category_roms">ROMs</string>
     <string name="category_roms_summary">Diretório de pesquisa, filtragem de ícones, configurações de cache</string>
     <string name="category_system">Sistema</string>
-    <string name="category_system_summary">Configurações de firmware, BIOS personalizado, JIT</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS e WFC</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Velocidade máxima de avanço rápido</string>
     <string name="rewind_description">Quando ativado, um estado de salvamento é periodicamente salvo automaticamente. Sempre que quiser voltar em seu progresso por um curto período de tempo, basta abrir a tela de rebobinamento e selecionar o estado a partir do qual deseja retomar.\n\nEsteja ciente de que, ao ativar esse recurso, você pode experimentar interrupções ocasionais se o seu dispositivo não é poderoso o suficiente. Uma quantidade considerável de memória também é usada, dependendo de quantas vezes você deseja que o estado seja capturado e por quanto tempo ele deve ser mantido.</string>
@@ -424,7 +424,7 @@
     <string name="pref_cat_touch_controls">Controles na tela e vibração</string>
     <string name="pref_cat_gamepads_sensors">Sensores de movimento e macros</string>
     <string name="pref_cat_system_misc">Sistema e registros</string>
-    <string name="pref_cat_core_compiler">CPU e compiladores</string>
+    <string name="pref_cat_core_compiler">STORM CORE e STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS e firmware</string>
     <string name="pref_cat_sd_cards">Cartões SD virtuais</string>
     <string name="pref_cat_network_wfc">Rede Nintendo WFC</string>
@@ -625,8 +625,8 @@
     <string name="dsiware_boot_mode_autoload">Carregamento automático do sistema</string>
     <string name="dsiware_boot_mode_direct">Inicialização direta</string>
     <string name="dsiware_boot_mode_system_menu">Menu do sistema DSi (inicializador NAND)</string>
-    <string name="enable_storm_compiler">Enable STORM Compiler</string>
-    <string name="enable_storm_compiler_summary">Mecanismo ARM64 vetorizado LLVM/Clang otimizado com pipeline rápido de decodificação de memória.</string>
+    <string name="enable_storm_compiler">Ativar STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">Recompilador unificado STORM CORE (ARM64 e x64) com pipeline rápido de memória</string>
     <string name="save_internal_config_as_file">Salvar configuração interna como arquivo</string>
     <string name="save_internal_config_as_file_summary">Mantém o arquivo STORM DS.opts sincronizado no diretório de salvamento ou em um diretório de ROM.</string>
     <string name="system_app_log_file_enabled">Gravar log do aplicativo na pasta de ROMs</string>
@@ -1716,4 +1716,6 @@ Importá-los para o STORM DS?</string>
     <string name="sgw_meta_size">Tamanho do arquivo</string>
     <string name="sgw_meta_notes_show">Mostrar notas da tradução</string>
     <string name="sgw_meta_notes_hide">Ocultar notas da tradução</string>
+    <string name="storm_compiler_block_size_title">Tamanho do bloco STORM COMPILER</string>
+    <string name="storm_compiler_block_size_summary">Define o tamanho do bloco compilado (%s)</string>
 </resources>

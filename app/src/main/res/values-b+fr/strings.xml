@@ -121,7 +121,7 @@
     <string name="category_roms">ROMs</string>
     <string name="category_roms_summary">Répertoire de recherche, filtrage des icônes, paramètres du cache</string>
     <string name="category_system">Système</string>
-    <string name="category_system_summary">Paramètres du firmware, BIOS personnalisé, JAT</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS et WFC</string>
     <string name="theme">Thème</string>
     <string name="fast_forward_max_speed">Vitesse maximale de l\'avance rapide</string>
     <string name="rewind_description">Lorsque le rembobinage est activé, une sauvegarde d\'état est périodiquement enregistrée automatiquement. Lorsque vous souhaitez revenir à une progression antérieure, il vous suffit d\'ouvrir l\'écran de rembobinage et de sélectionner l\'état à partir duquel vous souhaitez reprendre votre progression.\n\nVeuillez noter qu\'en activant cette fonction, vous pouvez rencontrer des bégaiements occasionnels si votre appareil n\'est pas assez puissant. Une quantité considérable de mémoire est également utilisée en fonction de la fréquence à laquelle vous souhaitez que l\'état soit capturé et de la durée pendant laquelle il doit être conservé.</string>
@@ -650,8 +650,8 @@
     <string name="dsiware_boot_mode_autoload">Chargement auto système</string>
     <string name="dsiware_boot_mode_direct">Démarrage direct</string>
     <string name="dsiware_boot_mode_system_menu">Menu système DSi (lanceur NAND)</string>
-    <string name="enable_storm_compiler">Enable STORM Compiler</string>
-    <string name="enable_storm_compiler_summary">Moteur ARM64 vectorisé LLVM/Clang optimisé avec pipeline de décodage mémoire rapide.</string>
+    <string name="enable_storm_compiler">Activer STORM COMPILER</string>
+    <string name="enable_storm_compiler_summary">Recompilateur unifié STORM CORE (ARM64 et x64) avec pipeline mémoire rapide</string>
     <string name="save_internal_config_as_file">Enregistrer la configuration interne dans un fichier</string>
     <string name="save_internal_config_as_file_summary">Maintient STORM DS.opts synchronisé dans le répertoire de sauvegarde ou dans un répertoire ROM.</string>
     <string name="system_app_log_file_enabled">Écrire le journal de l\'application dans le dossier ROM</string>
@@ -1361,7 +1361,7 @@ Les importer dans STORM DS ?</string>
     <string name="pref_cat_touch_controls">Commandes à l\'écran et retour haptique</string>
     <string name="pref_cat_gamepads_sensors">Capteurs de mouvement et macros</string>
     <string name="pref_cat_system_misc">Système et journaux</string>
-    <string name="pref_cat_core_compiler">Processeur et compilateurs</string>
+    <string name="pref_cat_core_compiler">STORM CORE et STORM COMPILER</string>
     <string name="pref_cat_bios_firmware">BIOS et firmware</string>
     <string name="pref_cat_sd_cards">Cartes SD virtuelles</string>
     <string name="pref_cat_network_wfc">Réseau Nintendo WFC</string>
@@ -1722,4 +1722,6 @@ Les importer dans STORM DS ?</string>
     <string name="sgw_meta_size">Taille du fichier</string>
     <string name="sgw_meta_notes_show">Afficher les notes de traduction</string>
     <string name="sgw_meta_notes_hide">Masquer les notes de traduction</string>
+    <string name="storm_compiler_block_size_title">Taille de bloc STORM COMPILER</string>
+    <string name="storm_compiler_block_size_summary">Définit la taille maximale du bloc compilé (%s)</string>
 </resources>

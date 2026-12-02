@@ -5,9 +5,9 @@
     <string name="v791_jusrcheat_search_hint">Cari game atau kode (mis. Assassin, VACE)...</string>
     <string name="v791_jusrcheat_filter_all">Semua</string>
     <string name="v791_jusrcheat_filter_similar">Wilayah serupa</string>
-    <string name="v791_jusrcheat_filter_usa">AS</string>
-    <string name="v791_jusrcheat_filter_europe">Eropa</string>
-    <string name="v791_jusrcheat_filter_japan">Jepang</string>
+    <string name="v791_jusrcheat_filter_usa">USA</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
     <string name="v791_jusrcheat_cross_region_title">Cheat lintas wilayah serupa</string>
     <string name="v791_jusrcheat_cross_region_desc">Cheat ditemukan untuk edisi regional lain (%s). Aktifkan dengan satu ketukan!</string>
     <string name="v791_jusrcheat_btn_enable_for_rom">Aktifkan untuk game ini</string>

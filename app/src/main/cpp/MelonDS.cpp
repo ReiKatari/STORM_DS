@@ -529,9 +529,10 @@ namespace MelonDSAndroid
 
     void setCodeList(std::list<Cheat> cheats)
     {
-        if (instance == nullptr)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
             return;
-        instance->loadCheats(std::move(cheats));
+        currentInstance->loadCheats(std::move(cheats));
     }
 
     bool setupAchievements(
@@ -689,43 +690,45 @@ namespace MelonDSAndroid
         vulkanSetupPerfLoggingEnabled.store(ResolveVulkanSetupPerfLoggingEnabled(), std::memory_order_relaxed);
         vulkanDiagnosticFlags.store(ResolveVulkanDiagnosticFlags(), std::memory_order_relaxed);
 
-        if (instance == nullptr)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
             return;
 
-        instance->updateConfiguration(sharedConfig);
+        currentInstance->updateConfiguration(sharedConfig);
         updateAudioSettings(sharedConfig->audioSettings);
     }
 
     int loadRom(std::string romPath, std::string sramPath, RomGbaSlotConfig* gbaSlotConfig)
     {
-        if (!instance)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
             return 2;
 
-        if (!instance->loadRom(std::move(romPath), std::move(sramPath)))
+        if (!currentInstance->loadRom(std::move(romPath), std::move(sramPath)))
             return 2;
 
         if (gbaSlotConfig->type == GBA_ROM)
         {
             RomGbaSlotConfigGbaRom* gbaRomConfig = (RomGbaSlotConfigGbaRom*) gbaSlotConfig;
-            if (!instance->loadGbaRom(gbaRomConfig->romPath, gbaRomConfig->savePath))
+            if (!currentInstance->loadGbaRom(gbaRomConfig->romPath, gbaRomConfig->savePath))
                 return 1;
         }
         else if (gbaSlotConfig->type == RUMBLE_PAK)
         {
-            instance->loadRumblePak();
+            currentInstance->loadRumblePak();
         }
         else if (gbaSlotConfig->type == MEMORY_EXPANSION)
         {
-            instance->loadGbaMemoryExpansion();
+            currentInstance->loadGbaMemoryExpansion();
         }
         else if (gbaSlotConfig->type == MOTION_PAK_HOMEBREW || gbaSlotConfig->type == MOTION_PAK_RETAIL)
         {
-            instance->loadMotionPak(gbaSlotConfig->type == MOTION_PAK_RETAIL);
+            currentInstance->loadMotionPak(gbaSlotConfig->type == MOTION_PAK_RETAIL);
         }
         else if (gbaSlotConfig->type == ANALOG_INPUT)
         {
             Platform::Log(Platform::LogLevel::Warn, "MelonDSAndroid: enabling Slot-2 analog input addon\n");
-            instance->loadGbaAnalogInput();
+            currentInstance->loadGbaAnalogInput();
         }
 
         return 0;
@@ -733,10 +736,11 @@ namespace MelonDSAndroid
 
     int bootFirmware()
     {
-        if (!instance)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
             return ROMManager::FIRMWARE_BAD;
 
-        if (instance->bootFirmware())
+        if (currentInstance->bootFirmware())
             return ROMManager::SUCCESS;
         else
             return ROMManager::FIRMWARE_NOT_BOOTABLE;
@@ -789,14 +793,14 @@ namespace MelonDSAndroid
 
     void pressKey(u32 key)
     {
-        if (instance)
-            instance->pressKey(key);
+        if (auto currentInstance = GetInstanceSnapshot())
+            currentInstance->pressKey(key);
     }
 
     void releaseKey(u32 key)
     {
-        if (instance)
-            instance->releaseKey(key);
+        if (auto currentInstance = GetInstanceSnapshot())
+            currentInstance->releaseKey(key);
     }
 
     void updateMotionData(float ax, float ay, float az, float rx, float ry, float rz)
@@ -807,8 +811,8 @@ namespace MelonDSAndroid
 
     void setSlot2AnalogInput(float x, float y)
     {
-        if (instance)
-            instance->setSlot2AnalogInput(x, y);
+        if (auto currentInstance = GetInstanceSnapshot())
+            currentInstance->setSlot2AnalogInput(x, y);
     }
 
     void start()
@@ -827,26 +831,32 @@ namespace MelonDSAndroid
     u32 loop(bool frameskipSolicitado, int frameskipModo, int frameskipManualN, bool drsActivo, bool drsDeuda, u64 wmFrameDeadline)
     {
         MPInterface::Get().Process();
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
+            return 0u;
         if (currentConfiguration != nullptr && currentConfiguration->renderer != Renderer::Vulkan)
             setupOpenGlContext();
-        instance->configurarFrameskip(frameskipModo, frameskipManualN);
-        instance->configurarDrs(drsActivo, drsDeuda);
-        return instance->runFrame(frameskipSolicitado, wmFrameDeadline);
+        currentInstance->configurarFrameskip(frameskipModo, frameskipManualN);
+        currentInstance->configurarDrs(drsActivo, drsDeuda);
+        return currentInstance->runFrame(frameskipSolicitado, wmFrameDeadline);
     }
 
     bool deferMultiplayerFrameWait(u64 delay)
     {
-        return instance && instance->deferMultiplayerFrameWait(delay);
+        auto currentInstance = GetInstanceSnapshot();
+        return currentInstance && currentInstance->deferMultiplayerFrameWait(delay);
     }
 
     bool isWifiClient()
     {
-        return instance != nullptr && instance->isWifiClient();
+        auto currentInstance = GetInstanceSnapshot();
+        return currentInstance && currentInstance->isWifiClient();
     }
 
     bool frameskipConcedidoUltimoFrame()
     {
-        return instance != nullptr && instance->frameskipConcedidoUltimoFrame();
+        auto currentInstance = GetInstanceSnapshot();
+        return currentInstance && currentInstance->frameskipConcedidoUltimoFrame();
     }
 
     int getVulkanRenderedInternalResolution()
@@ -1657,7 +1667,8 @@ namespace MelonDSAndroid
 
     void reset()
     {
-        instance->reset();
+        if (auto currentInstance = GetInstanceSnapshot())
+            currentInstance->reset();
     }
 
     namespace {
@@ -1849,13 +1860,14 @@ namespace MelonDSAndroid
 
     bool loadRewindState(melonDS::RewindSaveState rewindSaveState)
     {
-        if (instance == nullptr)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
         {
             Platform::Log(Platform::LogLevel::Warn, "Rewind load denied: emulator instance unavailable\n");
             return false;
         }
 
-        if (!instance->areSaveStatesAllowed())
+        if (!currentInstance->areSaveStatesAllowed())
         {
             Platform::Log(Platform::LogLevel::Warn, "Rewind load denied: RetroAchievements hardcore session active\n");
             return false;
@@ -1868,18 +1880,18 @@ namespace MelonDSAndroid
             return false;
         }
 
-        if (!instance->saveState(backup.get(), false) || backup->Error)
+        if (!currentInstance->saveState(backup.get(), false) || backup->Error)
         {
             Platform::Log(Platform::LogLevel::Error, "Failed to back up state, aborting rewind state load");
             return false;
         }
 
-        bool result = instance->loadRewindState(rewindSaveState);
+        bool result = currentInstance->loadRewindState(rewindSaveState);
         if (!result)
         {
             Platform::Log(Platform::LogLevel::Error, "Failed to load rewind state");
             // Restore backup
-            if (!instance->loadState(backup.get()) || backup->Error)
+            if (!currentInstance->loadState(backup.get()) || backup->Error)
                 Platform::Log(Platform::LogLevel::Error, "Failed to load backup state");
             else
                 Platform::Log(Platform::LogLevel::Info, "Backup state loaded");
@@ -1890,18 +1902,17 @@ namespace MelonDSAndroid
 
     RewindWindow getRewindWindow()
     {
-        if (instance == nullptr)
+        auto currentInstance = GetInstanceSnapshot();
+        if (!currentInstance)
             return RewindWindow{};
 
-        return instance->getRewindWindow();
+        return currentInstance->getRewindWindow();
     }
 
     bool takeScreenshot()
     {
-        if (instance)
-            return instance->takeScreenshot();
-
-        return false;
+        auto currentInstance = GetInstanceSnapshot();
+        return currentInstance && currentInstance->takeScreenshot();
     }
 
     std::vector<u32> getScreenshotPixels()
@@ -1936,7 +1947,8 @@ namespace MelonDSAndroid
         if (!ensureOpenGlContext())
             return false;
 
-        if (!openGlContext->Use())
+        std::lock_guard lock(openGlContextMutex);
+        if (openGlContext == nullptr || !openGlContext->Use())
         {
             Platform::Log(Platform::LogLevel::Error, "Failed to use OpenGL context");
             return false;
@@ -1947,6 +1959,7 @@ namespace MelonDSAndroid
 
     void cleanupOpenGlContext()
     {
+        std::lock_guard lock(openGlContextMutex);
         if (openGlContext == nullptr)
             return;
 
