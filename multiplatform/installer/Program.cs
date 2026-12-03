@@ -77,7 +77,7 @@ public sealed class VolumetricButton : Button
 public sealed class InstallerForm : Form
 {
     private const string AppDisplayName = "STORM DS";
-    private static readonly string AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "9.2.1";
+    private static readonly string AppVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "9.3.0";
     private const string AppFolderName = "STORM DS";
     private const string ExeName = "STORM DS.exe";
     private const string IcoName = "app.ico";
@@ -135,6 +135,7 @@ public sealed class InstallerForm : Form
                 "it" => 8,
                 "pt" => 9,
                 "hi" => 10,
+            "id" or "in" => 11,
                 _ => 1 // default fallback -> "en"
             };
         }
@@ -146,7 +147,7 @@ public sealed class InstallerForm : Form
 
     private static string DetectDefaultLanguageCode()
     {
-        string[] langs = { "ru", "en", "de", "fr", "zh", "ko", "ja", "es", "it", "pt", "hi" };
+        string[] langs = { "ru", "en", "de", "fr", "zh", "ko", "ja", "es", "it", "pt", "hi", "id" };
         int idx = DetectDefaultLanguageIndex();
         return langs[Math.Clamp(idx, 0, langs.Length - 1)];
     }
@@ -473,6 +474,32 @@ public sealed class InstallerForm : Form
             "✓ पूर्ण",
             "बंद करें",
             "✗ इंस्टॉलेशन त्रुटि: "
+        },
+        ["id"] = new[] {
+            $"Panduan Instalasi • Versi {AppVersion}",
+            "Mode Instalasi:",
+            $"📦 Instalasi standar ke C:\\Program Files\\{AppFolderName}",
+            "⚡ Mode portabel (.portable dan folder data/, tanpa tulis registri)",
+            "Folder tujuan (mendukung Drag-and-Drop folder dari Explorer):",
+            "📂 Telusuri...",
+            "✨ Seret dan lepas folder apa pun dari Windows Explorer langsung ke jendela ini",
+            "Opsi integrasi sistem:",
+            $"🖥️  Buat pintasan Desktop ({AppDisplayName}.lnk)",
+            "📌  Tambahkan ke Menu Mulai Windows dan aplikasi terpasang",
+            "🛡️  Tambahkan pengecualian masuk dan keluar Windows Firewall",
+            "🔐  Pasang sertifikat kepercayaan terpadu STORM SERTIFICATE (SIGNATURE)",
+            $"⚡  Jalankan {AppDisplayName} segera setelah instalasi selesai",
+            "✖ Batal",
+            "⚡ Pasang",
+            $"Menghentikan proses {AppDisplayName} yang berjalan...",
+            "Mendaftarkan sertifikat terpadu STORM SERTIFICATE (SIGNATURE)...",
+            $"Mengekstrak berkas {AppDisplayName} {AppVersion}...",
+            "Membuat pintasan dan mendaftarkan di Windows...",
+            "Mengonfigurasi aturan Windows Firewall...",
+            $"✨ {AppDisplayName} {AppVersion} berhasil dipasang!",
+            "✓ Selesai",
+            "Tutup",
+            "✗ Kesalahan instalasi: "
         }
     };
 
@@ -656,7 +683,7 @@ public sealed class InstallerForm : Form
         cmbLang.Items.AddRange(new object[] {
             "Русский (ru)", "English (en)", "Deutsch (de)", "Français (fr)",
             "简体中文 (zh)", "한국어 (ko)", "日本語 (ja)", "Español (es)",
-            "Italiano (it)", "Português (pt)", "हिन्दी (hi)"
+            "Italiano (it)", "Português (pt)", "हिन्दी (hi)", "Bahasa Indonesia (id)"
         });
         cmbLang.SelectedIndex = 0;
         cmbLang.SelectedIndexChanged += (s, e) => ChangeLanguageByIndex(cmbLang.SelectedIndex);
@@ -673,10 +700,10 @@ public sealed class InstallerForm : Form
         };
         cmbTheme.Items.AddRange(new object[] {
             "MIDNIGHT", "NIGHT", "DARK", "DAY",
-            "FANTASY", "CYBERPUNK", "WARHAMMER 40K", "ELEMENTAL", "STORM"
+            "FANTASY", "CYBERPUNK", "WARHAMMER 40K", "ELEMENTAL", "STORM", "CLASSIC OLED"
         });
         cmbTheme.SelectedIndex = 0;
-        cmbTheme.SelectedIndexChanged += (s, e) => ApplyTheme(cmbTheme.SelectedItem?.ToString()?.Split(' ')[0] ?? "MIDNIGHT");
+        cmbTheme.SelectedIndexChanged += (s, e) => ApplyTheme(cmbTheme.SelectedItem?.ToString() ?? "MIDNIGHT");
         headerPanel.Controls.Add(cmbTheme);
 
         cmbAccent = new ComboBox
@@ -1033,6 +1060,7 @@ public sealed class InstallerForm : Form
             "WARHAMMER 40K" => (Color.FromArgb(12, 10, 8), Color.FromArgb(26, 19, 15), Color.FromArgb(254, 240, 138)),
             "ELEMENTAL" => (Color.FromArgb(9, 19, 24), Color.FromArgb(14, 30, 38), Color.White),
             "STORM" => (Color.FromArgb(7, 5, 16), Color.FromArgb(16, 11, 36), Color.White),
+            "CLASSIC OLED" => (Color.FromArgb(0, 0, 0), Color.FromArgb(5, 5, 8), Color.White),
             _ => (Color.FromArgb(13, 11, 24), Color.FromArgb(20, 16, 38), Color.White)
         };
 

@@ -18,6 +18,8 @@ private:
 
     float bassFilterStateL = 0.0f;
     float bassFilterStateR = 0.0f;
+    float drcEnvelope = 0.0f;
+    float drcGainSmooth = 1.0f;
     float reverbBufferL[1024]{};
     float reverbBufferR[1024]{};
     int reverbHead = 0;

@@ -44,7 +44,8 @@ enum class Input(val keyCode: Int) {
     TOGGLE_HARDWARE_TURBO(-1),
     CYCLE_LAYOUT(-1),
     EXIT_GAME(-1),
-    TOGGLE_POKEWALKER(-1);
+    TOGGLE_POKEWALKER(-1),
+    LOCK_SCREEN_VIEW(-1);
 
     val isSystemInput: Boolean
         get() = keyCode != -1

@@ -55,6 +55,7 @@ public partial class StormUpdateModal : AuroraGlassCard
     private AuroraUpdateCheckResult? _currentResult;
     private AuroraUpdateDownloadSource? _selectedSource;
     private CancellationTokenSource? _downloadCts;
+    private bool _movedToBackground;
     private bool _isDownloading;
 
     private ProgressBar? _progressBar;
@@ -181,7 +182,7 @@ public partial class StormUpdateModal : AuroraGlassCard
         _rootStack.Children.Add(_bodyHost);
 
         Content = _rootStack;
-        DetachedFromVisualTree += (_, _) => CancelInFlightDownload();
+        DetachedFromVisualTree += (_, _) => { if (!_movedToBackground) CancelInFlightDownload(); };
         RenderState(mode, result);
     }
 
@@ -203,11 +204,17 @@ public partial class StormUpdateModal : AuroraGlassCard
         }
     }
 
+    public void MoveToBackground()
+    {
+        _movedToBackground = true;
+        CloseRequested?.Invoke();
+    }
+
     public void RequestSafeClose()
     {
         if (_isDownloading)
         {
-            CancelInFlightDownload();
+            MoveToBackground();
             return;
         }
         CloseRequested?.Invoke();
@@ -395,8 +402,22 @@ public partial class StormUpdateModal : AuroraGlassCard
             Grid.SetColumn(_progressPercentText, 2);
             progStack.Children.Add(progStats);
 
-            var cancelDlBtn = CreateSecondaryButton(StormDsLoc.T("ActionCancel"), theme, () => CancelInFlightDownload());
-            progStack.Children.Add(cancelDlBtn);
+            var progBtns = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,*"),
+                ColumnSpacing = 8
+            };
+            var bgBtn = CreateSecondaryButton(StormDsLoc.T("UpdateModalMoveToBackground"), theme, () => MoveToBackground());
+            var cancelDlBtn = CreateSecondaryButton(StormDsLoc.T("ActionCancel"), theme, () =>
+            {
+                _movedToBackground = false;
+                StormDsUiState.Instance.CancelBackgroundUpdate();
+                CancelInFlightDownload();
+            });
+            progBtns.Children.Add(bgBtn);
+            progBtns.Children.Add(cancelDlBtn);
+            Grid.SetColumn(cancelDlBtn, 1);
+            progStack.Children.Add(progBtns);
 
             _progressCard.Child = progStack;
             _bodyHost.Children.Add(_progressCard);
@@ -561,6 +582,17 @@ public partial class StormUpdateModal : AuroraGlassCard
             }
 
             _bodyHost.Children.Add(_actionsPanel);
+            if (StormDsUiState.Instance.IsBackgroundUpdateDownloading)
+            {
+                _isDownloading = true;
+                _movedToBackground = false;
+                _downloadCts = StormDsUiState.Instance.ActiveBackgroundUpdateCts;
+                _actionsPanel.IsVisible = false;
+                _progressCard.IsVisible = true;
+                _progressBar.Value = StormDsUiState.Instance.BackgroundUpdatePercent;
+                _progressPercentText.Text = $"{StormDsUiState.Instance.BackgroundUpdatePercent}%";
+                _progressLeftText.Text = StormDsUiState.Instance.BackgroundUpdateStatusText;
+            }
             return;
         }
 
@@ -648,8 +680,10 @@ public partial class StormUpdateModal : AuroraGlassCard
         if (_isDownloading || string.IsNullOrWhiteSpace(result.DownloadUrl)) return;
 
         _isDownloading = true;
-        using var cts = new CancellationTokenSource();
+        _movedToBackground = false;
+        var cts = new CancellationTokenSource();
         _downloadCts = cts;
+        StormDsUiState.Instance.BeginBackgroundUpdate(result, cts);
         if (_actionsPanel != null) _actionsPanel.IsVisible = false;
         if (_progressCard != null) _progressCard.IsVisible = true;
 
@@ -676,6 +710,7 @@ public partial class StormUpdateModal : AuroraGlassCard
                     _progressBar.Value = pct;
                     _progressLeftText.Text = $"{dlMb.ToString("F1", CultureInfo.InvariantCulture)} / {totMb.ToString("F1", CultureInfo.InvariantCulture)} {StormDsLoc.T("UpdateModalUnitMb")}";
                     _progressPercentText.Text = $"{(int)pct}%";
+                    StormDsUiState.Instance.ReportBackgroundUpdateProgress((int)pct, _progressLeftText.Text);
                 }
                 else
                 {
@@ -744,10 +779,12 @@ public partial class StormUpdateModal : AuroraGlassCard
         }
         finally
         {
+            StormDsUiState.Instance.EndBackgroundUpdate();
             if (ReferenceEquals(_downloadCts, cts))
             {
                 _downloadCts = null;
             }
+            cts.Dispose();
         }
     }
 

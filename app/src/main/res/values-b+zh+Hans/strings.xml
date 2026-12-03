@@ -451,8 +451,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">翻/合盖</string>
-    <string name="input_pause">暂停</string>
-    <string name="input_fast_forward">快进（切换）</string>
+    <string name="input_pause">打开菜单</string>
+    <string name="input_fast_forward">快进</string>
     <string name="input_microphone">切换麦克风</string>
     <string name="input_toggle_soft_input">切换虚拟按键</string>
     <string name="input_reset">重置</string>
@@ -734,10 +734,8 @@
         <item>右下</item>
     </string-array>
     <string-array name="video_renderer_options">
-        <item>软件</item>
-        <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>OpenGL</item>
     </string-array>
     <string-array name="video_internal_resolution_options">
         <item>1倍原生（256x192）</item>

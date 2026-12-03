@@ -44,6 +44,7 @@ public:
 
     void Stop(const GPU& gpu) noexcept;
     void RenderFrame(const GPU& gpu, Renderer3D& renderer) noexcept;
+    void SetFsrSharpness(float sharpness) noexcept { FsrSharpness = sharpness < 0.0f ? 0.0f : (sharpness > 1.0f ? 1.0f : sharpness); }
     void SetOutputTexture(int buf, GLuint texture);
     void BindOutputTexture(int buf);
 private:
@@ -65,6 +66,10 @@ private:
     std::array<CompVertex, 2*3*2> CompVertices {};
 
     GLuint CompScreenInputTex = 0;
+    std::array<GLuint, 2> CompUploadPBOs {};
+    int UploadPboIndex = 0;
+    GLint CompFsrSharpnessLoc = -1;
+    float FsrSharpness = 0.0f;
     std::array<GLuint, 2> CompScreenOutputTex {};
     std::array<GLuint, 2> CompScreenOutputFB {};
 };

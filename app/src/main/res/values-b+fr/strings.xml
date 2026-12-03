@@ -242,8 +242,8 @@
     <string name="input_start">START</string>
     <string name="input_select">SELECT</string>
     <string name="input_lid">Fermer/Ouvrir la console</string>
-    <string name="input_pause">Pause</string>
-    <string name="input_fast_forward">Accélérer</string>
+    <string name="input_pause">Ouvrir le menu</string>
+    <string name="input_fast_forward">Avance rapide</string>
     <string name="input_toggle_soft_input">Entrée logicielle</string>
     <string name="input_reset">Réinitialiser</string>
     <string name="input_dpad">Croix directionnelle</string>

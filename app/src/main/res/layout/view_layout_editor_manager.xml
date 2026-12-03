@@ -496,5 +496,22 @@
             android:drawableStart="@drawable/ic_menu"
             android:drawablePadding="6dp"
             style="@style/Button.Editor" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="20dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="#3300E5FF" />
+
+        <ImageButton
+            android:id="@+id/button_screen_view_lock"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/screen_view_lock_title"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            app:tint="#94A3B8"
+            android:src="@android:drawable/ic_lock_idle_lock" />
     </LinearLayout>
 </RelativeLayout>

@@ -12,6 +12,13 @@
             app:permissions="read_write"
             app:persistPermissions="true" />
 
+    <Preference
+            android:key="rom_storage_volumes"
+            android:title="@string/storage_volumes_quick_title"
+            android:summary="@string/storage_volumes_quick_summary"
+            app:iconSpaceReserved="false"
+            android:persistent="false" />
+
     <ListPreference
             android:key="rom_icon_filtering"
             android:title="@string/rom_icon_filtering"

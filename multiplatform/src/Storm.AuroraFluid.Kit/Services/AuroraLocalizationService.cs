@@ -19,12 +19,13 @@ public enum AuroraLanguage
     Spanish,     // es
     Italian,     // it
     Portuguese,  // pt
-    Hindi        // hi
+    Hindi,       // hi
+    Indonesian   // id
 }
 
 /// <summary>
 /// Universal multi-language localization service for STORM applications.
-/// Supports 11 languages, OS Culture auto-detection, strict dd.MM.yyyy / HH:mm formatting,
+/// Supports 12 languages, OS Culture auto-detection, strict dd.MM.yyyy / HH:mm formatting,
 /// and Russian 3-form pluralization.
 /// </summary>
 public sealed class AuroraLocalizationService
@@ -59,6 +60,7 @@ public sealed class AuroraLocalizationService
             "it" => AuroraLanguage.Italian,
             "pt" => AuroraLanguage.Portuguese,
             "hi" => AuroraLanguage.Hindi,
+            "id" or "in" => AuroraLanguage.Indonesian,
             _ => AuroraLanguage.English
         };
     }

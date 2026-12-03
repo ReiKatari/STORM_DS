@@ -49,6 +49,21 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
     private var gameTdb2dCoversPref: SwitchPreference? = null
     private var gameTdb3dCoversPref: SwitchPreference? = null
     private var raCoversPref: SwitchPreference? = null
+    private val volumeFolderLauncher = registerForActivityResult(
+        me.magnum.melonds.common.contracts.DirectoryPickerContract(me.magnum.melonds.common.Permission.READ_WRITE)
+    ) { uri ->
+        if (uri != null) {
+            uriPermissionManager.persistDirectoryPermissions(uri, me.magnum.melonds.common.Permission.READ_WRITE)
+            val persistDirectory: () -> Unit = {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                val current = prefs.getStringSet("rom_search_dirs", emptySet())?.toMutableSet() ?: mutableSetOf()
+                current.add(uri.toString())
+                prefs.edit().putStringSet("rom_search_dirs", current).apply()
+                updateRomSearchDirsSummary(current)
+            }
+            handleSettingsMirror(uri, persistDirectory)
+        }
+    }
 
     override fun getTitle() = getString(R.string.category_roms)
 
@@ -67,6 +82,26 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 true
             }
             updateRomSearchDirsSummary()
+        }
+        findPreference<Preference>("rom_storage_volumes")?.setOnPreferenceClickListener {
+            val volumes = me.magnum.melonds.utils.RemovableStorageHelper.listStorageVolumes(requireContext())
+            val labels = volumes.map { vol ->
+                val kindTitle = when (vol.kind) {
+                    me.magnum.melonds.utils.StorageVolumeKind.INTERNAL -> getString(R.string.storage_volume_internal)
+                    me.magnum.melonds.utils.StorageVolumeKind.MICRO_SD -> getString(R.string.storage_volume_microsd)
+                    me.magnum.melonds.utils.StorageVolumeKind.USB_OTG -> getString(R.string.storage_volume_usb)
+                }
+                val suffix = vol.path?.let { " ($it)" }.orEmpty()
+                "$kindTitle$suffix"
+            }.toTypedArray()
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.storage_volumes_quick_title)
+                .setItems(labels) { _, idx ->
+                    volumeFolderLauncher.launch(volumes[idx].rootTreeUri)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            true
         }
 
         updateMaxCacheSizePreferenceSummary(cacheSizePreference, cacheSizePreference.value)

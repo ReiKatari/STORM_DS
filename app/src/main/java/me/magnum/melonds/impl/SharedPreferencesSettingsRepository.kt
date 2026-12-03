@@ -72,6 +72,7 @@ import me.magnum.melonds.domain.model.VulkanDriverConfiguration
 import me.magnum.melonds.domain.model.VulkanDriverInfo
 import me.magnum.melonds.domain.model.VulkanDriverMode
 import me.magnum.melonds.domain.model.camera.DSiCameraSourceType
+import me.magnum.melonds.domain.model.input.FastForwardMode
 import me.magnum.melonds.domain.model.input.SoftInputBehaviour
 import me.magnum.melonds.domain.model.layout.LayoutConfiguration
 import me.magnum.melonds.domain.model.rom.Rom
@@ -701,6 +702,12 @@ class SharedPreferencesSettingsRepository(
     override fun getFastForwardSpeedMultiplier(): Float {
         val speedMultiplierPreference = preferences.getString("fast_forward_speed_multiplier", "-1")!!
         return speedMultiplierPreference.toFloatOrNull() ?: -1.0f
+    }
+
+    override fun getFastForwardMode(): FastForwardMode {
+        return FastForwardMode.fromPreferenceValue(
+            preferences.getString("input_fast_forward_mode", FastForwardMode.TOGGLE.prefValue)
+        )
     }
 
     override fun getFrameLimitSpeedMultiplier(): Float {
@@ -3287,5 +3294,37 @@ class SharedPreferencesSettingsRepository(
             enable3dWidescreen = false,
             enable60FpsPatch = false,
         )
+    }
+
+    override fun isScreenViewLocked(): Boolean {
+        return preferences.getBoolean("screen_view_locked", false)
+    }
+
+    override fun setScreenViewLocked(locked: Boolean) {
+        preferences.edit { putBoolean("screen_view_locked", locked) }
+    }
+
+    override fun isBezelEnabled(): Boolean {
+        return preferences.getBoolean("video_bezel_enabled", false)
+    }
+
+    override fun setBezelEnabled(enabled: Boolean) {
+        preferences.edit { putBoolean("video_bezel_enabled", enabled) }
+    }
+
+    override fun getBezelType(): String {
+        return preferences.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+    }
+
+    override fun setBezelType(type: String) {
+        preferences.edit { putString("video_bezel_type", type) }
+    }
+
+    override fun getBezelOpacity(): Int {
+        return preferences.getInt("video_bezel_opacity", 94).coerceIn(25, 100)
+    }
+
+    override fun setBezelOpacity(opacity: Int) {
+        preferences.edit { putInt("video_bezel_opacity", opacity.coerceIn(25, 100)) }
     }
 }

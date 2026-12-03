@@ -51,6 +51,7 @@ std::optional<GLCompositor> GLCompositor::New() noexcept
 GLCompositor::GLCompositor(GLuint compShader) noexcept : CompShader(compShader)
 {
     CompScaleLoc = glGetUniformLocation(CompShader, "u3DScale");
+    CompFsrSharpnessLoc = glGetUniformLocation(CompShader, "uFsrSharpness");
 
     glUseProgram(CompShader);
     GLuint screenTextureUniform = glGetUniformLocation(CompShader, "ScreenTex");
@@ -97,6 +98,14 @@ GLCompositor::GLCompositor(GLuint compShader) noexcept : CompShader(compShader)
 
     glGenFramebuffers(CompScreenOutputFB.size(), &CompScreenOutputFB[0]);
 
+    glGenBuffers(CompUploadPBOs.size(), &CompUploadPBOs[0]);
+    for (GLuint pbo : CompUploadPBOs)
+    {
+        glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
+        glBufferData(GL_PIXEL_UNPACK_BUFFER, (256 * 3 + 1) * 192 * 2 * 4, nullptr, GL_STREAM_DRAW);
+    }
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+
     glGenTextures(1, &CompScreenInputTex);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, CompScreenInputTex);
@@ -124,6 +133,7 @@ GLCompositor::~GLCompositor()
     assert(glDeleteFramebuffers != nullptr);
 
     glDeleteFramebuffers(CompScreenOutputFB.size(), &CompScreenOutputFB[0]);
+    glDeleteBuffers(CompUploadPBOs.size(), &CompUploadPBOs[0]);
     glDeleteTextures(1, &CompScreenInputTex);
     glDeleteTextures(CompScreenOutputTex.size(), &CompScreenOutputTex[0]);
 
@@ -139,6 +149,10 @@ GLCompositor::GLCompositor(GLCompositor&& other) noexcept :
     ScreenH(other.ScreenH),
     ScreenW(other.ScreenW),
     CompScaleLoc(other.CompScaleLoc),
+    CompFsrSharpnessLoc(other.CompFsrSharpnessLoc),
+    FsrSharpness(other.FsrSharpness),
+    CompUploadPBOs(other.CompUploadPBOs),
+    UploadPboIndex(other.UploadPboIndex),
     CompVertices(other.CompVertices),
     CompShader(other.CompShader),
     CompVertexBufferID(other.CompVertexBufferID),
@@ -148,6 +162,7 @@ GLCompositor::GLCompositor(GLCompositor&& other) noexcept :
     CompScreenOutputFB(other.CompScreenOutputFB)
 {
     other.CompScreenOutputFB = {};
+    other.CompUploadPBOs = {};
     other.CompScreenInputTex = {};
     other.CompScreenOutputTex = {};
     other.CompVertexArrayID = {};
@@ -163,6 +178,12 @@ GLCompositor& GLCompositor::operator=(GLCompositor&& other) noexcept
         ScreenH = other.ScreenH;
         ScreenW = other.ScreenW;
         CompScaleLoc = other.CompScaleLoc;
+        CompFsrSharpnessLoc = other.CompFsrSharpnessLoc;
+        FsrSharpness = other.FsrSharpness;
+        glDeleteBuffers(CompUploadPBOs.size(), &CompUploadPBOs[0]);
+        CompUploadPBOs = other.CompUploadPBOs;
+        UploadPboIndex = other.UploadPboIndex;
+        other.CompUploadPBOs = {};
         CompVertices = other.CompVertices;
 
         // Clean up these resources before overwriting them
@@ -252,16 +273,36 @@ void GLCompositor::RenderFrame(const GPU& gpu, Renderer3D& renderer) noexcept
     // TODO: select more shaders (filtering, etc)
     glUseProgram(CompShader);
     glUniform1ui(CompScaleLoc, Scale);
+    if (CompFsrSharpnessLoc >= 0)
+        glUniform1f(CompFsrSharpnessLoc, FsrSharpness);
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, CompScreenInputTex);
 
     if (gpu.Framebuffer[backbuf][0] && gpu.Framebuffer[backbuf][1])
     {
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256*3 + 1, 192, GL_RGBA_INTEGER,
-                        GL_UNSIGNED_BYTE, gpu.Framebuffer[backbuf][0].get());
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192, 256*3 + 1, 192, GL_RGBA_INTEGER,
-                        GL_UNSIGNED_BYTE, gpu.Framebuffer[backbuf][1].get());
+        const GLsizeiptr halfBytes = (256 * 3 + 1) * 192 * 4;
+        const GLuint pbo = CompUploadPBOs[UploadPboIndex];
+        UploadPboIndex ^= 1;
+        if (pbo != 0)
+        {
+            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pbo);
+            glBufferData(GL_PIXEL_UNPACK_BUFFER, halfBytes * 2, nullptr, GL_STREAM_DRAW);
+            glBufferSubData(GL_PIXEL_UNPACK_BUFFER, 0, halfBytes, gpu.Framebuffer[backbuf][0].get());
+            glBufferSubData(GL_PIXEL_UNPACK_BUFFER, halfBytes, halfBytes, gpu.Framebuffer[backbuf][1].get());
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256*3 + 1, 192, GL_RGBA_INTEGER,
+                            GL_UNSIGNED_BYTE, reinterpret_cast<const void*>(0));
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192, 256*3 + 1, 192, GL_RGBA_INTEGER,
+                            GL_UNSIGNED_BYTE, reinterpret_cast<const void*>(halfBytes));
+            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        }
+        else
+        {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256*3 + 1, 192, GL_RGBA_INTEGER,
+                            GL_UNSIGNED_BYTE, gpu.Framebuffer[backbuf][0].get());
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192, 256*3 + 1, 192, GL_RGBA_INTEGER,
+                            GL_UNSIGNED_BYTE, gpu.Framebuffer[backbuf][1].get());
+        }
     }
 
     glActiveTexture(GL_TEXTURE1);

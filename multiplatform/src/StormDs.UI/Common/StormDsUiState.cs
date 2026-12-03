@@ -24,7 +24,8 @@ public enum NavSectionKind
     Achievements = 4,
     Netplay = 5,
     AiTranslator = 6,
-    Settings = 7
+    Settings = 7,
+    PlayerStats = 8
 }
 
 public enum BentoViewMode
@@ -75,6 +76,16 @@ public sealed class StormDsUiState
     public uint VulkanApiVersion { get; private set; } = 0x00401000;
     private bool _vulkanProbedOk;
     private bool _vulkanSupportsZeroCopy;
+    private DateTime? _activeSessionStartUtc;
+    private RomMetadataRecord? _activeSessionRom;
+    private CancellationTokenSource? _bgUpdateCts;
+
+    public bool IsBackgroundUpdateDownloading { get; private set; }
+    public int BackgroundUpdatePercent { get; private set; }
+    public string BackgroundUpdateStatusText { get; private set; } = string.Empty;
+    public Storm.AuroraFluid.Kit.Services.AuroraUpdateCheckResult? BackgroundUpdateResult { get; private set; }
+    public CancellationTokenSource? ActiveBackgroundUpdateCts => _bgUpdateCts;
+    public bool IsFastForwardHoldMode => string.Equals(AppConfig.FastForwardMode, "hold", StringComparison.OrdinalIgnoreCase);
 
     public event Action? StateChanged;
     public event Action<RomMetadataRecord?>? RomSelected;
@@ -91,6 +102,45 @@ public sealed class StormDsUiState
     public event Action<bool>? HiddenToTrayChanged;
     public event Action? SettingsSaved;
     public event Action<string>? StatusNotification;
+    public event Action? BackgroundUpdateChanged;
+    public event Action? RestoreUpdateModalRequested;
+
+    public void BeginBackgroundUpdate(Storm.AuroraFluid.Kit.Services.AuroraUpdateCheckResult result, CancellationTokenSource cts)
+    {
+        _bgUpdateCts = cts;
+        BackgroundUpdateResult = result;
+        IsBackgroundUpdateDownloading = true;
+        BackgroundUpdatePercent = 0;
+        BackgroundUpdateStatusText = string.Empty;
+        BackgroundUpdateChanged?.Invoke();
+    }
+
+    public void ReportBackgroundUpdateProgress(int percent, string statusText)
+    {
+        BackgroundUpdatePercent = Math.Clamp(percent, 0, 100);
+        BackgroundUpdateStatusText = statusText ?? string.Empty;
+        BackgroundUpdateChanged?.Invoke();
+    }
+
+    public void EndBackgroundUpdate()
+    {
+        IsBackgroundUpdateDownloading = false;
+        _bgUpdateCts = null;
+        BackgroundUpdateChanged?.Invoke();
+    }
+
+    public void CancelBackgroundUpdate()
+    {
+        try { _bgUpdateCts?.Cancel(); } catch (ObjectDisposedException) { }
+        IsBackgroundUpdateDownloading = false;
+        _bgUpdateCts = null;
+        BackgroundUpdateChanged?.Invoke();
+    }
+
+    public void RequestRestoreUpdateModal()
+    {
+        RestoreUpdateModalRequested?.Invoke();
+    }
 
     private StormDsUiState()
     {
@@ -234,6 +284,7 @@ public sealed class StormDsUiState
 
     private static StormDsAppConfig LoadConfig()
     {
+        StormDsPlatformPaths.EnsureDirectories();
         string cfgPath = Path.Combine(StormDsPlatformPaths.ConfigDirectory, "config.json");
         if (File.Exists(cfgPath))
         {
@@ -248,7 +299,24 @@ public sealed class StormDsUiState
                 Console.Error.WriteLine($"[StormDsUiState] Notice: Config read error: {ex.Message}");
             }
         }
-        return new StormDsAppConfig();
+        var defaults = new StormDsAppConfig();
+        string ds9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios9.bin");
+        string ds7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios7.bin");
+        string dsfw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "firmware.bin");
+        string dsi9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios9.bin");
+        string dsi7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios7.bin");
+        string dsifw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "firmware.bin");
+        if (File.Exists(ds9) && File.Exists(ds7))
+        {
+            defaults.UseExternalBios = true;
+            defaults.Bios9Path = ds9;
+            defaults.Bios7Path = ds7;
+            if (File.Exists(dsfw)) defaults.FirmwarePath = dsfw;
+            if (File.Exists(dsi9)) defaults.DsiBios9Path = dsi9;
+            if (File.Exists(dsi7)) defaults.DsiBios7Path = dsi7;
+            if (File.Exists(dsifw)) defaults.DsiFirmwarePath = dsifw;
+        }
+        return defaults;
     }
 
     public void SetHardcoreModeEnabled(bool enabled)
@@ -430,6 +498,8 @@ public sealed class StormDsUiState
             success = EngineService.BootFirmware(ConsoleMode.Nds);
         }
 
+        _activeSessionRom = bootBios ? null : targetRom;
+        _activeSessionStartUtc = DateTime.UtcNow;
         IsEmulationActive = true;
         IsPaused = false;
         EmulationStarted?.Invoke();
@@ -439,6 +509,14 @@ public sealed class StormDsUiState
 
     public void StopEmulation()
     {
+        if (_activeSessionRom != null && _activeSessionStartUtc.HasValue)
+        {
+            long elapsedSec = (long)Math.Max(1, (DateTime.UtcNow - _activeSessionStartUtc.Value).TotalSeconds);
+            _activeSessionRom.TotalPlayTimeSeconds += elapsedSec;
+            LibraryService.SaveCache();
+        }
+        _activeSessionRom = null;
+        _activeSessionStartUtc = null;
         PokewalkerService.SaveEepromToDisk();
         EngineService.Shutdown();
         IsEmulationActive = false;

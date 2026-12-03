@@ -46,6 +46,7 @@ precision mediump float;
 precision mediump usampler2D;
 
 uniform uint u3DScale;
+uniform float uFsrSharpness;
 
 uniform usampler2D ScreenTex;
 uniform sampler2D _3DTex;
@@ -162,9 +163,20 @@ void main()
     pixel.rgb <<= 2;
     pixel.rgb |= (pixel.rgb >> 6);
 
-    // TODO: filters
-
-    oColor = vec4(vec3(pixel.bgr) / 255.0, 1.0);
+    vec3 outRgb = vec3(pixel.bgr) / 255.0;
+    if (uFsrSharpness > 0.001)
+    {
+        ivec2 tc = ivec2(fTexcoord);
+        vec3 n = vec3(ivec4(texelFetch(ScreenTex, tc + ivec2(0, -1), 0)).bgr) / 63.0;
+        vec3 s = vec3(ivec4(texelFetch(ScreenTex, tc + ivec2(0,  1), 0)).bgr) / 63.0;
+        vec3 w = vec3(ivec4(texelFetch(ScreenTex, tc + ivec2(-1, 0), 0)).bgr) / 63.0;
+        vec3 e = vec3(ivec4(texelFetch(ScreenTex, tc + ivec2( 1, 0), 0)).bgr) / 63.0;
+        vec3 avg = 0.25 * (n + s + w + e);
+        vec3 mn = min(outRgb, min(min(n, s), min(w, e)));
+        vec3 mx = max(outRgb, max(max(n, s), max(w, e)));
+        outRgb = clamp(outRgb + (outRgb - avg) * (uFsrSharpness * 0.45), mn, mx);
+    }
+    oColor = vec4(outRgb, 1.0);
 }
 )";
 

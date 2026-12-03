@@ -51,6 +51,7 @@ public class StormDsMainView : Grid
     private readonly AchievementsView _achievementsView;
     private readonly NetplayView _netplayView;
     private readonly AiTranslatorView _aiTranslatorView;
+    private readonly PlayerStatsView _playerStatsView;
     private readonly RomInspectorPane _inspectorPane;
     private readonly DualScreenSessionView _emulationView;
     private readonly SettingsView _settingsView;
@@ -120,6 +121,7 @@ public class StormDsMainView : Grid
         _achievementsView = new AchievementsView { IsVisible = false };
         _netplayView = new NetplayView { IsVisible = false };
         _aiTranslatorView = new AiTranslatorView { IsVisible = false };
+        _playerStatsView = new PlayerStatsView { IsVisible = false };
         _emulationView = new DualScreenSessionView { IsVisible = false };
 
         _nandManagerView.CloseRequested += () => StormDsUiState.Instance.SetNavSection(NavSectionKind.Library);
@@ -130,6 +132,7 @@ public class StormDsMainView : Grid
         _centerContentGrid.Children.Add(_achievementsView);
         _centerContentGrid.Children.Add(_netplayView);
         _centerContentGrid.Children.Add(_aiTranslatorView);
+        _centerContentGrid.Children.Add(_playerStatsView);
         _centerContentGrid.Children.Add(_emulationView);
 
         workspaceGrid.Children.Add(_centerContentGrid);
@@ -187,6 +190,15 @@ public class StormDsMainView : Grid
         StormDsUiState.Instance.EmulationStopped += () => SwitchToEmulation(false);
         StormDsUiState.Instance.FullscreenChanged += OnFullscreenChanged;
         StormDsUiState.Instance.UpdateCheckRequested += manual => _ = CheckAndShowUpdateModalAsync(manual);
+        StormDsUiState.Instance.RestoreUpdateModalRequested += () =>
+        {
+            var res = StormDsUiState.Instance.BackgroundUpdateResult;
+            if (res == null) return;
+            var modal = new StormUpdateModal(StormUpdateModal.UpdateModalMode.UpdateAvailable, res, () => _ = CheckAndShowUpdateModalAsync(true));
+            modal.CloseRequested += () => _modalHost.Dismiss();
+            _modalHost.Content = modal;
+            _modalHost.IsOpen = true;
+        };
         StormDsUiState.Instance.RomModalRequested += ShowRomModal;
         StormDsLoc.LanguageChanged += _ => ApplyHeaderTextsAndTheme();
         StormThemeBrushes.BindTheme(this, ApplyHeaderTextsAndTheme);
@@ -286,7 +298,7 @@ public class StormDsMainView : Grid
         // Global Search & Command Box (live library search + Ctrl+K Command Palette)
         _globalSearchBox = new AuroraSearchBox
         {
-            PlaceholderText = "Поиск игр или команды (Ctrl+K)...",
+            PlaceholderText = StormDsLoc.T("SearchPlaceholderCmd"),
             HotkeyHint = "Ctrl+K",
             MinWidth = 200,
             MaxWidth = 320,
@@ -335,6 +347,7 @@ public class StormDsMainView : Grid
         SetMenuButtonText(_configMenuBtn, StormDsLoc.T("MenuSettings"));
         SetMenuButtonText(_nandMenuBtn, StormDsLoc.T("MenuDsiNand"));
         SetMenuButtonText(_helpMenuBtn, StormDsLoc.T("MenuHelp"));
+        if (_globalSearchBox != null) _globalSearchBox.PlaceholderText = StormDsLoc.T("SearchPlaceholderCmd");
     }
 
     private static void SetMenuButtonText(Button? btn, string label)
@@ -437,6 +450,7 @@ public class StormDsMainView : Grid
         flyout.Items.Add(CreateMenuItem(StormDsLoc.T("MenuAchievements"), () => StormDsUiState.Instance.SetNavSection(NavSectionKind.Achievements)));
         flyout.Items.Add(CreateMenuItem(StormDsLoc.T("MenuNetplay"), () => StormDsUiState.Instance.SetNavSection(NavSectionKind.Netplay)));
         flyout.Items.Add(CreateMenuItem(StormDsLoc.T("MenuAiTranslator"), () => StormDsUiState.Instance.SetNavSection(NavSectionKind.AiTranslator)));
+        flyout.Items.Add(CreateMenuItem(StormDsLoc.T("MenuStats"), () => StormDsUiState.Instance.SetNavSection(NavSectionKind.PlayerStats)));
         flyout.Items.Add(new Separator());
         flyout.Items.Add(CreateMenuItem(StormDsLoc.T("MenuCommandPalette"), ShowCommandPalette));
         flyout.ShowAt(anchor, true);
@@ -520,7 +534,7 @@ public class StormDsMainView : Grid
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Nintendo DS ROMs") { Patterns = new[] { "*.nds", "*.dsi", "*.srl", "*.ids", "*.zip" } },
+                new FilePickerFileType("Nintendo DS ROMs") { Patterns = new[] { "*.nds", "*.dsi", "*.srl", "*.ids", "*.app", "*.ndz", "*.zip", "*.7z", "*.rar" } },
                 FilePickerFileTypes.All
             }
         });
@@ -704,11 +718,13 @@ public class StormDsMainView : Grid
         _achievementsView.IsVisible = section == NavSectionKind.Achievements;
         _netplayView.IsVisible = section == NavSectionKind.Netplay;
         _aiTranslatorView.IsVisible = section == NavSectionKind.AiTranslator;
+        _playerStatsView.IsVisible = section == NavSectionKind.PlayerStats;
 
         if (_nandManagerView.IsVisible) _nandManagerView.RefreshNandList();
         if (_achievementsView.IsVisible) _achievementsView.RefreshData();
         if (_netplayView.IsVisible) _netplayView.RefreshData();
         if (_aiTranslatorView.IsVisible) _aiTranslatorView.RefreshConfig();
+        if (_playerStatsView.IsVisible) _playerStatsView.RefreshData();
 
         if (section == NavSectionKind.Favorites)
         {
@@ -733,6 +749,7 @@ public class StormDsMainView : Grid
         _achievementsView.IsVisible = !active && sec == NavSectionKind.Achievements;
         _netplayView.IsVisible = !active && sec == NavSectionKind.Netplay;
         _aiTranslatorView.IsVisible = !active && sec == NavSectionKind.AiTranslator;
+        _playerStatsView.IsVisible = !active && sec == NavSectionKind.PlayerStats;
         UpdateResponsiveChrome();
 
         if (active)

@@ -3,13 +3,17 @@ package me.magnum.melonds.ui.emulator.input
 import android.hardware.input.InputManager
 import android.os.Build
 import android.view.InputDevice
+import android.view.KeyEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.magnum.melonds.domain.model.ControllerConfiguration
@@ -26,6 +30,9 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
     private var _managedControllers = MutableStateFlow<List<InputDevice>>(emptyList())
     val managedControllers = _managedControllers.asStateFlow()
 
+    private val _hasPhysicalGamepad = MutableStateFlow(false)
+    val hasPhysicalGamepad: StateFlow<Boolean> = _hasPhysicalGamepad.asStateFlow()
+
     private val _controllerState = MutableStateFlow<ConnectedControllersState>(ConnectedControllersState.NoControllers)
     val controllersState: StateFlow<ConnectedControllersState> = _controllerState.asStateFlow()
 
@@ -35,6 +42,11 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             it.launch {
                 observeConnectedControllersState()
             }
+            it.launch {
+                _managedControllers.map { it.isNotEmpty() }.collect {
+                    _hasPhysicalGamepad.value = it
+                }
+            }
         }
         initializeManagedInputControllers()
     }
@@ -43,6 +55,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
         coroutineScope?.cancel()
         coroutineScope = null
         _managedControllers.value = emptyList()
+        _hasPhysicalGamepad.value = false
     }
 
     fun setCurrentControllerConfiguration(controllerConfiguration: ControllerConfiguration) {
@@ -54,7 +67,9 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             if (isValidController(device)) {
                 _managedControllers.update {
                     it.toMutableList().apply {
-                        add(device)
+                        if (none { existing -> existing.id == device.id }) {
+                            add(device)
+                        }
                     }
                 }
             }
@@ -63,7 +78,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
 
     override fun onInputDeviceRemoved(deviceId: Int) {
         _managedControllers.update {
-            val deviceIndex = it.indexOfFirst { it.id == deviceId }
+            val deviceIndex = it.indexOfFirst { d -> d.id == deviceId }
             if (deviceIndex >= 0) {
                 it.toMutableList().apply {
                     removeAt(deviceIndex)
@@ -77,10 +92,10 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
     override fun onInputDeviceChanged(deviceId: Int) {
         _managedControllers.update {
             val mutableList = it.toMutableList()
-            mutableList.removeFirst { it.id == deviceId }
-            InputDevice.getDevice(deviceId)?.let {
-                if (isValidController(it)) {
-                    mutableList.add(it)
+            mutableList.removeFirst { d -> d.id == deviceId }
+            InputDevice.getDevice(deviceId)?.let { device ->
+                if (isValidController(device)) {
+                    mutableList.add(device)
                 }
             }
             mutableList
@@ -95,14 +110,14 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
                 if (areSystemButtonsHandledByConnectedControllers(managedControllers, controllerConfiguration)) {
                     val assignedInputs = controllerConfiguration.inputMapper.filter {
                         val controllerAssignments = listOfNotNull(
-                            it.assignment.takeUnless { it == InputConfig.Assignment.None },
-                            it.altAssignment.takeUnless { it == InputConfig.Assignment.None },
+                            it.assignment.takeUnless { a -> a == InputConfig.Assignment.None },
+                            it.altAssignment.takeUnless { a -> a == InputConfig.Assignment.None },
                         )
                         controllerAssignments.any { assignment ->
-                            when(assignment) {
-                                is InputConfig.Assignment.Axis -> managedControllers.any { it.getMotionRange(assignment.axisCode) != null }
-                                is InputConfig.Assignment.Key -> managedControllers.any { it.hasKeys(assignment.keyCode)[0] }
-                                is InputConfig.Assignment.Chord -> managedControllers.any { it.hasKeys(assignment.modifierKeyCode)[0] && it.hasKeys(assignment.triggerKeyCode)[0] }
+                            when (assignment) {
+                                is InputConfig.Assignment.Axis -> managedControllers.any { d -> d.getMotionRange(assignment.axisCode) != null }
+                                is InputConfig.Assignment.Key -> managedControllers.any { d -> d.hasKeys(assignment.keyCode)[0] }
+                                is InputConfig.Assignment.Chord -> managedControllers.any { d -> d.hasKeys(assignment.modifierKeyCode)[0] && d.hasKeys(assignment.triggerKeyCode)[0] }
                                 InputConfig.Assignment.None -> false
                             }
                         }
@@ -127,6 +142,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             }
             deviceList
         }
+        _hasPhysicalGamepad.value = _managedControllers.value.isNotEmpty()
     }
 
     private fun isValidController(device: InputDevice): Boolean {
@@ -135,14 +151,14 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
         } else {
             true
         }
-        return isEnabled && !device.isVirtual && (device.supportsSource(InputDevice.SOURCE_GAMEPAD) || device.supportsSource(InputDevice.SOURCE_JOYSTICK))
+        val sources = device.sources
+        val hasGamepadSource = (sources and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0 ||
+            device.supportsSource(InputDevice.SOURCE_GAMEPAD) ||
+            device.supportsSource(InputDevice.SOURCE_JOYSTICK)
+        val hasFaceButtons = device.hasKeys(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B)[0]
+        return isEnabled && !device.isVirtual && hasGamepadSource && hasFaceButtons
     }
 
-    /**
-     * Check if the connected [controllers], in conjunction, have bindings for the system buttons (A B X Y, D-Pad, Start, Select, L, R) as set by the
-     * [controllerConfiguration]. Checking controllers as a whole group is beneficial due to split controllers (like JoyCons) which are always likely to be used as a pair and,
-     * as such, an individual controller would never have all the required bindings.
-     */
     private fun areSystemButtonsHandledByConnectedControllers(controllers: List<InputDevice>, controllerConfiguration: ControllerConfiguration): Boolean {
         return Input.SYSTEM_BUTTONS.all {
             val controllerSupportsAssignment = controllerConfiguration.getInputAssignments(it)?.any { assignment ->

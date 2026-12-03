@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pokewalker_title">Nintendo Pokewalker</string>
-    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_wearables_badge">НОСИМОЕ УСТРОЙСТВО</string>
     <string name="pokewalker_model_code">NTR-032</string>
     <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
     <string name="pokewalker_layout_button">Pokewalker</string>

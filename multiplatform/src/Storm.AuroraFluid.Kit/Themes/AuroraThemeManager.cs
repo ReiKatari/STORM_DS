@@ -8,7 +8,7 @@ namespace Storm.AuroraFluid.Kit.Themes;
 
 /// <summary>
 /// Universal dynamic theme manager for STORM applications.
-/// Governs all 9 canonical themes, 13 accent overrides, and 10 typography presets with live resource propagation.
+/// Governs all 10 canonical themes, 13 accent overrides, and 10 typography presets with live resource propagation.
 /// </summary>
 public sealed class AuroraThemeManager
 {
@@ -24,6 +24,7 @@ public sealed class AuroraThemeManager
     public const string ThemeWarhammer40K = "WARHAMMER 40K";
     public const string ThemeElemental = "ELEMENTAL";
     public const string ThemeStorm = "STORM";
+    public const string ThemeClassicOled = "CLASSIC OLED";
 
     private readonly Dictionary<string, AuroraThemeDefinition> _themes = new(StringComparer.OrdinalIgnoreCase);
 
@@ -182,6 +183,22 @@ public sealed class AuroraThemeManager
             TextPrimaryColor: Color.Parse("#FAF5FF"),
             TextSecondaryColor: Color.Parse("#A8A29E"),
             GlowColor: Color.Parse("#A855F7"),
+            IsDark: true
+        );
+
+        // 10. CLASSIC OLED (Pure True Black #000000 & Crisp Ice Blue)
+        _themes[ThemeClassicOled] = new AuroraThemeDefinition(
+            Id: ThemeClassicOled,
+            DisplayName: "STORM CLASSIC OLED",
+            BackgroundColor: Color.Parse("#000000"),
+            HeaderColor: Color.Parse("#050508"),
+            CardColor: Color.Parse("#0A0B10"),
+            BorderColor: Color.Parse("#1C202B"),
+            DefaultAccentColor: Color.Parse("#38BDF8"),
+            DefaultAccentSecondaryColor: Color.Parse("#60A5FA"),
+            TextPrimaryColor: Color.Parse("#FFFFFF"),
+            TextSecondaryColor: Color.Parse("#94A3B8"),
+            GlowColor: Color.Parse("#38BDF8"),
             IsDark: true
         );
     }

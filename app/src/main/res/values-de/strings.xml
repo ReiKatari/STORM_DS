@@ -678,8 +678,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">Deckel umschalten</string>
-    <string name="input_pause">Pause</string>
-    <string name="input_fast_forward">Spulvorlauf (Umschalten)</string>
+    <string name="input_pause">Menü öffnen</string>
+    <string name="input_fast_forward">Vorspulen</string>
     <string name="input_hold_fast_forward">Spulvorlauf (Halten)</string>
     <string name="input_microphone">Mikrofon umschalten</string>
     <string name="input_toggle_soft_input">Touch-Steuerung umschalten</string>

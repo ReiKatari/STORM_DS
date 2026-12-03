@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Controls;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Sections;
@@ -36,14 +37,14 @@ public class AiTranslatorView : ScrollViewer
 
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         titleRow.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.AiTranslatorSpark, Size = 22, VerticalAlignment = VerticalAlignment.Center });
-        var titleBlock = new TextBlock { Text = "ИИ-ПЕРЕВОДЧИК ЭКРАНА И ОЗВУЧКА TTS", FontSize = 15, FontWeight = FontWeight.Bold };
+        var titleBlock = new TextBlock { Text = StormDsLoc.T("AiTitle"), FontSize = 15, FontWeight = FontWeight.Bold };
         titleRow.Children.Add(titleBlock);
         stack.Children.Add(titleRow);
 
         _providerStatusText = new TextBlock { FontSize = 12 };
         stack.Children.Add(_providerStatusText);
 
-        var inputLabel = new TextBlock { Text = "Исходный текст (например, японский или английский диалог из игры):", FontSize = 11.5 };
+        var inputLabel = new TextBlock { Text = StormDsLoc.T("AiInputLabel"), FontSize = 11.5 };
         stack.Children.Add(inputLabel);
 
         _inputBox = new TextBox
@@ -60,48 +61,48 @@ public class AiTranslatorView : ScrollViewer
             IsReadOnly = true,
             Height = 76,
             TextWrapping = TextWrapping.Wrap,
-            PlaceholderText = "Здесь появится переведенный текст..."
+            PlaceholderText = StormDsLoc.T("AiOutputPlaceholder")
         };
 
         _statusText = new TextBlock { FontSize = 11 };
 
         var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-        var translateBtn = CreateBtn(AuroraIconKind.AiTranslatorSpark, "Перевести тест через ИИ", async () =>
+        var translateBtn = CreateBtn(AuroraIconKind.AiTranslatorSpark, StormDsLoc.T("AiTranslateBtn"), async () =>
         {
             string src = _inputBox.Text ?? string.Empty;
             if (string.IsNullOrWhiteSpace(src)) return;
-            _statusText.Text = "Отправка запроса к выбранному провайдеру...";
+            _statusText.Text = "...";
             try
             {
                 string translated = await StormDsUiState.Instance.AiTranslatorService.TranslateTextAsync(
                     src,
                     StormDsUiState.Instance.AppConfig);
                 _outputBox.Text = string.IsNullOrWhiteSpace(translated)
-                    ? "(Провайдер вернул пустой ответ - проверьте Endpoint и API ключ в настройках)"
+                    ? "-"
                     : translated;
-                _statusText.Text = "Перевод завершен";
+                _statusText.Text = "OK";
             }
             catch (Exception ex)
             {
-                _outputBox.Text = $"Ошибка: {ex.Message}";
-                _statusText.Text = "Не удалось выполнить запрос";
+                _outputBox.Text = ex.Message;
+                _statusText.Text = ex.Message;
             }
         });
 
-        var tapBtn = CreateBtn(AuroraIconKind.ScreenshotCamera, "Снять кадр эмулятора для OCR", () =>
+        var tapBtn = CreateBtn(AuroraIconKind.ScreenshotCamera, StormDsLoc.T("AiCaptureBtn"), () =>
         {
             if (!StormDsUiState.Instance.IsEmulationActive || StormDsUiState.Instance.EngineService.NativeHandle == nint.Zero)
             {
-                _statusText.Text = "Запустите игру для захвата кадра OCR напрямую из ядра.";
+                _statusText.Text = StormDsLoc.T("AiCaptureBtn");
                 return;
             }
             var px = StormDsUiState.Instance.EngineService.TryCaptureOcrScreen(0, out int w, out int h);
             _statusText.Text = px != null
-                ? $"Кадр {w}x{h} ({px.Length} байт) успешно захвачен из видеопамяти."
-                : "Ядро вернуло пустой буфер кадра.";
+                ? $"{w}x{h} ({px.Length})"
+                : "-";
         });
 
-        var settingsBtn = CreateBtn(AuroraIconKind.SettingsCore, "Настроить модель ИИ", () =>
+        var settingsBtn = CreateBtn(AuroraIconKind.SettingsCore, StormDsLoc.T("AiConfigBtn"), () =>
         {
             StormDsUiState.Instance.SetNavSection(NavSectionKind.Settings);
         });
@@ -111,7 +112,7 @@ public class AiTranslatorView : ScrollViewer
         btnRow.Children.Add(settingsBtn);
         stack.Children.Add(btnRow);
 
-        var outputLabel = new TextBlock { Text = "Результат перевода (с игровой глоссарной нормализацией):", FontSize = 11.5 };
+        var outputLabel = new TextBlock { Text = StormDsLoc.T("AiOutputLabel"), FontSize = 11.5 };
         stack.Children.Add(outputLabel);
         stack.Children.Add(_outputBox);
         stack.Children.Add(_statusText);
@@ -137,7 +138,7 @@ public class AiTranslatorView : ScrollViewer
     public void RefreshConfig()
     {
         var cfg = StormDsUiState.Instance.AppConfig;
-        _providerStatusText.Text = $"Провайдер: {cfg.AiTranslatorProvider} | Модель: {cfg.AiTranslatorModel} | Endpoint: {cfg.AiTranslatorEndpoint} | TTS: {(cfg.AiTranslatorAutoSpeakTts ? "Включен" : "Отключен")}";
+        _providerStatusText.Text = $"{cfg.AiTranslatorProvider} | {cfg.AiTranslatorModel} | {cfg.AiTranslatorEndpoint} | TTS: {(cfg.AiTranslatorAutoSpeakTts ? "ON" : "OFF")}";
     }
 
     private static AuroraVolumetricButton CreateBtn(AuroraIconKind icon, string text, Action onClick)

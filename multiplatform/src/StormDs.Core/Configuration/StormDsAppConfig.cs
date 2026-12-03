@@ -156,6 +156,8 @@ public sealed class StormDsAppConfig
     public bool FrameGenEnabled { get; set; } = false;
     public string ActiveSlangPreset { get; set; } = string.Empty;
     public string CustomTurnipDriverPath { get; set; } = string.Empty;
+    public int Depth3dMode { get; set; } = 0;
+    public int Depth3dStrength { get; set; } = 50;
 
     // Audio and Mic
     public int AudioLatency { get; set; } = 30;
@@ -187,6 +189,15 @@ public sealed class StormDsAppConfig
     public float GyroDeadzone { get; set; } = 0.05f;
     public bool GyroInvertX { get; set; }
     public bool GyroInvertY { get; set; }
+    public bool ConsoleSkinEnabled { get; set; } = false;
+    public string ConsoleSkinTheme { get; set; } = "aurora_auto_theme";
+    public bool BezelEnabled { get; set; } = false;
+    public string BezelStyle { get; set; } = "ds_lite";
+    public int BezelOpacity { get; set; } = 94;
+    public bool ScreenViewLocked { get; set; } = false;
+    public bool DisableTouchControls { get; set; } = false;
+    public bool HideTouchOnGamepad { get; set; } = true;
+    public string FastForwardMode { get; set; } = "toggle";
     public Dictionary<string, string> Hotkeys { get; set; } = GetDefaultHotkeys();
 
     // System and BIOS
@@ -274,6 +285,8 @@ public sealed class StormDsAppConfig
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["FastForward"] = "Space",
+            ["HoldFastForward"] = "LeftShift",
+            ["ScreenViewLock"] = "F2",
             ["Rewind"] = "R",
             ["SwapScreens"] = "Tab",
             ["QuickSave"] = "F5",

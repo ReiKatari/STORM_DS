@@ -97,7 +97,7 @@ object AppThemeManager {
         val theme = themeState.value
         return when (theme) {
             Theme.LIGHT, Theme.SAKURA -> false
-            Theme.DARK, Theme.MIDNIGHT, Theme.CYBERPUNK, Theme.GOTHIC, Theme.MATRIX, Theme.SOLAR -> true
+            Theme.DARK, Theme.MIDNIGHT, Theme.CYBERPUNK, Theme.GOTHIC, Theme.MATRIX, Theme.SOLAR, Theme.CLASSIC_OLED -> true
             Theme.SYSTEM -> {
                 if (context != null) {
                     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES

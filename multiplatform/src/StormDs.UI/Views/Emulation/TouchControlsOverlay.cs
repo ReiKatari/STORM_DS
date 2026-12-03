@@ -9,23 +9,33 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Storm.AuroraFluid.Kit.Controls;
-using Storm.AuroraFluid.Kit.Icons;
+using Avalonia.Threading;
 using Storm.AuroraFluid.Kit.Services;
-using Storm.AuroraFluid.Kit.Themes;
 using StormDs.Core.Configuration;
-using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Emulation;
 
 /// <summary>
-/// 3D Volumetric / Neon On-Screen Touch Controls.
-/// Provides glowing D-Pad, A/B/X/Y, L/R shoulders, and system triggers.
+/// 3D Volumetric / Neon On-Screen Touch Controls with smooth spring press/release animation.
+/// Provides glowing D-Pad, A/B/X/Y, L/R shoulders, and Start/Select triggers.
 /// </summary>
 public class TouchControlsOverlay : Grid
 {
-    private readonly List<(Border Box, TextBlock Label, Color Accent)> _padButtons = [];
+    private sealed class AnimatedPadButton
+    {
+        public required Border Box { get; init; }
+        public required ScaleTransform Scale { get; init; }
+        public required Color Accent { get; init; }
+        public double CurrentScale { get; set; } = 1.0;
+        public double TargetScale { get; set; } = 1.0;
+        public double Velocity { get; set; }
+        public bool IsPressed { get; set; }
+    }
+
+    private readonly List<AnimatedPadButton> _padButtons = [];
     private readonly Dictionary<Border, IBrush> _idleBackgrounds = [];
+    private readonly Dictionary<Border, IBrush> _idleBorders = [];
+    private readonly DispatcherTimer _springTimer;
     private uint _buttonsMask;
     public uint CurrentButtonsMask => Volatile.Read(ref _buttonsMask);
 
@@ -39,7 +49,7 @@ public class TouchControlsOverlay : Grid
 
         ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
 
-        // 1. Left Controls: L Shoulder + D-Pad + FastForward
+        // 1. Left Controls: L Shoulder + D-Pad
         var leftStack = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Bottom,
@@ -48,11 +58,9 @@ public class TouchControlsOverlay : Grid
             Spacing = 16
         };
 
-        // L Shoulder Button
         var btnL = CreateNeonPadButton("L", 1 << 9, 72, 36);
         leftStack.Children.Add(btnL);
 
-        // D-Pad Grid
         var dpad = new Grid
         {
             Width = 144,
@@ -68,13 +76,10 @@ public class TouchControlsOverlay : Grid
 
         dpad.Children.Add(btnUp);
         Grid.SetRow(btnUp, 0); Grid.SetColumn(btnUp, 1);
-
         dpad.Children.Add(btnDown);
         Grid.SetRow(btnDown, 2); Grid.SetColumn(btnDown, 1);
-
         dpad.Children.Add(btnLeft);
         Grid.SetRow(btnLeft, 1); Grid.SetColumn(btnLeft, 0);
-
         dpad.Children.Add(btnRight);
         Grid.SetRow(btnRight, 1); Grid.SetColumn(btnRight, 2);
 
@@ -82,7 +87,7 @@ public class TouchControlsOverlay : Grid
         Children.Add(leftStack);
         Grid.SetColumn(leftStack, 0);
 
-        // 2. Center: Select, Menu, Start
+        // 2. Center: Select, Start
         var centerStack = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -92,15 +97,12 @@ public class TouchControlsOverlay : Grid
             Spacing = 12
         };
 
-        var btnSelect = CreateNeonPadButton("SELECT", 1 << 2, 60, 28, fontSize: 9);
-        var btnStart = CreateNeonPadButton("START", 1 << 3, 60, 28, fontSize: 9);
-
-        centerStack.Children.Add(btnSelect);
-        centerStack.Children.Add(btnStart);
+        centerStack.Children.Add(CreateNeonPadButton("SELECT", 1 << 2, 60, 28, fontSize: 9));
+        centerStack.Children.Add(CreateNeonPadButton("START", 1 << 3, 60, 28, fontSize: 9));
         Children.Add(centerStack);
         Grid.SetColumn(centerStack, 1);
 
-        // 3. Right Controls: R Shoulder + A/B/X/Y Cluster
+        // 3. Right Controls: R Shoulder + A/B/X/Y Diamond
         var rightStack = new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Bottom,
@@ -109,12 +111,10 @@ public class TouchControlsOverlay : Grid
             Spacing = 16
         };
 
-        // R Shoulder Button
         var btnR = CreateNeonPadButton("R", 1 << 8, 72, 36);
         btnR.HorizontalAlignment = HorizontalAlignment.Right;
         rightStack.Children.Add(btnR);
 
-        // ABXY Diamond
         var abxyGrid = new Grid
         {
             Width = 144,
@@ -130,19 +130,54 @@ public class TouchControlsOverlay : Grid
 
         abxyGrid.Children.Add(btnX);
         Grid.SetRow(btnX, 0); Grid.SetColumn(btnX, 1);
-
         abxyGrid.Children.Add(btnY);
         Grid.SetRow(btnY, 1); Grid.SetColumn(btnY, 0);
-
         abxyGrid.Children.Add(btnA);
         Grid.SetRow(btnA, 1); Grid.SetColumn(btnA, 2);
-
         abxyGrid.Children.Add(btnB);
         Grid.SetRow(btnB, 2); Grid.SetColumn(btnB, 1);
 
         rightStack.Children.Add(abxyGrid);
         Children.Add(rightStack);
         Grid.SetColumn(rightStack, 2);
+
+        _springTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _springTimer.Tick += StepSpringAnimations;
+        DetachedFromVisualTree += (_, _) => _springTimer.Stop();
+    }
+
+    private void StepSpringAnimations(object? sender, EventArgs e)
+    {
+        bool anyMoving = false;
+        const double stiffness = 0.28;
+        const double damping = 0.62;
+
+        foreach (var item in _padButtons)
+        {
+            double diff = item.TargetScale - item.CurrentScale;
+            if (Math.Abs(diff) < 0.002 && Math.Abs(item.Velocity) < 0.002)
+            {
+                if (Math.Abs(item.CurrentScale - item.TargetScale) > 0.0001)
+                {
+                    item.CurrentScale = item.TargetScale;
+                    item.Scale.ScaleX = item.CurrentScale;
+                    item.Scale.ScaleY = item.CurrentScale;
+                }
+                item.Velocity = 0;
+                continue;
+            }
+
+            item.Velocity = (item.Velocity + diff * stiffness) * damping;
+            item.CurrentScale = Math.Clamp(item.CurrentScale + item.Velocity, 0.78, 1.08);
+            item.Scale.ScaleX = item.CurrentScale;
+            item.Scale.ScaleY = item.CurrentScale;
+            anyMoving = true;
+        }
+
+        if (!anyMoving)
+        {
+            _springTimer.Stop();
+        }
     }
 
     public void ApplyConfig(StormDsAppConfig cfg)
@@ -152,8 +187,10 @@ public class TouchControlsOverlay : Grid
         RenderTransform = Math.Abs(scale - 1.0) > 0.01 ? new ScaleTransform(scale, scale) : null;
         RenderTransformOrigin = RelativePoint.Center;
 
-        foreach (var (box, _, accent) in _padButtons)
+        foreach (var item in _padButtons)
         {
+            var box = item.Box;
+            var accent = item.Accent;
             switch (cfg.TouchOverlayPreset)
             {
                 case TouchOverlayPreset.CyberNeon:
@@ -183,6 +220,7 @@ public class TouchControlsOverlay : Grid
                     break;
             }
             _idleBackgrounds[box] = box.Background;
+            _idleBorders[box] = box.BorderBrush;
         }
     }
 
@@ -190,17 +228,23 @@ public class TouchControlsOverlay : Grid
     {
         var resolvedAccent = accentHex != null ? Color.Parse(accentHex) : Colors.White;
         var defaultBg = new SolidColorBrush(Color.FromArgb(90, 20, 24, 38));
+        var defaultBorder = new SolidColorBrush(accentHex != null ? resolvedAccent : Color.FromArgb(120, 255, 255, 255));
+        var scaleTf = new ScaleTransform(1.0, 1.0);
+
         var border = new Border
         {
             Width = w,
             Height = h,
             CornerRadius = new CornerRadius(Math.Min(w, h) / 2.0),
             Background = defaultBg,
-            BorderBrush = new SolidColorBrush(accentHex != null ? resolvedAccent : Color.FromArgb(120, 255, 255, 255)),
+            BorderBrush = defaultBorder,
             BorderThickness = new Thickness(1.5),
-            Cursor = new Cursor(StandardCursorType.Hand)
+            Cursor = new Cursor(StandardCursorType.Hand),
+            RenderTransform = scaleTf,
+            RenderTransformOrigin = RelativePoint.Center
         };
         _idleBackgrounds[border] = defaultBg;
+        _idleBorders[border] = defaultBorder;
 
         var tb = new TextBlock
         {
@@ -212,43 +256,57 @@ public class TouchControlsOverlay : Grid
             VerticalAlignment = VerticalAlignment.Center
         };
         border.Child = tb;
-        _padButtons.Add((border, tb, resolvedAccent));
+
+        var anim = new AnimatedPadButton
+        {
+            Box = border,
+            Scale = scaleTf,
+            Accent = resolvedAccent
+        };
+        _padButtons.Add(anim);
 
         void ClearButton()
         {
             uint prev = Volatile.Read(ref _buttonsMask);
             uint next = prev & ~maskBit;
             Volatile.Write(ref _buttonsMask, next);
-            border.Background = _idleBackgrounds.TryGetValue(border, out var idleBg)
-                ? idleBg
-                : new SolidColorBrush(Color.FromArgb(90, 20, 24, 38));
+            border.Background = _idleBackgrounds.TryGetValue(border, out var idleBg) ? idleBg : defaultBg;
+            border.BorderBrush = _idleBorders.TryGetValue(border, out var idleBr) ? idleBr : defaultBorder;
+            anim.IsPressed = false;
+            anim.TargetScale = 1.0;
+            if (!_springTimer.IsEnabled) _springTimer.Start();
             if (prev != next)
             {
                 InputChanged?.Invoke(next);
             }
         }
 
-        border.PointerPressed += (s, e) =>
+        border.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(border).Properties.IsLeftButtonPressed) return;
             e.Pointer.Capture(border);
             uint next = Volatile.Read(ref _buttonsMask) | maskBit;
             Volatile.Write(ref _buttonsMask, next);
-            border.Background = new SolidColorBrush(accentHex != null ? Color.FromArgb(150, resolvedAccent.R, resolvedAccent.G, resolvedAccent.B) : Color.FromArgb(140, 255, 255, 255));
+            border.Background = new SolidColorBrush(accentHex != null
+                ? Color.FromArgb(170, resolvedAccent.R, resolvedAccent.G, resolvedAccent.B)
+                : Color.FromArgb(150, 255, 255, 255));
+            border.BorderBrush = Brushes.White;
+            anim.IsPressed = true;
+            anim.TargetScale = 0.86;
+            if (!_springTimer.IsEnabled) _springTimer.Start();
             AuroraTactileFeedbackService.Instance.PlayClick();
             InputChanged?.Invoke(next);
             e.Handled = true;
         };
 
-        border.PointerReleased += (s, e) =>
+        border.PointerReleased += (_, e) =>
         {
             if (e.Pointer.Captured == border) e.Pointer.Capture(null);
             ClearButton();
             e.Handled = true;
         };
 
-        border.PointerCaptureLost += (s, e) => ClearButton();
-        border.PointerExited += (s, e) => ClearButton();
+        border.PointerCaptureLost += (_, _) => ClearButton();
 
         return border;
     }

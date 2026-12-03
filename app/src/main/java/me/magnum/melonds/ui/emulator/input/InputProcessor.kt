@@ -158,7 +158,7 @@ class InputProcessor(
                 continue
             }
             val input = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
-            if (input != null && (input.isSystemInput || input == Input.HOLD_FAST_FORWARD)) {
+            if (input != null && (input.isSystemInput || input == Input.HOLD_FAST_FORWARD || input == Input.FAST_FORWARD)) {
                 dispatchInputReleased(input, fromController = true)
             }
         }
@@ -211,6 +211,23 @@ class InputProcessor(
     private fun isSelectKeyCode(keyCode: Int): Boolean {
         val mapped = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
         return mapped == Input.SELECT
+    }
+
+    fun isPauseHotkeyEvent(keyEvent: KeyEvent): Boolean {
+        if (keyEvent.action != KeyEvent.ACTION_DOWN || keyEvent.repeatCount > 0) {
+            return false
+        }
+        val keyCode = keyEvent.keyCode
+        val direct = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
+        if (direct == Input.PAUSE) {
+            return true
+        }
+        if (isChordHotkeysEnabled() && (selectModifierHeld || heldPhysicalKeys.any { isSelectKeyCode(it) })) {
+            if (direct == Input.START || keyCode == KeyEvent.KEYCODE_BUTTON_START) {
+                return true
+            }
+        }
+        return false
     }
 
     override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
@@ -283,7 +300,7 @@ class InputProcessor(
                 heldPhysicalKeys.add(keyCode)
 
                 if (input == null) return false
-                if (keyEvent.repeatCount > 0 && (input == Input.CYCLE_LAYOUT || input == Input.EXIT_GAME)) {
+                if (keyEvent.repeatCount > 0 && (input == Input.FAST_FORWARD || input == Input.HOLD_FAST_FORWARD || input == Input.PAUSE || input == Input.CYCLE_LAYOUT || input == Input.EXIT_GAME)) {
                     return true
                 }
 
@@ -445,7 +462,7 @@ class InputProcessor(
                 systemInputListener.onKeyPress(input)
             }
         } else {
-            if (input != Input.HOLD_FAST_FORWARD) {
+            if (input != Input.HOLD_FAST_FORWARD && input != Input.FAST_FORWARD) {
                 val now = SystemClock.uptimeMillis()
                 val prev = lastFrontendInputPressMs[input] ?: 0L
                 if (now - prev < 250L) {

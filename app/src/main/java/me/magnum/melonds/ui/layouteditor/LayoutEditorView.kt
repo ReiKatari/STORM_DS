@@ -72,6 +72,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
     var currentButtonInnerScale: Float = 1.0f
 
     var snapToGridEnabled = true
+    var isScreenViewLocked: Boolean = false
         set(value) {
             field = value
             invalidate()
@@ -603,7 +604,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                 // Normal Edit Mode
                 return when (motionEvent.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        if (layoutComponentView.locked) {
+                        if (layoutComponentView.locked || isScreenViewLocked) {
                             if (selectedView != null && selectedView != layoutComponentView) {
                                 deselectCurrentView()
                             }
@@ -624,7 +625,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                         true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        if (layoutComponentView.locked) {
+                        if (layoutComponentView.locked || isScreenViewLocked) {
                             return true
                         }
                         if (!dragging) {
@@ -999,7 +1000,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
     }
 
     private fun dragView(view: LayoutComponentView, offsetX: Float, offsetY: Float) {
-        if (view.locked) return
+        if (view.locked || isScreenViewLocked) return
 
         val currentPosition = view.getPosition()
         val minX = 0f
@@ -1126,7 +1127,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
 
     fun centerSelectedViewHorizontally() {
         val view = selectedView ?: return
-        if (view.locked) return
+        if (view.locked || isScreenViewLocked) return
         pushUndoSnapshot()
         val usableWidth = width - safeAreaInsets.left - safeAreaInsets.right
         val centerX = safeAreaInsets.left + (usableWidth - view.getWidth()) / 2
@@ -1138,7 +1139,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
 
     fun centerSelectedViewVertically() {
         val view = selectedView ?: return
-        if (view.locked) return
+        if (view.locked || isScreenViewLocked) return
         pushUndoSnapshot()
         val usableHeight = height - safeAreaInsets.top - safeAreaInsets.bottom
         val centerY = safeAreaInsets.top + (usableHeight - view.getHeight()) / 2
@@ -1150,7 +1151,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
 
     fun scaleSelectedView(scale: Float) {
         val currentView = selectedView ?: return
-        if (currentView.locked) return
+        if (currentView.locked || isScreenViewLocked) return
         val currentW = currentView.getWidth().toFloat().coerceAtLeast(minComponentSize.toFloat())
         val currentH = currentView.getHeight().toFloat().coerceAtLeast(minComponentSize.toFloat())
         val ratio = currentW / currentH

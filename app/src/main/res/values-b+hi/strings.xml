@@ -1,0 +1,1800 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="fast_forward_speed_multiplier_options">
+        <item>असीमित</item>
+        <item>1.5x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+        <item>8x</item>
+    </string-array>
+    <string-array name="frame_limit_speed_multiplier_options">
+        <item>1.0x</item>
+        <item>0.75x</item>
+        <item>0.5x</item>
+        <item>0.25x</item>
+    </string-array>
+    <string-array name="dldi_sd_card_image_size_options">
+        <item>स्वतः</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+    <string-array name="rom_icon_filtering_options">
+        <item>कोई नहीं (पिक्सेलेटेड)</item>
+        <item>लीनियर (स्मूथ)</item>
+    </string-array>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="game_runtime_console_type_options">
+        <item>डिफ़ॉल्ट</item>
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="firmware_settings_language_options">
+        <item>अंग्रेज़ी</item>
+        <item>फ्रेंच</item>
+        <item>जर्मन</item>
+        <item>इतालवी</item>
+        <item>स्पेनिश</item>
+        <item>जापानी</item>
+    </string-array>
+    <string-array name="game_runtime_mic_source_options">
+        <item>डिफ़ॉल्ट</item>
+        <item>कोई नहीं</item>
+        <item>फूँक</item>
+        <item>डिवाइस माइक्रोफ़ोन</item>
+    </string-array>
+    <string-array name="rom_input_mode_options">
+        <item>@string/use_global_preference</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="gba_slot_options">
+        <item>कोई नहीं</item>
+        <item>GBA ROM</item>
+        <item>Rumble Pak</item>
+        <item>मेमोरी विस्तार</item>
+        <item>एनालॉग इनपुट</item>
+        <item>Motion Pak (होमब्रू)</item>
+        <item>Motion Pak (रिटेल)</item>
+    </string-array>
+    <string-array name="console_type_options">
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="fps_counter_position_options">
+        <item>छिपा हुआ</item>
+        <item>ऊपर बाएँ</item>
+        <item>ऊपर मध्य</item>
+        <item>ऊपर दाएँ</item>
+        <item>नीचे बाएँ</item>
+        <item>नीचे मध्य</item>
+        <item>नीचे दाएँ</item>
+    </string-array>
+    <string-array name="video_renderer_options">
+        <item>Vulkan</item>
+        <item>OpenGL</item>
+    </string-array>
+    <string-array name="video_internal_resolution_options">
+        <item>1x मूल (256x192)</item>
+        <item>2x मूल (512x384)</item>
+        <item>3x मूल (768x576)</item>
+        <item>4x मूल (1024x768)</item>
+        <item>5x मूल (1280x960)</item>
+        <item>6x मूल (1536x1152)</item>
+        <item>7x मूल (1792x1344)</item>
+        <item>8x मूल (2048x1536)</item>
+        <item>12x मूल (3072x2304)</item>
+        <item>16x मूल (4096x3072)</item>
+    </string-array>
+    <string-array name="video_filtering_options">
+        <item>कोई नहीं</item>
+        <item>लीनियर</item>
+        <item>2xBR</item>
+        <item>HQ2X</item>
+        <item>HQ4X</item>
+        <item>Quilez</item>
+        <item>LCD</item>
+        <item>स्कैनलाइन</item>
+        <item>Scale2x</item>
+        <item>AI-अपस्केल (Anime4K)</item>
+        <item>RetroArch (.slangp)</item>
+        <item>AMD FSR 1 (EASU + RCAS)</item>
+        <item>AMD FSR 3 (Temporal + RCAS)</item>
+    </string-array>
+    <string-array name="video_vulkan_driver_mode_options">
+        <item>सिस्टम</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="dsi_camera_source_options">
+        <item>काली स्क्रीन</item>
+        <item>भौतिक कैमरे</item>
+        <item>स्थिर छवि</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="external_display_mode_options">
+        <item>मिरर</item>
+        <item>STORM DS</item>
+    </string-array>
+    <string-array name="audio_interpolation_options">
+        <item>कोई नहीं</item>
+        <item>लीनियर</item>
+        <item>कोसाइन</item>
+        <item>क्यूबिक</item>
+    </string-array>
+    <string-array name="audio_bitrate_options">
+        <item>स्वतः</item>
+        <item>10-बिट</item>
+        <item>16-बिट</item>
+    </string-array>
+    <string-array name="audio_latency_options">
+        <item>कम (धीमा)</item>
+        <item>मध्यम</item>
+        <item>उच्च (तेज़)</item>
+    </string-array>
+    <string-array name="mic_source_options">
+        <item>कोई नहीं</item>
+        <item>फूँक</item>
+        <item>डिवाइस माइक्रोफ़ोन</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_options">
+        <item>हमेशा दृश्यमान</item>
+        <item>कंट्रोलर जुड़ने पर कंसोल बटन छिपाएँ</item>
+        <item>कंट्रोलर जुड़ने पर असाइन किए गए बटन छिपाएँ</item>
+        <item>हमेशा अदृश्य</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_descriptions">
+        <item>टच इनपुट हमेशा दृश्यमान रहता है, जैसा वर्तमान लेआउट में सेट है।</item>
+        <item>कंट्रोलर जुड़ने पर कंसोल बटन (A B X Y, डी-पैड, L, R, Start, Select) छिप जाते हैं।</item>
+        <item>कंट्रोलर जुड़ने पर उस पर असाइन किए गए सभी इनपुट छिप जाते हैं।</item>
+        <item>टच इनपुट हमेशा अदृश्य रहता है।</item>
+    </string-array>
+    <string-array name="save_state_locations">
+        <item>सेव फ़ाइल निर्देशिका</item>
+        <item>ROM निर्देशिका</item>
+        <item>आंतरिक निर्देशिका</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="layout_orientation_options">
+        <item>सिस्टम का पालन करें</item>
+        <item>पोर्ट्रेट</item>
+        <item>लैंडस्केप</item>
+    </string-array>
+    <string-array name="background_portrait_mode_options">
+        <item>खींचें</item>
+        <item>केंद्र में फ़िट</item>
+        <item>ऊपर फ़िट</item>
+        <item>बाएँ फ़िट</item>
+        <item>नीचे फ़िट</item>
+        <item>दाएँ फ़िट</item>
+    </string-array>
+    <string-array name="button_color_theme_options">
+        <item>Nintendo 3DS (कॉस्मो एक्वा ब्लू)</item>
+        <item>Nintendo DS Classic (धात्विक ग्रे)</item>
+        <item>Nintendo DS Lite (शुद्ध सफ़ेद)</item>
+        <item>Nintendo Famicom / NES (सोना और मैरून)</item>
+        <item>Nintendo Game Boy (DMG रेट्रो ग्रे)</item>
+        <item>Nintendo Game Boy Advance (ग्लेशियर इंडिगो)</item>
+        <item>Nintendo GameCube (इंडिगो और हरा/लाल)</item>
+        <item>Nintendo Super Famicom / SNES (चार रंग)</item>
+        <item>Nintendo Switch Neon (लाल और नीला)</item>
+        <item>Nintendo Switch OLED (मैट सफ़ेद)</item>
+        <item>Nintendo Virtual Boy (लेज़र रेड)</item>
+        <item>Nintendo Wii (क्रिस्टल सफ़ेद और नीला)</item>
+        <item>Nintendo Wii U (गहरा स्लेट और सियान)</item>
+        <item>STORM ARCADE RETRO (क्लासिक आर्केड / 4 रंग)</item>
+        <item>STORM AURORA SPECTRUM (पेस्टल / हल्का)</item>
+        <item>STORM CYBER NEON (सियान और डार्क)</item>
+        <item>STORM CYBERPUNK 2077 (नियॉन / बहुरंगी)</item>
+        <item>STORM FROST GLACIER (बर्फ़ ग्रेडिएंट)</item>
+        <item>STORM GOTHIC CRIMSON (रूबी रेड और कार्बन)</item>
+        <item>STORM MATRIX EMERALD (नियॉन हरा)</item>
+        <item>STORM MIDNIGHT AMETHYST (गहरा बैंगनी)</item>
+        <item>STORM ROYAL GOLD (सोना और ओब्सीडियन)</item>
+        <item>STORM SAKURA BLOSSOM (चेरी ब्लॉसम)</item>
+        <item>STORM SOLAR FUSION (सौर स्पेक्ट्रम)</item>
+        <item>Pokewalker (NTR-032 क्लासिक)</item>
+        <item>Pokewalker (HeartGold और SoulSilver)</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
+    <string-array name="frameskip_mode_options">
+        <item>बंद</item>
+        <item>मैन्युअल</item>
+        <item>स्वतः</item>
+    </string-array>
+    <string-array name="frameskip_manual_value_options">
+        <item>0 (कभी न छोड़ें)</item>
+        <item>1 (1 दिखाएँ, 1 छोड़ें)</item>
+        <item>2 (1 दिखाएँ, 2 छोड़ें)</item>
+        <item>3 (1 दिखाएँ, 3 छोड़ें)</item>
+        <item>4 (1 दिखाएँ, 4 छोड़ें)</item>
+    </string-array>
+    <string-array name="video_fsr_quality_mode_options">
+        <item>अल्ट्रा गुणवत्ता (3.0x)</item>
+        <item>गुणवत्ता (2.5x)</item>
+        <item>संतुलित (2.0x)</item>
+        <item>प्रदर्शन (1.5x)</item>
+    </string-array>
+    <string name="app_name">STORM DS</string>
+    <string name="ok">ठीक है</string>
+    <string name="yes">हाँ</string>
+    <string name="no">नहीं</string>
+    <string name="video_retroarch_shader_browser_passes">पास: %1$d</string>
+    <string name="on">चालू</string>
+    <string name="off">बंद</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="not_set">सेट नहीं है</string>
+    <string name="delete">हटाएँ</string>
+    <string name="edit">संपादित करें</string>
+    <string name="clear">साफ़ करें</string>
+    <string name="none">None</string>
+    <string name="options">विकल्प</string>
+    <string name="preview">पूर्वावलोकन</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="update">अपडेट</string>
+    <string name="close">बंद करें</string>
+    <string name="play">खेलें</string>
+    <string name="save">सेव</string>
+    <string name="ellipsis">…</string>
+    <string name="navigate_back">वापस</string>
+    <string name="version_alpha">अल्फा</string>
+    <string name="version_beta">बीटा</string>
+    <string name="version_nightly">नाइटली</string>
+    <string name="console_ds">Nintendo DS</string>
+    <string name="console_dsi">Nintendo DSi</string>
+    <string name="console_ds_full">Nintendo DS</string>
+    <string name="console_dsi_full">Nintendo DSi</string>
+    <string name="size_bytes">B</string>
+    <string name="size_kb">KB</string>
+    <string name="size_mb">MB</string>
+    <string name="size_gb">GB</string>
+    <string name="error_rom_not_found">ROM नहीं मिला</string>
+    <string name="error_rom_not_found_info">आपके द्वारा चुना गया ROM नहीं मिला। सुनिश्चित करें कि चयनित ROM वर्तमान ROM खोज निर्देशिका में मौजूद है।\n%1$s</string>
+    <string name="error_load_rom">ROM लोड नहीं हो सका</string>
+    <string name="error_load_rom_message">ROM लोड करने में समस्या हुई। सुनिश्चित करें कि यह खराब नहीं है और पुनः प्रयास करें।</string>
+    <string name="error_load_firmware">फर्मवेयर लोड नहीं हो सका</string>
+    <string name="error_load_firmware_message">फर्मवेयर (%1$s) लोड करने में समस्या हुई। सुनिश्चित करें कि BIOS और फर्मवेयर डंप खराब नहीं है, फर्मवेयर बूट करने योग्य है और पुनः प्रयास करें।</string>
+    <string name="error_load_rom_report_issue">एक त्रुटि लॉग तैयार किया गया है जो इस समस्या को हल करने में मदद कर सकता है। क्या आप इस लॉग के साथ GitHub पर एक मुद्दा खोलना चाहते हैं? इसके लिए GitHub खाता आवश्यक होगा।</string>
+    <string name="title_emulator_running">एमुलेटर चल रहा है</string>
+    <string name="message_stop_emulation">एमुलेशन रोकें और नया ROM लोड करें?</string>
+    <string name="error_load_gba_rom">GBA ROM लोड नहीं हो सका</string>
+    <string name="renderer_unsupported_title">रेंडरर समर्थित नहीं है</string>
+    <string name="renderer_unsupported_message">%1$s रेंडरर इस डिवाइस/बिल्ड पर उपलब्ध नहीं है। सेटिंग्स में वीडियो रेंडरर बदलें।</string>
+    <string name="renderer_init_failed_title">रेंडरर प्रारंभ करने में विफल</string>
+    <string name="renderer_init_failed_message">%1$s रेंडरर प्रारंभ नहीं हो सका। सेटिंग्स में वीडियो रेंडरर बदलें।</string>
+    <string name="action_search_roms">ROM खोजें</string>
+    <string name="action_sort_roms">ROM क्रमबद्ध करें</string>
+    <string name="action_boot_firmware_ds">Nintendo DS फर्मवेयर बूट करें</string>
+    <string name="action_boot_firmware_dsi">Nintendo DSi फर्मवेयर बूट करें</string>
+    <string name="audio">ऑडियो</string>
+    <string name="general">सामान्य, थीम और भाषा</string>
+    <string name="save_files">सेव फाइलें</string>
+    <string name="system">सिस्टम</string>
+    <string name="video">वीडियो</string>
+    <string name="action_add">जोड़ें</string>
+    <string name="action_rescan">पुनः स्कैन करें</string>
+    <string name="action_search">खोजें</string>
+    <string name="action_settings">सेटिंग्स</string>
+    <string name="action_sort">क्रमबद्ध करें</string>
+    <string name="search_roms_hint">ROM खोजें…</string>
+    <string name="shortcut_rom_not_found">लाइब्रेरी में शॉर्टकट ROM नहीं मिला</string>
+    <string name="shortcut_rom_not_found_info">लाइब्रेरी में ROM \"%1$s\" नहीं मिला।</string>
+    <string name="rom_context_menu_launch">ROM लॉन्च करें</string>
+    <string name="rom_context_menu_details">ROM विवरण</string>
+    <string name="rom_search_directories">ROM खोज निर्देशिकाएँ</string>
+    <string name="rom_search_directories_summary">ROM स्कैन करने और खोजने के लिए निर्देशिकाएँ जोड़ें</string>
+    <string name="rom_view_mode_summary">चुनें कि ROM कैसे प्रदर्शित हों</string>
+    <string name="rom_grid_columns">ग्रिड कॉलम</string>
+    <string name="rom_grid_columns_summary">ग्रिड दृश्य में कॉलम की संख्या</string>
+    <string name="rom_card_size">कार्ड आकार</string>
+    <string name="rom_card_size_summary">ROM आर्टवर्क कार्ड का आकार</string>
+    <string name="rom_sort_by">इसके अनुसार क्रमबद्ध करें</string>
+    <string name="rom_sort_by_title">शीर्षक</string>
+    <string name="rom_sort_by_last_played">अंतिम बार खेला गया</string>
+    <string name="rom_sort_by_play_time">खेलने का समय</string>
+    <string name="rom_sort_order">क्रमबद्ध करने का क्रम</string>
+    <string name="rom_sort_order_ascending">आरोही</string>
+    <string name="rom_sort_order_descending">अवरोही</string>
+    <string name="settings_category_general">सामान्य, थीम और भाषा</string>
+    <string name="settings_category_video">वीडियो</string>
+    <string name="settings_category_audio">ऑडियो</string>
+    <string name="settings_category_input">नियंत्रण, स्क्रीन और 3D स्किन</string>
+    <string name="settings_category_system">सिस्टम</string>
+    <string name="settings_category_retroachievements">RetroAchievements</string>
+    <string name="pref_cat_appearance">स्वरूप और थीम</string>
+    <string name="pref_cat_emulation_speed">एमुलेशन गति और प्रदर्शन</string>
+    <string name="pref_cat_backup_restore">बैकअप और रीस्टोर</string>
+    <string name="pref_cat_renderer_3d">रेंडरर और 3D ग्राफिक्स</string>
+    <string name="pref_cat_enhancements">सुधार और अपस्केलिंग</string>
+    <string name="pref_cat_retroarch_shaders">RetroArch शेडर्स</string>
+    <string name="pref_cat_display_layout">डिस्प्ले, स्किन और HUD</string>
+    <string name="pref_cat_audio_output">ऑडियो आउटपुट और गुणवत्ता</string>
+    <string name="pref_cat_microphone">माइक्रोफ़ोन और रिकॉर्डिंग</string>
+    <string name="pref_cat_input_layouts">लेआउट और व्यवहार</string>
+    <string name="pref_cat_touch_controls">ऑन-स्क्रीन नियंत्रण और हैप्टिक्स</string>
+    <string name="pref_cat_gamepads_sensors">मोशन सेंसर और मैक्रो</string>
+    <string name="pref_cat_system_misc">सिस्टम और लॉग</string>
+    <string name="pref_cat_core_compiler">STORM CORE और STORM COMPILER</string>
+    <string name="pref_cat_bios_firmware">BIOS और फर्मवेयर</string>
+    <string name="pref_cat_sd_cards">वर्चुअल SD कार्ड</string>
+    <string name="pref_cat_network_wfc">Nintendo WFC नेटवर्क</string>
+    <string name="pref_cat_layout_management">लेआउट और स्क्रीन क्षेत्र</string>
+    <string name="pref_theme">थीम</string>
+    <string name="pref_theme_summary">यूज़र इंटरफ़ेस थीम चुनें</string>
+    <string name="video_renderer">वीडियो रेंडरर</string>
+    <string name="video_renderer_summary">ग्राफिक्स बैकएंड रेंडरर चुनें</string>
+    <string name="video_internal_resolution">आंतरिक 3D रिज़ॉल्यूशन</string>
+    <string name="video_internal_resolution_summary">3D रिज़ॉल्यूशन स्केलिंग गुणक</string>
+    <string name="video_filtering">टेक्सचर फ़िल्टरिंग</string>
+    <string name="video_filtering_summary">स्मूदिंग और शेडर फ़िल्टरिंग</string>
+    <string name="video_fps_counter">FPS काउंटर</string>
+    <string name="video_fps_counter_summary">प्रति सेकंड फ्रेम ओवरले दिखाएँ</string>
+    <string name="fast_forward_speed">तेज़ गति की रफ़्तार</string>
+    <string name="fast_forward_speed_summary">तेज़ गति सक्रिय होने पर गति गुणक</string>
+    <string name="frame_limit_speed_summary">फ्रेम सीमा गुणक</string>
+    <string name="audio_enabled">ऑडियो सक्षम</string>
+    <string name="audio_enabled_summary">एमुलेटर ध्वनि आउटपुट चलाएँ</string>
+    <string name="audio_interpolation">ऑडियो इंटरपोलेशन</string>
+    <string name="audio_interpolation_summary">ऑडियो स्ट्रीम गुणवत्ता और इंटरपोलेशन</string>
+    <string name="audio_bitrate">ऑडियो बिटरेट</string>
+    <string name="audio_bitrate_summary">ऑडियो आउटपुट रिज़ॉल्यूशन</string>
+    <string name="audio_latency_summary">ऑडियो आउटपुट बफ़र विलंबता</string>
+    <string name="audio_mute_on_fast_forward_title">तेज फॉरवर्ड पर म्यूट करें</string>
+    <string name="audio_mute_on_fast_forward_summary">तेज़ गति के दौरान कर्कश ध्वनि रोकने के लिए ऑडियो म्यूट करता है</string>
+    <string name="video_drs_title">डायना믹 रिज़ॉल्यूशन स्केलिंग (DRS)</string>
+    <string name="video_drs_summary">60 FPS बनाए रखने के लिए लोड के तहत 3D रिज़ॉल्यूशन स्वतः कम करता है</string>
+    <string name="drs_hud_status_active">DRS: सक्रिय (स्वतः-स्केलिंग)</string>
+    <string name="drs_hud_status_scaled">DRS: %1$dx पर स्केल किया गया (लक्ष्य %2$dx)</string>
+    <string name="drs_hud_status_disabled">DRS: अक्षम</string>
+    <string name="mic_source">माइक्रोफ़ोन स्रोत</string>
+    <string name="mic_source_summary">माइक्रोफ़ोन डिवाइस या सिमुलेशन चुनें</string>
+    <string name="input_layout">ऑन-स्क्रीन लेआउट</string>
+    <string name="input_layout_summary">टच नियंत्रण ओवरले लेआउट अनुकूलित करें</string>
+    <string name="input_haptic_feedback">हैप्टिक फ़ीडबैक</string>
+    <string name="input_haptic_feedback_summary">टच नियंत्रण दबाने पर कंपन करें</string>
+    <string name="input_haptic_feedback_strength">कंपन तीव्रता</string>
+    <string name="soft_input_behaviour_summary">कंट्रोलर जुड़ने पर नियंत्रण छिपाएँ</string>
+    <string name="firmware_ds_bios">DS BIOS और फर्मवेयर</string>
+    <string name="firmware_dsi_bios">DSi BIOS और NAND</string>
+    <string name="dsi_sd_card">DSi SD card emulation</string>
+    <string name="action_boot_firmware">Boot firmware</string>
+    <string name="action_refresh_rom_list">ROM सूची रीफ़्रेश करें</string>
+    <string name="hint_search_roms">ROM खोजें...</string>
+    <string name="update_available">Update available: %1$s</string>
+    <string name="nightly_update_available">Nightly update available</string>
+    <string name="nightly_update_available_message">Do you want to download it now?</string>
+    <string name="skip_update">छोड़ें</string>
+    <string name="remind_later_update">बाद में</string>
+    <string name="downloading_update">अपडेट डाउनलोड हो रहा है</string>
+    <string name="starting_download">डाउनलोड शुरू हो रहा है…</string>
+    <string name="download_progress_sizes">%1$.1fMB/%2$.1fMB</string>
+    <string name="update_download_failed">अपडेट डाउनलोड करने में विफल</string>
+    <string name="dsiware_manager">DSiWare प्रबंधक</string>
+    <string name="no_dsiware_titles_installed">कोई DSiWare शीर्षक इंस्टॉल नहीं है</string>
+    <string name="dsiware_manager_no_dsi_setup">आपने DSi सिस्टम सेटअप नहीं किया है</string>
+    <string name="dsiware_manager_invalid_dsi_setup">आपका DSi सिस्टम सेटअप अमान्य है</string>
+    <string name="import_dsiware_title">DSiWare शीर्षक आयात करें</string>
+    <string name="dsiware_manager_setup">सेटअप</string>
+    <string name="dsiware_manager_fix_setup">सेटअप ठीक करें</string>
+    <string name="dsiware_manager_load_error">आपके DSiWare शीर्षक सूचीबद्ध करने में समस्या हुई। कृपया अपना DSi सेटअप जाँचें</string>
+    <string name="dsiware_manager_import_title_error_open_nand_failed">NAND खोला नहीं जा सका</string>
+    <string name="dsiware_manager_import_title_error_open_file_failed">चयनित फ़ाइल खोलने में त्रुटि</string>
+    <string name="dsiware_manager_import_title_error_not_dsiware_title">यह DSiWare शीर्षक नहीं है</string>
+    <string name="dsiware_manager_import_title_error_title_already_imported">DSiWare शीर्षक पहले से आयातित है</string>
+    <string name="dsiware_manager_import_title_error_title_limit_reached">DSi मेनू में पहले से 39 लॉन्चर प्रविष्टियाँ हैं। इसे इंस्टॉल करने से पहले कोई अन्य शीर्षक हटाएँ।</string>
+    <string name="dsiware_manager_import_title_error_dsi_memory_full">DSi सिस्टम मेमोरी भरी हुई है। इसे इंस्टॉल करने से पहले कोई अन्य DSiWare शीर्षक हटाएँ।</string>
+    <string name="dsiware_manager_import_title_error_insatll_failed">शीर्षक इंस्टॉल करने में विफल</string>
+    <string name="dsiware_manager_import_title_error_metadat_fetch_failed">शीर्षक मेटाडेटा डाउनलोड करने में विफल। अपना इंटरनेट कनेक्शन जाँचें</string>
+    <string name="dsiware_manager_import_title_error_unknown">एक अज्ञात त्रुटि हुई</string>
+    <string name="dsiware_manager_import_data">डेटा आयात करें…</string>
+    <string name="dsiware_manager_export_data">डेटा निर्यात करें…</string>
+    <string name="dsiware_manager_import_file_success">%1$s सफलतापूर्वक आयात किया गया</string>
+    <string name="dsiware_manager_import_file_error">फ़ाइल आयात करने में विफल</string>
+    <string name="dsiware_manager_export_file_success">%1$s सफलतापूर्वक निर्यात किया गया</string>
+    <string name="dsiware_manager_export_file_error">फ़ाइल निर्यात करने में विफल</string>
+    <string name="dsiware_import_from_file">फ़ाइल से</string>
+    <string name="dsiware_import_from_rom_list">ROM सूची से</string>
+    <string name="dsiware_manager_rename">नाम बदलें</string>
+    <string name="select_dsiware_title">DSiWare शीर्षक चुनें</string>
+    <string name="no_dsiware_roms_found">कोई DSiWare ROM नहीं मिला</string>
+    <string name="info_fps">FPS: %1$d</string>
+    <string name="info_play_time_hours_minutes">खेलने का समय: %1$d घं %2$d मि</string>
+    <string name="info_play_time_minutes">खेलने का समय: %1$d मि</string>
+    <string name="info_loading">लोड हो रहा है...</string>
+    <string name="info_refreshing_retroachievements_title">RetroAchievements रीफ्रेश हो रहा है…</string>
+    <string name="info_refreshing_retroachievements_detail">नवीनतम उपलब्धि सेट प्राप्त किया जा रहा है</string>
+    <string name="info_vulkan_compiling_title">Vulkan शेडर बनाए जा रहे हैं…</string>
+    <string name="info_retroarch_compiling_title">RetroArch शेडर बनाए जा रहे हैं…</string>
+    <string name="info_retroarch_compiling_wait">RetroArch शेडर बनाए जा रहे हैं… स्क्रीन स्थिर रहेगी, भारी प्रीसेट में मिनट लग सकते हैं</string>
+    <string name="video_retroarch_shader_browser_up">वापस</string>
+    <string name="video_retroarch_shader_browser_empty">यहाँ कुछ नहीं है</string>
+    <string name="video_retroarch_shader_browser_slow">धीमा</string>
+    <string name="video_retroarch_shader_settings_title">RA शेडर कॉन्फ़िगर करें</string>
+    <string name="video_retroarch_shader_settings_summary">शेडर लाइब्रेरी, प्रीसेट पैरामीटर और librashader लॉग</string>
+    <string name="shader_heavy_compile_title">यह प्रीसेट बनने में धीमा है</string>
+    <string name="shader_heavy_compile_estimated">%1$s को पहली बार बनने में लगभग %2$s लगेंगे। पूरा होने तक स्क्रीन स्थिर रहेगी।</string>
+    <string name="shader_heavy_compile_measured">%1$s को पिछली बार बनने में %2$s लगे। पूरा होने तक स्क्रीन स्थिर रहेगी।</string>
+    <string name="shader_heavy_compile_continue">बनाएँ</string>
+    <string name="shader_heavy_compile_skip">फ़िल्टर के बिना खेलें</string>
+    <string name="shader_duration_minutes">%1$d मि %2$d से</string>
+    <string name="shader_duration_seconds">%1$d से</string>
+    <string name="info_vulkan_compiling_progress">%1$s (%2$d/%3$d)</string>
+    <string name="info_vulkan_compiling_stage_init">Vulkan रेंडरर प्रारंभ हो रहा है</string>
+    <string name="info_vulkan_compiling_stage_pipelines">Vulkan पाइपलाइन बनाई जा रही हैं</string>
+    <string name="info_vulkan_compiling_stage_output">Vulkan आउटपुट प्रारंभ हो रहा है</string>
+    <string name="info_vulkan_compiling_stage_warmup">पहला फ्रेम तैयार हो रहा है</string>
+    <string name="info_vulkan_compiling_stage_retroarch">RetroArch शेडर तैयार हो रहा है</string>
+    <string name="save_state_slot">%1$s.</string>
+    <string name="failed_save_state">स्टेट सहेजने में विफल</string>
+    <string name="failed_load_state">स्टेट लोड करने में विफल</string>
+    <string name="invalid_auto_load_state">ऑटो-लोड स्टेट अमान्य है और छोड़ दिया गया</string>
+    <string name="cant_load_empty_slot">खाली सेव स्टेट स्लॉट लोड नहीं किया जा सकता</string>
+    <string name="failed_reset_emulation">एमुलेशन रीसेट करने में विफल</string>
+    <string name="save_states_not_supported">फर्मवेयर चलाते समय सेव स्टेट समर्थित नहीं हैं</string>
+    <string name="load_states_unavailable_ra_hardcore_enabled">Hardcore मोड सक्षम होने पर सेव स्टेट लोड करना उपलब्ध नहीं है</string>
+    <string name="rewind_now">अभी</string>
+    <string name="rewind_time_seconds">%1$sसे</string>
+    <string name="rewind_time_minutes_seconds">%1$dमि%2$sसे</string>
+    <string name="rewind_not_enabled">रिवाइंड सक्षम नहीं है</string>
+    <string name="rewind_unavailable_ra_hardcore_enabled">Hardcore मोड सक्षम होने पर रिवाइंड उपलब्ध नहीं है</string>
+    <string name="cheats_unavailable_ra_hardcore_enabled">Hardcore मोड सक्षम होने पर चीट्स उपलब्ध नहीं हैं</string>
+    <string name="no_image_selected">कोई इमेज चयनित नहीं</string>
+    <string name="failed_to_load_image">छवि लोड करने में विफल</string>
+    <string name="emulator_stop_gba_mode_unsupported">GBA मोड समर्थित नहीं है</string>
+    <string name="emulator_stop_internal_error">ROM निष्पादन के दौरान एक त्रुटि हुई</string>
+    <string name="action_sort_alphabetically">वर्णमाला क्रम में</string>
+    <string name="action_sort_recently_played">हाल में खेले गए</string>
+    <string name="action_layout_export">फ़ाइल में निर्यात करें</string>
+    <string name="action_layout_import">लेआउट आयात करें</string>
+    <string name="layout_export_success">लेआउट सफलतापूर्वक निर्यात किया गया</string>
+    <string name="layout_import_success">लेआउट सफलतापूर्वक आयात किया गया</string>
+    <string name="layout_already_imported">यह लेआउट प्रोफ़ाइल पहले से आयातित है</string>
+    <string name="layout_operation_failed">लेआउट कार्रवाई विफल रही</string>
+    <string name="ds_bios_dir_not_set">DS BIOS निर्देशिका सेट नहीं है</string>
+    <string name="ds_bios_dir_not_set_info">DS BIOS निर्देशिका सेट नहीं है। वह निर्देशिका चुनें जिसमें ये फ़ाइलें हों:\n• bios7.bin\n• bios9.bin\n• firmware.bin</string>
+    <string name="dsi_bios_dir_not_set">DSi BIOS निर्देशिका सेट नहीं है</string>
+    <string name="dsi_bios_dir_not_set_info">DSi BIOS निर्देशिका सेट नहीं है। वह निर्देशिका चुनें जिसमें ये फ़ाइलें हों:\n• bios7.bin\n• bios9.bin\n• firmware.bin\n• nand.bin</string>
+    <string name="incorrect_bios_dir">गलत BIOS निर्देशिका</string>
+    <string name="ds_incorrect_bios_dir_info">DS सिस्टम के लिए BIOS निर्देशिका सही नहीं है। सुनिश्चित करें कि चयनित निर्देशिका में ये फ़ाइलें हों:\n• bios7.bin\n• bios9.bin\n• firmware.bin</string>
+    <string name="dsi_incorrect_bios_dir_info">DSi सिस्टम के लिए BIOS निर्देशिका सही नहीं है। सुनिश्चित करें कि चयनित निर्देशिका में ये फ़ाइलें हों:\n• bios7.bin\n• bios9.bin\n• firmware.bin\n• nand.bin</string>
+    <string name="storage_permission_required">स्टोरेज अनुमति आवश्यक है</string>
+    <string name="storage_permission_required_info">आपके डिवाइस से ROM लोड करने के लिए स्टोरेज अनुमति आवश्यक है। कृपया अगले संवाद में स्टोरेज एक्सेस की अनुमति दें।</string>
+    <string name="microphone_permission_required">ऑडियो रिकॉर्डिंग अनुमति आवश्यक है</string>
+    <string name="microphone_permission_required_info">एमुलेटर को माइक्रोफ़ोन डेटा भेजने के लिए ऑडियो रिकॉर्डिंग अनुमति आवश्यक है। कृपया अगले संवाद में माइक्रोफ़ोन अनुमति दें।</string>
+    <string name="system_file_picker_not_found">आपके डिवाइस में फ़ाइल पिकर नहीं है। इसके बिना यह एमुलेटर काम नहीं करेगा</string>
+    <string name="system_file_picker_not_enabled">आपके डिवाइस का फ़ाइल पिकर अक्षम है। कृपया इसे सक्षम करें</string>
+    <string name="file_picker_settings">फ़ाइल पिकर सेटिंग्स</string>
+    <string name="no_rom_search_directory_specified">कोई ROM फ़ोल्डर नहीं चुना गया है। गेम जोड़ने के लिए नीचे से चुनें।</string>
+    <string name="set_rom_directory">ROM फ़ोल्डर चुनें</string>
+    <string name="error_invalid_directory">अमान्य निर्देशिका</string>
+    <string name="error_invalid_directory_description">चयनित निर्देशिका में लिखना संभव नहीं है। कृपया कोई अन्य निर्देशिका चुनें। यदि आप संपीड़ित फ़ाइल चुन रहे हैं, तो उसकी सामग्री निकालें।</string>
+    <string name="rom_directory_permission_missing_title">ROM फ़ोल्डर एक्सेस समाप्त</string>
+    <string name="rom_directory_permission_missing_message">Android ने फ़ोल्डर एक्सेस के बिना ROM सूची पुनर्स्थापित की। इसे पुनः अधिकृत करने के लिए सेटिंग्स में अपना ROM फ़ोल्डर दोबारा जोड़ें।</string>
+    <string name="no_roms_found">कोई ROM नहीं मिला</string>
+    <string name="rom_browser_virtual_root">सभी ROM फ़ोल्डर</string>
+    <string name="rom_browser_search_results">खोज परिणाम</string>
+    <string name="rom_browser_navigate_up">मूल फ़ोल्डर पर जाएँ</string>
+    <string name="manage_rom_directories">ROM निर्देशिकाएँ प्रबंधित करें</string>
+    <string name="remove_rom_directory_title">निर्देशिका हटाएँ?</string>
+    <string name="remove_rom_directory_message">ROM खोज निर्देशिकाओं से %1$s को हटाएँ?</string>
+    <string name="action_remove">हटाएँ</string>
+    <string name="add_directory">निर्देशिका जोड़ें</string>
+    <string name="rom_cache_status_updated">%1$s अपडेट किया गया</string>
+    <string name="rom_cache_status_cached">%1$s जाँचा गया (कैश)</string>
+    <string name="rom_cache_status_never">अभी तक स्कैन नहीं किया गया</string>
+    <string name="rom_cache_status_just_now">अभी</string>
+    <string name="rom_launch_failed">ROM लॉन्च करने में विफल</string>
+    <string name="rom_launch_custom_bios_firmware_bad_setup">इस ROM को BIOS या फर्मवेयर सेटिंग्स की आवश्यकता है जो उपलब्ध नहीं हैं। उन्हें पुनः कॉन्फ़िगर करने के लिए सेटिंग्स खोलें, या सहेजे गए BIOS पथ हटाएँ और आंतरिक DS फर्मवेयर आज़माएँ।</string>
+    <string name="delete_bios_paths">BIOS पथ हटाएँ</string>
+    <string name="firmware_launch_failed">फर्मवेयर लॉन्च करने में विफल</string>
+    <string name="firmware_launch_bad_setup">इस फर्मवेयर को लॉन्च करने के लिए कस्टम BIOS और फर्मवेयर आवश्यक है, लेकिन यह ठीक से कॉन्फ़िगर नहीं है।</string>
+    <string name="failed_launch_dsiware_title">DSiWare शीर्षक लॉन्च करने में विफल</string>
+    <string name="failed_launch_dsiware_title_check_failed">यह सत्यापित नहीं हो सका कि DSiWare शीर्षक इंस्टॉल है या नहीं। अधिक जानकारी के लिए DSiWare प्रबंधक जाँचें।</string>
+    <string name="failed_launch_dsiware_title_rom_failed">ROM फ़ाइल पार्स नहीं हो सकी। जाँचें कि ROM फ़ाइल मान्य है और खराब नहीं है।</string>
+    <string name="failed_launch_dsiware_title_not_installed">DSiWare शीर्षक लॉन्च करने के लिए इसे पहले NAND में इंस्टॉल करना होगा। आप इसे DSiWare प्रबंधक में इंस्टॉल कर सकते हैं।</string>
+    <string name="press_any_button">कोई बटन दबाएँ...</string>
+    <string name="waiting_for_input">इनपुट की प्रतीक्षा है…</string>
+    <string name="choose_component">घटक चुनें</string>
+    <string name="pause">रोकें</string>
+    <string name="achievements">उपलब्धियां</string>
+    <string name="reset">रीसेट करें</string>
+    <string name="exit">बाहर निकलें</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="save_state">स्टेट सेव करें</string>
+    <string name="load_state">स्टेट लोड करें</string>
+    <string name="rewind">रिवाइंड</string>
+    <string name="save_slot">सेव स्लॉट</string>
+    <string name="empty_slot">%1$s. &lt;खाली&gt;</string>
+    <string name="quick_slot">त्वरित स्लॉट</string>
+    <string name="saved">सहेजा गया</string>
+    <string name="loaded">लोड किया गया</string>
+    <string name="title_activity_settings">सेटिंग्स</string>
+    <string name="category_general">सामान्य, थीम और भाषा</string>
+    <string name="category_general_summary">थीम, सामान्य सेटिंग्स</string>
+    <string name="category_roms">ROM और लाइब्रेरी</string>
+    <string name="category_roms_summary">खोज निर्देशिका, आइकन फ़िल्टरिंग, कैश सेटिंग्स</string>
+    <string name="category_system">सिस्टम</string>
+    <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS और WFC</string>
+    <string name="theme">थीम</string>
+    <string name="fast_forward_max_speed">फास्ट-फॉरवर्ड अधिकतम गति</string>
+    <string name="frame_limit_speed">एमुलेशन गति</string>
+    <string name="frame_limit_speed_disabled_hardcore">RetroAchievements Hardcore मोड सक्षम होने पर अक्षम</string>
+    <string name="rewind_description">सक्षम होने पर, एक सेव-स्टेट समय-समय पर स्वतः सहेजा जाता है। जब भी आप अपनी प्रगति में थोड़ा पीछे जाना चाहें, तो रिवाइंड स्क्रीन खोलें और उस स्टेट को चुनें जहाँ से आप फिर से शुरू करना चाहते हैं।\n\nध्यान रखें कि यदि आपका डिवाइस पर्याप्त शक्तिशाली नहीं है तो कभी-कभी अटकन हो सकती है। यह इस बात पर भी निर्भर करता है कि स्टेट कितनी बार कैप्चर और कितने समय तक रखा जाता है।</string>
+    <string name="rewind_save_period">सहेजने की अवधि</string>
+    <string name="rewind_length">रिवाइंड अवधि</string>
+    <string name="rewind_max_memory_usage">अधिकतम मेमोरी उपयोग: %1$s</string>
+    <string name="rewind_memory_usage_above_recommended_limit">मेमोरी उपयोग अनुशंसित सीमा से अधिक है</string>
+    <string name="sustained_performance_mode">निरंतर प्रदर्शन मोड</string>
+    <string name="sustained_performance_mode_summary">सक्षम होने पर, अधिकतम प्रदर्शन थोड़ा कम होगा लेकिन थर्मल थ्रॉटलिंग कम होगी।</string>
+    <string name="check_for_updates">स्वचालित अपडेट जांच</string>
+    <string name="check_for_updates_summary">सक्षम होने पर, ऐप समय-समय पर उपलब्ध अपडेट की जाँच करेगा</string>
+    <string name="rom_icon_filtering">आइकन फ़िल्टरिंग</string>
+    <string name="rom_view_mode">डिफ़ॉल्ट ROM सूची दृश्य</string>
+    <string name="rom_ra_cover_enabled">कवर के रूप में RetroAchievements बैज उपयोग करें</string>
+    <string name="rom_ra_cover_enabled_summary">आधिकारिक RetroAchievements गेम बैज को ROM कवर के रूप में दिखाएँ। बैज तब दिखता है जब आप सक्रिय RetroAchievements सत्र के साथ ROM को कम से कम एक बार खोलते हैं।</string>
+    <string name="rom_view_mode_grid">ग्रिड</string>
+    <string name="rom_view_mode_list">सूची</string>
+    <string name="rom_filter_all">सभी</string>
+    <string name="rom_filter_favorites">पसंदीदा</string>
+    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
+    <string name="rom_filter_dsiware">Nintendo DSiWare</string>
+    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_ds_empty">कोई DS गेम नहीं मिला</string>
+    <string name="rom_filter_dsi_enhanced_empty">कोई DSi Enhanced गेम नहीं मिला</string>
+    <string name="rom_filter_dsiware_empty">कोई Nintendo DSiWare गेम नहीं मिला</string>
+    <string name="rom_filter_retro_achievements_empty">RetroAchievements वाला कोई गेम नहीं मिला</string>
+    <string name="rom_continue_playing">खेलना जारी रखें</string>
+    <string name="rom_no_results_filter">इस फ़िल्टर से कोई ROM मेल नहीं खाता</string>
+    <string name="rom_no_favorites">अभी कोई पसंदीदा नहीं है; जोड़ने के लिए ROM को देर तक दबाएँ</string>
+    <string name="rom_action_favorite">पसंदीदा में जोड़ें</string>
+    <string name="rom_action_unfavorite">पसंदीदा से हटाएँ</string>
+    <string name="rom_action_details">ROM कॉन्फ़िग और विवरण</string>
+    <string name="rom_action_send_save_file">सेव फ़ाइल भेजें</string>
+    <string name="rom_action_import_save_file">सेव फ़ाइल आयात करें</string>
+    <string name="rom_save_file_share_chooser">सेव फ़ाइल भेजें</string>
+    <string name="rom_save_file_missing">इस गेम के लिए कोई सेव फ़ाइल नहीं मिली।</string>
+    <string name="rom_save_file_share_failed">सेव फ़ाइल साझा नहीं की जा सकी।</string>
+    <string name="rom_save_file_import_title">सेव फ़ाइल आयात करें?</string>
+    <string name="rom_save_file_import_message">यह फ़ाइल %1$s की सेव फ़ाइल को बदल देगी। यदि यह इस गेम की नहीं है तो काम नहीं करेगी।</string>
+    <string name="rom_save_file_import_invalid">यह फ़ाइल आयात करने योग्य DS सेव फ़ाइल जैसी नहीं दिखती।</string>
+    <string name="rom_save_file_import_success">सेव फ़ाइल आयात हो गई।</string>
+    <string name="rom_save_file_import_failed">सेव फ़ाइल आयात नहीं की जा सकी।</string>
+    <string name="rom_view_toggle">ग्रिड/सूची बदलें</string>
+    <string name="rom_config">ROM कॉन्फ़िगरेशन</string>
+    <string name="rom_sorting_most_played">सर्वाधिक खेले गए</string>
+    <string name="rom_all_games">सभी गेम</string>
+    <string name="pause_resume">जारी रखें</string>
+    <string name="pause_paused_label">रोका गया</string>
+    <string name="pause_confirm_reset_title">कंसोल रीसेट करें?</string>
+    <string name="pause_confirm_reset_message">सहेजी न गई प्रगति खो जाएगी। गेम शुरुआत से पुनः प्रारंभ होगा।</string>
+    <string name="pause_confirm_exit_title">गेम से बाहर निकलें?</string>
+    <string name="pause_confirm_exit_message">सहेजी न गई प्रगति खो जाएगी।</string>
+    <string name="pause_hint_navigate">नेविगेट करें</string>
+    <string name="pause_hint_accept">स्वीकार करें</string>
+    <string name="pause_hint_resume">जारी रखें</string>
+    <string name="pause_hint_back">वापस</string>
+    <string name="external_hint_open">खोलें</string>
+    <string name="external_hint_favorite">पसंदीदा</string>
+    <string name="save_state_slot_quick">त्वरित</string>
+    <string name="save_state_slot_number">स्लॉट %1$d</string>
+    <string name="save_state_empty_slot">खाली स्लॉट</string>
+    <string name="cheats_footer_note">चीट्स पुनः शुरू करने पर लागू होते हैं · HARDCORE मोड में अनुपलब्ध</string>
+    <string name="external_choose_on_device">डिवाइस पर चुनें</string>
+    <string name="rom_sort_recent_chip">हालिया</string>
+    <string name="rom_sort_most_played_chip">सर्वाधिक खेले गए</string>
+    <string name="rom_games_count">%1$d गेम</string>
+    <string name="rom_total_play_time_format">खेला गया %1$s</string>
+    <string name="rom_last_played_format">अंतिम बार खेला गया %1$s</string>
+    <string name="max_rom_cache_size">अधिकतम ROM कैश आकार</string>
+    <string name="clear_extracted_rom_cache">निकाला गया ROM कैश साफ़ करें</string>
+    <string name="cache_size">कैश आकार: %s</string>
+    <string name="cache_size_calculating">कैश आकार: गणना हो रही है…</string>
+    <string name="rom_search_directory">खोज निर्देशिका</string>
+    <string name="rom_search_dir_saf_fallback_hint">निर्देशिका तक पहुँच नहीं सकी, कृपया पुनः चुनें</string>
+    <string name="use_custom_bios">कस्टम BIOS और फर्मवेयर उपयोग करें</string>
+    <string name="console_type">डिफ़ॉल्ट सिस्टम</string>
+    <string name="internal_firmware_settings">आंतरिक फर्मवेयर सेटिंग्स</string>
+    <string name="internal_firmware_settings_summary">आंतरिक फर्मवेयर की सेटिंग्स समायोजित करें।</string>
+    <string name="custom_bios_firmware">कस्टम BIOS और फर्मवेयर</string>
+    <string name="custom_bios_firmware_description">कस्टम BIOS और फर्मवेयर का उपयोग करके आप वास्तविक सिस्टम की तरह ROM लोड किए बिना DS फर्मवेयर लॉन्च और नेविगेट कर सकते हैं</string>
+    <string name="block_bios_download_title">BIOS फ़ाइल डाउनलोड ब्लॉक करें</string>
+    <string name="block_bios_download_summary">सत्यापित BIOS और फर्मवेयर फ़ाइलों के स्वतः डाउनलोड बटन छिपाता है</string>
+    <string name="auto_download_ds_bios_title">आधिकारिक DS BIOS फ़ाइलें डाउनलोड करें</string>
+    <string name="auto_download_ds_bios_summary">ds_bios7.bin, ds_bios9.bin, ds_sd_card.bin, ds_firmware.bin स्वतः डाउनलोड और कॉन्फ़िगर करें</string>
+    <string name="bios_directory">DS BIOS निर्देशिका</string>
+    <string name="auto_download_dsi_bios_title">आधिकारिक DSi BIOS फ़ाइलें डाउनलोड करें</string>
+    <string name="auto_download_dsi_bios_summary">dsi_bios7.bin, dsi_bios9.bin, dsi_sd_card.bin, dsi_firmware.bin, nand.bin स्वतः डाउनलोड और कॉन्फ़िगर करें</string>
+    <string name="dsi_bios_directory">DSi BIOS निर्देशिका</string>
+    <string name="show_boot_screen">बूट स्क्रीन दिखाएँ</string>
+    <string name="dsiware_boot_mode_title">DSiWare बूट मोड</string>
+    <string name="dsiware_boot_mode_autoload">सिस्टम ऑटोलोड</string>
+    <string name="dsiware_boot_mode_direct">प्रत्यक्ष बूट</string>
+    <string name="dsiware_boot_mode_system_menu">DSi सिस्टम मेनू (NAND लॉन्चर)</string>
+    <string name="mac_address">MAC पता</string>
+    <string name="randomize_mac_address">MAC पता रैंडमाइज़ करें</string>
+    <string name="randomize_mac_address_summary">सक्षम होने पर, हर बूट पर एक यादृच्छिक MAC पता उपयोग होता है। इससे कुछ गेम समय-आधारित घटनाओं को तोड़ सकते हैं।</string>
+    <string name="generate_new_mac_address">नया बनाएँ</string>
+    <string name="generate_new_mac_address_description">नया MAC पता बनाने से गेम को लगेगा कि वे किसी अलग सिस्टम पर चल रहे हैं।</string>
+    <string name="enable_jit">JIT सक्षम करें</string>
+    <string name="enable_jit_summary">प्रदर्शन सुधारता है लेकिन कभी-कभी फ्रीज़ या क्रैश हो सकता है।</string>
+    <string name="enable_storm_compiler">STORM COMPILER सक्षम करें</string>
+    <string name="enable_storm_compiler_summary">तेज़ मेमोरी डिकोड पाइपलाइन के साथ एकीकृत STORM CORE डायनामिक रीकंपाइलर (ARM64 और x64)</string>
+    <string name="jit_not_supported">JIT केवल 64-बिट डिवाइस में समर्थित है।</string>
+    <string name="save_internal_config_as_file">आंतरिक कॉन्फ़िग को फ़ाइल के रूप में सहेजें</string>
+    <string name="save_internal_config_as_file_summary">STORM DS.opts को सेव-फ़ाइल निर्देशिका या ROM निर्देशिका में सिंक रखता है।</string>
+    <string name="system_app_log_file_enabled">ROM फ़ोल्डर में ऐप लॉग लिखें</string>
+    <string name="system_app_log_file_enabled_summary">पहले ROM फ़ोल्डर में melonDualLog.log बनाता है और डिबगिंग के लिए लॉग रिकॉर्ड करता है। केवल समस्या दोहराते समय सक्षम करें।</string>
+    <string name="system_dldi_sd_card_enabled">Nintendo DS SD कार्ड सक्षम करें</string>
+    <string name="system_dldi_sd_card_enabled_summary">वर्चुअल Slot-1 फ्लैशकार्ड SD कार्ड (Nintendo DS) एमुलेट करें</string>
+    <string name="system_dldi_sd_card_dir">Nintendo DS SD कार्ड फ़ोल्डर</string>
+    <string name="system_dldi_sd_card_image_size">Nintendo DS SD कार्ड इमेज आकार</string>
+    <string name="open_dldi_file_manager">Nintendo DS SD कार्ड फ़ाइल प्रबंधक खोलें</string>
+    <string name="open_dldi_file_manager_summary">Nintendo DS SD कार्ड फ़ाइलें ब्राउज़ करें, बनाएँ, नाम बदलें और हटाएँ</string>
+    <string name="system_dsi_sd_card_enabled">Nintendo DSi SD कार्ड सक्षम करें</string>
+    <string name="system_dsi_sd_card_enabled_summary">Nintendo DSi कंसोल SD कार्ड स्लॉट एमुलेट करें</string>
+    <string name="system_dsi_sd_card_dir">Nintendo DSi SD कार्ड फ़ोल्डर</string>
+    <string name="system_dsi_sd_card_image_size">Nintendo DSi SD कार्ड इमेज आकार</string>
+    <string name="open_dsi_sd_file_manager">Nintendo DSi SD कार्ड फ़ाइल प्रबंधक खोलें</string>
+    <string name="open_dsi_sd_file_manager_summary">Nintendo DSi SD कार्ड फ़ाइलें ब्राउज़ करें, बनाएँ, नाम बदलें और हटाएँ</string>
+    <string name="system_disable_touch_gestures_on_touch_screen_area">टच स्क्रीन क्षेत्र पर टच जेस्चर अक्षम करें</string>
+    <string name="system_disable_touch_gestures_on_touch_screen_area_summary">खेलते समय DS टच स्क्रीन पर Android सिस्टम जेस्चर को ट्रिगर होने से रोकता है।</string>
+    <string name="system_ignore_display_cutout_in_layouts">लेआउट में डिस्प्ले कटआउट अनदेखा करें</string>
+    <string name="system_ignore_display_cutout_in_layouts_summary">एमुलेटर लेआउट को नॉच या कैमरा कटआउट क्षेत्र का उपयोग करने देता है।</string>
+    <string name="backup_settings">बैकअप सेटिंग्स</string>
+    <string name="restore_settings">सेटिंग्स पुनर्स्थापित करें</string>
+    <string name="settings_backup_success">सेटिंग्स बैकअप बनाया गया।\n\nइन्हें छोड़ा गया:\n• RetroAchievements सत्र टोकन\n• ROM खोज निर्देशिकाएँ\n• DS BIOS निर्देशिका\n• DSi BIOS निर्देशिका</string>
+    <string name="settings_backup_error">सेटिंग्स बैकअप करने में विफल</string>
+    <string name="settings_restore_success">सेटिंग्स पुनर्स्थापित की गईं।\n\nइनमें कोई बदलाव नहीं हुआ:\n• RetroAchievements सत्र टोकन\n• ROM खोज निर्देशिकाएँ\n• DS BIOS निर्देशिका\n• DSi BIOS निर्देशिका</string>
+    <string name="settings_restore_error">सेटिंग्स पुनर्स्थापित करने में विफल</string>
+    <string name="settings_mirror_detected_title">पिछली सेटिंग्स मिलीं</string>
+    <string name="settings_mirror_detected_message">इस निर्देशिका में STORM DS.opts फ़ाइल मिली है। पिछली स्थापना से सेटिंग्स पुनर्स्थापित करें?</string>
+    <string name="settings_mirror_restore">पुनर्स्थापित करें</string>
+    <string name="settings_mirror_ignore">उपयोग न करें</string>
+    <string name="backup_internal_layout">आंतरिक लेआउट बैकअप करें</string>
+    <string name="backup_external_layout">लेआउट बैकअप करें</string>
+    <string name="restore_internal_layout">आंतरिक लेआउट पुनर्स्थापित करें</string>
+    <string name="restore_external_layout">लेआउट पुनर्स्थापित करें</string>
+    <string name="internal_layout_backup_success">आंतरिक लेआउट बैकअप बनाया गया।</string>
+    <string name="internal_layout_backup_error">आंतरिक लेआउट बैकअप करने में विफल</string>
+    <string name="external_layout_backup_success">लेआउट बैकअप बनाया गया।</string>
+    <string name="external_layout_backup_error">लेआउट बैकअप करने में विफल</string>
+    <string name="internal_layout_restore_success">आंतरिक लेआउट पुनर्स्थापित किया गया।</string>
+    <string name="internal_layout_restore_error">आंतरिक लेआउट पुनर्स्थापित करने में विफल</string>
+    <string name="external_layout_restore_success">लेआउट पुनर्स्थापित किया गया।</string>
+    <string name="external_layout_restore_error">लेआउट पुनर्स्थापित करने में विफल</string>
+    <string name="threaded_rendering">थ्रेडेड रेंडरिंग</string>
+    <string name="fps_counter_position">FPS काउंटर की स्थिति</string>
+    <string name="threaded_rendering_summary">सक्षम होने पर 3D गेम में प्रदर्शन सुधरता है लेकिन ग्राफिकल गड़बड़ी हो सकती है।</string>
+    <string name="video_vulkan_fastpath_enabled">Vulkan FastPath सक्षम करें</string>
+    <string name="video_vulkan_fastpath_enabled_summary">प्रयोगात्मक सुविधा। कुछ गेम में ग्राफिकल गड़बड़ी या स्थिरता समस्याएँ हो सकती हैं।</string>
+    <string name="video_vulkan_fastpath_warning_title">प्रयोगात्मक Vulkan FastPath सक्षम करें?</string>
+    <string name="video_vulkan_fastpath_warning_message">Vulkan FastPath कुछ गेम में ग्राफिकल गड़बड़ी, पुराने फ्रेम या स्थिरता समस्याएँ पैदा कर सकता है।</string>
+    <string name="video_vulkan_fastpath_enable_action">FastPath सक्षम करें</string>
+    <string name="video_hacks">वीडियो हैक्स</string>
+    <string name="video_renderer_debug_tools_enabled">रेंडरर डिबग टूल</string>
+    <string name="video_renderer_debug_tools_enabled_summary">रिलीज़ बिल्ड में रेंडरर स्नैपशॉट, पैरिटी कैप्चर और डिबग लॉग सक्षम करता है।</string>
+    <string name="video_renderer_debug_bgobj_enabled">RendererDebug BGOBJ दिखाएँ</string>
+    <string name="video_renderer_debug_bgobj_enabled_summary">2D कंपोज़िटर निदान के लिए अतिरिक्त RendererDebug[BGOBJ] लॉग सक्षम करता है।</string>
+    <string name="video_renderer_debug_latch_trace_enabled">RendererDebug Latch ट्रेस दिखाएँ</string>
+    <string name="video_renderer_debug_latch_trace_enabled_summary">RendererDebug[Latch] लॉग सक्षम करता है। रेंडरर डिबग टूल आवश्यक है।</string>
+    <string name="renderer_debug_menu">रेंडरर डिबग</string>
+    <string name="renderer_debug_capture">रेंडरर कैप्चर डंप करें</string>
+    <string name="renderer_debug_capture_logged">रेंडरर कैप्चर Logcat में सहेजा गया। कैप्चर ID: %1$s</string>
+    <string name="renderer_debug_capture_failed">रेंडरर कैप्चर डंप नहीं हो सका। जाँचें कि रेंडरर डिबग टूल सक्षम है।</string>
+    <string name="video_vulkan_driver_category">Vulkan ड्राइवर</string>
+    <string name="video_vulkan_driver_manager_title">Vulkan ड्राइवर हब</string>
+    <string name="video_vulkan_driver_manager_summary">क्लाउड से सीधे Turnip/Mesa ड्राइवर डाउनलोड करें और बदलें</string>
+    <string name="video_prefs_resolution_position_changed">FPS काउंटर से टकराव बचाने के लिए रिज़ॉल्यूशन संकेतक स्थानांतरित किया गया</string>
+    <string name="video_prefs_fps_position_changed">रिज़ॉल्यूशन संकेतक से टकराव बचाने के लिए FPS काउंटर स्थानांतरित किया गया</string>
+    <string name="video_prefs_recommended_driver_available">⭐ अनुशंसित ड्राइवर उपलब्ध: %1$s</string>
+    <string name="video_prefs_internal_resolution_software_only">3D रिज़ॉल्यूशन स्केलिंग केवल OpenGL या Vulkan के साथ उपलब्ध है।</string>
+    <string name="video_vulkan_driver_mode">Adreno Vulkan ड्राइवर</string>
+    <string name="video_vulkan_driver_import">कस्टम ड्राइवर आयात करें</string>
+    <string name="video_vulkan_driver_import_summary">ड्राइवर ZIP इंस्टॉल करें। बदलाव अगली बार गेम शुरू होने पर लागू होंगे।</string>
+    <string name="video_vulkan_driver_remove">कस्टम ड्राइवर हटाएँ</string>
+    <string name="video_vulkan_driver_remove_summary">इंस्टॉल किए गए कस्टम ड्राइवर हटाएँ।</string>
+    <string name="video_vulkan_driver_unsupported">कस्टम Adreno ड्राइवर केवल Android 9 या नए पर GitHub arm64 बिल्ड में उपलब्ध हैं।</string>
+    <string name="video_vulkan_driver_no_custom">यह विकल्प चुनने से पहले कस्टम ड्राइवर आयात करें।</string>
+    <string name="video_vulkan_driver_active_system">Android सिस्टम Vulkan ड्राइवर उपयोग हो रहा है।</string>
+    <string name="video_vulkan_driver_active_custom">Vulkan शुरू होने पर %1$s उपयोग होगा।</string>
+    <string name="video_vulkan_driver_import_success">Vulkan ड्राइवर इंस्टॉल किया गया: %1$s।</string>
+    <string name="video_vulkan_driver_import_failed">Vulkan ड्राइवर ZIP आयात नहीं हो सका।</string>
+    <string name="video_vulkan_driver_import_not_zip">एक .zip ड्राइवर पैकेज चुनें।</string>
+    <string name="video_vulkan_driver_import_no_driver">ZIP में कोई समर्थित Vulkan ड्राइवर लाइब्रेरी नहीं है।</string>
+    <string name="video_vulkan_driver_import_ambiguous">ZIP में एक से अधिक Vulkan ड्राइवर लाइब्रेरी हैं। एकल ड्राइवर वाला पैकेज उपयोग करें।</string>
+    <string name="video_vulkan_driver_removed">Vulkan ड्राइवर हटाया गया: %1$s।</string>
+    <string name="video_vulkan_driver_mode_system">Android सिस्टम ड्राइवर</string>
+    <string name="video_vulkan_driver_mode_options_custom_fallback">कस्टम ड्राइवर</string>
+    <string name="renderer_2d_debug_controls">2D रेंडरर नियंत्रण</string>
+    <string name="renderer_2d_debug_controls_reset">2D नियंत्रण रीसेट करें</string>
+    <string name="renderer_3d_debug_controls">3D रेंडरर नियंत्रण</string>
+    <string name="renderer_3d_debug_controls_reset">3D नियंत्रण रीसेट करें</string>
+    <string name="conservative_coverage_enabled">कंजर्वेटिव कवरेज फ़िक्स (प्रयोगात्मक)</string>
+    <string name="conservative_coverage_enabled_summary">पॉलीगॉन के बीच 1px-2px दरारें कम करने के लिए स्क्रीन स्पेस में कवरेज बढ़ाता है।</string>
+    <string name="conservative_coverage_px">कवरेज विस्तार</string>
+    <string name="conservative_coverage_px_summary">आंतरिक-रिज़ॉल्यूशन पिक्सेल में विस्तार मात्रा (0-200 = 0.00-2.00px)।</string>
+    <string name="conservative_coverage_apply_repeat">Repeat पर लागू करें</string>
+    <string name="conservative_coverage_apply_repeat_summary">REPEAT टेक्सचर (wrap) पर कवरेज फ़िक्स लागू करता है।</string>
+    <string name="conservative_coverage_apply_clamp">Clamp पर लागू करें</string>
+    <string name="conservative_coverage_apply_clamp_summary">CLAMP टेक्सचर पर भी कवरेज फ़िक्स लागू करता है।</string>
+    <string name="conservative_coverage_depth_bias">डेप्थ बायस</string>
+    <string name="conservative_coverage_depth_bias_summary">विस्तारित पॉलीगॉन पर लागू डेप्थ बायस (0-2000 = 0.000000-0.002000)।</string>
+    <string name="debug_3d_clear_magenta">डिबग: 3D को मैजेंटा से साफ़ करें</string>
+    <string name="debug_3d_clear_magenta_summary">यदि दरारें मैजेंटा दिखती हैं, तो वे कवरेज गैप हैं। केवल डिबग के लिए।</string>
+    <string name="category_video">वीडियो</string>
+    <string name="category_video_summary">फ़िल्टर, थ्रेडेड रेंडरिंग, FPS काउंटर</string>
+    <string name="filter">फ़िल्टर</string>
+    <string name="internal_resolution">आंतरिक रिज़ॉल्यूशन</string>
+    <string name="renderer">रेंडरर</string>
+    <string name="dsi_camera_source">DSi कैमरा स्रोत</string>
+    <string name="external_screen_layout">बाहरी स्क्रीन लेआउट</string>
+    <string name="external_display_screen">बाहरी डिस्प्ले स्क्रीन</string>
+    <string name="external_display_mode">बाहरी डिस्प्ले मोड</string>
+    <string name="external_display_rotate_left">बाहरी स्क्रीन सामग्री बाएँ घुमाएँ</string>
+    <string name="refresh_external_screen">बाहरी स्क्रीन रीफ्रेश करें</string>
+    <string name="dsi_camera_image">DSi कैमरा छवि</string>
+    <string name="internal_screen_layout">आंतरिक स्क्रीन लेआउट</string>
+    <string name="input_refresh_external_screen">बाहरी स्क्रीन रीफ्रेश करें</string>
+    <string name="quick_settings">त्वरित सेटिंग्स</string>
+    <string name="category_audio">ऑडियो</string>
+    <string name="category_audio_summary">वॉल्यूम, विलंबता, माइक्रोफ़ोन स्रोत</string>
+    <string name="enable_sound">ध्वनि सक्षम करें</string>
+    <string name="interpolation">इंटरपोलेशन</string>
+    <string name="bitrate">बिटरेट</string>
+    <string name="volume">वॉल्यूम</string>
+    <string name="volume_percentage">%1$d%%</string>
+    <string name="audio_latency">ऑडियो विलंबता</string>
+    <string name="microphone_source">माइक्रोफ़ोन स्रोत</string>
+    <string name="controller_layout">लेआउट</string>
+    <string name="category_save_files">सेव फाइलें</string>
+    <string name="category_save_files_summary">सेव फ़ाइल और सेव स्टेट स्थान</string>
+    <string name="save_next_rom">ROM फ़ाइल के बगल में सहेजें</string>
+    <string name="save_file_directory">सेव फ़ाइल निर्देशिका</string>
+    <string name="save_file_use_srm_extension">.srm सेव एक्सटेंशन उपयोग करें</string>
+    <string name="save_file_use_srm_extension_summary">गेम सेव फ़ाइलों को .sav के बजाय .srm के रूप में सहेजता है</string>
+    <string name="save_state_location">सेव स्टेट स्थान</string>
+    <string name="save_state_custom_directory">त्वरित सेव फ़ाइल निर्देशिका</string>
+    <string name="auto_save_state_on_exit">बाहर निकलने पर स्वतः स्टेट सहेजें</string>
+    <string name="auto_save_state_on_exit_summary">ROM से बाहर निकलते समय त्वरित स्लॉट स्वतः सहेजता है</string>
+    <string name="auto_load_state_on_launch">लॉन्च पर स्वतः स्टेट लोड करें</string>
+    <string name="auto_load_state_on_launch_summary">ROM लॉन्च करते समय त्वरित स्लॉट स्वतः लोड करता है</string>
+    <string name="input">इनपुट</string>
+    <string name="input_summary">की मैपिंग, लेआउट, हैप्टिक फ़ीडबैक</string>
+    <string name="key_mapping">की मैपिंग</string>
+    <string name="key_mapping_summary">कंट्रोलर इनपुट पर कुंजियाँ असाइन करें</string>
+    <string name="slot2_analog_mapping_title">Slot-2 एनालॉग इनपुट</string>
+    <string name="slot2_analog_mapping_summary">Slot-2 एनालॉग समर्थन के लिए जॉयस्टिक अक्ष मैपिंग कॉन्फ़िगर करें।</string>
+    <string name="slot2_analog_axis_x">एनालॉग अक्ष X</string>
+    <string name="slot2_analog_axis_y">एनालॉग अक्ष Y</string>
+    <string name="slot2_analog_axis_x_expected">अपेक्षित गति: बाएँ या दाएँ</string>
+    <string name="slot2_analog_axis_y_expected">अपेक्षित गति: ऊपर या नीचे</string>
+    <string name="slot2_analog_invert_x">X अक्ष उलटें</string>
+    <string name="slot2_analog_invert_y">Y अक्ष उलटें</string>
+    <string name="slot2_analog_deadzone">डेडज़ोन</string>
+    <string name="slot2_analog_device">नियंत्रण फ़िल्टर</string>
+    <string name="slot2_analog_device_summary">Slot-2 एनालॉग इनपुट के लिए किसी भी कॉन्फ़िगर किए गए कंट्रोलर के एनालॉग अक्ष का उपयोग करें।</string>
+    <string name="slot2_analog_any_device">कोई भी कंट्रोलर</string>
+    <string name="slot2_analog_map_axis_first">पहले Slot-2 अक्ष मैप करें</string>
+    <string name="slot2_analog_waiting_axis_x">Slot-2 अक्ष X के लिए जॉयस्टिक को बाएँ या दाएँ घुमाएँ…</string>
+    <string name="slot2_analog_waiting_axis_y">Slot-2 अक्ष Y के लिए जॉयस्टिक को ऊपर या नीचे घुमाएँ…</string>
+    <string name="show_soft_input">ऑन-स्क्रीन नियंत्रण दिखाएँ</string>
+    <string name="soft_input_behaviour">ऑन-स्क्रीन नियंत्रण व्यवहार</string>
+    <string name="vibrate_on_touch">स्पर्श पर कंपन</string>
+    <string name="vibration_strength">कंपन तीव्रता</string>
+    <string name="soft_input_opacity">ऑन-स्क्रीन बटन अपारदर्शिता</string>
+    <string name="retroachievements">RetroAchievements</string>
+    <string name="retroachievements_summary">लॉग इन करें और RetroAchievements एकीकरण प्रबंधित करें</string>
+    <string name="enable_retroachievements">RetroAchievements सक्षम करें</string>
+    <string name="enable_retroachievements_summary">अपना खाता लॉग इन रखें, लेकिन अक्षम रहने पर उपलब्धि रनटाइम और प्रोफ़ाइल गतिविधि छोड़ दें</string>
+    <string name="enable_rich_presence">Rich Presence सक्षम करें</string>
+    <string name="rich_presence_summary">अन्य RetroAchievements उपयोगकर्ताओं को यह देखने देता है कि आप क्या खेल रहे हैं</string>
+    <string name="show_unofficial_achievements">अनौपचारिक उपलब्धियाँ दिखाएँ</string>
+    <string name="show_unofficial_achievements_summary">रनटाइम सूची और ओवरले में अनौपचारिक उपलब्धि परिभाषाएँ शामिल करें</string>
+    <string name="enable_encore_mode">Encore मोड सक्षम करें</string>
+    <string name="enable_encore_mode_summary">सक्रिय सेट द्वारा समर्थित होने पर पहले से अनलॉक उपलब्धियों को फिर से अर्जित करने की अनुमति दें</string>
+    <string name="hardcore_mode">हार्डकोर मोड</string>
+    <string name="hardcore_mode_summary">Hardcore उपलब्धियाँ अर्जित करने की अनुमति देता है। चीट्स, सेव स्टेट, स्लो-मोशन और रिवाइंड अक्षम रहते हैं</string>
+    <string name="ra_offline_backend_title">ऑफ़लाइन उपलब्धियाँ प्रदाता</string>
+    <string name="ra_offline_backend_summary">अंतर्निर्मित STORM DS प्रदाता या RAOfflineProxy चुनें</string>
+    <string name="ra_offline_backend_built_in">STORM DS में अंतर्निर्मित</string>
+    <string name="ra_offline_backend_proxy">RAOfflineProxy</string>
+    <string name="ra_offline_proxy_active_summary">RAOfflineProxy सक्रिय है। प्रदाता बदलने के बाद वर्तमान गेम सत्र पुनः प्रारंभ करें।</string>
+    <string name="ra_offline_proxy_not_active">RAOfflineProxy चुना गया है लेकिन सक्रिय नहीं है। गेम शुरू करने से पहले RAOfflineProxy प्रारंभ करें।</string>
+    <string name="ra_offline_proxy_hardcore_not_supported">RAOfflineProxy Hardcore मोड का समर्थन नहीं करता है।</string>
+    <string name="ra_offline_proxy_restart_required">RetroAchievements प्रदाता बदल गया है। इसे लागू करने के लिए इस गेम सत्र को पुनः प्रारंभ करें।</string>
+    <string name="version_rc">RC</string>
+    <string name="update_channel_title">अपडेट चैनल</string>
+    <string name="update_channel_stable">स्थिर रिलीज़</string>
+    <string name="update_channel_prerelease">स्थिर और प्री-रिलीज़ संस्करण</string>
+    <string name="show_active_challenge_indicators">सक्रिय चुनौती संकेतक दिखाएँ</string>
+    <string name="show_active_challenge_indicators_summary">कुछ उपलब्धियाँ अर्जित करते समय ऑन-स्क्रीन संकेतक दिखाता है</string>
+    <string name="show_progress_indicators">प्रगति संकेतक दिखाएँ</string>
+    <string name="show_progress_indicators_summary">उपलब्धि की ओर प्रगति होने पर ऑन-स्क्रीन संकेतक दिखाता है</string>
+    <string name="show_leaderboard_indicators">लीडरबोर्ड संकेतक दिखाएँ</string>
+    <string name="show_leaderboard_indicators_summary">लीडरबोर्ड प्रयास प्रगति पर होने पर ऑन-स्क्रीन संकेतक दिखाता है</string>
+    <string name="cheats">चीट्स</string>
+    <string name="cheats_summary">चीट कोड सक्षम करें और आयात करें</string>
+    <string name="enable_cheats">चीट्स सक्षम करें</string>
+    <string name="cheats_database">चीट्स डेटाबेस (XML प्रारूप)</string>
+    <string name="import_cheats">चीट्स आयात करें</string>
+    <string name="import_cheats_summary">डेटाबेस फ़ाइलों से चीट्स आयात करें। अभी केवल XML डेटाबेस समर्थित हैं। पहले से आयातित सभी चीट्स हट जाएँगे।</string>
+    <string name="rom_shortcut">ROM शॉर्टकट</string>
+    <string name="firmware_nickname">उपनाम</string>
+    <string name="firmware_message">संदेश</string>
+    <string name="firmware_language">भाषा</string>
+    <string name="firmware_favourite_colour">पसंदीदा रंग</string>
+    <string name="firmware_birthday">जन्मदिन</string>
+    <string name="error_clear_rom_cache">ROM कैश साफ़ करने में विफल</string>
+    <string name="importing_cheats">चीट्स आयात हो रहे हैं…</string>
+    <string name="starting">शुरू हो रहा है…</string>
+    <string name="move_to_background">पृष्ठभूमि में भेजें</string>
+    <string name="failed_save_cheat_changes">चीट परिवर्तन सहेजे नहीं जा सके</string>
+    <string name="no_cheats_found">वर्तमान ROM के लिए कोई चीट नहीं मिला। कोई अन्य चीट डेटाबेस आयात करने का प्रयास करें।</string>
+    <string name="enabled_cheats">सक्षम चीट्स</string>
+    <string name="no_enabled_cheats_for_rom">आपने इस ROM के लिए कोई चीट सक्षम नहीं किया है</string>
+    <string name="folder_is_empty">यह फ़ोल्डर खाली है। अपना चीट कोड जोड़ने का प्रयास करें</string>
+    <string name="add_cheat_folder">चीट फ़ोल्डर जोड़ें</string>
+    <string name="new_cheat">नया चीट</string>
+    <string name="edit_cheat">चीट संपादित करें</string>
+    <string name="cheat_name">चीट का नाम</string>
+    <string name="description">विवरण</string>
+    <string name="cheat_code">कोड</string>
+    <string name="error_name_cannot_be_empty">चीट नाम खाली नहीं हो सकता</string>
+    <string name="error_code_cannot_be_empty">कोड खाली नहीं हो सकता</string>
+    <string name="error_code_invalid_format">कोड प्रारूप अमान्य है</string>
+    <string name="cheat_deleted">चीट \"%1$s\" हटाया गया</string>
+    <string name="cheat_folder_default_name">मेरे चीट्स</string>
+    <string name="day">दिन</string>
+    <string name="month">माह</string>
+    <string name="symbol_increase">+</string>
+    <string name="symbol_decrease">-</string>
+    <string name="rom_settings">ROM सेटिंग्स</string>
+    <string name="rom_options_read_error">ROM विकल्प पढ़े नहीं जा सके। ROM सेटिंग्स सहेजने पर फ़ाइल पुनः बनाई जाएगी।</string>
+    <string name="label_rom_config_console">बूट सिस्टम</string>
+    <string name="label_rom_config_custom_name">ROM प्रदर्शन नाम</string>
+    <string name="label_rom_config_hg_engine_fix">hg-engine फ़िक्स उपयोग करें</string>
+    <string name="label_rom_config_input_mode">कंट्रोलर मैपिंग</string>
+    <string name="label_rom_config_custom_input_mapping">कस्टम की मैपिंग</string>
+    <string name="label_rom_config_gba_slot">GBA स्लॉट</string>
+    <string name="label_rom_config_gba_rom_path">GBA ROM पथ</string>
+    <string name="label_rom_config_gba_save_path">GBA सेव पथ</string>
+    <string name="rom_details_configuration_tab">कॉन्फ़िगरेशन</string>
+    <string name="rom_details_audio_tab">ऑडियो</string>
+    <string name="retro_achievements_tab">RetroAchievements</string>
+    <string name="rom_details_offline_achievements_tab">ऑफ़लाइन</string>
+    <string name="theme_option_light">लाइट</string>
+    <string name="theme_option_dark">गहरा</string>
+    <string name="theme_option_system_default">सिस्टम डिफ़ॉल्ट</string>
+    <string name="notification_channel_background_tasks">पृष्ठभूमि कार्य</string>
+    <string name="top_screen">ऊपरी स्क्रीन</string>
+    <string name="bottom_screen">निचली स्क्रीन</string>
+    <string name="hybrid_screen">हाइब्रिड स्क्रीन</string>
+    <string name="custom_layout">कस्टम लेआउट</string>
+    <string name="input_a">A</string>
+    <string name="input_b">B</string>
+    <string name="input_x">X</string>
+    <string name="input_y">Y</string>
+    <string name="input_left">बाएँ</string>
+    <string name="input_right">दाएँ</string>
+    <string name="input_up">ऊपर</string>
+    <string name="input_down">नीचे</string>
+    <string name="input_left_joy">बायाँ जॉयस्टिक</string>
+    <string name="input_right_joy">दायाँ जॉयस्टिक</string>
+    <string name="input_up_joy">ऊपर जॉयस्टिक</string>
+    <string name="input_down_joy">नीचे जॉयस्टिक</string>
+    <string name="input_l">L</string>
+    <string name="input_r">R</string>
+    <string name="input_start">Start</string>
+    <string name="input_select">चुनें</string>
+    <string name="input_lid">ढक्कन टॉगल करें</string>
+    <string name="input_pause">मेनू खोलें</string>
+    <string name="input_fast_forward">तेज़ गति</string>
+    <string name="input_hold_fast_forward">तेज़ गति (दबाए रखें)</string>
+    <string name="input_microphone">माइक्रोफ़ोन टॉगल करें</string>
+    <string name="input_toggle_soft_input">टच नियंत्रण टॉगल करें</string>
+    <string name="input_reset">@string/reset</string>
+    <string name="input_dpad">डी-पैड</string>
+    <string name="input_abxy_buttons">ABXY बटन</string>
+    <string name="input_swap_screens">स्क्रीन बदलें</string>
+    <string name="input_quick_save">त्वरित सहेजें</string>
+    <string name="input_quick_load">त्वरित लोड करें</string>
+    <string name="input_translate">स्क्रीन अनुवाद करें</string>
+    <string name="input_lock_rotation">स्क्रीन ओरिएंटेशन लॉक करें</string>
+    <string name="toast_screens_swapped">स्क्रीन बदली गईं</string>
+    <string name="toast_screens_restored">मूल स्क्रीन लेआउट</string>
+    <string name="toast_rotation_locked">स्क्रीन ओरिएंटेशन लॉक किया गया</string>
+    <string name="toast_rotation_unlocked">स्क्रीन ओरिएंटेशन अनलॉक (ऑटो-रोटेट)</string>
+    <string name="screen_layout">स्क्रीन लेआउट</string>
+    <string name="layout_even_landscape">समान लैंडस्केप (दोहरी स्क्रीन)</string>
+    <string name="layout_uneven_landscape">असमान लैंडस्केप (मुख्य + उप)</string>
+    <string name="layout_even_portrait_locked">समान पोर्ट्रेट (लॉक)</string>
+    <string name="layout_proportional_landscape">आनुपातिक लैंडस्केप (4:3)</string>
+    <string name="layout_fullscreen_landscape">पूर्ण स्क्रीन लैंडस्केप</string>
+    <string name="layout_auto_rotate">ऑटो-रोटेट (सेंसर)</string>
+    <string name="layout_open_editor">लेआउट संपादक</string>
+    <string name="toast_layout_applied">लेआउट: %1$s</string>
+    <string name="input_group_console">कंसोल नियंत्रण</string>
+    <string name="input_group_hotkeys">हॉटकी और शॉर्टकट</string>
+    <string name="layouts">लेआउट</string>
+    <string name="layouts_summary">कस्टम लेआउट कॉन्फ़िगरेशन प्रबंधित करें</string>
+    <string name="action_layouts_new">नया लेआउट</string>
+    <string name="default_layout_name">डिफ़ॉल्ट</string>
+    <string name="custom_layout_default_name">मेरा लेआउट</string>
+    <string name="use_global_layout">वैश्विक लेआउट उपयोग करें</string>
+    <string name="use_global_preference">ग्लोबल सेटिंग उपयोग करें</string>
+    <string name="use_global_preference_with_value">ग्लोबल सेटिंग उपयोग करें (%1$s)</string>
+    <string name="global_controller_mapping">वैश्विक मैपिंग</string>
+    <string name="cannot_change_use_rom_settings">बदला नहीं जा सकता, ROM सेटिंग्स उपयोग करें</string>
+    <string name="label_rom_config_video">वीडियो</string>
+    <string name="retroarch_shader_root_not_valid">कोई RetroArch शेडर कॉन्फ़िगर नहीं है। उन्हें इंस्टॉल करें या वीडियो सेटिंग्स में फ़ोल्डर चुनें।</string>
+    <string name="video_setting_cannot_change_ingame">गेम के दौरान नहीं बदला जा सकता</string>
+    <string name="layout_deleted">लेआउट हटाया गया</string>
+    <string name="named_layout_deleted">लेआउट \"%1$s\" हटाया गया</string>
+    <string name="layout_editor">लेआउट संपादक</string>
+    <string name="add_component">घटक जोड़ें</string>
+    <string name="no_more_components">जोड़ने के लिए और घटक नहीं हैं</string>
+    <string name="label_position">स्थिति</string>
+    <string name="label_size">आकार</string>
+    <string name="label_width">चौड़ाई</string>
+    <string name="label_height">ऊंचाई</string>
+    <string name="label_alpha">पारदर्शिता</string>
+    <string name="label_aspect_ratio">आस्पेक्ट रेशियो</string>
+    <string name="aspect_ratio_4_3">4:3 (मूल)</string>
+    <string name="aspect_ratio_16_9">16:9 (वाइडस्क्रीन)</string>
+    <string name="aspect_ratio_unrestricted">अप्रतिबंधित</string>
+    <string name="keep_ds_ratio">DS अनुपात बनाए रखें</string>
+    <string name="dual_screen_presets">प्रीसेट</string>
+    <string name="dual_screen_presets_settings_title">दोहरी स्क्रीन प्रीसेट</string>
+    <string name="dual_screen_presets_summary">प्रीसेट: %1$s\nDS अनुपात: %2$s • पूर्णांक स्केल: %3$s\nआंतरिक H: %4$s • आंतरिक W: %5$s\nबाहरी H: %6$s • बाहरी W: %7$s</string>
+    <string name="dual_screen_presets_disabled_hint">प्रीसेट अक्षम हैं। नीचे के विकल्प सक्षम करने के लिए प्रीसेट चुनें।</string>
+    <string name="dual_screen_preset_off">अक्षम (मैन्युअल लेआउट)</string>
+    <string name="dual_screen_preset_internal_top_external_bottom">आंतरिक: ऊपर, बाहरी: नीचे</string>
+    <string name="dual_screen_preset_internal_bottom_external_top">आंतरिक: नीचे, बाहरी: ऊपर</string>
+    <string name="dual_screen_integer_scale">पूर्णांक स्केल</string>
+    <string name="dual_screen_internal_fill_height">आंतरिक ऊँचाई भरें</string>
+    <string name="dual_screen_external_fill_height">बाहरी ऊँचाई भरें</string>
+    <string name="dual_screen_internal_fill_width">आंतरिक चौड़ाई भरें</string>
+    <string name="dual_screen_external_fill_width">बाहरी चौड़ाई भरें</string>
+    <string name="dual_screen_fill_area_button">क्षेत्र भरने के विकल्प</string>
+    <string name="dual_screen_fill_area_title">क्षेत्र भरने के विकल्प</string>
+    <string name="dual_screen_fill_area_description">चुनें कि पूर्णांक स्केल या DS अनुपात सक्रिय होने पर कौन सी DS स्क्रीन लंबवत या क्षैतिज रूप से फैलेंगी।</string>
+    <string name="dual_screen_fill_area_requires_integer">इन विकल्पों को समायोजित करने के लिए पूर्णांक स्केल या DS अनुपात सक्षम करें।</string>
+    <string name="dual_screen_fill_section_internal">आंतरिक स्क्रीन</string>
+    <string name="dual_screen_fill_section_external">बाहरी स्क्रीन</string>
+    <string name="dual_screen_fill_height_label">ऊंचाई</string>
+    <string name="dual_screen_fill_width_label">चौड़ाई</string>
+    <string name="dual_screen_vertical_alignment_button">लंबवत संरेखण विकल्प</string>
+    <string name="dual_screen_vertical_alignment_title">लंबवत संरेखण</string>
+    <string name="dual_screen_vertical_alignment_description">प्रत्येक स्क्रीन की लंबवत स्थिति बदलें। प्रीसेट डिफ़ॉल्ट पर लौटने के लिए सभी टॉगल बंद करें।</string>
+    <string name="dual_screen_vertical_alignment_internal_label">आंतरिक</string>
+    <string name="dual_screen_vertical_alignment_external_label">बाहरी</string>
+    <string name="dual_screen_vertical_alignment_option_top">ऊपर</string>
+    <string name="dual_screen_vertical_alignment_option_center">केंद्र</string>
+    <string name="dual_screen_vertical_alignment_option_bottom">नीचे</string>
+    <string name="dual_screen_vertical_alignment_summary">आंतरिक: %1$s • बाहरी: %2$s</string>
+    <string name="dual_screen_vertical_alignment_preset_value">प्रीसेट (%1$s)</string>
+    <string name="dual_screen_vertical_alignment_default_hint">प्रीसेट डिफ़ॉल्ट - आंतरिक: %1$s • बाहरी: %2$s</string>
+    <string name="presets">दोहरी स्क्रीन प्रीसेट</string>
+    <string name="layout_editing_disabled_by_presets">दोहरी स्क्रीन प्रीसेट सक्रिय रहने के दौरान लेआउट संपादित नहीं किए जा सकते।</string>
+    <string name="above_other_screen">दूसरी स्क्रीन के ऊपर</string>
+    <string name="center_horizontal">केंद्र X</string>
+    <string name="center_vertical">केंद्र Y</string>
+    <string name="label_button_scale">बटन आकार</string>
+    <string name="editing_internal_layout">आंतरिक लेआउट संपादन</string>
+    <string name="editing_external_layout">बाहरी लेआउट संपादन</string>
+    <string name="menu">मेनू</string>
+    <string name="properties">गुण</string>
+    <string name="revert_changes">बदलाव वापस लें</string>
+    <string name="reset_default">डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="save_as_new">नए रूप में सहेजें</string>
+    <string name="exit_without_saving">सहेजे बिना बाहर निकलें</string>
+    <string name="save_and_exit">सहेजें और बाहर निकलें</string>
+    <string name="layout_name">लेआउट नाम</string>
+    <string name="layout_orientation">लेआउट ओरिएंटेशन</string>
+    <string name="layout_use_default_opacity">डिफ़ॉल्ट अपारदर्शिता उपयोग करें</string>
+    <string name="layout_opacity">लेआउट अपारदर्शिता</string>
+    <string name="layout_background_load_failed">पृष्ठभूमि लोड करने में विफल</string>
+    <string name="layout_component_position_title">%1$s स्थिति</string>
+    <string name="layout_position_allowed_range">अनुमत सीमा: %1$d से %2$d</string>
+    <string name="layout_background_title">लेआउट पृष्ठभूमि</string>
+    <string name="background">पृष्ठभूमि</string>
+    <string name="backgrounds">पृष्ठभूमियाँ</string>
+    <string name="background_mode">पृष्ठभूमि मोड</string>
+    <string name="action_backgrounds_new">नई पृष्ठभूमि</string>
+    <string name="background_name">पृष्ठभूमि नाम</string>
+    <string name="background_deleted">पृष्ठभूमि हटाई गई</string>
+    <string name="background_add_processing_failed">चयनित पृष्ठभूमि छवि संसाधित करने में विफल। सुनिश्चित करें कि यह खराब नहीं है।</string>
+    <string name="retro_achievements_login_description">इस गेम को खेलते समय उपलब्धियाँ अनलॉक करने के लिए RetroAchievements से लॉग इन करें!</string>
+    <string name="login_with_retro_achievements">RetroAchievements से लॉग इन करें</string>
+    <string name="login">लॉग इन</string>
+    <string name="retroachievements_login_summary">खेलते समय उपलब्धियाँ अनलॉक करने के लिए RetroAchievements में लॉग इन करें!</string>
+    <string name="retroachievements_login_status">%1$s के रूप में लॉग इन</string>
+    <string name="retroachievements_login_expired_status">आपका RetroAchievements लॉगिन समाप्त हो गया। पुनः लॉग इन करने के लिए क्लिक करें</string>
+    <string name="retroachievements_logout">लॉग आउट</string>
+    <string name="retroachievements_logout_confirmation">क्या आप वाकई RetroAchievements से लॉग आउट करना चाहते हैं? आप खेलते समय उपलब्धियाँ अनलॉक नहीं कर पाएँगे।</string>
+    <string name="retroachievements_logout_confirmation_in_game">गेम खुले रहने के दौरान लॉग आउट करने से इस सत्र की लंबित उपलब्धियाँ और लीडरबोर्ड प्रविष्टियाँ स्थायी रूप से हट जाएँगी और गेम बंद हो जाएगा। जारी रखें?</string>
+    <string name="retroachievements_account_change_blocked_in_game">वर्तमान गेम सत्र के लिए RetroAchievements पहचान स्थिर है। खाता बदलने से पहले गेम बंद करें।</string>
+    <string name="retroachievements_account_changed_in_game">RetroAchievements खाता अब सक्रिय गेम सत्र से मेल नहीं खाता। सबमिशन मूल खाते से बंधे रहते हैं; खाता बदलने से पहले गेम बंद करें।</string>
+    <string name="retroachievements_logout_failed">RetroAchievements लॉग आउट पूरा नहीं हो सका। सबमिशन पहचान की सुरक्षा के लिए गेम बंद कर दिया गया।</string>
+    <string name="retro_achievements_login_error">लॉग इन करने में समस्या हुई। सुनिश्चित करें कि आपका उपयोगकर्ता नाम और पासवर्ड सही है और इंटरनेट जुड़ा हुआ है</string>
+    <string name="retro_achievements_login_error_short">लॉग इन करने में समस्या हुई</string>
+    <string name="retro_achievements_load_error">इस गेम की उपलब्धियाँ लोड करने में समस्या हुई। सुनिश्चित करें कि आप इंटरनेट से जुड़े हैं और बाद में पुनः प्रयास करें</string>
+    <string name="retro_achievements_no_achievements">इस गेम के लिए कोई RetroAchievements नहीं मिला</string>
+    <string name="retro_achievements_relaunch_to_apply_settings">नई RetroAchievements सेटिंग्स लागू करने के लिए ROM को पुनः लॉन्च करें</string>
+    <string name="label_rom_config_retroachievements">RetroAchievements</string>
+    <string name="label_rom_config_retroachievements_for_rom">इस ROM के लिए RetroAchievements</string>
+    <string name="retro_achievements_global_enabled">वैश्विक प्राथमिकता उपयोग करें (सक्षम)</string>
+    <string name="retro_achievements_global_disabled">वैश्विक प्राथमिकता उपयोग करें (अक्षम)</string>
+    <string name="retro_achievements_enabled">सक्षम</string>
+    <string name="retro_achievements_disabled">अक्षम</string>
+    <string name="retro_achievements_enabled_global_disabled">वैश्विक सेटिंग चालू होने पर सक्षम</string>
+    <string name="retro_achievements_pending_unlocks">लंबित अनलॉक</string>
+    <string name="retro_achievements_active_challenges">सक्रिय चुनौतियाँ</string>
+    <string name="retro_achievements_recently_unlokced">हाल ही में अनलॉक</string>
+    <string name="retro_achievements_unsynced">असिंक्ड</string>
+    <string name="retro_achievements_almost_there">लगभग पूर्ण</string>
+    <string name="retro_achievements_locked">लॉक</string>
+    <string name="retro_achievements_unsupported">असमर्थित</string>
+    <string name="retro_achievements_unofficial">अनौपचारिक</string>
+    <string name="retro_achievements_unlocked">अनलॉक</string>
+    <string name="retro_achievements_filter_type">प्रकार</string>
+    <string name="retro_achievements_filter_state">स्थिति</string>
+    <string name="retro_achievements_filter_all">सभी</string>
+    <string name="retro_achievements_filter_missable">छूटने योग्य</string>
+    <string name="retro_achievements_filter_core">आधिकारिक</string>
+    <string name="retro_achievements_filter_unofficial">अनौपचारिक</string>
+    <string name="retro_achievements_filter_no_results">चयनित फ़िल्टर से कोई उपलब्धि मेल नहीं खाती।</string>
+    <string name="retro_achievements_leaderboards">लीडरबोर्ड</string>
+    <string name="leaderboard_view_ranking">रैंकिंग देखें</string>
+    <string name="leaderboard_open_on_ra">RetroAchievements पर खोलें</string>
+    <string name="leaderboard_ranking_load_failed">यह लीडरबोर्ड रैंकिंग लोड नहीं हो सकी।</string>
+    <string name="leaderboard_ranking_empty">अभी कोई लीडरबोर्ड प्रविष्टि नहीं है।</string>
+    <string name="leaderboard_total_entries">%1$d प्रविष्टियाँ</string>
+    <string name="username">उपयोगकर्ता नाम</string>
+    <string name="password">पासवर्ड</string>
+    <string name="retry">पुनः प्रयास</string>
+    <string name="points_abbreviated">अंक</string>
+    <string name="points">अंक</string>
+    <string name="completed">पूर्ण</string>
+    <string name="ra_mode_hardcore">हार्डकोर</string>
+    <string name="ra_mode_softcore">सॉफ्टकोर</string>
+    <string name="ra_base_set">मूल सेट</string>
+    <string name="view_achievement">उपलब्धि देखें</string>
+    <string name="completed_achievements">%2$d में से %1$d (%3$d%%)</string>
+    <string name="submitting_achievements">RetroAchievements सबमिट हो रहे हैं…</string>
+    <string name="offline_ra_pending_title">ऑफ़लाइन उपलब्धियाँ लंबित</string>
+    <string name="offline_ra_softcore_enabled">ऑफ़लाइन Softcore RetroAchievements सक्षम करें</string>
+    <string name="offline_ra_softcore_enabled_summary">जब RetroAchievements ऑनलाइन सबमिट न कर सके तो Softcore अनलॉक स्थानीय रूप से कतारबद्ध करें।</string>
+    <string name="offline_ra_pending_message">आपके %1$d ऑफ़लाइन अनलॉक लंबित हैं। ऑनलाइन खेलने से पहले अभी सिंक करें?</string>
+    <string name="offline_ra_pending_message_with_expiration">आपके %1$d ऑफ़लाइन अनलॉक लंबित हैं। अभी सिंक करें? बहीखाता %2$s में समाप्त होगा।</string>
+    <string name="offline_ra_sync_now">अभी सिंक करें और खेलें</string>
+    <string name="offline_ra_continue_offline">ऑफ़लाइन खेलना जारी रखें</string>
+    <string name="offline_ra_syncing_title">ऑफ़लाइन अनलॉक सिंक हो रहे हैं</string>
+    <string name="offline_ra_syncing_message">%1$d ऑफ़लाइन अनलॉक पुनः चलाए जा रहे हैं…</string>
+    <string name="offline_ra_sync_failed_toast">ऑफ़लाइन उपलब्धियाँ सिंक विफल। ऑफ़लाइन जारी रखा जा रहा है।</string>
+    <string name="offline_ra_sync_skipped_missing_toast">ऑफ़लाइन उपलब्धि सिंक नहीं हुई: %1$s (अब मौजूद नहीं)।</string>
+    <string name="offline_ra_sync_skipped_definition_changed_toast">ऑफ़लाइन उपलब्धि सिंक नहीं हुई: %1$s (तर्क बदला)।</string>
+    <string name="offline_ra_sync_skipped_cache_mismatch_toast">ऑफ़लाइन उपलब्धि सिंक नहीं हुई: %1$s (कैश बेमेल)।</string>
+    <string name="offline_ra_sync_skipped_server_rejected_toast">%1$s प्रदान नहीं किया जा सकता। कारण: %2$s।</string>
+    <string name="offline_ra_sync_skipped_server_rejected_unknown_reason">RetroAchievements ने अनलॉक अस्वीकार कर दिया</string>
+    <string name="offline_ra_sync_skipped_summary_toast">%1$d ऑफ़लाइन उपलब्धि(याँ) सिंक नहीं हुईं।</string>
+    <string name="offline_ra_ledger_tampered_toast">ऑफ़लाइन उपलब्धियाँ बहीखाता संशोधित किया गया था। सिंक अवरुद्ध है।</string>
+    <string name="offline_ra_disabled_no_cache_title">ऑफ़लाइन उपलब्धियाँ अक्षम</string>
+    <string name="offline_ra_disabled_no_cache_message">ऑफ़लाइन उपलब्धियाँ सक्षम करने के लिए ऑनलाइन रहते हुए इस ROM को एक बार खोलें।</string>
+    <string name="offline_ra_settings_title">ऑफ़लाइन उपलब्धियाँ</string>
+    <string name="offline_ra_status_enabled">स्थिति: सक्षम</string>
+    <string name="offline_ra_status_disabled_not_logged_in">स्थिति: अक्षम (लॉग इन नहीं)</string>
+    <string name="offline_ra_status_disabled_no_cache">स्थिति: अक्षम (कोई प्रीफ़ेच कैश नहीं)</string>
+    <string name="offline_ra_pending_softcore_unlocks">Softcore लंबित: %1$d</string>
+    <string name="offline_ra_pending_ledger_unlocks">बहीखाते में कतारबद्ध: %1$d</string>
+    <string name="offline_ra_pending_softcore_notice">Softcore लंबित अनलॉक: %1$d। आप इन्हें बाद में सिंक कर सकते हैं।</string>
+    <string name="offline_ra_pending_softcore_notice_with_expiration">Softcore लंबित अनलॉक: %1$d। खोने से बचने के लिए %2$s के भीतर सिंक करें।</string>
+    <string name="offline_ra_pending_softcore_expired_notice">Softcore लंबित अनलॉक: %1$d। यह ऑफ़लाइन बहीखाता समाप्त हो गया और अब सिंक नहीं हो सकता।</string>
+    <string name="offline_ra_in_ledger_badge">बहीखाते में</string>
+    <string name="offline_ra_ledger_integrity">बहीखाता अखंडता: %1$s</string>
+    <string name="offline_ra_ledger_integrity_ok">ठीक</string>
+    <string name="offline_ra_ledger_integrity_tampered">छेड़छाड़ की गई</string>
+    <string name="offline_ra_ledger_expiration">बहीखाता समाप्ति: %1$s</string>
+    <string name="offline_ra_ledger_expired">समाप्त</string>
+    <string name="offline_ra_sync_now_button">अभी सिंक करें</string>
+    <string name="offline_ra_continue_playing_button">खेलना जारी रखें</string>
+    <string name="offline_ra_exit_anyway_button">फिर भी बाहर निकलें</string>
+    <string name="offline_ra_hardcore_pending_exit_title">Hardcore सिंक आवश्यक</string>
+    <string name="offline_ra_hardcore_pending_exit_message">आपके %1$d Hardcore उपलब्धियाँ सिंक के लिए लंबित हैं। यदि आप बिना सिंक किए बंद करते हैं, तो वे खो जाएँगी।</string>
+    <string name="offline_ra_hardcore_unsynced_warning_toast">%1$d Hardcore अनलॉक स्थानीय रूप से कतारबद्ध हैं। सिंक करने के लिए पुनः कनेक्ट करें और खेलना जारी रखें।</string>
+    <string name="offline_ra_hardcore_try_sync_button">अभी सिंक करने का प्रयास करें</string>
+    <string name="offline_ra_hardcore_discard_exit_button">छोड़ें और बाहर निकलें</string>
+    <string name="offline_ra_hardcore_sync_result_all">%1$d Hardcore अनलॉक सिंक हो गए। अब आप बाहर निकल सकते हैं।</string>
+    <string name="offline_ra_hardcore_sync_result_partial">%1$d सिंक हुए, %2$d अभी लंबित हैं। बाहर निकलने से पहले पुनः प्रयास करें।</string>
+    <string name="offline_ra_hardcore_sync_result_none">%1$d Hardcore अनलॉक सिंक नहीं हो सके। पुनः प्रयास करें या बाहर निकलते समय छोड़ दें।</string>
+    <string name="offline_ra_hardcore_loss_notification_title">Hardcore सबमिशन असिंक्ड हो सकते हैं</string>
+    <string name="offline_ra_hardcore_loss_notification_message">%2$s से %1$d Hardcore सबमिशन सिंक नहीं हुए हो सकते हैं क्योंकि सत्र सर्वर पुष्टि से पहले समाप्त हो गया।</string>
+    <string name="ra_pending_sync_menu">RetroAchievements सिंक करें</string>
+    <string name="ra_pending_sync_menu_count">RetroAchievements सिंक करें (%1$d)</string>
+    <string name="ra_pending_exit_title">RetroAchievements सबमिशन को सिंक की आवश्यकता है</string>
+    <string name="ra_pending_exit_message">आपके %1$d लंबित सबमिशन हैं:\n%2$d उपलब्धियाँ\n%3$d लीडरबोर्ड स्कोर\n\nअभी बंद करने से अस्वीकृत सबमिशन हट जाएँगे।</string>
+    <string name="ra_pending_sync_and_exit">सिंक करें और बाहर निकलें</string>
+    <string name="ra_pending_discard_and_exit">छोड़ें और बाहर निकलें</string>
+    <string name="ra_pending_syncing_title">RetroAchievements सिंक हो रहा है</string>
+    <string name="ra_pending_syncing_message">%1$d सबमिशन सिंक हो रहे हैं:\n%2$d उपलब्धियाँ\n%3$d लीडरबोर्ड स्कोर</string>
+    <string name="ra_pending_sync_result_title">RetroAchievements सिंक्रनाइज़ेशन</string>
+    <string name="ra_pending_sync_result_message">%1$d उपलब्धियाँ और %2$d लीडरबोर्ड स्कोर सिंक हुए। पहले से स्वीकृत: %3$d।\n\nविफल: %4$d उपलब्धियाँ और %5$d लीडरबोर्ड स्कोर।\nशेष: %6$d।\nस्थायी अस्वीकृति: %7$d।</string>
+    <string name="ra_pending_state_verification_failed">लंबित RetroAchievements सबमिशन सत्यापित नहीं हो सके। गेम खुला रहता है।</string>
+    <string name="ra_pending_review_submissions">लंबित सबमिशन की समीक्षा करें</string>
+    <string name="ra_pending_process_loss_notification_message">%4$s से %1$d Hardcore सबमिशन (%2$d उपलब्धियाँ, %3$d लीडरबोर्ड स्कोर) सिंक नहीं हुए हो सकते हैं।</string>
+    <string name="offline_ra_mode_softcore">RetroAchievements मोड: Softcore</string>
+    <string name="offline_ra_mode_hardcore">RetroAchievements मोड: Hardcore</string>
+    <string name="offline_ra_mode_softcore_offline">RetroAchievements मोड: ऑफ़लाइन Softcore</string>
+    <string name="offline_ra_mode_softcore_offline_hardcore_disabled">Softcore ऑफ़लाइन सक्षम। Hardcore ऑफ़लाइन अक्षम है।</string>
+    <string name="offline_ra_mode_softcore_offline_no_internet_start">RetroAchievements मोड: ऑफ़लाइन Softcore (इंटरनेट नहीं)।</string>
+    <string name="achievements_loaded">उपलब्धियाँ लोड की गईं</string>
+    <string name="ra_welcome_eyebrow">RetroAchievements</string>
+    <string name="ra_welcome_title">स्वागत है, %1$s!</string>
+    <string name="ra_welcome_hardcore">हार्डकोर मोड</string>
+    <string name="ra_welcome_softcore">Softcore मोड</string>
+    <string name="ra_now_playing">अभी चल रहा है</string>
+    <string name="ra_achievements_progress">%1$d / %2$d उपलब्धियाँ</string>
+    <string name="ra_no_achievements">इस गेम के लिए कोई उपलब्धि नहीं</string>
+    <string name="ra_profile_hardcore_points">%1$s HARDCORE</string>
+    <string name="ra_profile_casual_points">%1$s CASUAL</string>
+    <string name="achievements_unlocked_compact">अनलॉक: %1$d/%2$d</string>
+    <string name="game_has_no_achievements">इस गेम में कोई उपलब्धि नहीं है</string>
+    <string name="achievements_failed_load">उपलब्धियाँ लोड करने में विफल!</string>
+    <string name="achievements_failed_load_tip">सुनिश्चित करें कि आप ऑनलाइन हैं</string>
+    <string name="achievements_login_expired">RetroAchievements लॉगिन समाप्त हो गया!</string>
+    <string name="achievements_login_expired_tip">RetroAchievements सक्षम करने के लिए पुनः लॉग इन करें</string>
+    <string name="achievement_unlocked">उपलब्धि अनलॉक हुई!</string>
+    <string name="achievement_missable">छूटने योग्य</string>
+    <string name="achievement_missable_description">यह उपलब्धि खेल के दौरान छूट सकती है</string>
+    <string name="achievement_progress">%1$d/%2$d</string>
+    <string name="challenge_started">चुनौती शुरू हुई</string>
+    <string name="challenge_completed">चुनौती पूर्ण हुई</string>
+    <string name="challenge_failed">चुनौती विफल रही</string>
+    <string name="leaderboard_attempt_started">लीडरबोर्ड प्रयास शुरू हुआ!</string>
+    <string name="leaderboard_attempt_failed">लीडरबोर्ड विफल</string>
+    <string name="leaderboard_attempt_value">%1$s: %2$s</string>
+    <string name="leaderboard_attempt_time_label">समय</string>
+    <string name="leaderboard_attempt_score_label">स्कोर</string>
+    <string name="leaderboard_attempt_value_label">मान</string>
+    <string name="leaderboard_submission_success">लीडरबोर्ड सबमिट किया गया</string>
+    <string name="leaderboard_submission_pending">लीडरबोर्ड सबमिट हो रहा है…</string>
+    <string name="leaderboard_generic_title">लीडरबोर्ड #%1$d</string>
+    <string name="leaderboard_submission_failed">लीडरबोर्ड सबमिशन विफल</string>
+    <string name="achievement_submission_failed">उपलब्धि सबमिशन विफल</string>
+    <string name="ra_submission_retry_background">पृष्ठभूमि में पुनः प्रयास जारी है, खेलते रहें</string>
+    <string name="ra_submission_not_retrying">इस प्रयास के लिए आगे कोई पुनः प्रयास उपलब्ध नहीं है</string>
+    <string name="leaderboard_submission_info">%1$s • रैंक %2$d / %3$d</string>
+    <string name="leaderboard_best_score">व्यक्तिगत सर्वश्रेष्ठ: %1$s</string>
+    <string name="game_completed">पूर्ण %1$s</string>
+    <string name="game_mastered">मास्टर किया गया %1$s</string>
+    <string name="retroachievements_unsynchronized_data">असिंक्ड RetroAchievements डेटा</string>
+    <string name="retroachievements_unsynchronized_data_info">असिंक्ड RetroAchievements डेटा मौजूद है। निम्न कार्य लंबित हैं:</string>
+    <string name="retroachievements_unsynchronized_data_connect_internet">डेटा सिंक करने के लिए इंटरनेट से कनेक्ट करें।</string>
+    <string name="retroachievements_unsynchronized_data_loss_info">यदि आप अभी बाहर निकलते हैं, तो यह डेटा खो जाएगा!</string>
+    <string name="retroachievements_unsynchronized_data_synchronized">सभी डेटा सिंक हो गया है!</string>
+    <string name="retroachievements_unsynchronized_data_exiting">एमुलेटर अब बंद होगा।</string>
+    <string name="video_retroarch_shader_root_title">RetroArch शेडर रूट</string>
+    <string name="video_retroarch_shader_root_summary">शीर्ष-स्तरीय slang-shaders फ़ोल्डर चुनें ताकि प्रीसेट शेडर, include और LUT फ़ोल्डर खोज सकें।</string>
+    <string name="video_retroarch_shader_preset_title">शेडर</string>
+    <string name="video_retroarch_shader_preset_summary">कोई चयनित नहीं। शेडर लाइब्रेरी से चुनें।</string>
+    <string name="video_retroarch_shader_parameters_title">RetroArch प्रीसेट पैरामीटर</string>
+    <string name="video_retroarch_shader_parameters_summary">वैकल्पिक ओवरराइड, उदाहरण curvature=0.25,mask_strength=0.6।</string>
+    <string name="video_retroarch_shader_clear_history_title">RetroArch शेडर इतिहास साफ़ करें</string>
+    <string name="video_retroarch_shader_clear_history_summary">अगले कॉन्फ़िग अपडेट पर मल्टीपास इतिहास रीसेट करें।</string>
+    <string name="video_retroarch_shader_source_title">शेडर स्रोत</string>
+    <string name="video_retroarch_shader_source_scan_retroarch">डिवाइस पर खोजें (RetroArch)</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">इंस्टॉल किए गए RetroArch शेडर स्वतः खोजें और उन्हें STORM DS में आयात करें।</string>
+    <string name="video_retroarch_shader_scan_found_title">RetroArch शेडर आयात करें</string>
+    <string name="video_retroarch_shader_scan_found_msg">RetroArch शेडर यहाँ मिले:\n%1$s\n\nइन्हें STORM DS में आयात करें?</string>
+    <string name="video_retroarch_shader_scan_not_found">मानक निर्देशिकाओं में RetroArch शेडर नहीं मिले। कृपया मैन्युअल रूप से फ़ोल्डर चुनें।</string>
+    <string name="video_retroarch_shader_scan_import_success">%1$d शेडर फ़ाइलें सफलतापूर्वक आयात की गईं!</string>
+    <string name="video_retroarch_shader_source_internal">GitHub से डाउनलोड करें (अनुशंसित)</string>
+    <string name="video_retroarch_shader_source_internal_description">आधिकारिक libretro शेडर (~53 MB) डाउनलोड करता है। किसी फ़ोल्डर अनुमति की आवश्यकता नहीं।</string>
+    <string name="video_retroarch_shader_source_folder">कस्टम फ़ोल्डर</string>
+    <string name="video_retroarch_shader_source_folder_description">पहले से डाउनलोड किया गया slang-shaders फ़ोल्डर चुनें।</string>
+    <string name="video_retroarch_shader_install_title">शेडर इंस्टॉल करें</string>
+    <string name="video_retroarch_shader_install_summary">libretro से ~53 MB डाउनलोड करें</string>
+    <string name="video_retroarch_shader_install_notification_title">RetroArch शेडर्स</string>
+    <string name="video_retroarch_shader_installed_title">शेडर इंस्टॉल किए गए</string>
+    <string name="video_retroarch_shader_installed_summary">अपडेट किया गया %1$s · %2$s</string>
+    <string name="video_retroarch_shader_check_updates">अपडेट जांचें</string>
+    <string name="video_retroarch_shader_checking_updates">अपडेट जांचे जा रहे हैं...</string>
+    <string name="video_retroarch_shader_update_available">एक अपडेट उपलब्ध है। अभी डाउनलोड करें?</string>
+    <string name="video_retroarch_shader_up_to_date">शेडर अप टू डेट हैं।</string>
+    <string name="video_retroarch_shader_reinstall">पुनः इंस्टॉल करें</string>
+    <string name="video_retroarch_shader_uninstall">अनइंस्टॉल करें</string>
+    <string name="video_retroarch_shader_uninstall_confirm">इंस्टॉल किए गए शेडर हटाएँ और %1$s खाली करें?</string>
+    <string name="video_retroarch_shader_downloading">शेडर डाउनलोड हो रहे हैं</string>
+    <string name="video_retroarch_shader_extracting">शेडर निकाले जा रहे हैं</string>
+    <string name="video_retroarch_shader_finalizing">समाप्त किया जा रहा है</string>
+    <string name="video_retroarch_shader_waiting_network">कनेक्शन की प्रतीक्षा है</string>
+    <string name="video_retroarch_shader_progress_bytes">%1$s / %2$s</string>
+    <string name="video_retroarch_shader_error_network">शेडर डाउनलोड नहीं हो सके। अपना कनेक्शन जाँचें और पुनः प्रयास करें।</string>
+    <string name="video_retroarch_shader_error_space">पर्याप्त स्थान नहीं है। लगभग %1$s खाली होना चाहिए।</string>
+    <string name="video_retroarch_shader_error_corrupt">डाउनलोड पूरा हुआ लेकिन संग्रह क्षतिग्रस्त है। कृपया पुनः प्रयास करें।</string>
+    <string name="video_retroarch_shader_retry">पुनः प्रयास</string>
+    <string name="shader_compatibility_preset_failed">शेडर \'%1$s\' का उपयोग नहीं किया जा सका: %2$s</string>
+    <string name="shader_compatibility_report_title">libraShader त्वरित लॉग</string>
+    <string name="shader_compatibility_report_summary">नवीनतम librashader लॉग दिखाता है। सहेजने पर librashader.log आपके ROM फ़ोल्डर में लिखा जाता है।</string>
+    <string name="shader_compatibility_report_empty">अभी तक कोई प्रीसेट आज़माया नहीं गया है। एक चुनें और गेम लॉन्च करें।</string>
+    <string name="shader_compatibility_report_save">librashader.log के रूप में सहेजें</string>
+    <string name="shader_compatibility_report_saved">%1$s में सहेजा गया</string>
+    <string name="shader_compatibility_report_save_failed">ROM फ़ोल्डर में librashader.log लिखा नहीं जा सका।</string>
+    <string name="shader_compatibility_report_no_rom_folder">सहेजने के लिए कोई ROM फ़ोल्डर कॉन्फ़िगर नहीं है।</string>
+    <string name="shader_compatibility_report_clear">साफ़ करें</string>
+    <string name="about_app_title">ऐप के बारे में</string>
+    <string name="about_app_description">Android के लिए Vulkan 3D, RetroArch शेडर और RetroAchievements के साथ STORM DS (melonDS कोर द्वारा संचालित) का उच्च-प्रदर्शन फ़ोर्क।</string>
+    <string name="about_app_summary">STORM DS, melonDS, लेखक और ओपन सोर्स लाइसेंस</string>
+    <string name="about_fork_info_title">परियोजना आधार: WatermelonDS फ़ोर्क</string>
+    <string name="about_fork_info_summary">STORM DS, melonDS कोर (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura और टीम) के ऊपर निर्मित WatermelonDS (SapphireRhodonite, rafaelvcaetano और योगदानकर्ता) का उन्नत फ़ोर्क है।</string>
+    <string name="about_version_title">संस्करण</string>
+    <string name="about_credits_title">श्रेय और आभार</string>
+    <string name="about_credits_jpeacekeeper_title">JPeacekeeper (4PDA)</string>
+    <string name="about_credits_jpeacekeeper_summary">अमूल्य परीक्षण योगदान, विस्तृत DSi बग रिपोर्ट, फ्रेम दर मानकीकरण और निरंतर परियोजना सुधार</string>
+    <string name="about_credits_melonds_title">melonDS (मूल कोर)</string>
+    <string name="about_credits_melonds_summary">StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura और melonDS टीम - मूल उच्च-सटीकता Nintendo DS / DSi कोर एमुलेटर</string>
+    <string name="about_credits_melonds_ds_title">melonDS DS (RetroArch कोर)</string>
+    <string name="about_credits_melonds_ds_summary">JesseTG और Libretro टीम - DSiWare ऑटोलोडिंग मैकेनिक्स, TLNC वॉर्मबूट आर्किटेक्चर और Libretro कोर नवाचार</string>
+    <string name="about_credits_drastic_title">DraStic और fastDS प्रेरणा</string>
+    <string name="about_credits_drastic_summary">Exophase और DraStic / fastDS निर्माता - स्क्रीन प्रीसेट प्रेरणा, त्वरित डिस्प्ले लेआउट और टच एर्गोनॉमिक्स</string>
+    <string name="about_credits_libraries_title">ओपन सोर्स लाइब्रेरी और टूल</string>
+    <string name="about_credits_libraries_summary">melonDS, FreeBIOS, Dolphin ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_github_title">STORM DS रिपॉजिटरी</string>
+    <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
+    <string name="button_color_theme">बटन रंग शैली</string>
+    <string name="rom_display_name_mode">गेम शीर्षक प्रदर्शन</string>
+    <string name="rom_display_name_mode_file_name">फ़ाइल नाम (एक्सटेंशन के बिना)</string>
+    <string name="rom_display_name_mode_internal">आंतरिक गेम शीर्षक (ROM/डेटाबेस से)</string>
+    <string name="category_translator">ऑटो-अनुवादक</string>
+    <string name="category_translator_summary">स्मार्ट इन-गेम न्यूरल अनुवाद और नेटिव ओवरले</string>
+    <string name="translator_enabled">ऑटो-अनुवादक सक्षम करें</string>
+    <string name="translator_enabled_summary">स्क्रीन पर गेम संवाद पहचानें और अनुवाद करें</string>
+    <string name="translator_engine">अनुवाद इंजन</string>
+    <string name="translator_engine_offline">Google ML Kit (100% ऑन-डिवाइस न्यूरल)</string>
+    <string name="translator_engine_yandex">Yandex Translate (मुफ़्त / तेज़)</string>
+    <string name="translator_engine_google">Google Translate (ऑनलाइन / तेज़)</string>
+    <string name="translator_engine_lingva">Lingva Neural (मुफ़्त / बिना सीमा)</string>
+    <string name="translator_engine_deepl">DeepL न्यूरल API (API कुंजी)</string>
+    <string name="translator_engine_libre">LibreTranslate (ओपन सोर्स)</string>
+    <string name="translator_engine_mymemory">MyMemory Translated</string>
+    <string name="translator_engine_custom_ai">कस्टम AI (ChatGPT / Claude / DeepSeek)</string>
+    <string name="translator_source_lang">स्रोत भाषा</string>
+    <string name="translator_target_lang">लक्ष्य भाषा</string>
+    <string name="translator_trigger_mode">अनुवाद ट्रिगर</string>
+    <string name="translator_trigger_mode_on_demand">माँग पर (बटन या हॉटकी)</string>
+    <string name="translator_trigger_mode_auto">स्क्रीन बदलने पर स्वतः पता लगाएँ</string>
+    <string name="translator_pause_on_translate">अनुवाद के दौरान गेम रोकें</string>
+    <string name="translator_pause_on_translate_summary">टेक्स्ट ओवरले दिखने के दौरान अस्थायी रूप से गेमप्ले रोकें</string>
+    <string name="translator_overlay_style">ओवरले स्वरूप</string>
+    <string name="translator_style_smart_match">स्मार्ट गेम पृष्ठभूमि मिलान</string>
+    <string name="translator_style_semi_transparent">अर्ध-पारदर्शी गहरा</string>
+    <string name="translator_style_neon_bubble">पारदर्शी नियॉन बबल</string>
+    <string name="translator_style_outline_only">केवल रूपरेखा (कोई पृष्ठभूमि नहीं)</string>
+    <string name="translator_bubble_opacity">पृष्ठभूमि अपारदर्शिता</string>
+    <string name="translator_font_size_scale">फ़ॉन्ट आकार स्केल</string>
+    <string name="translator_show_floating_button">फ़्लोटिंग अनुवाद बटन दिखाएँ</string>
+    <string name="translator_show_floating_button_summary">एमुलेटर स्क्रीन पर खींचने योग्य \'TR\' बटन</string>
+    <string name="category_translator_tts">संवाद वॉइस एक्टिंग (TTS)</string>
+    <string name="translator_tts_enabled">वाक् संश्लेषण (TTS) सक्षम करें</string>
+    <string name="translator_tts_enabled_summary">अनुवादित गेम संवाद स्वतः जोर से पढ़ें</string>
+    <string name="translator_tts_lang_title">वॉइस एक्टिंग भाषा</string>
+    <string name="translator_tts_multi_voice">बहु-पात्र वॉइस एक्टिंग</string>
+    <string name="translator_tts_multi_voice_summary">अलग-अलग स्वर और पिच के साथ बोलने के लिए पुरुष, महिला और बुजुर्ग पात्रों की स्वतः पहचान करें</string>
+    <string name="translator_api_keys_category">API कुंजियाँ और कस्टम AI कॉन्फ़िगरेशन</string>
+    <string name="translator_deepl_key">DeepL API कुंजी</string>
+    <string name="translator_custom_ai_key">AI API कुंजी (Gemini/OpenAI/Claude)</string>
+    <string name="translator_custom_ai_endpoint">AI बेस URL / एंडपॉइंट</string>
+    <string name="translator_custom_ai_model">AI मॉडल नाम</string>
+    <string name="translator_disabled_hint">सेटिंग्स में ऑटो-अनुवादक अक्षम है</string>
+    <string name="translator_capture_failed">एमुलेटर स्क्रीन कैप्चर करने में विफल</string>
+    <string name="translator_no_text_found">स्क्रीन पर कोई पठनीय पाठ नहीं मिला</string>
+    <string name="translator_regions_title">अनुवाद क्षेत्र</string>
+    <string name="translator_regions_summary">स्क्रीन पर लक्षित अनुवाद क्षेत्र</string>
+    <string name="translator_add_region">+ क्षेत्र</string>
+    <string name="translator_clear_regions">सभी साफ़ करें</string>
+    <string name="translator_save_regions">सेव</string>
+    <string name="translator_close_regions">बंद करें</string>
+    <string name="translator_regions_saved_toast">अनुवाद क्षेत्र सहेजे गए: %d</string>
+    <string name="translator_edit_regions_hint">क्षेत्र बनाने या आकार बदलने के लिए स्क्रीन पर खींचें</string>
+    <string name="translator_region_badge">क्षेत्र #%d</string>
+    <string name="translator_lasso_hint">अनुवाद करने के लिए स्क्रीन पर बॉक्स खींचें</string>
+    <string name="translator_lasso_translate">क्षेत्र अनुवाद करें</string>
+    <string name="translator_dict_title">शब्दकोश और वाक्यांश विवरण</string>
+    <string name="translator_speak_action">बोलें ▶️</string>
+    <string name="translator_preview_voice">आवाज़ जाँचें ▶️</string>
+    <string name="translator_voice_engine_neural">Edge न्यूरल HD (क्लाउड, 24kHz)</string>
+    <string name="translator_voice_engine_local_multi">स्थानीय AI स्टूडियो (Piper INT8, ऑफ़लाइन)</string>
+    <string name="translator_voice_engine_system">सिस्टम Android TTS</string>
+    <string name="resolution_hud_position_title">वर्तमान रिज़ॉल्यूशन प्रदर्शन</string>
+    <string name="button_translate">स्क्रीन अनुवाद करें</string>
+    <string name="lang_auto">स्वतः पहचान</string>
+    <string name="lang_ru">रूसी (Русский)</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ja">जापानी (日本語)</string>
+    <string name="lang_zh">चीनी (中文)</string>
+    <string name="lang_ko">कोरियाई (한국어)</string>
+    <string name="lang_de">जर्मन (Deutsch)</string>
+    <string name="lang_fr">फ्रेंच (Français)</string>
+    <string name="lang_es">स्पेनिश (Español)</string>
+    <string name="lang_it">इतालवी (Italiano)</string>
+    <string name="lang_uk">यूक्रेनी (Українська)</string>
+    <string name="lang_pt">पुर्तगाली (Português)</string>
+    <string name="label_button_spread">बटन अंतराल</string>
+    <string name="input_toggle_extra_buttons">अतिरिक्त बटन टॉगल करें</string>
+    <string name="input_toggle_analog_stick">एनालॉग स्टिक / डी-पैड टॉगल करें</string>
+    <string name="toggle_visibility">छिपाएँ / दिखाएँ</string>
+    <string name="components_visibility_title">घटक प्रबंधित करें</string>
+    <string name="back">वापस</string>
+    <string name="rom_info_file">फ़ाइल</string>
+    <string name="rom_info_last_played">अंतिम बार खेला गया</string>
+    <string name="rom_info_never">कभी नहीं</string>
+    <string name="wfc_server_title">Nintendo WFC ऑनलाइन सर्वर</string>
+    <string name="wfc_server_summary">कस्टम Nintendo Wi-Fi Connection सर्वर से 1-क्लिक कनेक्शन</string>
+    <string name="wfc_server_disabled">आधिकारिक / अक्षम</string>
+    <string name="wfc_server_custom">कस्टम DNS</string>
+    <string name="wfc_custom_dns_title">कस्टम WFC प्राथमिक DNS</string>
+    <string name="wfc_custom_dns_summary">Nintendo WFC मल्टीप्लेयर के लिए प्राथमिक DNS IP पता</string>
+    <string name="cheats_download_online">चीट डेटाबेस डाउनलोड करें</string>
+    <string name="cheats_download_online_summary">ऑनलाइन रिपॉजिटरी से नवीनतम चीट डेटाबेस (usrcheat.dat) डाउनलोड करें</string>
+    <string name="cheats_download_success">चीट डेटाबेस सफलतापूर्वक अपडेट हुआ</string>
+    <string name="video_ai_upscale_title">AI-अपस्केल 2D स्प्राइट (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_summary">2D स्प्राइट और फ़ॉन्ट के लिए रीयल-टाइम न्यूरल नेटवर्क स्केलिंग और एज स्मूदिंग</string>
+    <string name="video_ai_upscale_scale_title">AI अपस्केल रिज़ॉल्यूशन</string>
+    <string name="video_hd_textures_title">HD टेक्सचर पैक लोडर</string>
+    <string name="video_hd_textures_summary">textures/&lt;GameID&gt;/ से कस्टम HD/4K टेक्सचर स्वतः लोड करें</string>
+    <string name="input_gyro_aiming_title">जाइरो लक्ष्यीकरण</string>
+    <string name="input_gyro_aiming_summary">डिवाइस झुकाकर 3D शूटर गेम (Metroid, Dementium, Moon) में लक्ष्य नियंत्रित करें</string>
+    <string name="input_gyro_sensitivity_title">जाइरो संवेदनशीलता</string>
+    <string name="pref_cat_dsp_effects">DSP ध्वनि प्रभाव और लिमिटर</string>
+    <string name="audio_soft_limiter_title">सॉफ़्ट-क्लिपिंग पीक लिमिटर</string>
+    <string name="audio_soft_limiter_summary">तेज़ गति या फ्रेम गिरावट के दौरान क्लिक, पॉप और कर्कश ध्वनि को रोकता है</string>
+    <string name="audio_bass_boost_title">डायनामिक बास बूस्ट</string>
+    <string name="audio_bass_boost_summary">दमदार रेट्रो ध्वनि के लिए निम्न आवृत्तियों को बढ़ाएँ</string>
+    <string name="audio_bass_boost_strength_title">बास बूस्ट तीव्रता</string>
+    <string name="audio_spatial_audio_title">3D स्थानिक स्टीरियो विस्तार</string>
+    <string name="audio_spatial_audio_summary">हेडफ़ोन गेमिंग अनुभव के लिए स्टीरियो साउंडस्टेज का विस्तार करता है</string>
+    <string name="audio_reverb_title">ध्वनिक कक्ष रिवर्ब</string>
+    <string name="audio_reverb_summary">इन-गेम संगीत और ध्वनि प्रभावों में प्राकृतिक स्थानिक गूँज जोड़ता है</string>
+    <string name="input_gyro_sensitivity_x_title">क्षैतिज संवेदनशीलता (X)</string>
+    <string name="input_gyro_sensitivity_y_title">लंबवत संवेदनशीलता (Y)</string>
+    <string name="input_gyro_invert_x_title">क्षैतिज अक्ष उलटें (X)</string>
+    <string name="input_gyro_invert_x_summary">बाएँ/दाएँ जाइरो झुकाव दिशा उलटें</string>
+    <string name="input_gyro_invert_y_title">लंबवत अक्ष उलटें (Y)</string>
+    <string name="input_gyro_invert_y_summary">ऊपर/नीचे जाइरो झुकाव दिशा उलटें</string>
+    <string name="input_gyro_deadzone_x_title">क्षैतिज डेडज़ोन (X)</string>
+    <string name="input_gyro_deadzone_x_summary">क्षैतिज अक्ष के साथ सूक्ष्म कंपन दबाएँ</string>
+    <string name="input_gyro_deadzone_y_title">लंबवत डेडज़ोन (Y)</string>
+    <string name="input_gyro_deadzone_y_summary">लंबवत अक्ष के साथ सूक्ष्म कंपन दबाएँ</string>
+    <string name="input_gyro_recenter_quick_action">त्वरित कैलिब्रेट / केंद्र</string>
+    <string name="translator_tts_neural_title">न्यूरल क्लाउड TTS (उच्च गुणवत्ता)</string>
+    <string name="translator_tts_neural_summary">स्ट्रीमिंग न्यूरल नेटवर्क के माध्यम से प्राकृतिक भावनात्मक आवाज़ें</string>
+    <string name="video_console_skin_title">3D एनिमेटेड कंसोल स्किन</string>
+    <string name="video_console_skin_summary">सक्रिय बैटरी और Wi-Fi LED के साथ यथार्थवादी Nintendo DS Lite / DSi XL फ्रेम</string>
+    <string name="video_console_skin_type_title">कंसोल मॉडल और रंग</string>
+    <string name="video_oled_battery_saver_title">स्मार्ट OLED बैटरी सेवर</string>
+    <string name="video_oled_battery_saver_summary">AMOLED और OLED स्क्रीन पर बैटरी बचाने के लिए शुद्ध काला #000000 उपयोग करता है</string>
+    <string name="decrypt_rom_title">ROM एन्क्रिप्टेड है</string>
+    <string name="decrypt_rom_description">यह DSi ROM Modcrypt एन्क्रिप्शन उपयोग करता है। सीधे चलाने के लिए इसे डिक्रिप्ट करें।</string>
+    <string name="decrypt_rom_button">डिक्रिप्ट करें</string>
+    <string name="decrypt_rom_success">ROM सफलतापूर्वक डिक्रिप्ट किया गया!</string>
+    <string name="decrypt_rom_error">डिक्रिप्शन विफल</string>
+    <string name="decrypt_rom_progress">डिक्रिप्ट हो रहा है...</string>
+    <string name="rom_status_decrypted">ROM डिक्रिप्टेड</string>
+    <string name="rom_status_encrypted">ROM एन्क्रिप्टेड</string>
+    <string name="app_language">ऐप की भाषा</string>
+    <string name="app_language_summary">STORM DS के लिए इंटरफ़ेस भाषा चुनें</string>
+    <string name="dual_screen_info_title">दोहरी स्क्रीन प्रीसेट कैसे काम करते हैं</string>
+    <string name="dual_screen_info_desc">Nintendo DS की ऊपरी और निचली स्क्रीन को आपके डिवाइस और बाहरी मॉनिटर/TV (USB-C, HDMI या वायरलेस) के बीच वितरित करता है।\n\n• 📱 DS अनुपात बनाए रखें: बिना खिंचाव के 4:3 अनुपात बनाए रखता है।\n• 🔲 पूर्णांक स्केल: बिना धुंधलापन के सटीक पिक्सेल गुणज (1x, 2x, 3x)।\n• 📏 क्षेत्र भरें और संरेखण: लंबवत संरेखण अनुकूलित करें।</string>
+    <string name="theme_accent_color_title">एक्सेंट रंग</string>
+    <string name="theme_accent_color_summary">STORM NIGHT थीम के लिए एक्सेंट नियॉन रंग चुनें</string>
+    <string name="accent_theme_default">थीम डिफ़ॉल्ट</string>
+    <string name="accent_electric_cyan">💎 इलेक्ट्रिक सियान</string>
+    <string name="accent_matrix_emerald">🌿 मैट्रिक्स एमराल्ड</string>
+    <string name="accent_amber_gold">⚡ साइबर गोल्ड</string>
+    <string name="accent_cyber_red">🔥 साइबर रेड</string>
+    <string name="accent_neon_magenta">🔮 नियॉन मैजेंटा</string>
+    <string name="accent_royal_violet">💜 रॉयल वायलेट</string>
+    <string name="accent_deep_sapphire">🌊 डीप सैफ़ायर</string>
+    <string name="accent_solar_orange">🍊 सोलर ऑरेंज</string>
+    <string name="accent_mint_frost">❄️ मिंट फ्रॉस्ट</string>
+    <string name="accent_toxic_lime">🧪 टॉक्सिक लाइम</string>
+    <string name="accent_hot_pink">🌸 हॉट पिंक</string>
+    <string name="accent_oled_white">⚪ OLED शुद्ध सफ़ेद</string>
+    <string name="rom_card_style_title">लाइब्रेरी कार्ड शैली</string>
+    <string name="rom_card_style_summary">गेम ग्रिड में विज़ुअल कार्ड शैली</string>
+    <string name="card_style_glassmorphism">Glassmorphism</string>
+    <string name="card_style_flat_minimal">Flat Minimal</string>
+    <string name="card_style_3d_boxart">3D Boxart</string>
+    <string name="arm9_overclock_title">ARM9 CPU आवृत्ति</string>
+    <string name="arm9_overclock_summary">मांग वाले 3D गेम में फ्रेम ड्रॉप कम करने के लिए CPU ओवरक्लॉक करें</string>
+    <string name="arm9_overclock_1x">67 MHz (डिफ़ॉल्ट / 1x)</string>
+    <string name="arm9_overclock_2x">133 MHz (DSi मोड / 2x)</string>
+    <string name="arm9_overclock_3x">200 MHz (3x ओवरक्लॉक)</string>
+    <string name="arm9_overclock_4x">266 MHz (4x टर्बो)</string>
+    <string name="enable_gametdb_covers_title">Scraper Pro: 3D बॉक्सआर्ट और HD कवर</string>
+    <string name="enable_gametdb_covers_summary">GameTDB से प्रामाणिक 3D बॉक्सआर्ट और उच्च-रिज़ॉल्यूशन कवर डाउनलोड करें</string>
+    <string name="enable_gametdb_2d_covers_title">GameTDB 2D कवर</string>
+    <string name="enable_gametdb_2d_covers_summary">GameTDB डेटाबेस से फ्लैट 2D गेम कवर डाउनलोड करें</string>
+    <string name="enable_gametdb_3d_covers_title">GameTDB 3D कवर</string>
+    <string name="enable_gametdb_3d_covers_summary">GameTDB डेटाबेस से प्रामाणिक 3D बॉक्सआर्ट डाउनलोड करें</string>
+    <string name="pick_custom_cover">गैलरी से कवर बदलें</string>
+    <string name="reset_custom_cover">कस्टम कवर रीसेट करें</string>
+    <string name="custom_cover_updated">कवर सफलतापूर्वक अपडेट किया गया</string>
+    <string name="custom_cover_removed">कस्टम कवर हटाया गया</string>
+    <string name="input_turbo_macros_title">टर्बो बटन और मैक्रो</string>
+    <string name="input_turbo_macros_summary">वर्चुअल टर्बो A/B/X/Y रैपिड-फायर बटन सक्षम करें</string>
+    <string name="input_gyro_mic_title">जाइरो माइक्रोफ़ोन एमुलेशन</string>
+    <string name="input_gyro_mic_summary">वर्चुअल माइक्रोफ़ोन में फूँक मारने के लिए डिवाइस हिलाएँ या झुकाएँ</string>
+    <string name="video_widescreen_3d_title">3D वाइडस्क्रीन (16:9 अनुपात)</string>
+    <string name="video_widescreen_3d_summary">3D गेम के लिए एनामॉर्फ़िक वाइडस्क्रीन रेंडरिंग</string>
+    <string name="video_60fps_patch_title">60 FPS अनलॉक हैक</string>
+    <string name="video_60fps_patch_summary">समर्थित 30 FPS 3D गेम में 60 FPS लागू करें</string>
+    <string name="action_open_single_rom">ROM फ़ाइल खोलें</string>
+    <string name="video_dual_screen_cast_title">दोहरी स्क्रीन कास्ट मोड (TV / HDMI)</string>
+    <string name="video_dual_screen_cast_summary">डिवाइस पर टचस्क्रीन और TV पर 4K ऊपरी स्क्रीन दिखाएँ</string>
+    <string name="soft_patch_applied">लागू पैच: %s</string>
+    <string name="layout_open_editor_summary">वर्तमान सक्रिय लेआउट प्रोफ़ाइल संपादित करें</string>
+    <string name="pref_touch_dpad_stick_mode_title">डी-पैड के बजाय एनालॉग स्टिक</string>
+    <string name="pref_touch_dpad_stick_mode_summary">क्लासिक डी-पैड के बजाय वर्चुअल एनालॉग थंबस्टिक दिखाएँ</string>
+    <string name="layouts_subtitle">स्क्रीन और बटन लेआउट कॉन्फ़िगर करें और चुनें</string>
+    <string name="layout_profile_custom">कस्टम प्रोफ़ाइल</string>
+    <string name="layout_profile_standard">मानक लेआउट</string>
+    <string name="layout_action_edit_copy">कॉपी संपादित करें</string>
+    <string name="backgrounds_subtitle">लेआउट के लिए पृष्ठभूमि चुनें या जोड़ें</string>
+    <string name="rewind_dialog_title">रिवाइंड</string>
+    <string name="rewind_dialog_subtitle">रिवाइंड पैरामीटर और समय अंतराल</string>
+    <string name="rewind_enable_title">रिवाइंड सक्षम करें</string>
+    <string name="rewind_status_enabled">खेल के दौरान रिवाइंड सक्रिय है</string>
+    <string name="rewind_status_disabled">रिवाइंड अक्षम है</string>
+    <string name="rewind_save_interval">सहेजने का अंतराल</string>
+    <string name="rewind_history_depth">इतिहास गहराई</string>
+    <string name="rewind_memory_estimate">अनुमानित RAM उपयोग: ~%1$d MB (अधिकतम %2$d स्टेट)</string>
+    <string name="seconds_short">%d से.</string>
+    <string name="firmware_birthday_format">प्रारूप: दिन / माह</string>
+    <string name="day_label">दिन</string>
+    <string name="month_label">माह</string>
+    <string name="settings_sub_general">इंटरफ़ेस, थीम, भाषा और संचालन मोड</string>
+    <string name="settings_sub_roms">फ़ोल्डर, स्कैनिंग और गेम लाइब्रेरी</string>
+    <string name="settings_sub_video">ग्राफिक्स, 3D रेंडरिंग और शेडर</string>
+    <string name="settings_sub_audio">ऑडियो प्रभाव, वॉल्यूम और माइक्रोफ़ोन</string>
+    <string name="settings_sub_input">गेमपैड, की मैपिंग और टच नियंत्रण</string>
+    <string name="settings_sub_ra">उपलब्धियाँ, खाता और Hardcore मोड</string>
+    <string name="settings_sub_rewind">रिवाइंड पैरामीटर और समय अंतराल</string>
+    <string name="settings_sub_translator">पाठ अनुवाद और अनुवाद ओवरले</string>
+    <string name="settings_sub_firmware">BIOS, NAND, फर्मवेयर और सिस्टम सेटिंग्स</string>
+    <string name="settings_sub_save">सेव फ़ाइलें और बैकअप</string>
+    <string name="settings_sub_cheats">वैश्विक चीट कोड और डेटाबेस</string>
+    <string name="settings_sub_about">STORM DS परियोजना और डेवलपर्स के बारे में</string>
+    <string name="settings_sub_main">एमुलेटर पैरामीटर और कॉन्फ़िगरेशन</string>
+    <string name="settings_sub_default">पैरामीटर और सेटिंग्स</string>
+    <string name="translator_error_mlkit_model">ऑफ़लाइन अनुवाद मॉडल उपलब्ध नहीं है या लोड नहीं हो सका</string>
+    <string name="translator_error_network">अनुवाद के दौरान नेटवर्क त्रुटि</string>
+    <string name="translator_error_deepl_key_missing">DeepL API कुंजी कॉन्फ़िगर नहीं है</string>
+    <string name="translator_error_http">%1$s: HTTP त्रुटि %2$d</string>
+    <string name="translator_error_ai_key_missing">AI API कुंजी कॉन्फ़िगर नहीं है</string>
+    <string name="translator_tts_voice_engine_title">वाक् संश्लेषण इंजन</string>
+    <string name="translator_local_voice_category">स्थानीय वॉइस एक्टर स्टूडियो</string>
+    <string name="translator_local_voice_studio_title">न्यूरल एक्टर स्टूडियो (Piper TTS)</string>
+    <string name="translator_local_voice_studio_summary">विशिष्ट पात्र अभिनय के साथ तेज़ ऑन-डिवाइस न्यूरल आवाज़ मॉडल</string>
+    <string name="translator_local_voice_model_title">वॉइस मॉडल</string>
+    <string name="translator_local_voice_pitch_variance_title">पात्रों के बीच पिच भिन्नता</string>
+    <string name="translator_voice_model_dialog_title">वॉइस मॉडल पैक</string>
+    <string name="translator_action_all_settings">सभी सेटिंग्स ⚙️</string>
+    <string name="pref_cat_updates">अपडेट</string>
+    <string name="import_storm_folder_settings">STORM DS फ़ोल्डर से सेटिंग्स लागू करें</string>
+    <string name="import_storm_folder_settings_summary">STORM DS / settings से settings.json और STORM_DS.opts लोड करें</string>
+    <string name="manage_setting_snapshots">सेटिंग्स स्नैपशॉट और त्वरित रोलबैक</string>
+    <string name="manage_setting_snapshots_summary">STORM DS / settings / backups में स्थानीय पुनर्स्थापना बिंदु</string>
+    <string name="export_import_stormlayout">स्क्रीन लेआउट (.stormlayout) निर्यात और आयात करें</string>
+    <string name="export_import_stormlayout_summary">STORM DS / settings में कस्टम स्क्रीन लेआउट सहेजें और लोड करें</string>
+    <string name="backup_settings_summary">सभी सेटिंग्स, लेआउट और प्रोफ़ाइल चयनित फ़ोल्डर में निर्यात करें</string>
+    <string name="restore_settings_summary">किसी भी फ़ोल्डर से settings.json या STORM_DS.opts आयात करें</string>
+    <string name="label_rom_config_translator_section">ऑटो-अनुवादक</string>
+    <string name="label_rom_config_translator_source_lang">गेम स्रोत भाषा</string>
+    <string name="label_rom_config_dual_screen_preset">दोहरी स्क्रीन लेआउट प्रीसेट</string>
+    <string name="video_ai_upscale_sharpness_title">AI-अपस्केल और CAS तीक्ष्णता (%)</string>
+    <string name="video_ai_upscale_sharpness_summary">कंट्रास्ट-एडेप्टिव एज और टेक्स्ट शार्पनिंग की तीव्रता</string>
+    <string name="video_vulkan_compositor_mode_title">2D/3D कंपोज़िटर मोड (Vulkan)</string>
+    <string name="video_vulkan_compositor_mode_precise">सटीक (लेयर प्राथमिकताएँ और ब्लेंडिंग)</string>
+    <string name="video_vulkan_compositor_mode_legacy">तेज़ (लीगेसी)</string>
+    <string name="video_vulkan_thick_edges_title">मोटी उच्च-रिज़ॉल्यूशन 3D किनारे</string>
+    <string name="video_vulkan_thick_edges_summary">आंतरिक रिज़ॉल्यूशन के अनुपात में सेल-शेडिंग किनारों को स्केल करता है</string>
+    <string name="video_vulkan_compat_autoselect_title">स्वचालित गेम संगतता प्रोफ़ाइल (Vulkan)</string>
+    <string name="video_vulkan_compat_autoselect_summary">ज्ञात गेम के लिए इष्टतम रेंडरर सेटिंग्स स्वतः लागू करें</string>
+    <string name="vulkan_debug_view_mode_title">Vulkan लेयर डिबग दृश्य</string>
+    <string name="vulkan_debug_view_normal">सामान्य दृश्य</string>
+    <string name="vulkan_debug_view_only_3d">केवल 3D</string>
+    <string name="vulkan_debug_view_only_2d">केवल 2D</string>
+    <string name="vulkan_debug_view_composition_mask">कंपोज़िशन मास्क</string>
+    <string name="vulkan_debug_dump_report">Vulkan डिबग रिपोर्ट सहेजें</string>
+    <string name="vulkan_debug_dump_report_success">Vulkan डिबग रिपोर्ट %1$s में सहेजी गई</string>
+    <string name="vulkan_debug_dump_report_failed">Vulkan डिबग रिपोर्ट सहेजने में विफल</string>
+    <string name="video_vulkan_3d_depth_mode_title">वास्तविक 3D डेप्थ प्रभाव (Vulkan)</string>
+    <string name="video_vulkan_3d_depth_mode_off">बंद</string>
+    <string name="video_vulkan_3d_depth_mode_gyro">जायरोस्कोपिक 3D पैरालैक्स (विंडो गहराई)</string>
+    <string name="video_vulkan_3d_depth_mode_anaglyph">स्टीरियोस्कोपिक 3D एनाग्लिफ़ (लाल / सियान)</string>
+    <string name="video_vulkan_3d_depth_mode_sbs">स्टीरियोस्कोपिक 3D साइड-बाय-साइड (XR / VR चश्मा)</string>
+    <string name="video_vulkan_3d_depth_strength_title">3D गहराई तीव्रता</string>
+    <string name="video_vulkan_ssao_title">वॉल्यूमेट्रिक 3D परिवेश रोड़ा (SSAO)</string>
+    <string name="video_vulkan_ssao_summary">Vulkan में 3D ज्यामिति में यथार्थवादी संपर्क छाया और गहराई जोड़ता है</string>
+    <string name="video_ds_color_profile_title">कंसोल डिस्प्ले रंग अंशांकन</string>
+    <string name="video_ds_color_profile_standard">मानक sRGB (अंशांकित नहीं)</string>
+    <string name="video_ds_color_profile_ds_phat">मूल Nintendo DS Phat (NTR-001)</string>
+    <string name="video_ds_color_profile_ds_lite">Nintendo DS Lite (USG-001)</string>
+    <string name="video_ds_color_profile_dsi_xl">Nintendo DSi XL IPS (UTL-001)</string>
+    <string name="video_ds_hinge_gap_title">दोहरी स्क्रीन भौतिक हिंज अंतराल</string>
+    <string name="video_ds_hinge_gap_0">कोई नहीं (0 px)</string>
+    <string name="video_ds_hinge_gap_32">कॉम्पैक्ट हिंज (32 px)</string>
+    <string name="video_ds_hinge_gap_64">Nintendo DS Lite हिंज (64 px)</string>
+    <string name="video_ds_hinge_gap_90">Nintendo DSi XL हिंज (90 px)</string>
+    <string name="enhancement_active_notification">सक्रिय: %1$s</string>
+    <string name="rom_settings_slot2_addon_title">Slot-2 एक्सेसरी (GBA)</string>
+    <string name="rom_settings_solar_sensor_title">सौर सेंसर (Boktai)</string>
+    <string name="rom_settings_ir_pedometer_title">Pokéwalker IR पेडोमीटर</string>
+    <string name="wfc_custom_dns_invalid">अमान्य IPv4 पता (उदाहरण: 178.62.43.212)</string>
+    <string name="settings_mirror_no_storage_permission">/STORM DS/settings/ में सेटिंग्स मिरर करने के लिए सभी-फ़ाइलों की अनुमति आवश्यक है</string>
+    <string name="firmware_colour_dialog_subtitle">Nintendo DS प्रोफ़ाइल रंग (16 हार्डवेयर रंग)</string>
+    <string name="mac_address_dialog_subtitle">Nintendo DS Wi-Fi नेटवर्क पता</string>
+    <string name="bios_download_blocked_error">सेटिंग्स में BIOS डाउनलोड अवरुद्ध है।</string>
+    <string name="bios_download_ds_progress">bios7.bin, bios9.bin, firmware.bin, sd_card.bin डाउनलोड और कॉन्फ़िगर हो रहे हैं...</string>
+    <string name="bios_download_dsi_progress">bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin डाउनलोड और कॉन्फ़िगर हो रहे हैं...</string>
+    <string name="bios_download_success_title">सफलता</string>
+    <string name="bios_download_error_title">त्रुटि</string>
+    <string name="bios_download_ds_success_msg">DS BIOS फ़ाइलें (bios7.bin, bios9.bin, firmware.bin, sd_card.bin) डाउनलोड और कॉन्फ़िगर की गईं।\n\nफ़ोल्डर: %1$s</string>
+    <string name="bios_download_dsi_success_msg">DSi BIOS फ़ाइलें (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) डाउनलोड और कॉन्फ़िगर की गईं।\n\nफ़ोल्डर: %1$s</string>
+    <string name="bios_download_ds_error_msg">DS BIOS फ़ाइलें डाउनलोड करने में विफल: %1$s</string>
+    <string name="bios_download_dsi_error_msg">DSi BIOS फ़ाइलें डाउनलोड करने में विफल: %1$s</string>
+    <string name="video_console_skin_brightness_title">3D स्किन चमक</string>
+    <string name="video_console_skin_brightness_summary">आरामदायक रात्रि खेल के लिए चमकीले कंसोल शेल मंद करें (%1$d%%)</string>
+    <string name="skin_picker_title">3D कंसोल स्किन चुनें</string>
+    <string name="skin_picker_subtitle">सभी 26 कंसोल शेल का लाइव पूर्वावलोकन</string>
+    <string name="bios_health_check_title">BIOS और NAND अखंडता जाँचें</string>
+    <string name="bios_health_check_summary">DS और DSi BIOS के लिए फ़ाइल आकार और SHA-256 हैश सत्यापित करें</string>
+    <string name="bios_health_check_running">DS और DSi BIOS फ़ाइलें जाँची जा रही हैं...</string>
+    <string name="bios_health_check_all_ok">सभी DS और DSi BIOS फ़ाइलें मान्य हैं।</string>
+    <string name="bios_health_check_download_missing">गुम फ़ाइलें डाउनलोड करें</string>
+    <string name="wfc_test_connection_title">WFC सर्वर कनेक्शन जाँचें</string>
+    <string name="wfc_test_connection_summary">DNS सर्वर पहुँच और विलंबता जाँचें</string>
+    <string name="wfc_test_running">%1$s से कनेक्शन जाँचा जा रहा है...</string>
+    <string name="wfc_test_success">सर्वर %1$s पहुँच योग्य है (%2$d ms)</string>
+    <string name="wfc_test_failed">सर्वर %1$s पहुँच योग्य नहीं है: %2$s</string>
+    <string name="system_share_log_title">सिस्टम लॉग साझा करें</string>
+    <string name="system_share_log_summary">Android शेयर के माध्यम से STORM_DS.log / STORM_INFO.txt निर्यात करें</string>
+    <string name="system_share_log_empty">लॉग फ़ाइल तैयार की गई और साझा करने के लिए तैयार है</string>
+    <string name="system_share_log_error">लॉग फ़ाइल निर्यात करने में असमर्थ</string>
+    <string name="video_ai_upscale_active_preset">सक्रिय प्रीसेट: %1$s</string>
+    <string name="video_ai_upscale_no_library">शेडर लाइब्रेरी इंस्टॉल नहीं है - डाउनलोड करने के लिए टैप करें</string>
+    <string name="video_ai_upscale_install_prompt_title">शेडर लाइब्रेरी इंस्टॉल करें</string>
+    <string name="video_ai_upscale_install_prompt_msg">AI अपस्केलिंग RetroArch xBRZ/ScaleFX शेडर उपयोग करती है। अभी अंतर्निर्मित शेडर लाइब्रेरी डाउनलोड करें?</string>
+    <string name="video_ai_upscale_install_action">अभी इंस्टॉल करें</string>
+    <string name="video_ds_lcd_grid_title">DS LCD पिक्सेल ग्रिड</string>
+    <string name="video_ds_lcd_grid_off">बंद</string>
+    <string name="video_ds_lcd_grid_ds_lite">DS Lite पिक्सेल मैट्रिक्स</string>
+    <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB सबपिक्सेल LCD</string>
+    <string name="video_low_battery_saver_title">स्वतः कम-बैटरी पावर सेवर (&lt; 20%)</string>
+    <string name="video_low_battery_saver_summary">बैटरी 20% से नीचे जाने पर रिज़ॉल्यूशन स्केल 1x-2x करें और SSAO बंद करें</string>
+    <string name="video_low_battery_activated_toast">कम बैटरी (&lt; 20%): रिज़ॉल्यूशन कम किया गया और SSAO रोका गया</string>
+    <string name="video_low_battery_restored_toast">पावर बहाल: ग्राफिक्स सेटिंग्स फिर से शुरू हुईं</string>
+    <string name="mic_vu_meter_title">लाइव माइक्रोफ़ोन स्तर परीक्षण</string>
+    <string name="mic_vu_meter_idle">माइक्रोफ़ोन इनपुट और शोर गेट सीमा जाँचने के लिए टैप करें</string>
+    <string name="mic_vu_meter_active">सुन रहा है... माइक्रोफ़ोन में बोलें या फूँक मारें (रोकने के लिए टैप करें)</string>
+    <string name="mic_vu_meter_no_permission">माइक्रोफ़ोन अनुमति आवश्यक है</string>
+    <string name="mic_noise_gate_threshold_title">शोर गेट सीमा</string>
+    <string name="mic_noise_gate_threshold_summary">परिवेश शोर कटऑफ़ स्तर (%1$d%%)</string>
+    <string name="audio_dsp_test_title">ऑडियो और DSP प्रभाव जाँचें</string>
+    <string name="audio_dsp_test_summary">सक्रिय वॉल्यूम, बास, लिमिटर, स्थानिक और रिवर्ब के साथ एक छोटा DS कॉर्ड चलाएँ</string>
+    <string name="audio_dsp_test_playing">DSP परीक्षण कॉर्ड चल रहा है...</string>
+    <string name="input_gamepad_tester_title">इंटरैक्टिव गेमपैड परीक्षक</string>
+    <string name="input_gamepad_tester_summary">रीयल टाइम में बटन, एनालॉग स्टिक ड्रिफ्ट, डेडज़ोन और L2/R2 ट्रिगर जाँचें</string>
+    <string name="gamepad_tester_no_device">अपने गेमपैड पर कोई भी बटन दबाएँ या स्टिक हिलाएँ</string>
+    <string name="gamepad_tester_left_stick">बायाँ स्टिक</string>
+    <string name="gamepad_tester_right_stick">दायां स्टिक</string>
+    <string name="gamepad_tester_triggers">ट्रिगर</string>
+    <string name="gamepad_tester_pressed_buttons">सक्रिय बटन</string>
+    <string name="gamepad_tester_deadzone_label">डेडज़ोन: %1$d%%</string>
+    <string name="input_gamepad_analog_deadzone_title">गेमपैड एनालॉग स्टिक डेडज़ोन</string>
+    <string name="input_gamepad_analog_deadzone_summary">%1$d%% से नीचे स्टिक ड्रिफ्ट अनदेखा करें</string>
+    <string name="input_gyro_activation_mode_title">जाइरोस्कोप सक्रियण</string>
+    <string name="input_gyro_activation_always">हमेशा सक्रिय</string>
+    <string name="input_gyro_activation_hold_l">L बटन दबाए रखें</string>
+    <string name="input_gyro_activation_hold_r">R बटन दबाए रखें</string>
+    <string name="button_theme_picker_title">बटन रंग थीम</string>
+    <string name="button_theme_picker_subtitle">बटन सतह, बॉर्डर और प्रतीक रंगों का पूर्वावलोकन करें</string>
+    <string name="translator_tts_speed_title">बोलने की गति (%)</string>
+    <string name="translator_tts_speed_summary">%1$d%% - अनुवादित संवाद की गति (100%% सामान्य है)</string>
+    <string name="translator_regions_reset_title">OCR क्षेत्र और बटन स्थिति रीसेट करें</string>
+    <string name="translator_regions_reset_summary">सहेजे गए कैप्चर क्षेत्र साफ़ करें और TR बटन को डिफ़ॉल्ट स्थिति में लौटाएँ</string>
+    <string name="translator_regions_reset_toast">OCR कैप्चर क्षेत्र और बटन स्थिति रीसेट हो गई</string>
+    <string name="translator_clear_cache_title">अनुवाद कैश साफ़ करें</string>
+    <string name="translator_clear_cache_summary">मेमोरी और डिस्क से कैश किए गए संवाद अनुवाद हटाएँ</string>
+    <string name="translator_clear_cache_toast">अनुवाद कैश साफ़ किया गया</string>
+    <string name="translator_pitch_variance_summary">%1$d%% - पात्रों में आवाज़ की पिच विविधता</string>
+    <string name="translator_bubble_opacity_summary">%1$d%% - अनुवाद ओवरले की पृष्ठभूमि अपारदर्शिता</string>
+    <string name="translator_font_scale_summary">%1$d%% - ओवरले के अंदर पाठ आकार गुणक</string>
+    <string name="cheats_db_status_loaded">डेटाबेस: %1$d गेम, %2$d चीट्स</string>
+    <string name="cheats_db_status_empty">डेटाबेस खाली है - usrcheat.dat डाउनलोड या आयात करें</string>
+    <string name="cheats_downloading_progress">ऑनलाइन रिपॉजिटरी से usrcheat.dat डाउनलोड हो रहा है...</string>
+    <string name="cheats_download_fallback_embedded">ऑनलाइन रिपॉजिटरी अनुपलब्ध - %1$d अंतर्निर्मित गेम लोड हुए</string>
+    <string name="cheats_import_finished">चीट डेटाबेस सफलतापूर्वक आयात किया गया</string>
+    <string name="cheats_import_failed">चीट डेटाबेस आयात करने में विफल (अमान्य या अपठनीय फ़ाइल)</string>
+    <string name="freedreno_settings">Freedreno सेटिंग्स</string>
+    <string name="freedreno_summary">उन्नत Turnip/Freedreno विकल्प। ड्राइवर डिफ़ॉल्ट के लिए खाली छोड़ें। बदलाव के लिए ऐप रीस्टार्ट आवश्यक है।</string>
+    <string name="freedreno_default">ड्राइवर डिफ़ॉल्ट</string>
+    <string name="freedreno_invalid">बिना लाइन ब्रेक के अधिकतम 2048 ASCII वर्ण उपयोग करें।</string>
+    <string name="freedreno_restart">इस बदलाव को सहेजने और लागू करने के लिए STORM DS रीस्टार्ट करें।</string>
+    <string name="freedreno_restart_button">रीस्टार्ट करें</string>
+    <string name="freedreno_save_failed">सेटिंग सहेजी नहीं जा सकी। पुनः प्रयास करने के लिए रीस्टार्ट दबाएँ।</string>
+    <string name="vulkan_driver_mali_supported_title">Arm Mali PanVK समर्थित (%1$s)</string>
+    <string name="vulkan_driver_mali_supported_desc">Android %2$d+ 64-बिट /dev/mali0 कर्नेल ड्राइवर के साथ %1$s मिला। Cloud Repositories में malisx2 PanVK बिल्ड उपलब्ध हैं।</string>
+    <string name="vulkan_driver_mali_panvk_advice">Arm Mali (%1$s): अधिकतम संगतता के लिए सिस्टम GPU ड्राइवर उपयोग करें, या समर्थित GPU पर malisx2 PanVK आज़माएँ।</string>
+    <string name="vulkan_driver_mali_midgard_v6_desc">%1$s (Midgard / Bifrost v6) मिला। malisx2 PanVK के लिए Mali Bifrost v7 से 5th Gen v12 आवश्यक है। सिस्टम GPU ड्राइवर उपयोग हो रहा है।</string>
+    <string name="vulkan_driver_mali_v13_plus_desc">%1$s (v13+ / Immortalis-G925) मिला। malisx2 PanVK वर्तमान में Mali 5th Gen v12 (G720) तक समर्थित है। सिस्टम GPU ड्राइवर उपयोग हो रहा है।</string>
+    <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s मिला, लेकिन malisx2 PanVK के लिए Android 10 (API 29)+, 64-बिट प्रक्रिया और /dev/mali0 आवश्यक है। सिस्टम GPU ड्राइवर उपयोग हो रहा है।</string>
+    <string name="input_setup_mapped_count">%1$d / %2$d मैप किए गए</string>
+    <string name="input_setup_auto_map_short">ऑटो-मैप</string>
+    <string name="input_setup_clear_all_short">सभी साफ़ करें</string>
+    <string name="input_group_system_special">सिस्टम और विशेष</string>
+    <string name="input_setup_waiting_hint">गेमपैड बटन, कुंजी, स्टिक अक्ष दबाएँ, या कॉम्बो के लिए 2 कुंजियाँ दबाए रखें</string>
+    <string name="device_microphone_gain">डिवाइस माइक्रोफ़ोन गेन</string>
+    <string name="device_microphone_gain_summary">1x मूल स्तर रखता है। धीमे माइक्रोफ़ोन के लिए बढ़ाएँ।</string>
+    <string name="video_vulkan_category">Vulkan हैक्स</string>
+    <string name="video_low_latency">कम विलंबता</string>
+    <string name="video_low_latency_summary">नियंत्रण प्रतिक्रिया को प्राथमिकता देता है। प्रदर्शन कम हो सकता है। गेम शुरू करते समय लागू होता है।</string>
+    <string name="video_vulkan_drs">डायनामिक आंतरिक रिज़ॉल्यूशन</string>
+    <string name="video_vulkan_drs_summary">भारी लोड में स्थिर 60 fps रखने के लिए आंतरिक रिज़ॉल्यूशन स्वतः कम करता है। सक्षम होने पर Frameskip बंद रहता है।</string>
+    <string name="rendered_ir_position">रेंडर किया गया IR दिखाएँ</string>
+    <string name="info_rendered_ir">IR %1$dx / %2$dx</string>
+    <string name="frameskip_mode">फ्रेमस्किप</string>
+    <string name="frameskip_mode_summary">%s। केवल Vulkan रेंडरर पर लागू होता है।</string>
+    <string name="frameskip_manual_value">छोड़ने के लिए फ्रेम</string>
+    <string name="frameskip_mode_disabled_by_drs">DRS सक्रिय है; Frameskip उपयोग करने के लिए वीडियो सेटिंग्स में डायनामिक आंतरिक रिज़ॉल्यूशन बंद करें।</string>
+    <string name="video_dslite_preset_title">DS Lite प्रीसेट</string>
+    <string name="video_dslite_preset_summary">वैकल्पिक LCD ग्रिड और मोशन ब्लर के साथ DS Lite रंग</string>
+    <string name="video_dslite_color">DS Lite रंग</string>
+    <string name="video_dslite_lcd">DS Lite रंग + LCD ग्रिड</string>
+    <string name="video_dslite_motionblur">DS Lite रंग + LCD ग्रिड + मोशन ब्लर</string>
+    <string name="video_dslite_download">ये प्रीसेट आधिकारिक शेडर लाइब्रेरी उपयोग करते हैं। अभी डाउनलोड या अपडेट करें?</string>
+    <string name="video_dslite_unavailable">यह प्रीसेट इंस्टॉल की गई शेडर लाइब्रेरी में नहीं है। लाइब्रेरी अपडेट करें।</string>
+    <string name="achievements_failed_load_tip_response_too_large">उपलब्धियाँ लोड नहीं हो सकीं: सर्वर प्रतिक्रिया ऐप की सीमा (16 MiB) से बड़ी है।</string>
+    <string name="button_mode">बटन मोड</string>
+    <string name="button_mode_normal">सामान्य (दबाए रखें)</string>
+    <string name="button_mode_toggle">टॉगल (दबाने/छोड़ने के लिए टैप)</string>
+    <string name="button_mode_turbo">टर्बो (10 बार/सेकंड के लिए दबाए रखें)</string>
+    <string name="button_mode_value">मोड: %1$s</string>
+    <string name="cycle_layouts">साइकिलिंग के लिए लेआउट</string>
+    <string name="cycle_layouts_summary">लेआउट साइकिल शॉर्टकट द्वारा उपयोग किए जाने वाले लेआउट चुनें।</string>
+    <string name="dsi_profile_initial">वर्तमान DSi सेटअप</string>
+    <string name="emulator_stop_wireless_unsupported">इस मल्टीप्लेयर रूम में यह वायरलेस मोड समर्थित नहीं है।</string>
+    <string name="hint_search_cheats">चीट्स खोजें...</string>
+    <string name="input_combo">कॉम्बो</string>
+    <string name="input_combo_conflict">यह संयोजन पहले से %1$s को असाइन है। पहले उसे साफ़ करें या दूसरी जोड़ी चुनें।</string>
+    <string name="input_cycle_layout">लेआउट बदलें</string>
+    <string name="input_exit_game">गेम से बाहर निकलें?</string>
+    <string name="input_slot2_analog">Slot-2 एनालॉग स्टिक</string>
+    <string name="no_cheats_found_from_search">कोई मेल खाने वाला चीट नहीं</string>
+    <string name="rom_ndz_unsupported_base_patch">बेस ROM (.delta.ndz) पर .ndz पैच अभी समर्थित नहीं है।</string>
+    <string name="rom_ndz_unsupported_corrupt">क्षतिग्रस्त या अधूरी .ndz फ़ाइल।</string>
+    <string name="rom_ndz_unsupported_legacy">पुरानी .ndz संरचना (LZ4 या फ़्लैट)। ndz-studio (zstd) से पुनः पैक करें।</string>
+    <string name="rom_ndz_unsupported_pair">कई ROM वाला .ndz कंटेनर अभी समर्थित नहीं है।</string>
+    <string name="rom_ndz_unsupported_trained_dict">प्रशिक्षित डिक्शनरी वाली .ndz फ़ाइल (अप्रचलित)। ndz-studio से पुनः पैक करें।</string>
+    <string name="v882_comp_desc_button_single">लचीले प्लेसमेंट और टॉगल या टर्बो मोड के लिए अलग फ़ेस बटन (A, B, X, या Y)</string>
+    <string name="v882_comp_desc_slot2_analog">संगत होमब्रू और एनालॉग मोशन पैच के लिए वर्चुअल GBA Slot-2 एनालॉग स्टिक</string>
+    <string name="waiting_for_combo">एक ही कंट्रोलर पर दो अलग-अलग बटन दबाए रखें। कॉम्बो पूरा होने से पहले पहला बटन काम कर सकता है; इससे बचने के लिए अनअसाइन बटन उपयोग करें।</string>
+    <string name="performance_mode_title">प्रदर्शन मोड</string>
+    <string name="performance_mode_summary">ऑटो आपके हार्डवेयर के लिए सर्वोत्तम मोड चुनता है। सरलीकृत मोड पुराने उपकरणों को तेज़ करता है, जबकि मानक पूर्ण सटीकता रखता है।</string>
+    <string name="performance_mode_auto">ऑटो</string>
+    <string name="performance_mode_standard">मानक (पूर्ण सटीकता)</string>
+    <string name="performance_mode_lite">सरलीकृत (कमज़ोर उपकरणों के लिए)</string>
+    <string name="performance_mode_active_standard">मानक मोड सक्रिय</string>
+    <string name="performance_mode_locked_by_lite">सरलीकृत मोड द्वारा प्रबंधित</string>
+    <string name="performance_mode_active_lite">सरलीकृत मोड सक्रिय</string>
+    <string name="about_credits_melon_android_title">melonDS Android</string>
+    <string name="about_credits_melon_android_summary">Yopolo और Guillaume - मूल melonDS Android पोर्ट और टच लेआउट आधार</string>
+    <string name="about_credits_drivers_vulkan_title">Vulkan, Mesa Turnip, PanVK और libadrenotools</string>
+    <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK और bylaws (libadrenotools कस्टम ड्राइवर लोडर)</string>
+    <string name="about_credits_shaders_title">librashader और Libretro शेडर</string>
+    <string name="about_credits_shaders_summary">SnowflakePowered (librashader Rust पाइपलाइन), Libretro Slang Shaders टीम और Zenju (xBRZ स्केलिंग)</string>
+    <string name="about_credits_core_engines_title">कोर JIT, DSi DSP और स्टोरेज इंजन</string>
+    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (ARM64/x64 JIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS और ChaN (FatFs)</string>
+    <string name="about_credits_audio_netplay_title">ऑडियो, LAN NiFi और Nintendo WFC</string>
+    <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES), ENet, libslirp, Wiimmfi, Kaeru WFC और AltWFC / WFCZwei समुदाय</string>
+    <string name="about_credits_achievements_cheats_title">उपलब्धियाँ, चीट्स और बॉक्स आर्ट</string>
+    <string name="about_credits_achievements_cheats_summary">RetroAchievements (rcheevos), xperia64 (Jusrcheat), DeadSkullzJr (usrcheat डेटाबेस) और Libretro Thumbnails</string>
+    <string name="about_credits_fonts_archives_title">पिक्सेल फ़ॉन्ट, संग्रह और अनुवाद स्टैक</string>
+    <string name="about_credits_fonts_archives_summary">TakWolf (Fusion / Ark Pixel), Galmuri, Cubic 11, Zstandard, FAAD2, miniz, tiny-AES-c, xxHash, Commons Compress, junrar, Tukaani XZ और Google ML Kit</string>
+    <string name="rom_details_overview_tab">सारांश</string>
+    <string name="v870_rom_header_netplay_label">नेटप्ले</string>
+    <string name="v870_rom_header_saves_label">सेव</string>
+    <string name="rom_info_unit_code_label">यूनिट कोड</string>
+    <string name="rom_info_crc32_label">CRC32 / हैश</string>
+    <string name="about_privacy_policy_title">गोपनीयता नीति</string>
+    <string name="about_privacy_policy_summary">डेटा संग्रहण, तृतीय-पक्ष सेवाएँ और GDPR सूचना</string>
+    <string name="about_foss_licenses_title">ओपन-सोर्स कोर और लाइसेंस</string>
+    <string name="about_foss_licenses_summary">GPL-3.0 सूचना, FOSS घटक और अपस्ट्रीम लिंक</string>
+    <string name="update_download_source_title">डिफ़ॉल्ट अपडेट डाउनलोड स्रोत</string>
+    <string name="update_download_source_ask">हर बार पूछें</string>
+    <string name="update_download_source_github">GitHub</string>
+    <string name="update_download_source_sgw">STORM GAMES WORLD</string>
+    <string name="update_download_source_picker_label">डाउनलोड स्रोत</string>
+    <string name="video_fsr_quality_mode_title">FSR गुणवत्ता प्रीसेट</string>
+    <string name="video_fsr_sharpness_title">FSR RCAS तीक्ष्णता</string>
+    <string name="video_fsr_sharpness_summary">शार्पनिंग तीव्रता: %1$d%%</string>
+    <string name="video_frame_gen_enabled_title">फ़्रेम जनरेशन (60 -&gt; 120 FPS)</string>
+    <string name="video_frame_gen_enabled_summary">120 Hz स्क्रीन पर ऑप्टिकल मध्यवर्ती फ्रेम इंटरपोलेशन (~16.7 ms इनपुट विलंबता जोड़ता है)</string>
+    <string name="video_frame_gen_warning_title">फ्रेम जनरेशन (60 -&gt; 120 FPS) सक्षम करें?</string>
+    <string name="video_frame_gen_warning_message">ऑप्टिकल फ्रेम इंटरपोलेशन 120 Hz डिस्प्ले पर स्मूदनेस दोगुनी करता है, लेकिन ~16.7 ms इनपुट विलंबता जोड़ता है। रिदम गेम के लिए अनुशंसित नहीं।</string>
+    <string name="video_frame_gen_enable_confirm">सक्षम करें</string>
+    <string name="sgw_store_title">STORM GAMES WORLD</string>
+    <string name="sgw_store_subtitle">DS और DSi कैटलॉग और रूसी अनुवाद</string>
+    <string name="sgw_search_hint">कैटलॉग या अपडेट खोजें...</string>
+    <string name="sgw_tab_translations">अनुवाद</string>
+    <string name="sgw_tab_updates">अपडेट (%1$d)</string>
+    <string name="sgw_downloading_status">ROM डाउनलोड हो रहा है</string>
+    <string name="sgw_updating_migrating_status">ROM अपडेट और सेव स्थानांतरण</string>
+    <string name="sgw_operation_success">%1$s सहेजा गया (%2$d सेव, %3$d स्टेट स्थानांतरित)</string>
+    <string name="sgw_operation_failed">डाउनलोड विफल: %1$s (मूल ROM सुरक्षित)</string>
+    <string name="sgw_http_404_error">सर्वर मिरर पर फ़ाइल अस्थायी रूप से अनुपलब्ध है (HTTP 404)</string>
+    <string name="sgw_no_updates_found">सभी इंस्टॉल किए गए गेम अप टू डेट हैं</string>
+    <string name="sgw_empty_catalog">कैटलॉग सूची खाली है या ऑफ़लाइन है</string>
+    <string name="sgw_download_action">डाउनलोड</string>
+    <string name="sgw_update_replace_action">अपडेट</string>
+    <string name="sgw_reason_rus_available">रूसी अनुवाद उपलब्ध है</string>
+    <string name="sgw_reason_trans_update">अनुवाद अपडेट उपलब्ध है</string>
+    <string name="sgw_reason_new_version">नया ROM संस्करण उपलब्ध है</string>
+    <string name="sgw_banner_updates_available">STORM GAMES WORLD पर %1$d गेम अपडेट उपलब्ध हैं</string>
+    <string name="sgw_banner_open_updates">समीक्षा करें</string>
+    <string name="sgw_badge_update">अपडेट</string>
+    <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_err_file_missing_on_server">सर्वर पर फ़ाइल अनुपस्थित या अस्थायी रूप से अनुपलब्ध है (HTTP 404)</string>
+    <string name="sgw_meta_region">क्षेत्र</string>
+    <string name="sgw_meta_version">संस्करण</string>
+    <string name="sgw_meta_codename">कोड नाम</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translator">अनुवादक</string>
+    <string name="sgw_meta_translation_version">अनुवाद संस्करण</string>
+    <string name="sgw_meta_size">फ़ाइल आकार</string>
+    <string name="sgw_meta_notes_show">अनुवाद नोट्स दिखाएँ</string>
+    <string name="sgw_meta_notes_hide">अनुवाद नोट्स छिपाएँ</string>
+    <string name="storm_compiler_block_size_title">STORM COMPILER ब्लॉक आकार:</string>
+    <string name="storm_compiler_block_size_summary">रीकंपाइलर निर्देश ब्लॉक लंबाई नियंत्रित करता है (%s)</string>
+</resources>

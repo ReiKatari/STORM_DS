@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 
@@ -42,6 +43,7 @@ public sealed class RomMetadataRecord
     public bool IsFavorite { get; set; }
     public int PlayCount { get; set; }
     public DateTime? LastPlayedUtc { get; set; }
+    public long TotalPlayTimeSeconds { get; set; }
 
     /// <summary>
     /// Gets the best human-readable display title based on language preference.
@@ -95,6 +97,17 @@ public static class NdsCartridgeParser
         {
             return ParseZipFile(filePath, out iconBgra128);
         }
+        if (ext == ".ndz")
+        {
+            return ParseNdzFile(filePath, out iconBgra128);
+        }
+        if (ext is ".7z" or ".rar")
+        {
+            byte[]? extracted = ExtractArchiveRomBytes(filePath);
+            if (extracted == null || extracted.Length < 0x200) return null;
+            using var ms = new MemoryStream(extracted, writable: false);
+            return ParseStream(ms, filePath, extracted.Length, out iconBgra128);
+        }
 
         using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 65536);
         return ParseStream(fs, filePath, fs.Length, out iconBgra128);
@@ -103,6 +116,128 @@ public static class NdsCartridgeParser
     /// <summary>
     /// Parses a ZIP archive containing an NDS ROM without extracting it to disk.
     /// </summary>
+
+    public static byte[] DecompressNdzBytes(byte[] raw)
+    {
+        if (raw.Length < 4) return raw;
+        try
+        {
+            using var input = new MemoryStream(raw, writable: false);
+            using var output = new MemoryStream();
+            if (raw[0] == 0x1F && raw[1] == 0x8B)
+            {
+                using var gz = new GZipStream(input, CompressionMode.Decompress);
+                gz.CopyTo(output);
+                return output.ToArray();
+            }
+            if (raw[0] == 0x78 && raw[1] is 0x01 or 0x5E or 0x9C or 0xDA)
+            {
+                using var zl = new ZLibStream(input, CompressionMode.Decompress);
+                zl.CopyTo(output);
+                return output.ToArray();
+            }
+            using (var df = new DeflateStream(input, CompressionMode.Decompress))
+            {
+                df.CopyTo(output);
+                return output.ToArray();
+            }
+        }
+        catch
+        {
+            return raw;
+        }
+    }
+
+    private static RomMetadataRecord? ParseNdzFile(string ndzPath, out byte[]? iconBgra128)
+    {
+        iconBgra128 = null;
+        try
+        {
+            byte[] raw = File.ReadAllBytes(ndzPath);
+            byte[] romBytes = DecompressNdzBytes(raw);
+            if (romBytes.Length < 0x200) return null;
+            using var ms = new MemoryStream(romBytes, writable: false);
+            return ParseStream(ms, ndzPath, romBytes.Length, out iconBgra128);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[NdsCartridgeParser] Error opening ndz {ndzPath}: {ex.Message}");
+            return null;
+        }
+    }
+
+    public static byte[]? ExtractArchiveRomBytes(string archivePath)
+    {
+        try
+        {
+            string? tool = FindArchiveTool();
+            if (tool == null) return null;
+
+            string tempDir = Path.Combine(Path.GetTempPath(), "stormds_arc_" + Guid.NewGuid().ToString("N")[..8]);
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                bool is7z = tool.EndsWith("7z.exe", StringComparison.OrdinalIgnoreCase) || tool.EndsWith("7za.exe", StringComparison.OrdinalIgnoreCase);
+                var psi = new ProcessStartInfo
+                {
+                    FileName = tool,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                if (is7z)
+                {
+                    psi.ArgumentList.Add("x");
+                    psi.ArgumentList.Add("-y");
+                    psi.ArgumentList.Add($"-o{tempDir}");
+                    psi.ArgumentList.Add(archivePath);
+                }
+                else
+                {
+                    psi.ArgumentList.Add("-xf");
+                    psi.ArgumentList.Add(archivePath);
+                    psi.ArgumentList.Add("-C");
+                    psi.ArgumentList.Add(tempDir);
+                }
+
+                using var proc = Process.Start(psi);
+                if (proc == null) return null;
+                proc.WaitForExit(20000);
+
+                var match = Directory.EnumerateFiles(tempDir, "*.*", SearchOption.AllDirectories)
+                    .FirstOrDefault(f => Path.GetExtension(f).ToLowerInvariant() is ".nds" or ".srl" or ".dsi" or ".ids" or ".app" or ".ndz");
+                if (match == null) return null;
+                byte[] bytes = File.ReadAllBytes(match);
+                return match.EndsWith(".ndz", StringComparison.OrdinalIgnoreCase) ? DecompressNdzBytes(bytes) : bytes;
+            }
+            finally
+            {
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[NdsCartridgeParser] Archive extract failed for {archivePath}: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static string? FindArchiveTool()
+    {
+        string[] candidates =
+        [
+            @"C:\Program Files-Zipz.exe",
+            @"C:\Program Files (x86)-Zipz.exe",
+            Path.Combine(Environment.SystemDirectory, "tar.exe")
+        ];
+        foreach (string c in candidates)
+        {
+            if (File.Exists(c)) return c;
+        }
+        return null;
+    }
+
     private static RomMetadataRecord? ParseZipFile(string zipPath, out byte[]? iconBgra128)
     {
         iconBgra128 = null;

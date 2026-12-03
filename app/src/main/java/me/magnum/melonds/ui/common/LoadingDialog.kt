@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.ProgressBar
 import me.magnum.melonds.ui.Theme
 import me.magnum.melonds.ui.theme.AppThemeManager
+import me.magnum.melonds.ui.theme.ClassicOledWatermelonColors
 import me.magnum.melonds.ui.theme.CyberpunkWatermelonColors
 import me.magnum.melonds.ui.theme.DarkWatermelonColors
 import me.magnum.melonds.ui.theme.GothicWatermelonColors
@@ -34,6 +35,7 @@ class LoadingDialog(context: Context) : Dialog(context) {
             Theme.MATRIX -> MatrixWatermelonColors
             Theme.SOLAR -> SolarWatermelonColors
             Theme.SAKURA -> SakuraWatermelonColors
+            Theme.CLASSIC_OLED -> ClassicOledWatermelonColors
             Theme.DARK, Theme.SYSTEM -> DarkWatermelonColors
         }
         val palette = getCustomizedAccentColors(baseColors, AppThemeManager.accentColorState.value)

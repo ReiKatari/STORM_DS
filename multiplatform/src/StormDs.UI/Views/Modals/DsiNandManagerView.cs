@@ -13,6 +13,7 @@ using Avalonia.Platform.Storage;
 using Storm.AuroraFluid.Kit.Controls;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
+using StormDs.Core.Localization;
 using StormDs.Core.Paths;
 using StormDs.Core.Subsystems;
 using StormDs.UI.Common;
@@ -55,7 +56,7 @@ public class DsiNandManagerView : AuroraGlassCard
         titleRow.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.DsiNandChip, Size = 20, VerticalAlignment = VerticalAlignment.Center });
         _titleHeaderText = new TextBlock
         {
-            Text = "МЕНЕДЖЕР DSIWARE NAND",
+            Text = StormDsLoc.T("NandManagerTitle"),
             FontSize = 14,
             FontWeight = FontWeight.Bold,
             VerticalAlignment = VerticalAlignment.Center
@@ -90,8 +91,8 @@ public class DsiNandManagerView : AuroraGlassCard
         };
         var sStack = new StackPanel { Spacing = 6 };
         var sHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        _spaceTitleText = new TextBlock { Text = "Емкость внутренней памяти NAND:", FontSize = 11 };
-        _spaceText = new TextBlock { Text = "Образ не выбран", FontSize = 11, FontWeight = FontWeight.Bold };
+        _spaceTitleText = new TextBlock { Text = StormDsLoc.T("NandSpaceLabel"), FontSize = 11 };
+        _spaceText = new TextBlock { Text = StormDsLoc.T("NandNoImage"), FontSize = 11, FontWeight = FontWeight.Bold };
         sHeader.Children.Add(_spaceTitleText);
         sHeader.Children.Add(_spaceText);
         Grid.SetColumn(_spaceText, 1);
@@ -107,19 +108,19 @@ public class DsiNandManagerView : AuroraGlassCard
 
         // 3. Actions Toolbar
         var toolRow = new WrapPanel { Orientation = Orientation.Horizontal };
-        var browseBtn = CreateVolumetricActionButton(AuroraIconKind.FolderVault, "Выбрать NAND...", () => _ = BrowseNandImageAsync());
+        var browseBtn = CreateVolumetricActionButton(AuroraIconKind.FolderVault, StormDsLoc.T("NandBrowse"), () => _ = BrowseNandImageAsync());
         browseBtn.Margin = new Thickness(0, 0, 8, 4);
         toolRow.Children.Add(browseBtn);
 
-        var scanBtn = CreateVolumetricActionButton(AuroraIconKind.ResetCycle, "Сканировать", RefreshNandList);
+        var scanBtn = CreateVolumetricActionButton(AuroraIconKind.ResetCycle, StormDsLoc.T("NandScan"), RefreshNandList);
         scanBtn.Margin = new Thickness(0, 0, 8, 4);
         toolRow.Children.Add(scanBtn);
 
-        var importBtn = CreateVolumetricActionButton(AuroraIconKind.ImportBox, "Импорт .app / .nds", () => _ = ImportTitleAsync());
+        var importBtn = CreateVolumetricActionButton(AuroraIconKind.ImportBox, StormDsLoc.T("NandImport"), () => _ = ImportTitleAsync());
         importBtn.Margin = new Thickness(0, 0, 8, 4);
         toolRow.Children.Add(importBtn);
 
-        var repairBtn = CreateVolumetricActionButton(AuroraIconKind.RepairWrench, "Восстановить TMD сейвы", RepairSelectedOrAllSaves);
+        var repairBtn = CreateVolumetricActionButton(AuroraIconKind.RepairWrench, StormDsLoc.T("NandRepairTmd"), RepairSelectedOrAllSaves);
         repairBtn.Margin = new Thickness(0, 0, 8, 4);
         toolRow.Children.Add(repairBtn);
 
@@ -129,7 +130,7 @@ public class DsiNandManagerView : AuroraGlassCard
         mainStack.Children.Add(_statusText);
 
         // 4. Installed Titles List
-        _listHeaderText = new TextBlock { Text = "УСТАНОВЛЕННЫЕ ПРИЛОЖЕНИЯ И DSIWARE:", FontSize = 10.5, FontWeight = FontWeight.Bold };
+        _listHeaderText = new TextBlock { Text = StormDsLoc.T("NandInstalledHeader"), FontSize = 10.5, FontWeight = FontWeight.Bold };
         mainStack.Children.Add(_listHeaderText);
 
         var scroll = new ScrollViewer { Height = 230, Padding = new Thickness(0, 0, 8, 0) };

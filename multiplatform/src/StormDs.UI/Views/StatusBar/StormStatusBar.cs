@@ -4,11 +4,13 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.StatusBar;
@@ -25,6 +27,8 @@ public class StormStatusBar : Border
     private readonly TextBlock _latencyText;
     private readonly TextBlock _wfcText;
     private readonly TextBlock _clockText;
+    private readonly Border _bgUpdatePill;
+    private readonly TextBlock _bgUpdateText;
     private readonly DispatcherTimer _timer;
 
     public StormStatusBar()
@@ -98,6 +102,33 @@ public class StormStatusBar : Border
         Grid.SetColumn(middleStack, 1);
 
         // 3. Right: Date/Time (dd.MM.yyyy HH:mm)
+        var rightRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        _bgUpdateText = new TextBlock
+        {
+            Text = string.Empty,
+            FontSize = 10.5,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _bgUpdatePill = new Border
+        {
+            IsVisible = false,
+            Padding = new Thickness(8, 2),
+            CornerRadius = new CornerRadius(10),
+            Background = new SolidColorBrush(Color.Parse("#0284C7")),
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Child = _bgUpdateText
+        };
+        _bgUpdatePill.PointerPressed += (_, _) => StormDsUiState.Instance.RequestRestoreUpdateModal();
+        rightRow.Children.Add(_bgUpdatePill);
+
         _clockText = new TextBlock
         {
             Text = $"{DateTime.Now:dd.MM.yyyy HH:mm}",
@@ -105,8 +136,9 @@ public class StormStatusBar : Border
             Foreground = StormThemeBrushes.SecondaryText,
             VerticalAlignment = VerticalAlignment.Center
         };
-        grid.Children.Add(_clockText);
-        Grid.SetColumn(_clockText, 2);
+        rightRow.Children.Add(_clockText);
+        grid.Children.Add(rightRow);
+        Grid.SetColumn(rightRow, 2);
 
         Child = grid;
 
@@ -118,6 +150,12 @@ public class StormStatusBar : Border
             {
                 _wfcText.Text = FormatLiveStatusText();
             }
+            bool bgActive = StormDsUiState.Instance.IsBackgroundUpdateDownloading;
+            _bgUpdatePill.IsVisible = bgActive;
+            if (bgActive)
+            {
+                _bgUpdateText.Text = string.Format(StormDsLoc.T("UpdateBackgroundBadgeFormat"), StormDsUiState.Instance.BackgroundUpdatePercent);
+            }
             _latencyText.Text = FormatLatencyText();
         };
         _timer.Start();
@@ -128,6 +166,8 @@ public class StormStatusBar : Border
         StormDsUiState.Instance.DisplayConfigChanged += RefreshLiveIndicators;
         StormDsUiState.Instance.EmulationStarted += RefreshLiveIndicators;
         StormDsUiState.Instance.EmulationStopped += RefreshLiveIndicators;
+        StormDsUiState.Instance.BackgroundUpdateChanged += RefreshLiveIndicators;
+        StormDsLoc.LanguageChanged += _ => { UpdateCount(); RefreshLiveIndicators(); };
         StormDsUiState.Instance.StatusNotification += msg =>
         {
             if (string.IsNullOrWhiteSpace(msg)) return;
@@ -160,19 +200,21 @@ public class StormStatusBar : Border
     private static string FormatLatencyText()
     {
         return StormDsUiState.Instance.EngineService.IsMuted
-            ? "Звук выкл."
-            : $"{StormDsUiState.Instance.AppConfig.AudioLatency} мс DSP";
+            ? StormDsLoc.T("StatusSoundMuted")
+            : $"{StormDsUiState.Instance.AppConfig.AudioLatency} ms DSP";
     }
 
     private static string FormatLiveStatusText()
     {
         if (StormDsUiState.Instance.IsEmulationActive)
         {
-            if (StormDsUiState.Instance.IsPaused) return "Пауза";
+            if (StormDsUiState.Instance.IsPaused) return StormDsLoc.T("StatusPaused");
             var fps = StormDsUiState.Instance.LastFrameStats.Fps;
-            return fps > 0.1 ? $"Эмуляция: {fps:0.0} FPS" : "Эмуляция: 59.8 FPS";
+            return string.Format(StormDsLoc.T("StatusEmulationFpsFormat"), (fps > 0.1 ? fps : 59.8).ToString("0.0"));
         }
-        return StormDsUiState.Instance.AppConfig.LanDiscoveryEnabled ? "Готов (WFC + LAN)" : "Готов";
+        return StormDsUiState.Instance.AppConfig.LanDiscoveryEnabled
+            ? StormDsLoc.T("StatusReadyWfc")
+            : StormDsLoc.T("StatusReady");
     }
 
     private void PostUi(Action action)
@@ -199,8 +241,7 @@ public class StormStatusBar : Border
         PostUi(() =>
         {
             int count = StormDsUiState.Instance.GetFilteredRoms().Count;
-            string plural = AuroraLocalizationService.GetRussianPlural(count, "игра", "игры", "игр");
-            _countText.Text = $"{count} {plural}";
+            _countText.Text = string.Format(StormDsLoc.T("GamesCountFormat"), count);
         });
     }
 }

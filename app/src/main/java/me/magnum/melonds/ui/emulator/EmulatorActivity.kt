@@ -406,8 +406,15 @@ open class EmulatorActivity : AppCompatActivity() {
         var fastForwardEnabled = false
             private set
         private var fastForwardHoldPressed = false
+        private var fastForwardHoldKeyPressed = false
         var microphoneEnabled = true
             private set
+
+        private val fastForwardMode: me.magnum.melonds.domain.model.input.FastForwardMode
+            get() = me.magnum.melonds.domain.model.input.FastForwardMode.fromPreferenceValue(
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
+                    .getString("input_fast_forward_mode", me.magnum.melonds.domain.model.input.FastForwardMode.TOGGLE.prefValue)
+            )
 
         override fun onSoftInputTogglePressed() {
             binding.viewLayoutControls.toggleSoftInputVisibility()
@@ -422,9 +429,29 @@ open class EmulatorActivity : AppCompatActivity() {
             if (!viewModel.onFastForwardToggleRequested()) {
                 return
             }
-            fastForwardEnabled = !fastForwardEnabled
-            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
-            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            if (fastForwardMode == me.magnum.melonds.domain.model.input.FastForwardMode.HOLD) {
+                if (fastForwardHoldKeyPressed) {
+                    return
+                }
+                fastForwardHoldKeyPressed = true
+                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+            } else {
+                fastForwardEnabled = !fastForwardEnabled
+                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            }
+            updateFastForwardState()
+        }
+
+        override fun onFastForwardReleased() {
+            if (!fastForwardHoldKeyPressed) {
+                return
+            }
+            fastForwardHoldKeyPressed = false
+            val active = fastForwardEnabled || fastForwardHoldPressed
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
             updateFastForwardState()
         }
 
@@ -484,6 +511,10 @@ open class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onCycleLayout() {
+            if (isScreenViewLocked()) {
+                Toast.makeText(this@EmulatorActivity, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+                return
+            }
             viewModel.cycleLayout()
         }
 
@@ -517,11 +548,18 @@ open class EmulatorActivity : AppCompatActivity() {
             togglePokewalkerOverlay()
         }
 
+        override fun onToggleScreenViewLock() {
+            toggleScreenViewLock()
+        }
+
         fun clearFastForwardHold() {
-            if (!fastForwardHoldPressed) {
+            if (!fastForwardHoldPressed && !fastForwardHoldKeyPressed) {
                 return
             }
             fastForwardHoldPressed = false
+            fastForwardHoldKeyPressed = false
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
             updateFastForwardState()
         }
 
@@ -532,12 +570,13 @@ open class EmulatorActivity : AppCompatActivity() {
                 presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, false)
             }
             fastForwardHoldPressed = false
+            fastForwardHoldKeyPressed = false
             updateFastForwardState()
         }
 
         private fun updateFastForwardState() {
             MelonEmulator.setMuteOnFastForwardEnabled(viewModel.isMuteOnFastForwardEnabled())
-            MelonEmulator.setFastForwardEnabled(fastForwardEnabled || fastForwardHoldPressed)
+            MelonEmulator.setFastForwardEnabled(fastForwardEnabled || fastForwardHoldPressed || fastForwardHoldKeyPressed)
         }
     }
 
@@ -596,6 +635,26 @@ open class EmulatorActivity : AppCompatActivity() {
         setupFpsCounter()
         setupRenderedIrOverlay()
         setupResolutionHud()
+        binding.layoutConsoleBezel.isClickable = false
+        binding.layoutConsoleBezel.isFocusable = false
+        binding.layoutConsoleBezel.setViewCompositionStrategy(
+            androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.layoutConsoleBezel.setContent {
+            if (consoleBezelEnabledState.value) {
+                val areas = consoleSkinAreasState.value
+                val (surfW, surfH) = consoleSkinSurfaceSizeState.value
+                me.magnum.melonds.ui.emulator.bezel.ConsoleBezelOverlayView(
+                    family = consoleBezelFamilyState.value,
+                    topScreenRect = areas?.topScreenRect,
+                    bottomScreenRect = areas?.bottomScreenRect,
+                    surfaceWidth = surfW,
+                    surfaceHeight = surfH,
+                    opacity = consoleBezelOpacityState.value,
+                    modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                )
+            }
+        }
         setupConsoleSkin()
         syncPokewalkerStateOnResume()
         isExtendedPauseMenuState.value = settingsRepository.isExtendedPauseMenuEnabled()
@@ -691,6 +750,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private var lastVulkanCompileProgress: VulkanCompileProgress? = null
     private var lastRaLoadStage: RetroAchievementsLoadStage? = null
     private var escapeConsumedOnDownInOverlay = false
+    private var pauseToggleConsumedKeyCode: Int? = null
     private var isTranslatorManagerInitialized = false
     private var heavyShaderCompileDialog: AlertDialog? = null
     private var romLoadErrorDialog: AlertDialog? = null
@@ -738,6 +798,9 @@ open class EmulatorActivity : AppCompatActivity() {
     private val consoleSkinSurfaceSizeState = mutableStateOf(0 to 0)
     private val consoleSkinEnabledState = mutableStateOf(false)
     private val consoleSkinThemeState = mutableStateOf(me.magnum.melonds.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
+    private val consoleBezelEnabledState = mutableStateOf(false)
+    private val consoleBezelFamilyState = mutableStateOf(me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.DS_LITE)
+    private val consoleBezelOpacityState = mutableStateOf(0.94f)
     private val activeSlot2AddonState = mutableStateOf(0)
     private val showSlot2PeripheralOverlayState = mutableStateOf(false)
     private val showPokewalkerOverlayState = mutableStateOf(false)
@@ -1767,6 +1830,14 @@ open class EmulatorActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                connectedControllerManager.hasPhysicalGamepad.collect { connected ->
+                    binding.viewLayoutControls.setHasPhysicalGamepadConnected(connected)
+                    presentation?.layoutView?.setHasPhysicalGamepadConnected(connected)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.mainScreenBackground.collectLatest {
                     currentMainScreenBackground = it
                     mainScreenRenderer.setBackground(it)
@@ -2673,6 +2744,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
                     setConnectedControllersState(connectedControllerManager.controllersState.value)
+                    setHasPhysicalGamepadConnected(connectedControllerManager.hasPhysicalGamepad.value)
                 }
 
                 updateRendererConfiguration(viewModel.runtimeRendererConfiguration.value)
@@ -3277,7 +3349,34 @@ open class EmulatorActivity : AppCompatActivity() {
         }
     }
 
+    private fun isScreenViewLocked(): Boolean {
+        return settingsRepository.isScreenViewLocked()
+    }
+
+    private fun toggleScreenViewLock() {
+        val next = !isScreenViewLocked()
+        settingsRepository.setScreenViewLocked(next)
+        if (next) {
+            applyOrientationOrRespectGlobalLock(
+                if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                },
+                lockRotation = true,
+            )
+            Toast.makeText(this, R.string.screen_view_locked_toast, Toast.LENGTH_SHORT).show()
+        } else {
+            applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, lockRotation = false)
+            Toast.makeText(this, R.string.screen_view_unlocked_toast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun toggleRotationLock() {
+        if (isScreenViewLocked()) {
+            Toast.makeText(this, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
         if (me.magnum.melonds.ui.theme.AppOrientationManager.isLocked(this)) {
             isRotationLocked = true
             me.magnum.melonds.ui.theme.AppOrientationManager.applyToActivity(this)
@@ -3300,6 +3399,10 @@ open class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun applyScreenLayoutMode(mode: me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode) {
+        if (isScreenViewLocked()) {
+            Toast.makeText(this, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
         currentScreenLayoutMode = mode
         when (mode) {
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.EVEN_LANDSCAPE -> {
@@ -4290,6 +4393,9 @@ open class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun dismissPauseMenu() {
+        setupConsoleSkin()
+        binding.viewLayoutControls.refreshTouchControlPreferences()
+        presentation?.layoutView?.refreshTouchControlPreferences()
         if (pauseMenuState.value != null) {
             pauseMenuState.value = null
             activeOverlays.removeActiveOverlay(EmulatorOverlay.PAUSE_MENU)
@@ -4603,6 +4709,14 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         consoleSkinThemeState.value = me.magnum.melonds.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
         consoleSkinEnabledState.value = skinEnabled
         binding.layoutConsoleSkin.visibility = if (skinEnabled) View.VISIBLE else View.GONE
+
+        val bezelEnabled = prefs.getBoolean("video_bezel_enabled", false)
+        val bezelType = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        val bezelOpacity = (prefs.getInt("video_bezel_opacity", 94).coerceIn(25, 100) / 100f)
+        consoleBezelEnabledState.value = bezelEnabled
+        consoleBezelFamilyState.value = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(bezelType)
+        consoleBezelOpacityState.value = bezelOpacity
+        binding.layoutConsoleBezel.visibility = if (bezelEnabled) View.VISIBLE else View.GONE
         if (skinEnabled) {
             binding.layoutConsoleSkin.requestLayout()
             binding.layoutConsoleSkin.invalidate()
@@ -5312,11 +5426,11 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         showRendererDebugListDialog(
             title = getString(R.string.renderer_2d_debug_controls),
             entries = buildList {
-                add(RendererDebugMenuEntry("Background mode override") { handler.post { showRenderer2DModeOverrideDialog() } })
-                add(RendererDebugMenuEntry("Packed compMode override") { handler.post { showRenderer2DCompModeOverrideDialog() } })
-                add(RendererDebugMenuEntry("BG layers and priorities") { handler.post { showRenderer2DBgLayerDialog() } })
-                add(RendererDebugMenuEntry("Background type enables") { handler.post { showRenderer2DBackgroundTypeDialog() } })
-                add(RendererDebugMenuEntry("OBJ / Sprites layers") { handler.post { showRenderer2DObjectDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_bg_mode_override)) { handler.post { showRenderer2DModeOverrideDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_packed_compmode_override)) { handler.post { showRenderer2DCompModeOverrideDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_bg_layers_priorities)) { handler.post { showRenderer2DBgLayerDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_bg_type_enables)) { handler.post { showRenderer2DBackgroundTypeDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_obj_sprites_layers)) { handler.post { showRenderer2DObjectDialog() } })
                 add(RendererDebugMenuEntry(getString(R.string.renderer_2d_debug_controls_reset)) { resetRenderer2DDebugControlState() })
             },
             backAction = { showRendererDebugMenu() },
@@ -5324,7 +5438,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     private fun rendererDebugPauseLabel(): String {
-        return "Pause Emulation: ${if (rendererDebugPauseEmulation) getString(R.string.on) else getString(R.string.off)}"
+        return "${getString(R.string.debug_pause_emulation)}: ${if (rendererDebugPauseEmulation) getString(R.string.on) else getString(R.string.off)}"
     }
 
     private fun toggleRendererDebugPauseEmulation() {
@@ -5386,7 +5500,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 }
                 if (showRuntimeButtons) {
                     setNeutralButton(rendererDebugPauseLabel(), null)
-                    setPositiveButton("+1 Frame", null)
+                    setPositiveButton(R.string.debug_step_frame, null)
                 }
             }
             .setOnDismissListener {
@@ -5432,7 +5546,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             .setNegativeButton(R.string.navigate_back, null)
             .apply {
                 setNeutralButton(rendererDebugPauseLabel(), null)
-                setPositiveButton("+1 Frame", null)
+                setPositiveButton(R.string.debug_step_frame, null)
             }
             .setOnDismissListener {
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.RENDERER_DEBUG_DIALOG)
@@ -5466,12 +5580,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showRenderer2DModeOverrideDialog() {
         showRendererDebugListDialog(
-            title = "Background mode override",
+            title = getString(R.string.debug_bg_mode_override),
             entries = listOf(
-                RendererDebugMenuEntry("Engine A (Main) BG mode") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_a_bg_mode)) {
                     handler.post { showRenderer2DModeEngineDialog(mainEngine = true) }
                 },
-                RendererDebugMenuEntry("Engine B (Sub) BG mode") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_b_bg_mode)) {
                     handler.post { showRenderer2DModeEngineDialog(mainEngine = false) }
                 },
             ),
@@ -5483,7 +5597,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        val title = if (mainEngine) "Engine A (Main) BG mode" else "Engine B (Sub) BG mode"
+        val title = getString(if (mainEngine) R.string.debug_engine_a_bg_mode else R.string.debug_engine_b_bg_mode)
         addRenderer2DSection(content, title)
         addRenderer2DDescription(
             content,
@@ -5510,12 +5624,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showRenderer2DCompModeOverrideDialog() {
         showRendererDebugListDialog(
-            title = "Packed compMode override",
+            title = getString(R.string.debug_packed_compmode_override),
             entries = listOf(
-                RendererDebugMenuEntry("Top screen compMode") {
+                RendererDebugMenuEntry(getString(R.string.debug_top_screen_compmode)) {
                     handler.post { showRenderer2DCompModeScreenDialog(topScreen = true) }
                 },
-                RendererDebugMenuEntry("Bottom screen compMode") {
+                RendererDebugMenuEntry(getString(R.string.debug_bottom_screen_compmode)) {
                     handler.post { showRenderer2DCompModeScreenDialog(topScreen = false) }
                 },
             ),
@@ -5527,7 +5641,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        val title = if (topScreen) "Top screen compMode" else "Bottom screen compMode"
+        val title = getString(if (topScreen) R.string.debug_top_screen_compmode else R.string.debug_bottom_screen_compmode)
         addRenderer2DSection(content, title)
         addRenderer2DDescription(
             content,
@@ -5553,18 +5667,18 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showRenderer2DBgLayerDialog() {
         showRendererDebugListDialog(
-            title = "BG layers and priorities",
+            title = getString(R.string.debug_bg_layers_priorities),
             entries = listOf(
-                RendererDebugMenuEntry("Engine A (Main) BG layers") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_a_bg_layers)) {
                     handler.post { showRenderer2DBgLayerEngineDialog(mainEngine = true) }
                 },
-                RendererDebugMenuEntry("Engine B (Sub) BG layers") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_b_bg_layers)) {
                     handler.post { showRenderer2DBgLayerEngineDialog(mainEngine = false) }
                 },
-                RendererDebugMenuEntry("Engine A (Main) BG priorities") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_a_bg_priorities)) {
                     handler.post { showRenderer2DBgPriorityEngineDialog(mainEngine = true) }
                 },
-                RendererDebugMenuEntry("Engine B (Sub) BG priorities") {
+                RendererDebugMenuEntry(getString(R.string.debug_engine_b_bg_priorities)) {
                     handler.post { showRenderer2DBgPriorityEngineDialog(mainEngine = false) }
                 },
             ),
@@ -5576,7 +5690,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        val title = if (mainEngine) "Engine A (Main) BG layers" else "Engine B (Sub) BG layers"
+        val title = getString(if (mainEngine) R.string.debug_engine_a_bg_layers else R.string.debug_engine_b_bg_layers)
         addRenderer2DSection(content, title)
         addRenderer2DDescription(
             content,
@@ -5605,7 +5719,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        val title = if (mainEngine) "Engine A (Main) BG priorities" else "Engine B (Sub) BG priorities"
+        val title = getString(if (mainEngine) R.string.debug_engine_a_bg_priorities else R.string.debug_engine_b_bg_priorities)
         addRenderer2DSection(content, title)
         addRenderer2DDescription(
             content,
@@ -5634,15 +5748,15 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showRenderer2DBackgroundTypeDialog() {
         showRendererDebugListDialog(
-            title = "Background type enables",
+            title = getString(R.string.debug_bg_type_enables),
             entries = listOf(
-                RendererDebugMenuEntry("Tile background types") {
+                RendererDebugMenuEntry(getString(R.string.debug_tile_bg_types)) {
                     handler.post { showRenderer2DBackgroundTileTypesDialog() }
                 },
-                RendererDebugMenuEntry("Bitmap background types") {
+                RendererDebugMenuEntry(getString(R.string.debug_bitmap_bg_types)) {
                     handler.post { showRenderer2DBackgroundBitmapTypesDialog() }
                 },
-                RendererDebugMenuEntry("Special background types") {
+                RendererDebugMenuEntry(getString(R.string.debug_special_bg_types)) {
                     handler.post { showRenderer2DBackgroundSpecialTypesDialog() }
                 },
             ),
@@ -5654,12 +5768,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Tile background types")
+        addRenderer2DSection(content, getString(R.string.debug_tile_bg_types))
         addRenderer2DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_STATIC_BACKGROUND,
-            title = "Static background",
+            title = getString(R.string.debug_static_bg),
             description = "Nintendo DS static BG. Code: `DrawBG_Text`; used by BG0/BG1 and by BG2/BG3 when the active mode selects text/static layers.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
@@ -5667,7 +5781,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_AFFINE_BACKGROUND,
-            title = "Affine background",
+            title = getString(R.string.debug_affine_bg),
             description = "Nintendo DS affine BG. Code: `DrawBG_Affine`; used for BG2/BG3 in modes that select affine transform layers.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
@@ -5675,12 +5789,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_AFFINE_EXTENDED_TILED_BACKGROUND,
-            title = "Affine Extended background - tiled",
+            title = getString(R.string.debug_affine_ext_tiled_bg),
             description = "Nintendo DS affine extended tiled BG. Code: `DrawBG_Extended` with BGCNT bitmap bit clear; keeps the tile path with H/V flip support.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
 
-        showRendererDebugScrollDialog("Tile background types", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_tile_bg_types), scrollView) {
             showRenderer2DBackgroundTypeDialog()
         }
     }
@@ -5689,12 +5803,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Bitmap background types")
+        addRenderer2DSection(content, getString(R.string.debug_bitmap_bg_types))
         addRenderer2DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_AFFINE_EXTENDED_BITMAP_256_BACKGROUND,
-            title = "Affine Extended background - 256 colors bitmap",
+            title = getString(R.string.debug_affine_ext_256_bg),
             description = "Nintendo DS affine extended 256-color bitmap BG. Code: `DrawBG_Extended` bitmap path without direct-color bit; VRAM is treated as a paletted framebuffer.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
@@ -5702,7 +5816,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_AFFINE_EXTENDED_DIRECT_COLOR_BACKGROUND,
-            title = "Affine Extended background - direct color bitmap",
+            title = getString(R.string.debug_affine_ext_direct_bg),
             description = "Nintendo DS affine extended direct-color bitmap BG. Code: `DrawBG_Extended` bitmap path with BGCNT direct-color bit; VRAM is treated as 15-bit direct color.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
@@ -5710,12 +5824,12 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_LARGE_SCREEN_BACKGROUND,
-            title = "Large screen background",
+            title = getString(R.string.debug_large_screen_bg),
             description = "Nintendo DS large screen BG. Code: `DrawBG_Large`; mode 6 BG2 large framebuffer path, available only on Engine A (Main).",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
 
-        showRendererDebugScrollDialog("Bitmap background types", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_bitmap_bg_types), scrollView) {
             showRenderer2DBackgroundTypeDialog()
         }
     }
@@ -5724,17 +5838,17 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer2DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Special background types")
+        addRenderer2DSection(content, getString(R.string.debug_special_bg_types))
         addRenderer2DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_2D_DEBUG_FEATURE_3D_BACKGROUND,
-            title = "3D background",
+            title = getString(R.string.debug_3d_bg),
             description = "Nintendo DS 3D background layer. Code: `DrawBG_3D`; Engine A BG0 placeholder/output used to composite GPU3D with the 2D BG/OBJ stack.",
             applyState = { applyRenderer2DDebugControlState(state) },
         )
 
-        showRendererDebugScrollDialog("Special background types", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_special_bg_types), scrollView) {
             showRenderer2DBackgroundTypeDialog()
         }
     }
@@ -5992,9 +6106,9 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         showRendererDebugListDialog(
             title = getString(R.string.renderer_3d_debug_controls),
             entries = buildList {
-                add(RendererDebugMenuEntry("Renderer output and primitive buckets") { handler.post { showRenderer3DPrimitiveDialog() } })
-                add(RendererDebugMenuEntry("Polygon material and effects") { handler.post { showRenderer3DMaterialDialog() } })
-                add(RendererDebugMenuEntry("Depth, fog and screen bands") { handler.post { showRenderer3DDepthAndBandDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_renderer_3d_output_primitives)) { handler.post { showRenderer3DPrimitiveDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_polygon_material_effects)) { handler.post { showRenderer3DMaterialDialog() } })
+                add(RendererDebugMenuEntry(getString(R.string.debug_depth_fog_screen_bands)) { handler.post { showRenderer3DDepthAndBandDialog() } })
                 add(RendererDebugMenuEntry(getString(R.string.renderer_3d_debug_controls_reset)) { resetRenderer3DDebugControlState() })
             },
             backAction = { showRendererDebugMenu() },
@@ -6003,11 +6117,11 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showRenderer3DPrimitiveDialog() {
         showRendererDebugListDialog(
-            title = "Renderer output and primitives",
+            title = getString(R.string.debug_renderer_output_primitives_title),
             entries = listOf(
-                RendererDebugMenuEntry("3D renderer output") { handler.post { showRenderer3DOutputDialog() } },
-                RendererDebugMenuEntry("Primitive buckets") { handler.post { showRenderer3DPrimitiveBucketDialog() } },
-                RendererDebugMenuEntry("Blend buckets") { handler.post { showRenderer3DBlendBucketDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_3d_renderer_output)) { handler.post { showRenderer3DOutputDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_primitive_buckets)) { handler.post { showRenderer3DPrimitiveBucketDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_blend_buckets)) { handler.post { showRenderer3DBlendBucketDialog() } },
             ),
             backAction = { showRenderer3DDebugControlsDialog() },
         )
@@ -6017,16 +6131,16 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "3D renderer output")
+        addRenderer2DSection(content, getString(R.string.debug_3d_renderer_output))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_RENDERER_OUTPUT,
-            title = "3D renderer output",
+            title = getString(R.string.debug_3d_renderer_output),
             description = "Master GPU3D output gate. Code: Vulkan `buildGraphicsTriangleList` / `buildTriangleList`; disables all 3D polygons before raster queues are populated.",
         )
 
-        showRendererDebugScrollDialog("3D renderer output", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_3d_renderer_output), scrollView) {
             showRenderer3DPrimitiveDialog()
         }
     }
@@ -6035,23 +6149,23 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Primitive buckets")
+        addRenderer2DSection(content, getString(R.string.debug_primitive_buckets))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_TRIANGLE_POLYGONS,
-            title = "Triangle polygons",
+            title = getString(R.string.debug_triangle_polygons),
             description = "Nintendo DS 3D polygon primitives. Code gate: `AcceleratedPrimitiveType::Triangles` or `polygon->Type != 1`.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_LINE_POLYGONS,
-            title = "Line polygons",
+            title = getString(R.string.debug_line_polygons),
             description = "Nintendo DS 3D line primitives expanded into quads for Vulkan. Code gate: `AcceleratedPrimitiveType::Lines` or `polygon->Type == 1`.",
         )
 
-        showRendererDebugScrollDialog("Primitive buckets", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_primitive_buckets), scrollView) {
             showRenderer3DPrimitiveDialog()
         }
     }
@@ -6060,47 +6174,47 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Blend buckets")
+        addRenderer2DSection(content, getString(R.string.debug_blend_buckets))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_OPAQUE_POLYGONS,
-            title = "Opaque polygons",
+            title = getString(R.string.debug_opaque_polygons),
             description = "Opaque GPU3D polygons. Code bucket: `GraphicsOpaqueDrawIndices`; alpha is 31 and the accelerated translucent flag is clear.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_TRANSLUCENT_POLYGONS,
-            title = "Translucent polygons",
+            title = getString(R.string.debug_translucent_polygons),
             description = "Translucent GPU3D polygons. Code bucket: `GraphicsAlphaDrawIndices`; includes accelerated translucent pass or polygon alpha below 31.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_SHADOW_MASK_POLYGONS,
-            title = "Shadow mask polygons",
+            title = getString(R.string.debug_shadow_mask_polygons),
             description = "Nintendo DS shadow mask polygons. Code bucket: `GraphicsShadowMaskDrawIndices` and `AcceleratedPolygonFlagShadowMask`.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_SHADOW_POLYGONS,
-            title = "Shadow polygons",
+            title = getString(R.string.debug_shadow_polygons),
             description = "Nintendo DS shadow blend polygons. Code bucket: `GraphicsShadowDrawIndices` and `AcceleratedPolygonFlagShadow`.",
         )
 
-        showRendererDebugScrollDialog("Blend buckets", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_blend_buckets), scrollView) {
             showRenderer3DPrimitiveDialog()
         }
     }
 
     private fun showRenderer3DMaterialDialog() {
         showRendererDebugListDialog(
-            title = "Polygon material and effects",
+            title = getString(R.string.debug_polygon_material_effects),
             entries = listOf(
-                RendererDebugMenuEntry("Texture state") { handler.post { showRenderer3DTextureStateDialog() } },
-                RendererDebugMenuEntry("Polygon mode") { handler.post { showRenderer3DPolygonModeDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_texture_state)) { handler.post { showRenderer3DTextureStateDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_polygon_mode)) { handler.post { showRenderer3DPolygonModeDialog() } },
             ),
             backAction = { showRenderer3DDebugControlsDialog() },
         )
@@ -6110,23 +6224,23 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Texture state")
+        addRenderer2DSection(content, getString(R.string.debug_texture_state))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_TEXTURED_POLYGONS,
-            title = "Textured polygons",
+            title = getString(R.string.debug_textured_polygons),
             description = "GPU3D polygons with texture mapping enabled and non-zero texture format. Code gate: `RenderDispCnt` texture bit plus `TexParam >> 26`.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_UNTEXTURED_POLYGONS,
-            title = "Untextured polygons",
+            title = getString(R.string.debug_untextured_polygons),
             description = "GPU3D polygons without active texture sampling. Code path uses fallback/untextured material data in Vulkan raster shaders.",
         )
 
-        showRendererDebugScrollDialog("Texture state", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_texture_state), scrollView) {
             showRenderer3DMaterialDialog()
         }
     }
@@ -6135,40 +6249,40 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Polygon mode")
+        addRenderer2DSection(content, getString(R.string.debug_polygon_mode))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_MODULATE_POLYGONS,
-            title = "Modulation polygons",
+            title = getString(R.string.debug_modulation_polygons),
             description = "Nintendo DS polygon mode 0 or untextured fallback. Code gate: `PolyAttr` blend mode not decal/toon-highlight.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_DECAL_POLYGONS,
-            title = "Decal polygons",
+            title = getString(R.string.debug_decal_polygons),
             description = "Nintendo DS decal-style textured polygons. Code gate: textured polygon with `PolyAttr` blend mode bit 0 set.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_TOON_HIGHLIGHT_POLYGONS,
-            title = "Toon / highlight polygons",
+            title = getString(R.string.debug_toon_highlight_polygons),
             description = "Nintendo DS toon/highlight polygon mode. Code gate: `PolyAttr` blend mode 2; Vulkan chooses toon or highlight from `RenderDispCnt`.",
         )
 
-        showRendererDebugScrollDialog("Polygon mode", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_polygon_mode), scrollView) {
             showRenderer3DMaterialDialog()
         }
     }
 
     private fun showRenderer3DDepthAndBandDialog() {
         showRendererDebugListDialog(
-            title = "Depth, fog and screen bands",
+            title = getString(R.string.debug_depth_fog_screen_bands),
             entries = listOf(
-                RendererDebugMenuEntry("Depth and fog mode") { handler.post { showRenderer3DDepthModeDialog() } },
-                RendererDebugMenuEntry("Screen bands") { handler.post { showRenderer3DScreenBandDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_depth_fog_mode)) { handler.post { showRenderer3DDepthModeDialog() } },
+                RendererDebugMenuEntry(getString(R.string.debug_screen_bands)) { handler.post { showRenderer3DScreenBandDialog() } },
             ),
             backAction = { showRenderer3DDebugControlsDialog() },
         )
@@ -6178,37 +6292,37 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Depth mode")
+        addRenderer2DSection(content, getString(R.string.debug_depth_mode))
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_W_BUFFER_POLYGONS,
-            title = "W-buffer polygons",
+            title = getString(R.string.debug_w_buffer_polygons),
             description = "Nintendo DS W-buffer polygons. Code gate: `AcceleratedPolygonFlagWBuffer`; Vulkan uses perspective W depth interpolation.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_Z_BUFFER_POLYGONS,
-            title = "Z-buffer polygons",
+            title = getString(R.string.debug_z_buffer_polygons),
             description = "Nintendo DS Z-buffer polygons. Code gate: absence of `AcceleratedPolygonFlagWBuffer`; Vulkan uses screen-space linear Z depth.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_DEPTH_WRITE_POLYGONS,
-            title = "Depth write polygons",
+            title = getString(R.string.debug_depth_write_polygons),
             description = "GPU3D polygons that update depth. Code gate: `PolyAttr` bit 11; disabling this removes depth-writing polygons from the draw queues.",
         )
         addRenderer3DFeatureSwitch(
             parent = content,
             state = state,
             flag = RendererDebugBridge.RENDERER_3D_DEBUG_FEATURE_FOG_WRITE_POLYGONS,
-            title = "Fog write polygons",
+            title = getString(R.string.debug_fog_write_polygons),
             description = "GPU3D polygons that write fog attributes. Code gate: `AcceleratedPolygonFlagFogWrite`; final fog pass consumes the attribute target.",
         )
 
-        showRendererDebugScrollDialog("Depth and fog mode", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_depth_fog_mode), scrollView) {
             showRenderer3DDepthAndBandDialog()
         }
     }
@@ -6217,7 +6331,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val state = readRenderer3DDebugControlState()
         val (content, scrollView) = createRenderer2DScrollContent()
 
-        addRenderer2DSection(content, "Screen bands")
+        addRenderer2DSection(content, getString(R.string.debug_screen_bands))
         addRenderer2DDescription(
             content,
             "Filters whole 3D polygons by their Y range in the active render target. This is a coarse isolation tool: polygons spanning an enabled band remain whole.",
@@ -6244,7 +6358,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             description = "GPU3D polygons touching the lower third of the LCD. Code gate uses packed polygon Y bounds scaled to the current internal resolution.",
         )
 
-        showRendererDebugScrollDialog("Screen bands", scrollView) {
+        showRendererDebugScrollDialog(getString(R.string.debug_screen_bands), scrollView) {
             showRenderer3DDepthAndBandDialog()
         }
     }
@@ -6655,6 +6769,29 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                     onBackPressedDispatcher.onBackPressed()
                     return true
                 }
+            }
+        }
+
+        if (pauseMenuState.value != null &&
+            !showScreenLayoutDialog.value &&
+            !showDualScreenPresets.value &&
+            !showAchievementList.value &&
+            cheatsOverlayRomInfo.value == null &&
+            saveStatesOverlayState.value == null &&
+            rewindOverlayState.value == null &&
+            !showQuickSlotCarousel.value &&
+            raHardcoreLoadConfirmTarget.value == null &&
+            !raHardcorePeriodicLoadConfirm.value &&
+            !showSlowMotionSpeedDialog.value
+        ) {
+            if (event.action == KeyEvent.ACTION_UP && pauseToggleConsumedKeyCode == event.keyCode) {
+                pauseToggleConsumedKeyCode = null
+                return true
+            }
+            if ((nativeInputListener as? InputProcessor)?.isPauseHotkeyEvent(event) == true) {
+                pauseToggleConsumedKeyCode = event.keyCode
+                resumeGameDirectly()
+                return true
             }
         }
 

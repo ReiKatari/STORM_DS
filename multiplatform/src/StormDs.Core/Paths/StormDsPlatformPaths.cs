@@ -41,6 +41,85 @@ public static class StormDsPlatformPaths
     /// <summary>
     /// Creates all standard subdirectories if they do not already exist.
     /// </summary>
+
+    private static int s_biosExtracted;
+    private static int s_shadersExtracted;
+
+    /// <summary>
+    /// Extracts bundled DS and DSi BIOS/firmware assets on first run without overwriting user-supplied files.
+    /// </summary>
+    public static void EnsureBundledBiosExtracted()
+    {
+        if (Interlocked.Exchange(ref s_biosExtracted, 1) != 0) return;
+        try
+        {
+            Directory.CreateDirectory(BiosDirectory);
+            string bundledBiosRoot = Path.Combine(AppContext.BaseDirectory, "assets", "bios");
+            if (!Directory.Exists(bundledBiosRoot)) return;
+
+            foreach (string sub in new[] { "ds", "dsi" })
+            {
+                string srcSub = Path.Combine(bundledBiosRoot, sub);
+                if (!Directory.Exists(srcSub)) continue;
+
+                string dstSub = Path.Combine(BiosDirectory, sub);
+                Directory.CreateDirectory(dstSub);
+
+                foreach (string srcFile in Directory.EnumerateFiles(srcSub, "*.*", SearchOption.TopDirectoryOnly))
+                {
+                    string fileName = Path.GetFileName(srcFile);
+                    string dstNested = Path.Combine(dstSub, fileName);
+                    if (!File.Exists(dstNested))
+                    {
+                        File.Copy(srcFile, dstNested, overwrite: false);
+                    }
+                    string dstFlat = Path.Combine(BiosDirectory, fileName);
+                    if (!File.Exists(dstFlat))
+                    {
+                        File.Copy(srcFile, dstFlat, overwrite: false);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[StormDsPlatformPaths] Warning: Failed to extract bundled BIOS: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Extracts bundled shader assets and catalog on first run without overwriting user-modified shaders.
+    /// </summary>
+    public static void EnsureBundledShadersExtracted()
+    {
+        if (Interlocked.Exchange(ref s_shadersExtracted, 1) != 0) return;
+        try
+        {
+            Directory.CreateDirectory(ShadersDirectory);
+            string bundledShadersRoot = Path.Combine(AppContext.BaseDirectory, "assets", "shaders");
+            if (!Directory.Exists(bundledShadersRoot)) return;
+
+            foreach (string srcFile in Directory.EnumerateFiles(bundledShadersRoot, "*.*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(bundledShadersRoot, srcFile);
+                string dstFile = Path.Combine(ShadersDirectory, rel);
+                string? dstDir = Path.GetDirectoryName(dstFile);
+                if (!string.IsNullOrEmpty(dstDir))
+                {
+                    Directory.CreateDirectory(dstDir);
+                }
+                if (!File.Exists(dstFile))
+                {
+                    File.Copy(srcFile, dstFile, overwrite: false);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[StormDsPlatformPaths] Warning: Failed to extract bundled shaders: {ex.Message}");
+        }
+    }
+
     public static void EnsureDirectories()
     {
         try
@@ -60,6 +139,8 @@ public static class StormDsPlatformPaths
             Directory.CreateDirectory(CoversDirectory);
             Directory.CreateDirectory(ScreenshotsDirectory);
             Directory.CreateDirectory(LogsDirectory);
+            EnsureBundledBiosExtracted();
+            EnsureBundledShadersExtracted();
         }
         catch (Exception ex)
         {

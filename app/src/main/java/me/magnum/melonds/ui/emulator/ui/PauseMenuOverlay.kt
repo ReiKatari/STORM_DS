@@ -279,6 +279,12 @@ fun PauseMenuOverlay(
     val store = remember(context, isFirmwareMode) { PauseMenuCustomizationStore(context, isFirmwareMode) }
     var showCustomizer by remember { mutableStateOf(false) }
     var customizationVersion by remember { mutableIntStateOf(0) }
+    val defaultPrefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
+    var isScreenViewLocked by remember(context) { mutableStateOf(defaultPrefs.getBoolean("screen_view_locked", false)) }
+    var isBezelEnabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("video_bezel_enabled", false)) }
+    var bezelTypeKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite") }
+    var isTouchControlsDisabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_disable_touch_controls", false)) }
+    var isHideTouchOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)) }
     androidx.compose.runtime.DisposableEffect(context) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -692,6 +698,190 @@ fun PauseMenuOverlay(
                                 onOptionSelected(option)
                             }
                         },
+                    )
+                }
+            }
+
+            // Quick Display Controls: Screen View Lock + Auto-Adapting Bezel
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalEdge, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isScreenViewLocked) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .border(
+                            1.dp,
+                            if (isScreenViewLocked) colors.green else colors.line,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .bouncingClickable {
+                            val next = !isScreenViewLocked
+                            isScreenViewLocked = next
+                            defaultPrefs.edit().putBoolean("screen_view_locked", next).apply()
+                        }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                        contentDescription = null,
+                        tint = if (isScreenViewLocked) colors.green else colors.text2,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.screen_view_lock_title),
+                        color = if (isScreenViewLocked) colors.green else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                val bezelFamilies = remember { me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.entries }
+                val activeBezelFamily = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(bezelTypeKey)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isBezelEnabled) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .border(
+                            1.dp,
+                            if (isBezelEnabled) colors.green else colors.line,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .bouncingClickable {
+                            if (!isBezelEnabled) {
+                                isBezelEnabled = true
+                                defaultPrefs.edit().putBoolean("video_bezel_enabled", true).apply()
+                            } else {
+                                val nextIdx = (bezelFamilies.indexOf(activeBezelFamily) + 1)
+                                if (nextIdx >= bezelFamilies.size) {
+                                    isBezelEnabled = false
+                                    defaultPrefs.edit().putBoolean("video_bezel_enabled", false).apply()
+                                } else {
+                                    val nextKey = bezelFamilies[nextIdx].key
+                                    bezelTypeKey = nextKey
+                                    defaultPrefs.edit().putString("video_bezel_type", nextKey).apply()
+                                }
+                            }
+                        }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Palette,
+                        contentDescription = null,
+                        tint = if (isBezelEnabled) colors.green else colors.text2,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = if (isBezelEnabled) {
+                            "${stringResource(R.string.video_bezel_short)}: ${activeBezelFamily.displayTitle}"
+                        } else {
+                            "${stringResource(R.string.video_bezel_short)}: ${stringResource(R.string.off)}"
+                        },
+                        color = if (isBezelEnabled) colors.green else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            // Quick Touch Input Controls: Disable Touch Controls + Auto-Hide on Gamepad
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalEdge, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val touchVisible = !isTouchControlsDisabled
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isTouchControlsDisabled) colors.red.copy(alpha = 0.16f) else colors.surface2)
+                        .border(
+                            1.dp,
+                            if (isTouchControlsDisabled) colors.red else colors.line,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .bouncingClickable {
+                            val nextDisabled = !isTouchControlsDisabled
+                            isTouchControlsDisabled = nextDisabled
+                            defaultPrefs.edit().putBoolean("input_disable_touch_controls", nextDisabled).apply()
+                        }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = if (touchVisible) Icons.Filled.TouchApp else Icons.Filled.Block,
+                        contentDescription = null,
+                        tint = if (isTouchControlsDisabled) colors.red else colors.green,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.pause_quick_touch_controls),
+                        color = if (isTouchControlsDisabled) colors.red else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isHideTouchOnGamepad) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .border(
+                            1.dp,
+                            if (isHideTouchOnGamepad) colors.green else colors.line,
+                            RoundedCornerShape(10.dp),
+                        )
+                        .bouncingClickable {
+                            val nextAutoHide = !isHideTouchOnGamepad
+                            isHideTouchOnGamepad = nextAutoHide
+                            defaultPrefs.edit().putBoolean("input_hide_touch_on_gamepad", nextAutoHide).apply()
+                        }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Gamepad,
+                        contentDescription = null,
+                        tint = if (isHideTouchOnGamepad) colors.green else colors.text2,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.pause_quick_auto_hide_gamepad),
+                        color = if (isHideTouchOnGamepad) colors.green else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

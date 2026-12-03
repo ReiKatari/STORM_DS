@@ -22,7 +22,7 @@
     <string name="v780_clear_rom_cache_confirm_title">Очистить кэш игр</string>
     <string name="v780_clear_rom_cache_confirm_message">Вы уверены, что хотите очистить кэш ROM и распакованных иконок? Данные будут заново извлечены при следующем сканировании.</string>
     <string name="v780_clear_rom_cache_success">Кэш ROM успешно очищен</string>
-    <string name="v780_bios_ready_status">DS: %1$s, DSi: %2$s</string>
+    <string name="v780_bios_ready_status">BIOS DS: %1$s, DSi: %2$s</string>
     <string name="v780_bios_status_ready">Готов</string>
     <string name="v780_bios_status_not_ready">Не настроен</string>
     <string name="v780_bios_size_valid">Корректно</string>

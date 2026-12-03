@@ -541,12 +541,21 @@ public static unsafe partial class StormDsNative
         {
             if (appConfig.UseExternalBios)
             {
-                WriteFixedUtf8(dst->Bios9Path, 512, appConfig.Bios9Path);
-                WriteFixedUtf8(dst->Bios7Path, 512, appConfig.Bios7Path);
-                WriteFixedUtf8(dst->FirmwarePath, 512, appConfig.FirmwarePath);
-                WriteFixedUtf8(dst->DsiBios9Path, 512, appConfig.DsiBios9Path);
-                WriteFixedUtf8(dst->DsiBios7Path, 512, appConfig.DsiBios7Path);
-                WriteFixedUtf8(dst->DsiFirmwarePath, 512, appConfig.DsiFirmwarePath);
+                static string ResolveBiosOrBundled(string configured, string subDir, string fileName)
+                {
+                    if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return configured;
+                    string nested = Path.Combine(StormDsPlatformPaths.BiosDirectory, subDir, fileName);
+                    if (File.Exists(nested)) return nested;
+                    string flat = Path.Combine(StormDsPlatformPaths.BiosDirectory, fileName);
+                    return File.Exists(flat) ? flat : configured;
+                }
+
+                WriteFixedUtf8(dst->Bios9Path, 512, ResolveBiosOrBundled(appConfig.Bios9Path, "ds", "bios9.bin"));
+                WriteFixedUtf8(dst->Bios7Path, 512, ResolveBiosOrBundled(appConfig.Bios7Path, "ds", "bios7.bin"));
+                WriteFixedUtf8(dst->FirmwarePath, 512, ResolveBiosOrBundled(appConfig.FirmwarePath, "ds", "firmware.bin"));
+                WriteFixedUtf8(dst->DsiBios9Path, 512, ResolveBiosOrBundled(appConfig.DsiBios9Path, "dsi", "bios9.bin"));
+                WriteFixedUtf8(dst->DsiBios7Path, 512, ResolveBiosOrBundled(appConfig.DsiBios7Path, "dsi", "bios7.bin"));
+                WriteFixedUtf8(dst->DsiFirmwarePath, 512, ResolveBiosOrBundled(appConfig.DsiFirmwarePath, "dsi", "firmware.bin"));
             }
             WriteFixedUtf8(dst->DsiNandPath, 512, appConfig.DsiNandPath);
         }

@@ -36,6 +36,9 @@ namespace StormDs.Core.Configuration;
 [JsonSerializable(typeof(OpenAiChatMessage))]
 [JsonSerializable(typeof(List<OpenAiChatMessage>))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
+[JsonSerializable(typeof(ShaderCatalogDocument))]
+[JsonSerializable(typeof(ShaderCatalogEntry))]
+[JsonSerializable(typeof(List<ShaderCatalogEntry>))]
 [JsonSerializable(typeof(List<string>))]
 public partial class StormDsJsonContext : JsonSerializerContext
 {

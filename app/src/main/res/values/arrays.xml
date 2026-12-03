@@ -147,10 +147,8 @@
     </string-array>
 
     <string-array name="video_renderer_values">
-        <item>software</item>
-        <item>opengl</item>
         <item>vulkan</item>
-        <item>compute</item>
+        <item>opengl</item>
     </string-array>
 
     <string-array name="video_internal_resolution_values">
@@ -235,11 +233,32 @@
         <item>device</item>
     </string-array>
 
+    <string-array name="input_fast_forward_mode_values">
+        <item>toggle</item>
+        <item>hold</item>
+    </string-array>
+
     <string-array name="soft_input_behaviour">
         <item>always_visible</item>
         <item>hide_system_buttons_when_controller_connected</item>
         <item>hide_mapped_buttons_when_controller_connected</item>
         <item>always_invisible</item>
+    </string-array>
+
+    <string-array name="console_bezel_values">
+        <item>nintendo_ds</item>
+        <item>ds_lite</item>
+        <item>dsi</item>
+        <item>dsi_xl</item>
+        <item>pokewalker</item>
+    </string-array>
+
+    <string-array name="console_bezel_entries">
+        <item>Nintendo DS</item>
+        <item>DS Lite</item>
+        <item>DSi</item>
+        <item>DSi XL</item>
+        <item>Pokewalker</item>
     </string-array>
 
     <string-array name="theme_values">
@@ -251,6 +270,8 @@
         <item>matrix</item>
         <item>solar</item>
         <item>sakura</item>
+        <item>classic_oled</item>
+        <item>system</item>
     </string-array>
 
     <string-array name="fast_forward_speed_multiplier_values">
@@ -463,6 +484,8 @@
         <item>🇮🇹 Italiano</item>
         <item>🇵🇹 Português (Brasil)</item>
         <item>🇮🇩 Bahasa Indonesia</item>
+        <item>🇮🇳 हिन्दी (Hindi)</item>
+        <item>🇰🇷 한국어 (Korean)</item>
     </string-array>
 
     <string-array name="app_language_values">
@@ -477,6 +500,8 @@
         <item>it</item>
         <item>pt-BR</item>
         <item>id</item>
+        <item>hi</item>
+        <item>ko</item>
     </string-array>
 
     <string-array name="dsiware_boot_mode_entries">

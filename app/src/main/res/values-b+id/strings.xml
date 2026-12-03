@@ -332,8 +332,8 @@
     <string name="input_start">Mulai</string>
     <string name="input_select">Pilih</string>
     <string name="input_lid">Saklar Penutup</string>
-    <string name="input_pause">Jeda</string>
-    <string name="input_fast_forward">Maju cepat (Saklar)</string>
+    <string name="input_pause">Buka Menu</string>
+    <string name="input_fast_forward">Percepat Maju</string>
     <string name="input_microphone">Saklar Mikrofon</string>
     <string name="input_toggle_soft_input">Saklar Masukan Lunak</string>
     <string name="input_reset">Atur ulang</string>
@@ -500,10 +500,8 @@
         <item>Bawah kanan</item>
     </string-array>
     <string-array name="video_renderer_options">
-        <item>Perangkat lunak</item>
-        <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>OpenGL</item>
     </string-array>
     <string-array name="video_internal_resolution_options">
         <item>1x asli (256x192)</item>

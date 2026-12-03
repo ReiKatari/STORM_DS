@@ -1,11 +1,13 @@
 package me.magnum.melonds.ui.emulator
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import me.magnum.melonds.common.vibration.TouchVibrator
 import me.magnum.melonds.domain.model.Input
@@ -47,6 +49,17 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private var isSoftInputVisible = true
     private var areScreensSwapped = false
     private var connectedControllersState: ConnectedControllersState = ConnectedControllersState.NoControllers
+    private var hasPhysicalGamepadConnected = false
+    private val defaultPrefs by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
+    private var disableTouchControls = false
+    private var hideTouchOnGamepad = true
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        if (key == null || key == "input_disable_touch_controls" || key == "input_hide_touch_on_gamepad") {
+            disableTouchControls = prefs.getBoolean("input_disable_touch_controls", false)
+            hideTouchOnGamepad = prefs.getBoolean("input_hide_touch_on_gamepad", true)
+            updateVisibility()
+        }
+    }
     private var slot2AnalogInput: Slot2AnalogInput? = null
     private var slot2AnalogHandler: Slot2AnalogInputHandler? = null
     private var dpadHandler: DpadInputHandler? = null
@@ -57,6 +70,22 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     init {
         isMotionEventSplittingEnabled = true
+        disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
+        hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
+        hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+        defaultPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        updateVisibility()
+    }
+
+    override fun onDetachedFromWindow() {
+        defaultPrefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
+        releaseVirtualButtonInputs()
+        super.onDetachedFromWindow()
     }
 
     fun setSlot2AnalogInput(input: Slot2AnalogInput) {
@@ -77,6 +106,19 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     fun setConnectedControllersState(state: ConnectedControllersState) {
         connectedControllersState = state
+        updateVisibility()
+    }
+
+    fun setHasPhysicalGamepadConnected(connected: Boolean) {
+        if (hasPhysicalGamepadConnected != connected) {
+            hasPhysicalGamepadConnected = connected
+            updateVisibility()
+        }
+    }
+
+    fun refreshTouchControlPreferences() {
+        disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
+        hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
         updateVisibility()
     }
 
@@ -162,7 +204,11 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         frontendInputHandler?.let {
             getLayoutComponentView(LayoutComponent.BUTTON_RESET)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.RESET, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_PAUSE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.PAUSE, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE)?.let { ffComp ->
+                val handler = SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator)
+                virtualButtonInputs[LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE] = handler
+                ffComp.view.setOnTouchListener(handler)
+            }
             getLayoutComponentView(LayoutComponent.BUTTON_MICROPHONE_TOGGLE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.MICROPHONE, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_SOFT_INPUT, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_SWAP_SCREENS)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.SWAP_SCREENS, enableHapticFeedback, touchVibrator))
@@ -212,11 +258,6 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         screenTouchHandlers.clear()
         hybridTouchHandler = null
         super.destroyLayout()
-    }
-
-    override fun onDetachedFromWindow() {
-        releaseVirtualButtonInputs()
-        super.onDetachedFromWindow()
     }
 
     fun toggleExtraButtonsVisibility() {
@@ -313,7 +354,10 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
 
-        if (!isSoftInputVisible) {
+        val forceHideAllTouchControls = disableTouchControls || (hideTouchOnGamepad && hasPhysicalGamepadConnected)
+        if (forceHideAllTouchControls) {
+            hiddenComponents = LayoutComponent.entries.filter { !it.isScreen() }.toMutableList()
+        } else if (!isSoftInputVisible) {
             // Hide everything except the soft input toggle button if it was not already hidden by the soft input behaviour logic
             hiddenComponents = if (hiddenComponents.contains(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT)) {
                 LayoutComponent.entries.toMutableList()

@@ -1,0 +1,529 @@
+[
+  {
+    "id": "dot_glsl",
+    "name": "Dot Matrix (dot.glsl)",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "handheld/shaders/dot.glsl",
+    "slangpFallback": "handheld/dot.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "glsl",
+    "dsBuiltin": "RETROARCH"
+  },
+  {
+    "id": "dot_matrix_slang",
+    "name": "Dot Matrix (RetroArch)",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "handheld/dot.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp",
+    "dsBuiltin": "RETROARCH"
+  },
+  {
+    "id": "ra_lcd_grid_v2",
+    "name": "LCD Grid v2 (Subpixel)",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "handheld/lcd-grid-v2.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_lcd3x",
+    "name": "LCD3x (RetroArch)",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "handheld/lcd3x.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_lcd3x_sharp",
+    "name": "STORM LCD3x Sharp",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "lcd3x-sharp.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_zfast_lcd",
+    "name": "zFast LCD",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "zfast-lcd.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_lcd_gba_grid",
+    "name": "LCD GBA Grid",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "lcd-gba-grid.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_lcd_dmg_olive",
+    "name": "LCD Classic Olive",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "lcd-dmg-olive.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_lcd_3ds",
+    "name": "LCD Stereoscopic Grid",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "lcd-3ds.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ds_builtin_lcd",
+    "name": "STORM LCD Matrix",
+    "group": "handheld",
+    "category": "handheld",
+    "presetPath": "handheld/lcd-grid-v2.slangp",
+    "dsBuiltin": "LCD",
+    "passes": 1,
+    "featured": false,
+    "format": "builtin"
+  },
+  {
+    "id": "ra_crt_lottes",
+    "name": "CRT Lottes",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-lottes.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_lottes_fast",
+    "name": "CRT Lottes Fast",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-lottes-fast.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_geom",
+    "name": "CRT Geom",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-geom.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_crt_geom_mini",
+    "name": "CRT Geom Mini",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt-geom-mini.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_easymode",
+    "name": "CRT EasyMode",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-easymode.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_hyllian",
+    "name": "CRT Hyllian",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-hyllian.slangp",
+    "passes": 5,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_aperture",
+    "name": "CRT Aperture Grille",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-aperture.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_mattias",
+    "name": "CRT Mattias",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-mattias.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_consumer",
+    "name": "CRT Consumer TV",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-consumer.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_crt_caligari",
+    "name": "CRT Caligari",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/crt-caligari.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_zfast_crt",
+    "name": "zFast CRT",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/zfast-crt.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_fakelottes",
+    "name": "CRT FakeLottes",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt/fakelottes.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_crt_scanlines",
+    "name": "STORM CRT Scanlines",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt-scanlines.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ds_builtin_scanlines",
+    "name": "STORM Scanlines",
+    "group": "crt",
+    "category": "crt",
+    "presetPath": "crt-scanlines.slangp",
+    "dsBuiltin": "SCANLINES",
+    "passes": 1,
+    "featured": false,
+    "format": "builtin"
+  },
+  {
+    "id": "ra_nearest",
+    "name": "Nearest Crisp Pixel",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "nearest.slangp",
+    "dsBuiltin": "NONE",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_bilinear",
+    "name": "Bilinear Smooth",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "bilinear.slangp",
+    "dsBuiltin": "LINEAR",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_sharp_bilinear",
+    "name": "STORM Sharp Bilinear",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "sharp-bilinear.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_pixellate",
+    "name": "Pixellate Crisp",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "pixellate.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_xbrz_freescale",
+    "name": "xBRZ Freescale HD",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/xbrz/xbrz-freescale.slangp",
+    "dsBuiltin": "XBR2",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_xbrz_smooth",
+    "name": "STORM xBRZ Smooth",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "xbrz-smooth.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_super_xbr",
+    "name": "Super xBR",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/xbr/super-xbr.slangp",
+    "passes": 6,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_hq2x",
+    "name": "hq2x Retro Scaler",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/hqx/hq2x.slangp",
+    "dsBuiltin": "HQ2X",
+    "passes": 5,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ds_builtin_hq4x",
+    "name": "hq4x HD Scaler",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/hqx/hq2x.slangp",
+    "dsBuiltin": "HQ4X",
+    "passes": 1,
+    "featured": false,
+    "format": "builtin"
+  },
+  {
+    "id": "ra_sabr",
+    "name": "SABR v3 Pixel Smooth",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/sabr/sabr.slangp",
+    "slangpFallback": "sabr-v3.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_scalefx",
+    "name": "ScaleFX Clean Vector",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "edge-smoothing/scalefx/scalefx.slangp",
+    "dsBuiltin": "QUILEZ",
+    "passes": 6,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_scale2x",
+    "name": "Scale2x Crisp Edge",
+    "group": "pixel",
+    "category": "pixel",
+    "presetPath": "scale2x.slangp",
+    "dsBuiltin": "SCALE2X",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_fsr1",
+    "name": "AMD FSR 1 (EASU + RCAS)",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "fsr1-easu-rcas.slangp",
+    "dsBuiltin": "FSR1",
+    "passes": 2,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_fsr3",
+    "name": "AMD FSR 3 (Temporal + RCAS)",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "fsr3-temporal-rcas.slangp",
+    "dsBuiltin": "FSR3",
+    "passes": 2,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "ds_builtin_ai_upscale",
+    "name": "STORM AI Upscale (Anime4K)",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "sharpen/adaptive-sharpen.slangp",
+    "dsBuiltin": "AI_UPSCALE",
+    "passes": 1,
+    "featured": false,
+    "format": "builtin"
+  },
+  {
+    "id": "ra_fxaa",
+    "name": "FXAA Anti-Aliasing",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "anti-aliasing/fxaa.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_smaa",
+    "name": "SMAA Anti-Aliasing",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "anti-aliasing/smaa.slangp",
+    "passes": 4,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_adaptive_sharpen",
+    "name": "Adaptive Sharpen",
+    "group": "upscale_aa",
+    "category": "aa_ntsc",
+    "presetPath": "sharpen/adaptive-sharpen.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_ntsc_adaptive",
+    "name": "NTSC Adaptive RF/Composite",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "ntsc/ntsc-adaptive.slangp",
+    "passes": 4,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_ntsc_composite",
+    "name": "NTSC Composite",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "ntsc-composite.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_saturn_ntsc",
+    "name": "NTSC Retro Composite",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "saturn-ntsc-composite.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_dither_blend",
+    "name": "Color Dither Blend",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "saturn-dither-blend.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "ra_vhs",
+    "name": "VHS Retro Tape",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "vhs/vhs.slangp",
+    "slangpFallback": "vhs-retro.slangp",
+    "passes": 2,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_vibrant_hd",
+    "name": "STORM Vibrant HD",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "vibrant-hd.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_color_ags101",
+    "name": "Backlit Warm LCD Color",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "gba-color-ags101.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_color_accurate",
+    "name": "True Palette Accurate",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "gbc-color-accurate.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_grayscale_pocket",
+    "name": "Monochrome Pocket",
+    "group": "analog_fx",
+    "category": "aa_ntsc",
+    "presetPath": "grayscale-pocket.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  }
+]

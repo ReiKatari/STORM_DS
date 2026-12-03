@@ -116,6 +116,29 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
                     sampleR += static_cast<s32>(delayedR * 0.25f);
                 }
 
+                if (useSoftLimit)
+                {
+                    // Smooth Audio DRC (PI envelope follower + gentle knee compression)
+                    const float absL = std::abs(static_cast<float>(sampleL)) / 32768.0f;
+                    const float absR = std::abs(static_cast<float>(sampleR)) / 32768.0f;
+                    const float peak = std::max(absL, absR);
+                    const float envCoeff = (peak > drcEnvelope) ? 0.012f : 0.0008f;
+                    drcEnvelope += envCoeff * (peak - drcEnvelope);
+
+                    constexpr float kThreshold = 0.62f;
+                    constexpr float kRatioInv = 0.28f;
+                    float targetGain = 1.0f;
+                    if (drcEnvelope > kThreshold)
+                    {
+                        const float over = drcEnvelope - kThreshold;
+                        const float compressed = kThreshold + over * kRatioInv;
+                        targetGain = compressed / std::max(drcEnvelope, 1e-5f);
+                    }
+                    drcGainSmooth += 0.015f * (targetGain - drcGainSmooth);
+                    sampleL = static_cast<s32>(static_cast<float>(sampleL) * drcGainSmooth);
+                    sampleR = static_cast<s32>(static_cast<float>(sampleR) * drcGainSmooth);
+                }
+
                 samples[i * 2] = applySoftLimit(sampleL, useSoftLimit);
                 samples[i * 2 + 1] = applySoftLimit(sampleR, useSoftLimit);
             }

@@ -223,8 +223,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">Abrir/Fechar Tampa</string>
-    <string name="input_pause">Pausa</string>
-    <string name="input_fast_forward">Avanço rápido (Alternar)</string>
+    <string name="input_pause">Abrir menu</string>
+    <string name="input_fast_forward">Avanço rápido</string>
     <string name="input_toggle_soft_input">Alternar entrada de controle</string>
     <string name="input_reset">Reiniciar</string>
     <string name="input_dpad">DPAD</string>

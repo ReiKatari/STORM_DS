@@ -19,6 +19,7 @@ abstract class FrontendInputHandler : IInputListener {
             Input.TRANSLATE -> onTranslate()
             Input.TOGGLE_EXTRA_BUTTONS -> onToggleExtraButtons()
             Input.LOCK_ROTATION -> onLockRotation()
+            Input.LOCK_SCREEN_VIEW -> onToggleScreenViewLock()
             Input.TOGGLE_ANALOG_STICK -> onToggleAnalogStick()
             Input.SLOW_MOTION -> onSlowMotion()
             Input.FRAME_ADVANCE -> onFrameAdvance()
@@ -32,6 +33,7 @@ abstract class FrontendInputHandler : IInputListener {
 
     override fun onKeyReleased(key: Input) {
         when (key) {
+            Input.FAST_FORWARD -> onFastForwardReleased()
             Input.HOLD_FAST_FORWARD -> onFastForwardHoldReleased()
             else -> {}
         }
@@ -43,6 +45,7 @@ abstract class FrontendInputHandler : IInputListener {
     abstract fun onPausePressed()
     abstract fun onFastForwardPressed()
     abstract fun onFastForwardHoldPressed()
+    open fun onFastForwardReleased() {}
     abstract fun onFastForwardHoldReleased()
     abstract fun onMicrophonePressed()
     abstract fun onSoftInputTogglePressed()
@@ -61,4 +64,5 @@ abstract class FrontendInputHandler : IInputListener {
     open fun onCycleLayout() {}
     open fun onExitGame() {}
     open fun onTogglePokewalker() {}
+    open fun onToggleScreenViewLock() {}
 }

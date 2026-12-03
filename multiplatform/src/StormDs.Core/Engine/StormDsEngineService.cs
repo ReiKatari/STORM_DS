@@ -65,6 +65,7 @@ public sealed class StormDsEngineService : IDisposable
     /// </summary>
     public bool Initialize(StormDsAppConfig config, PerRomProfile? profile = null, VulkanCompatProfileEntry? compat = null)
     {
+        StormDsPlatformPaths.EnsureBundledBiosExtracted();
         lock (_engineLock)
         {
             Shutdown();
@@ -142,13 +143,25 @@ public sealed class StormDsEngineService : IDisposable
             using var archive = ZipFile.OpenRead(romPath);
             var romEntry = archive.Entries.FirstOrDefault(e =>
                 e.Length > 0 &&
-                Path.GetExtension(e.Name).ToLowerInvariant() is ".nds" or ".srl" or ".dsi" or ".ids" or ".app");
+                Path.GetExtension(e.Name).ToLowerInvariant() is ".nds" or ".srl" or ".dsi" or ".ids" or ".app" or ".ndz");
             if (romEntry == null) return [];
 
             using var entryStream = romEntry.Open();
             using var ms = new MemoryStream((int)Math.Min(romEntry.Length, 512 * 1024 * 1024));
             entryStream.CopyTo(ms);
-            return ms.ToArray();
+            byte[] data = ms.ToArray();
+            return romEntry.Name.EndsWith(".ndz", StringComparison.OrdinalIgnoreCase)
+                ? NdsCartridgeParser.DecompressNdzBytes(data)
+                : data;
+        }
+        if (romPath.EndsWith(".ndz", StringComparison.OrdinalIgnoreCase))
+        {
+            return NdsCartridgeParser.DecompressNdzBytes(File.ReadAllBytes(romPath));
+        }
+        if (romPath.EndsWith(".7z", StringComparison.OrdinalIgnoreCase) ||
+            romPath.EndsWith(".rar", StringComparison.OrdinalIgnoreCase))
+        {
+            return NdsCartridgeParser.ExtractArchiveRomBytes(romPath) ?? [];
         }
 
         return File.ReadAllBytes(romPath);

@@ -136,14 +136,14 @@ public class SettingsView : Grid
 
         _tabsRail = new StackPanel { Spacing = 4 };
 
-        AddTabHeader(0, AuroraIconKind.VulkanFlame, "Графика и Vulkan");
-        AddTabHeader(1, AuroraIconKind.AudioWaveDsp, "Звук и микрофон");
-        AddTabHeader(2, AuroraIconKind.GamepadController, "Управление и геймпад");
-        AddTabHeader(3, AuroraIconKind.DualScreenLayout, "Экраны и масштабирование");
-        AddTabHeader(4, AuroraIconKind.Slot2Gba, "Система, BIOS и Slot-2");
-        AddTabHeader(5, AuroraIconKind.LanMesh, "Сеть, WFC и награды");
-        AddTabHeader(6, AuroraIconKind.VoiceTts, "ИИ-перевод и синтез");
-        AddTabHeader(7, AuroraIconKind.ThemePalette, "Темы, шрифты и обновления");
+        AddTabHeader(0, AuroraIconKind.VulkanFlame, StormDsLoc.T("SettingsTabVideo"));
+        AddTabHeader(1, AuroraIconKind.AudioWaveDsp, StormDsLoc.T("SettingsTabAudio"));
+        AddTabHeader(2, AuroraIconKind.GamepadController, StormDsLoc.T("SettingsTabControls"));
+        AddTabHeader(3, AuroraIconKind.DualScreenLayout, StormDsLoc.T("SettingsTabScreens"));
+        AddTabHeader(4, AuroraIconKind.Slot2Gba, StormDsLoc.T("SettingsTabSystem"));
+        AddTabHeader(5, AuroraIconKind.LanMesh, StormDsLoc.T("SettingsTabMultiplayer"));
+        AddTabHeader(6, AuroraIconKind.TrophyCrown, StormDsLoc.T("SettingsTabRetroAchievements"));
+        AddTabHeader(7, AuroraIconKind.ThemePalette, StormDsLoc.T("SettingsTabThemes"));
 
         tabsScroll.Content = _tabsRail;
         Children.Add(tabsScroll);
@@ -270,8 +270,8 @@ public class SettingsView : Grid
             BuildInputTab(allItems);
             BuildScreenTab(allItems);
             BuildSystemTab(allItems);
-            BuildNetplayTab(allItems);
-            BuildAiTab(allItems);
+            BuildMultiplayerTab(allItems);
+            BuildRetroAchievementsTab(allItems);
             BuildThemesTab(allItems);
 
             var list = allItems.Children.ToList();
@@ -303,8 +303,8 @@ public class SettingsView : Grid
                 case 2: BuildInputTab(container); break;
                 case 3: BuildScreenTab(container); break;
                 case 4: BuildSystemTab(container); break;
-                case 5: BuildNetplayTab(container); break;
-                case 6: BuildAiTab(container); break;
+                case 5: BuildMultiplayerTab(container); break;
+                case 6: BuildRetroAchievementsTab(container); break;
                 case 7: BuildThemesTab(container); break;
             }
         }
@@ -357,11 +357,16 @@ public class SettingsView : Grid
         };
         p.Children.Add(compatCheck);
 
+        if (cfg.RendererBackend != RendererBackend.Vulkan && cfg.RendererBackend != RendererBackend.OpenGl)
+        {
+            cfg.RendererBackend = RendererBackend.Vulkan;
+        }
+        int rendererIdx = cfg.RendererBackend == RendererBackend.OpenGl ? 1 : 0;
         p.Children.Add(CreateComboBoxRow(
-            "Рендерер:",
-            new[] { "Авто (Рекомендуется)", "Vulkan", "OpenGL", "Программный рендер (ЦП)" },
-            (int)cfg.RendererBackend,
-            (idx) => cfg.RendererBackend = (RendererBackend)idx));
+            StormDsLoc.T("RendererBackend") + ":",
+            new[] { "Vulkan", "OpenGL" },
+            rendererIdx,
+            (idx) => cfg.RendererBackend = idx == 1 ? RendererBackend.OpenGl : RendererBackend.Vulkan));
 
         uint vkVerRaw = StormDsUiState.Instance.VulkanApiVersion;
         string vkDevVer = vkVerRaw > 0
@@ -385,7 +390,21 @@ public class SettingsView : Grid
         p.Children.Add(CreateCheckBoxRow("Широкоэкранный 3D режим (16:9)", cfg.Widescreen3D, (v) => cfg.Widescreen3D = v));
         p.Children.Add(CreateCheckBoxRow("Патч разблокировки 60 FPS в 3D играх", cfg.Patch60Fps, (v) => cfg.Patch60Fps = v));
         p.Children.Add(CreateCheckBoxRow("Объёмное затенение SSAO (Screen Space Ambient Occlusion)", cfg.SsaoEnabled, (v) => cfg.SsaoEnabled = v));
-        p.Children.Add(CreateCheckBoxRow("Стереоскопическая глубина Depth 3D", cfg.Depth3DStereo, (v) => cfg.Depth3DStereo = v));
+        p.Children.Add(CreateComboBoxRow(
+            StormDsLoc.T("Depth3dModeLabel"),
+            new[] { "Off", "Parallax", "Anaglyph (Dubois)", "Side-by-Side (SBS)", "Top-Bottom" },
+            Math.Clamp(cfg.Depth3dMode, 0, 4),
+            (idx) =>
+            {
+                cfg.Depth3dMode = Math.Clamp(idx, 0, 4);
+                cfg.Depth3DStereo = cfg.Depth3dMode > 0;
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
+        p.Children.Add(CreateSliderRow(StormDsLoc.T("Depth3dStrengthLabel"), 10, 100, cfg.Depth3dStrength, "%", (v) =>
+        {
+            cfg.Depth3dStrength = Math.Clamp((int)Math.Round(v), 10, 100);
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
 
         p.Children.Add(CreateComboBoxRow(
             "Текстурный фильтр:",
@@ -443,6 +462,71 @@ public class SettingsView : Grid
                 cfg.FrameGenEnabled = v;
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
+
+        
+        var catalog = ShaderCatalogLoader.LoadCatalog();
+        if (catalog.Count > 0)
+        {
+            var catOrder = new[]
+            {
+                ("featured", "Featured"),
+                ("handheld", "Handheld & LCD"),
+                ("crt", "CRT Displays"),
+                ("pixel", "Pixel & Smoothing"),
+                ("upscale_aa", "Upscale & Anti-Aliasing"),
+                ("analog_fx", "Analog & Retro FX")
+            };
+            var groupedEntries = new List<ShaderCatalogEntry>();
+            var groupedNames = new List<string> { "Off (None)" };
+            foreach (var (catId, catLabel) in catOrder)
+            {
+                var items = catId == "featured"
+                    ? catalog.Where(x => x.Featured).ToList()
+                    : catalog.Where(x => string.Equals(x.Category, catId, StringComparison.OrdinalIgnoreCase)).ToList();
+                foreach (var item in items)
+                {
+                    groupedEntries.Add(item);
+                    groupedNames.Add($"[{catLabel}] {item.Name}");
+                }
+            }
+            int selShaderIdx = 0;
+            if (!string.IsNullOrWhiteSpace(cfg.ActiveSlangPreset))
+            {
+                int found = groupedEntries.FindIndex(x => string.Equals(x.File, cfg.ActiveSlangPreset, StringComparison.OrdinalIgnoreCase));
+                if (found >= 0) selShaderIdx = found + 1;
+            }
+            var shaderDescText = new TextBlock
+            {
+                Text = selShaderIdx > 0
+                    ? (StormDsLoc.CurrentLanguage == "ru" ? groupedEntries[selShaderIdx - 1].DescRu : groupedEntries[selShaderIdx - 1].DescEn)
+                    : StormDsLoc.T("SlangShader"),
+                FontSize = 10.5,
+                Foreground = StormThemeBrushes.SecondaryText,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, -2, 0, 6)
+            };
+            p.Children.Add(CreateComboBoxRow(
+                StormDsLoc.T("ShaderCatalogLabel"),
+                groupedNames.ToArray(),
+                selShaderIdx,
+                (idx) =>
+                {
+                    if (idx <= 0)
+                    {
+                        cfg.ActiveSlangPreset = string.Empty;
+                        shaderDescText.Text = StormDsLoc.T("SlangShader");
+                    }
+                    else
+                    {
+                        var entry = groupedEntries[idx - 1];
+                        cfg.ActiveSlangPreset = entry.File;
+                        cfg.ScreenFilter = ScreenFilter.SlangShader;
+                        shaderDescText.Text = StormDsLoc.CurrentLanguage == "ru" ? entry.DescRu : entry.DescEn;
+                    }
+                    StormDsUiState.Instance.NotifyDisplayConfigChanged();
+                }));
+            p.Children.Add(shaderDescText);
+        }
 
         p.Children.Add(CreatePathSettingRow("Пользовательский Vulkan драйвер:", cfg.CustomTurnipDriverPath, new[] { "*.adpkg", "*.zip", "*.so", "*.dll" }, (txt) => { cfg.CustomTurnipDriverPath = txt; CommitSave(); }));
     }
@@ -529,11 +613,18 @@ public class SettingsView : Grid
         var hkGrid = new UniformGrid { Columns = 2 };
         var hotkeyBindings = new (string Id, string Label)[]
         {
-            ("PauseResume", "Пауза / Продолжить"), ("FastForward", "Ускорение (Fast Forward)"),
-            ("QuickSave", "Быстрое сохранение"), ("QuickLoad", "Быстрая загрузка"),
-            ("SwapScreens", "Поменять экраны"), ("RotateScreens", "Повернуть экраны (90°)"),
-            ("Fullscreen", "Полноэкранный режим"), ("TakeScreenshot", "Скриншот PNG"),
-            ("MuteVolume", "Включить / выключить звук"), ("ToggleFps", "Счётчик FPS (HUD)")
+            ("PauseResume", StormDsLoc.T("HotkeyPauseOpenMenu")),
+            ("FastForward", StormDsLoc.T("ActionFastForward")),
+            ("HoldFastForward", StormDsLoc.T("HotkeyHoldFastForward")),
+            ("ScreenViewLock", StormDsLoc.T("ScreenViewLockLabel")),
+            ("QuickSave", StormDsLoc.T("ActionQuickSave")),
+            ("QuickLoad", StormDsLoc.T("ActionQuickLoad")),
+            ("SwapScreens", "Поменять экраны"),
+            ("RotateScreens", "Повернуть экраны (90°)"),
+            ("Fullscreen", StormDsLoc.T("ActionFullscreen")),
+            ("TakeScreenshot", StormDsLoc.T("MenuScreenshot")),
+            ("MuteVolume", "Mute / Unmute"),
+            ("ToggleFps", "FPS HUD")
         };
         foreach (var (id, lbl) in hotkeyBindings)
         {
@@ -554,6 +645,29 @@ public class SettingsView : Grid
         p.Children.Add(resetKeysBtn);
 
         p.Children.Add(CreateSectionTitle("Сенсорный оверлей и гироскоп"));
+
+        p.Children.Add(CreateCheckBoxRow("Показывать сенсорное управление (экранные кнопки)", cfg.ShowTouchOverlayOnDesktop, (v) =>
+        {
+            cfg.ShowTouchOverlayOnDesktop = v;
+            if (v) cfg.DisableTouchControls = false;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("DisableTouchControlsLabel"), cfg.DisableTouchControls, (v) =>
+        {
+            cfg.DisableTouchControls = v;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("HideTouchOnGamepadLabel"), cfg.HideTouchOnGamepad, (v) =>
+        {
+            cfg.HideTouchOnGamepad = v;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+        int ffModeIdx = string.Equals(cfg.FastForwardMode, "hold", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        p.Children.Add(CreateComboBoxRow(
+            StormDsLoc.T("FastForwardModeLabel"),
+            new[] { StormDsLoc.T("FastForwardToggleMode"), StormDsLoc.T("FastForwardHoldMode") },
+            ffModeIdx,
+            (idx) => cfg.FastForwardMode = idx == 1 ? "hold" : "toggle"));
 
         p.Children.Add(CreateComboBoxRow(
             "Стиль экранных кнопок:",
@@ -771,6 +885,43 @@ public class SettingsView : Grid
             cfg.ShowTouchOverlayOnDesktop = v;
             StormDsUiState.Instance.NotifyDisplayConfigChanged();
         }));
+
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("ScreenViewLockLabel"), cfg.ScreenViewLocked, (v) =>
+        {
+            cfg.ScreenViewLocked = v;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("ConsoleSkinEnableLabel"), cfg.ConsoleSkinEnabled, (v) =>
+        {
+            cfg.ConsoleSkinEnabled = v;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("ConsoleBezelEnableLabel"), cfg.BezelEnabled, (v) =>
+        {
+            cfg.BezelEnabled = v;
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+
+        string[] bezelIds = ["nintendo_ds", "ds_lite", "dsi", "dsi_xl", "pokewalker"];
+        int bezelIdx = Array.IndexOf(bezelIds, cfg.BezelStyle);
+        if (bezelIdx < 0) bezelIdx = 1;
+        p.Children.Add(CreateComboBoxRow(
+            StormDsLoc.T("ConsoleBezelStyleLabel"),
+            new[] { "Nintendo DS", "DS Lite", "DSi", "DSi XL", "Pokewalker" },
+            bezelIdx,
+            (idx) =>
+            {
+                cfg.BezelStyle = bezelIds[Math.Clamp(idx, 0, bezelIds.Length - 1)];
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
+
+        p.Children.Add(CreateSliderRow("Bezel Opacity:", 20, 100, cfg.BezelOpacity, "%", (v) =>
+        {
+            cfg.BezelOpacity = Math.Clamp((int)Math.Round(v), 20, 100);
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
     }
 
     // --- Tab 5: STORM CORE & BIOS & Slot-2 ---
@@ -868,11 +1019,11 @@ public class SettingsView : Grid
         p.Children.Add(resetPwBtn);
     }
 
-    // --- Tab 6: Netplay & RetroAchievements ---
-    private void BuildNetplayTab(StackPanel p)
+    // --- Tab 5: Multiplayer (WFC & LAN Mesh) ---
+    private void BuildMultiplayerTab(StackPanel p)
     {
         var cfg = StormDsUiState.Instance.AppConfig;
-        p.Children.Add(CreateSectionTitle("Сетевая игра WFC и достижения"));
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("NetworkWfc")));
 
         p.Children.Add(CreateComboBoxRow(
             "Сервер WFC DNS:",
@@ -882,7 +1033,12 @@ public class SettingsView : Grid
 
         p.Children.Add(CreateTextSettingRow("Пользовательский WFC DNS адрес:", cfg.WfcCustomDns, (txt) => cfg.WfcCustomDns = txt));
         p.Children.Add(CreateCheckBoxRow("Локальное обнаружение LAN Mesh без роутера", cfg.LanDiscoveryEnabled, (v) => cfg.LanDiscoveryEnabled = v));
+    }
 
+    // --- Tab 6: RetroAchievements & AI Translation ---
+    private void BuildRetroAchievementsTab(StackPanel p)
+    {
+        var cfg = StormDsUiState.Instance.AppConfig;
         p.Children.Add(CreateSectionTitle("RetroAchievements"));
         p.Children.Add(CreateTextSettingRow("Имя пользователя RetroAchievements:", cfg.RetroAchievementsUsername, (t) => cfg.RetroAchievementsUsername = t));
         p.Children.Add(CreateTextSettingRow("Web API Token:", cfg.RetroAchievementsToken, (t) => cfg.RetroAchievementsToken = t));
@@ -891,13 +1047,8 @@ public class SettingsView : Grid
             StormDsUiState.Instance.SetHardcoreModeEnabled(v);
         }));
         p.Children.Add(CreateCheckBoxRow("Rich Presence статус активности в профиле", cfg.RetroAchievementsRichPresence, (v) => cfg.RetroAchievementsRichPresence = v));
-    }
 
-    // --- Tab 7: AI Translation ---
-    private void BuildAiTab(StackPanel p)
-    {
-        var cfg = StormDsUiState.Instance.AppConfig;
-        p.Children.Add(CreateSectionTitle("Нейросетевой переводчик экрана и синтез речи (TTS)"));
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("AiTranslator")));
 
         p.Children.Add(CreateComboBoxRow(
             "Провайдер ИИ-перевода:",
@@ -915,19 +1066,20 @@ public class SettingsView : Grid
     // --- Tab 8: Themes, Fonts, Languages & Updater ---
     private void BuildThemesTab(StackPanel p)
     {
-        p.Children.Add(CreateSectionTitle("9 Динамических тем оформления"));
+        p.Children.Add(CreateSectionTitle("10 Динамических тем оформления"));
 
         var themes = new[]
         {
-            ("MIDNIGHT", "Аметистовая ночь (По умолчанию)"),
-            ("NIGHT", "Чёрный OLED"),
-            ("DARK", "Тёмный кибер"),
-            ("DAY", "Светлая тема"),
-            ("FANTASY", "Королевское золото"),
-            ("CYBERPUNK", "Неон Найт-Сити"),
-            ("WARHAMMER 40K", "Имперская готика"),
-            ("ELEMENTAL", "Элементальная лазурь"),
-            ("STORM", "Фирменный шторм")
+            ("MIDNIGHT", "STORM MIDNIGHT"),
+            ("NIGHT", "STORM NIGHT"),
+            ("DARK", "STORM DARK"),
+            ("DAY", "STORM DAY"),
+            ("FANTASY", "STORM FANTASY"),
+            ("CYBERPUNK", "STORM CYBERPUNK"),
+            ("WARHAMMER 40K", "STORM WARHAMMER 40K"),
+            ("ELEMENTAL", "STORM ELEMENTAL"),
+            ("STORM", "STORM AURORA"),
+            ("CLASSIC OLED", "STORM CLASSIC OLED")
         };
 
         var themesGrid = new UniformGrid { Columns = 3 };

@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
 using Storm.AuroraFluid.Kit.Themes;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Navigation;
@@ -46,13 +47,14 @@ public class NavRailView : Border
         };
 
         // 7 top items
-        AddItem(topStack, NavSectionKind.Library, AuroraIconKind.LibraryGrid, "Библиотека");
-        AddItem(topStack, NavSectionKind.Favorites, AuroraIconKind.StarFavorite, "Избранное");
-        AddItem(topStack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "Недавние");
-        AddItem(topStack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NAND");
-        AddItem(topStack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "Награды");
-        AddItem(topStack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "Сеть");
-        AddItem(topStack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "ИИ");
+        AddItem(topStack, NavSectionKind.Library, AuroraIconKind.LibraryGrid, "NavShortLibrary");
+        AddItem(topStack, NavSectionKind.Favorites, AuroraIconKind.StarFavorite, "NavShortFavorites");
+        AddItem(topStack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "NavShortRecent");
+        AddItem(topStack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NavShortNand");
+        AddItem(topStack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "NavShortAwards");
+        AddItem(topStack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "NavShortNet");
+        AddItem(topStack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "NavShortAi");
+        AddItem(topStack, NavSectionKind.PlayerStats, AuroraIconKind.TimelineFilm, "NavShortStats");
 
         rootGrid.Children.Add(topStack);
         Grid.SetRow(topStack, 0);
@@ -62,7 +64,7 @@ public class NavRailView : Border
         {
             Margin = new Thickness(0, 0, 0, 14)
         };
-        AddItem(bottomStack, NavSectionKind.Settings, AuroraIconKind.SettingsCore, "Опции");
+        AddItem(bottomStack, NavSectionKind.Settings, AuroraIconKind.SettingsCore, "NavShortSettings");
         rootGrid.Children.Add(bottomStack);
         Grid.SetRow(bottomStack, 1);
 
@@ -107,7 +109,7 @@ public class NavRailView : Border
 
         var text = new TextBlock
         {
-            Text = label,
+            Text = StormDsLoc.T(label),
             FontSize = 9.5,
             FontWeight = FontWeight.Medium,
             Foreground = StormThemeBrushes.SecondaryText,
@@ -153,6 +155,7 @@ public class NavRailView : Border
 
         foreach (var item in _items)
         {
+            item.LabelText.Text = StormDsLoc.T(item.Label);
             bool isSelected = item.Kind == active;
             item.LabelText.Foreground = isSelected
                 ? StormThemeBrushes.PrimaryText

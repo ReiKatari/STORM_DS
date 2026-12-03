@@ -14,6 +14,7 @@ using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
 using StormDs.Core.Configuration;
 using StormDs.Core.Library;
+using StormDs.Core.Localization;
 using StormDs.Core.Paths;
 using StormDs.Core.Subsystems;
 using StormDs.UI.Common;
@@ -83,10 +84,10 @@ public class RomDetailsModal : AuroraGlassCard
 
         // 2. 4 Tab Headers Row
         _tabBar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 0, 0, 12) };
-        AddTabHeader(0, AuroraIconKind.Slot2Ram, "Конфигурация и Slot-2");
-        AddTabHeader(1, AuroraIconKind.CheatMatrix, "Читы ActionReplay");
-        AddTabHeader(2, AuroraIconKind.LockHardcore, "Достижения");
-        AddTabHeader(3, AuroraIconKind.SaveSlotRibbon, "Сохранения");
+        AddTabHeader(0, AuroraIconKind.Slot2Ram, StormDsLoc.T("ModalRomConfigTab"));
+        AddTabHeader(1, AuroraIconKind.CheatMatrix, StormDsLoc.T("ModalCheatsTab"));
+        AddTabHeader(2, AuroraIconKind.LockHardcore, StormDsLoc.T("ModalAchievementsTab"));
+        AddTabHeader(3, AuroraIconKind.SaveSlotRibbon, StormDsLoc.T("ModalSavesTab"));
 
         mainGrid.Children.Add(_tabBar);
         Grid.SetRow(_tabBar, 1);
@@ -177,31 +178,31 @@ public class RomDetailsModal : AuroraGlassCard
     private void BuildConfigTab(StackPanel stack)
     {
         var profile = StormDsUiState.Instance.LoadRomProfile(_rom.GameCode);
-        stack.Children.Add(CreateMetaRow("Путь к файлу:", _rom.FilePath));
-        stack.Children.Add(CreateMetaRow("Размер ROM:", $"{_rom.FileSizeBytes / (1024.0 * 1024.0):0.2} MB ({_rom.FileSizeBytes} байт)"));
-        stack.Children.Add(CreateMetaRow("CRC32 заголовка:", _rom.Crc32Hex));
-        stack.Children.Add(CreateMetaRow("Код картриджа:", _rom.GameCode));
-        stack.Children.Add(CreateMetaRow("Код производителя:", _rom.MakerCode));
-        stack.Children.Add(CreateMetaRow("Тип устройства:", _rom.UnitCode.ToString()));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalFilePath"), _rom.FilePath));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalRomSize"), $"{_rom.FileSizeBytes / (1024.0 * 1024.0):0.2} MB ({_rom.FileSizeBytes} байт)"));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalCrc32"), _rom.Crc32Hex));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalGameCode"), _rom.GameCode));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalMakerCode"), _rom.MakerCode));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalDeviceType"), _rom.UnitCode.ToString()));
 
         var profileStatus = new TextBlock { FontSize = 11, Foreground = StormThemeBrushes.AccentSecondary };
 
         var slot2Row = new Grid { ColumnDefinitions = new ColumnDefinitions("180,*"), Margin = new Thickness(0, 4) };
-        slot2Row.Children.Add(new TextBlock { Text = "Профиль Slot-2 игры:", FontSize = 11.5, Foreground = StormThemeBrushes.SecondaryText, VerticalAlignment = VerticalAlignment.Center });
+        slot2Row.Children.Add(new TextBlock { Text = StormDsLoc.T("ModalSlot2Profile"), FontSize = 11.5, Foreground = StormThemeBrushes.SecondaryText, VerticalAlignment = VerticalAlignment.Center });
         var slot2Combo = new ComboBox
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemsSource = new[]
             {
-                "Использовать глобальный",
-                "Отсутствует (None)",
-                "Картридж GBA",
-                "Расширение памяти RAM",
-                "Rumble Pak (Вибрация)",
-                "Солнечный датчик Boktai",
+                StormDsLoc.T("ModalGlobalDefault"),
+                "None",
+                "GBA Cartridge",
+                "RAM Expansion Pak",
+                "Rumble Pak",
+                "Boktai Solar Sensor",
                 "Guitar Hero Grip",
-                "Motion Pak (Акселерометр)",
-                "Шагомер (Pedometer)"
+                "Motion Pak",
+                "Pedometer"
             },
             SelectedIndex = profile.Slot2AddonType.HasValue ? ((int)profile.Slot2AddonType.Value + 1) : 0
         };
@@ -211,7 +212,7 @@ public class RomDetailsModal : AuroraGlassCard
 
         var cheatsCb = new AuroraNeonCheckBox
         {
-            Label = "Разрешить читы ActionReplay для этого картриджа",
+            Label = StormDsLoc.T("ModalAllowCheats"),
             IsChecked = profile.CheatsEnabled ?? StormDsUiState.Instance.AppConfig.CheatsEnabled
         };
         stack.Children.Add(cheatsCb);
@@ -223,9 +224,9 @@ public class RomDetailsModal : AuroraGlassCard
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemsSource = new[]
             {
-                "Использовать глобальный",
-                "Включен (IR + EEPROM)",
-                "Отключен"
+                StormDsLoc.T("ModalGlobalDefault"),
+                "ON (IR + EEPROM)",
+                "OFF"
             },
             SelectedIndex = profile.PokewalkerEnabled.HasValue ? (profile.PokewalkerEnabled.Value ? 1 : 2) : 0
         };
@@ -234,7 +235,7 @@ public class RomDetailsModal : AuroraGlassCard
         stack.Children.Add(pwRow);
 
         var saveBtn = new AuroraVolumetricButton { Height = 32, Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
-        saveBtn.Content = new TextBlock { Text = "Сохранить профиль игры", FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        saveBtn.Content = new TextBlock { Text = StormDsLoc.T("ModalSaveProfile"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         saveBtn.Click += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
@@ -246,7 +247,7 @@ public class RomDetailsModal : AuroraGlassCard
             StormDsUiState.Instance.SaveRomProfile(profile);
             StormDsUiState.Instance.ApplyLiveCheats();
             StormDsUiState.Instance.SaveConfig();
-            profileStatus.Text = "Профиль игры сохранен и применен.";
+            profileStatus.Text = StormDsLoc.T("ModalProfileSaved");
         };
         stack.Children.Add(saveBtn);
         stack.Children.Add(profileStatus);
@@ -259,7 +260,7 @@ public class RomDetailsModal : AuroraGlassCard
 
         stack.Children.Add(new TextBlock
         {
-            Text = $"ЧИТ-КОДЫ ACTIONREPLAY ДЛЯ {_rom.GameCode}",
+            Text = $"{StormDsLoc.T("ModalCheatsTab")} ({_rom.GameCode})",
             FontSize = 11,
             FontWeight = FontWeight.Bold,
             Foreground = StormThemeBrushes.Accent
@@ -274,7 +275,7 @@ public class RomDetailsModal : AuroraGlassCard
             {
                 listPanel.Children.Add(new TextBlock
                 {
-                    Text = "Для этой игры еще нет сохраненных читов. Добавьте код ниже.",
+                    Text = StormDsLoc.T("ModalCheatsTab"),
                     FontSize = 11.5,
                     Foreground = StormThemeBrushes.SecondaryText
                 });
@@ -294,7 +295,7 @@ public class RomDetailsModal : AuroraGlassCard
                     BorderThickness = new Thickness(1)
                 };
                 var rg = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-                var cb = new AuroraNeonCheckBox { Label = $"{cheat.Name} ({cheat.CodeLines.Count} строк)", IsChecked = cheat.Enabled };
+                var cb = new AuroraNeonCheckBox { Label = $"{cheat.Name} ({cheat.CodeLines.Count})", IsChecked = cheat.Enabled };
                 cb.IsCheckedChanged += (_, _) =>
                 {
                     cheatService.ToggleCheat(idx, _rom.GameCode);
@@ -321,12 +322,12 @@ public class RomDetailsModal : AuroraGlassCard
         stack.Children.Add(listPanel);
 
         // Add new cheat form
-        var nameBox = new TextBox { PlaceholderText = "Название чита (например: 999999 Gold)", Height = 32 };
-        var codeBox = new TextBox { PlaceholderText = "ActionReplay HEX строки, например:\n02001234 000F423F", Height = 64, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+        var nameBox = new TextBox { PlaceholderText = StormDsLoc.T("ModalAddCheat"), Height = 32 };
+        var codeBox = new TextBox { PlaceholderText = "02001234 000F423F", Height = 64, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
         var statusMsg = new TextBlock { FontSize = 11, Foreground = StormThemeBrushes.AccentSecondary };
 
         var addBtn = new AuroraVolumetricButton { Height = 30, Width = 190, HorizontalAlignment = HorizontalAlignment.Left };
-        addBtn.Content = new TextBlock { Text = "Добавить чит-код", FontSize = 11.5, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        addBtn.Content = new TextBlock { Text = StormDsLoc.T("ModalAddCheat"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         addBtn.Click += (_, _) =>
         {
             string title = (nameBox.Text ?? string.Empty).Trim();
@@ -334,18 +335,18 @@ public class RomDetailsModal : AuroraGlassCard
             var lines = rawLines.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
             if (string.IsNullOrWhiteSpace(title) || lines.Count == 0)
             {
-                statusMsg.Text = "Введите название и хотя бы одну строку HEX кода.";
+                statusMsg.Text = StormDsLoc.T("ModalAddCheat");
                 return;
             }
             cheatService.AddCheat(new ActionReplayCheat { Name = title, Enabled = true, CodeLines = lines }, _rom.GameCode);
             StormDsUiState.Instance.ApplyLiveCheats();
             nameBox.Text = string.Empty;
             codeBox.Text = string.Empty;
-            statusMsg.Text = $"Добавлено: {title}";
+            statusMsg.Text = title;
             RebuildCheatRows();
         };
 
-        stack.Children.Add(new TextBlock { Text = "ДОБАВИТЬ НОВЫЙ КОД", FontSize = 10.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.SecondaryText, Margin = new Thickness(0, 6, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = StormDsLoc.T("ModalAddCheat").ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.SecondaryText, Margin = new Thickness(0, 6, 0, 0) });
         stack.Children.Add(nameBox);
         stack.Children.Add(codeBox);
         stack.Children.Add(addBtn);
@@ -355,14 +356,14 @@ public class RomDetailsModal : AuroraGlassCard
     private void BuildAchievementsTab(StackPanel stack)
     {
         var ra = StormDsUiState.Instance.RetroAchievementsService;
-        stack.Children.Add(new TextBlock { Text = "ДОСТИЖЕНИЯ RETROACHIEVEMENTS", FontSize = 11, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.Accent });
-        stack.Children.Add(CreateMetaRow("Аккаунт RA:", ra.IsLoggedIn ? ra.Username : "Не настроен (укажите в Настройках -> Сеть)"));
-        stack.Children.Add(CreateMetaRow("Идентификатор:", $"{_rom.GameCode} (CRC32: {_rom.Crc32Hex})"));
-        stack.Children.Add(CreateMetaRow("Хардкор режим:", ra.IsHardcoreMode ? "Включен (без загрузки состояний и читов)" : "Обычный"));
-        stack.Children.Add(CreateMetaRow("Rich Presence:", ra.IsRichPresenceEnabled ? "Активен" : "Отключен"));
+        stack.Children.Add(new TextBlock { Text = StormDsLoc.T("RetroAchievements").ToUpperInvariant(), FontSize = 11, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.Accent });
+        stack.Children.Add(CreateMetaRow("RetroAchievements:", ra.IsLoggedIn ? ra.Username : StormDsLoc.T("SettingsTabMultiplayer")));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("ModalGameCode"), $"{_rom.GameCode} (CRC32: {_rom.Crc32Hex})"));
+        stack.Children.Add(CreateMetaRow(StormDsLoc.T("HardcoreMode"), ra.IsHardcoreMode ? "ON" : "Casual"));
+        stack.Children.Add(CreateMetaRow("Rich Presence:", ra.IsRichPresenceEnabled ? "ON" : "OFF"));
 
         var openSettingsBtn = new AuroraVolumetricButton { Height = 32, Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
-        openSettingsBtn.Content = new TextBlock { Text = "Открыть настройки RetroAchievements", FontSize = 11.5, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        openSettingsBtn.Content = new TextBlock { Text = StormDsLoc.T("SettingsTabRetroAchievements"), FontSize = 11.5, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         openSettingsBtn.Click += (_, _) =>
         {
             CloseRequested?.Invoke();
@@ -374,11 +375,11 @@ public class RomDetailsModal : AuroraGlassCard
     private void BuildSavesTab(StackPanel stack)
     {
         string savPath = StormDsPlatformPaths.GetSaveFilePath(_rom.GameCode);
-        stack.Children.Add(CreateMetaRow("Картриджное сохранение (.sav):", savPath));
+        stack.Children.Add(CreateMetaRow(".sav:", savPath));
         bool savExists = File.Exists(savPath);
-        stack.Children.Add(CreateMetaRow("Размер .sav на диске:", savExists ? $"{new FileInfo(savPath).Length / 1024.0:0.1} KB" : "Сохранение еще не создано"));
+        stack.Children.Add(CreateMetaRow("Size (.sav):", savExists ? $"{new FileInfo(savPath).Length / 1024.0:0.1} KB" : "-"));
 
-        stack.Children.Add(new TextBlock { Text = "БЫСТРЫЕ СЛОТЫ СОХРАНЕНИЙ (.st0 - .st3)", FontSize = 10.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.Accent, Margin = new Thickness(0, 8, 0, 0) });
+        stack.Children.Add(new TextBlock { Text = StormDsLoc.T("SaveSlotsHeader"), FontSize = 10.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.Accent, Margin = new Thickness(0, 8, 0, 0) });
         for (int i = 0; i < 4; i++)
         {
             int slot = i;
@@ -386,7 +387,7 @@ public class RomDetailsModal : AuroraGlassCard
             bool exists = File.Exists(slotPath);
             string detail = exists
                 ? $"{new FileInfo(slotPath).Length / 1024.0:0.1} KB | {File.GetLastWriteTime(slotPath):dd.MM.yyyy HH:mm}"
-                : "Слот пуст";
+                : StormDsLoc.T("ModalSlotEmpty");
 
             var row = new Border
             {
@@ -397,7 +398,7 @@ public class RomDetailsModal : AuroraGlassCard
                 BorderThickness = new Thickness(1)
             };
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("90,*,Auto") };
-            g.Children.Add(new TextBlock { Text = $"Слот {slot + 1}", FontSize = 11.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText, VerticalAlignment = VerticalAlignment.Center });
+            g.Children.Add(new TextBlock { Text = string.Format(StormDsLoc.T("ModalSlotLabelFormat"), slot + 1), FontSize = 11.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText, VerticalAlignment = VerticalAlignment.Center });
             var dt = new TextBlock { Text = detail, FontSize = 11, Foreground = StormThemeBrushes.SecondaryText, VerticalAlignment = VerticalAlignment.Center };
             g.Children.Add(dt);
             Grid.SetColumn(dt, 1);

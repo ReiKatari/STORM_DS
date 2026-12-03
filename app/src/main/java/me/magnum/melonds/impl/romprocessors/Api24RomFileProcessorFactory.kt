@@ -21,6 +21,7 @@ class Api24RomFileProcessorFactory(context: Context, uriHandler: UriHandler, nds
             "nds" to ndsRomFileProcessor,
             "dsi" to ndsRomFileProcessor,
             "ids" to ndsRomFileProcessor,
+            "srl" to ndsRomFileProcessor,
             "app" to ndsRomFileProcessor,
             "zip" to zipRomFileProcessor,
             "7z" to SevenZRomFileProcessor(context, uriHandler, ndsRomCache),

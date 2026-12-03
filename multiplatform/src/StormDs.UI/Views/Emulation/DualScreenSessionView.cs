@@ -17,7 +17,9 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SkiaSharp;
 using Storm.AuroraFluid.Kit.Icons;
+using StormDs.Core.Localization;
 using Storm.AuroraFluid.Kit.Services;
 using StormDs.Core.Configuration;
 using StormDs.Core.Input;
@@ -47,8 +49,83 @@ public class DualScreenSessionView : Grid
     private readonly TextBlock _slotPillText;
 
     private readonly Canvas _viewportCanvas;
+    private readonly Border _skinChassisBorder;
+    private readonly Border _skinPowerLed;
+    private readonly Border _skinWifiLed;
+    private readonly Border _bezelOuterBorder;
+    private readonly TextBlock _bezelBadgeText;
     private readonly Border _topScreenContainer;
     private readonly Border _bottomScreenContainer;
+    private readonly DispatcherTimer _skinAnimTimer;
+    private double _skinAnimPhase;
+    private bool _isHoldFastForwardKey;
+    private bool _isModeHoldFastForwardKey;
+    private bool _lastGamepadConnected;
+    private float _depthTiltX;
+
+    private static readonly SKRuntimeEffect? s_depth3dEffect = CompileDepth3dEffect();
+    private const string Depth3dSksl = """
+        uniform shader uTex;
+        uniform float2 uSrcSize;
+        uniform float2 uDstSize;
+        uniform float uMode;
+        uniform float uStrength;
+        uniform float uTilt;
+
+        float3 clampUV(float2 uv, float2 size) {
+            float2 c = clamp(uv, float2(0.5), size - float2(0.5));
+            return uTex.eval(c).rgb;
+        }
+
+        half4 main(float2 fragCoord) {
+            float2 uv = (fragCoord / max(uDstSize, float2(1.0))) * uSrcSize;
+            float2 norm = (fragCoord / max(uDstSize, float2(1.0))) * 2.0 - 1.0;
+            float r2 = dot(norm, norm);
+            float baseShift = uStrength * (0.012 * uSrcSize.x);
+
+            if (uMode < 1.5) {
+                float parallax = uTilt * baseShift * (0.35 + 0.65 * r2);
+                float3 col = clampUV(uv + float2(parallax, 0.0), uSrcSize);
+                return half4(half3(col), 1.0h);
+            }
+            if (uMode < 2.5) {
+                float off = baseShift * (0.4 + 0.6 * r2);
+                float3 leftCol = clampUV(uv + float2(off, 0.0), uSrcSize);
+                float3 rightCol = clampUV(uv - float2(off, 0.0), uSrcSize);
+                float rr = clamp(0.456*leftCol.r + 0.500*leftCol.g + 0.176*leftCol.b - 0.043*rightCol.r - 0.088*rightCol.g - 0.002*rightCol.b, 0.0, 1.0);
+                float gg = clamp(-0.040*leftCol.r - 0.038*leftCol.g - 0.016*leftCol.b + 0.378*rightCol.r + 0.734*rightCol.g - 0.018*rightCol.b, 0.0, 1.0);
+                float bb = clamp(-0.015*leftCol.r - 0.021*leftCol.g - 0.005*leftCol.b - 0.072*rightCol.r - 0.113*rightCol.g + 1.226*rightCol.b, 0.0, 1.0);
+                return half4(half3(rr, gg, bb), 1.0h);
+            }
+            if (uMode < 3.5) {
+                float2 halfUv = uv;
+                bool rightEye = halfUv.x >= (uSrcSize.x * 0.5);
+                halfUv.x = rightEye ? (halfUv.x - uSrcSize.x * 0.5) * 2.0 : halfUv.x * 2.0;
+                float shift = (rightEye ? -0.5 : 0.5) * baseShift;
+                float3 col = clampUV(halfUv + float2(shift, 0.0), uSrcSize);
+                return half4(half3(col), 1.0h);
+            }
+            float2 tbUv = uv;
+            bool bottomEye = tbUv.y >= (uSrcSize.y * 0.5);
+            tbUv.y = bottomEye ? (tbUv.y - uSrcSize.y * 0.5) * 2.0 : tbUv.y * 2.0;
+            float tbShift = (bottomEye ? -0.5 : 0.5) * baseShift;
+            float3 tbCol = clampUV(tbUv + float2(tbShift, 0.0), uSrcSize);
+            return half4(half3(tbCol), 1.0h);
+        }
+    """;
+
+    private static SKRuntimeEffect? CompileDepth3dEffect()
+    {
+        try
+        {
+            var effect = SKRuntimeEffect.CreateShader(Depth3dSksl, out _);
+            return effect;
+        }
+        catch
+        {
+            return null;
+        }
+    }
     private readonly Image _topScreenImage;
     private readonly Image _bottomScreenImage;
 
@@ -291,13 +368,84 @@ public class DualScreenSessionView : Grid
         };
         _bottomScreenContainer.Child = new LayoutTransformControl { Child = _bottomScreenImage };
 
+        _bezelOuterBorder = new Border
+        {
+            IsVisible = false,
+            IsHitTestVisible = false,
+            CornerRadius = new CornerRadius(14),
+            BorderThickness = new Thickness(6),
+            Margin = new Thickness(6)
+        };
+        _bezelBadgeText = new TextBlock
+        {
+            Text = "DS LITE",
+            FontSize = 9.5,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+            Opacity = 0.65,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 14, 8)
+        };
+        _bezelOuterBorder.Child = _bezelBadgeText;
+
+        _skinChassisBorder = new Border
+        {
+            IsVisible = false,
+            IsHitTestVisible = false,
+            CornerRadius = new CornerRadius(18),
+            BorderThickness = new Thickness(3),
+            Margin = new Thickness(10)
+        };
+        var ledsStack = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 10, 14, 0)
+        };
+        _skinPowerLed = new Border
+        {
+            Width = 8,
+            Height = 8,
+            CornerRadius = new CornerRadius(4),
+            Background = new SolidColorBrush(Color.Parse("#10B981"))
+        };
+        _skinWifiLed = new Border
+        {
+            Width = 8,
+            Height = 8,
+            CornerRadius = new CornerRadius(4),
+            Background = new SolidColorBrush(Color.Parse("#F59E0B"))
+        };
+        ledsStack.Children.Add(_skinPowerLed);
+        ledsStack.Children.Add(_skinWifiLed);
+        _skinChassisBorder.Child = ledsStack;
+
         _viewportCanvas.Children.Add(_topScreenContainer);
         _viewportCanvas.Children.Add(_bottomScreenContainer);
         _viewportCanvas.PropertyChanged += (_, ch) =>
         {
             if (ch.Property == BoundsProperty) RecalculateScreenLayout();
         };
+        viewportHost.Children.Add(_bezelOuterBorder);
+        viewportHost.Children.Add(_skinChassisBorder);
         viewportHost.Children.Add(_viewportCanvas);
+
+        _skinAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(45) };
+        _skinAnimTimer.Tick += (_, _) =>
+        {
+            var cfg = StormDsUiState.Instance.AppConfig;
+            if (!cfg.ConsoleSkinEnabled) return;
+            _skinAnimPhase += 0.14;
+            double breath = 0.55 + 0.45 * Math.Sin(_skinAnimPhase);
+            _skinPowerLed.Opacity = breath;
+            _skinWifiLed.Opacity = (Math.Sin(_skinAnimPhase * 2.7) > 0.1) ? 0.95 : 0.25;
+            bool pressed = GetMergedButtonsMask() != 0 || _isTouchDown;
+            _skinChassisBorder.BorderBrush = new SolidColorBrush(pressed ? Color.Parse("#38BDF8") : Color.FromArgb((byte)(110 + 90 * breath), 99, 102, 241));
+        };
+        DetachedFromVisualTree += (_, _) => _skinAnimTimer.Stop();
 
         _touchControls = new TouchControlsOverlay
         {
@@ -360,6 +508,10 @@ public class DualScreenSessionView : Grid
 
         viewportHost.PointerMoved += (_, e) =>
         {
+            if (viewportHost.Bounds.Width > 1)
+            {
+                _depthTiltX = (float)((e.GetPosition(viewportHost).X / viewportHost.Bounds.Width) * 2.0 - 1.0);
+            }
             if (StormDsUiState.Instance.IsFullscreen)
             {
                 _fsExitBanner.IsVisible = e.GetPosition(viewportHost).Y <= 54;
@@ -578,6 +730,11 @@ public class DualScreenSessionView : Grid
     private void CycleLayoutMode()
     {
         var cfg = StormDsUiState.Instance.AppConfig;
+        if (cfg.ScreenViewLocked)
+        {
+            StormDsUiState.Instance.NotifyStatus(StormDsLoc.T("ScreenViewLockLabel"));
+            return;
+        }
         cfg.ScreenLayoutMode = cfg.ScreenLayoutMode switch
         {
             ScreenLayoutMode.VerticalClassic => ScreenLayoutMode.HorizontalSideBySide,
@@ -647,8 +804,34 @@ public class DualScreenSessionView : Grid
             ResetPostProcessBuffers();
         }
 
-        _touchControls.IsVisible = OperatingSystem.IsAndroid() || cfg.ShowTouchOverlayOnDesktop;
+        _touchControls.IsVisible = !cfg.DisableTouchControls &&
+            !(cfg.HideTouchOnGamepad && _lastGamepadConnected) &&
+            (OperatingSystem.IsAndroid() || cfg.ShowTouchOverlayOnDesktop);
         _touchControls.ApplyConfig(cfg);
+
+        _bezelOuterBorder.IsVisible = cfg.BezelEnabled;
+        if (cfg.BezelEnabled)
+        {
+            _bezelOuterBorder.Opacity = Math.Clamp(cfg.BezelOpacity, 20, 100) / 100.0;
+            (_bezelOuterBorder.BorderBrush, _bezelOuterBorder.Background, _bezelBadgeText.Text) = cfg.BezelStyle switch
+            {
+                "nintendo_ds" => (new SolidColorBrush(Color.Parse("#64748B")), new SolidColorBrush(Color.FromArgb(40, 100, 116, 139)), "NINTENDO DS"),
+                "dsi" => (new SolidColorBrush(Color.Parse("#0EA5E9")), new SolidColorBrush(Color.FromArgb(30, 14, 165, 233)), "NINTENDO DSi"),
+                "dsi_xl" => (new SolidColorBrush(Color.Parse("#A855F7")), new SolidColorBrush(Color.FromArgb(30, 168, 85, 247)), "NINTENDO DSi XL"),
+                "pokewalker" => (new SolidColorBrush(Color.Parse("#EF4444")), new SolidColorBrush(Color.FromArgb(35, 239, 68, 68)), "POKEWALKER NTR-032"),
+                _ => (new SolidColorBrush(Color.Parse("#E2E8F0")), new SolidColorBrush(Color.FromArgb(25, 226, 232, 240)), "NINTENDO DS LITE")
+            };
+        }
+
+        _skinChassisBorder.IsVisible = cfg.ConsoleSkinEnabled;
+        if (cfg.ConsoleSkinEnabled)
+        {
+            if (!_skinAnimTimer.IsEnabled) _skinAnimTimer.Start();
+        }
+        else if (_skinAnimTimer.IsEnabled)
+        {
+            _skinAnimTimer.Stop();
+        }
         _pokewalkerPanel.RefreshView();
 
         IBrush rimBrush = cfg.TouchOverlayPreset switch
@@ -904,6 +1087,18 @@ public class DualScreenSessionView : Grid
                 }
                 else
                 {
+                    bool gpConn = _gamepad.IsControllerConnected(0);
+                    if (gpConn != _lastGamepadConnected)
+                    {
+                        _lastGamepadConnected = gpConn;
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            var c = StormDsUiState.Instance.AppConfig;
+                            _touchControls.IsVisible = !c.DisableTouchControls &&
+                                !(c.HideTouchOnGamepad && gpConn) &&
+                                (OperatingSystem.IsAndroid() || c.ShowTouchOverlayOnDesktop);
+                        });
+                    }
                     uint padMask = _gamepad.PollNdsButtonMask();
                     lock (_inputLock)
                     {
@@ -1105,8 +1300,76 @@ public class DualScreenSessionView : Grid
         PresentBgraPair(_uiReadTop, _uiReadBot);
     }
 
+    private readonly byte[] _depthTopBgra = new byte[256 * 192 * 4];
+    private readonly byte[] _depthBotBgra = new byte[256 * 192 * 4];
+
+    private byte[] ApplyDepth3dSkslIfEnabled(byte[] src, byte[] dst, StormDsAppConfig cfg)
+    {
+        int mode = cfg.Depth3dMode > 0 ? cfg.Depth3dMode : (cfg.Depth3DStereo ? 2 : 0);
+        if (mode <= 0 || s_depth3dEffect == null || src.Length < 256 * 192 * 4)
+        {
+            return src;
+        }
+
+        try
+        {
+            var info = new SKImageInfo(256, 192, SKColorType.Bgra8888, SKAlphaType.Premul);
+            var handle = GCHandle.Alloc(src, GCHandleType.Pinned);
+            try
+            {
+                using var pixmap = new SKPixmap(info, handle.AddrOfPinnedObject(), 256 * 4);
+                using var srcImg = SKImage.FromPixels(pixmap);
+                if (srcImg == null) return src;
+                using var srcShader = srcImg.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp);
+
+                var uniforms = new SKRuntimeEffectUniforms(s_depth3dEffect)
+                {
+                    ["uSrcSize"] = new[] { 256f, 192f },
+                    ["uDstSize"] = new[] { 256f, 192f },
+                    ["uMode"] = (float)mode,
+                    ["uStrength"] = Math.Clamp(cfg.Depth3dStrength, 10, 100) / 100f,
+                    ["uTilt"] = _depthTiltX
+                };
+                var children = new SKRuntimeEffectChildren(s_depth3dEffect)
+                {
+                    ["uTex"] = srcShader
+                };
+                using var effectShader = s_depth3dEffect.ToShader(uniforms, children);
+                if (effectShader == null) return src;
+
+                var dstHandle = GCHandle.Alloc(dst, GCHandleType.Pinned);
+                try
+                {
+                    using var surface = SKSurface.Create(info, dstHandle.AddrOfPinnedObject(), 256 * 4);
+                    if (surface == null) return src;
+                    using var paint = new SKPaint { Shader = effectShader };
+                    surface.Canvas.Clear(SKColors.Black);
+                    surface.Canvas.DrawRect(new SKRect(0, 0, 256, 192), paint);
+                    surface.Canvas.Flush();
+                    return dst;
+                }
+                finally
+                {
+                    dstHandle.Free();
+                }
+            }
+            finally
+            {
+                handle.Free();
+            }
+        }
+        catch
+        {
+            return src;
+        }
+    }
+
     private void PresentBgraPair(byte[] topBgra, byte[] botBgra)
     {
+        var cfg = StormDsUiState.Instance.AppConfig;
+        topBgra = ApplyDepth3dSkslIfEnabled(topBgra, _depthTopBgra, cfg);
+        botBgra = ApplyDepth3dSkslIfEnabled(botBgra, _depthBotBgra, cfg);
+
         if (!_screensSwapped || _detachedWindow != null)
         {
             BitmapHelper.UpdateBgraBitmap(_topBitmap, topBgra, 256, 192);
@@ -1241,6 +1504,11 @@ public class DualScreenSessionView : Grid
 
     private void SwapScreens()
     {
+        if (StormDsUiState.Instance.AppConfig.ScreenViewLocked)
+        {
+            StormDsUiState.Instance.NotifyStatus(StormDsLoc.T("ScreenViewLockLabel"));
+            return;
+        }
         _screensSwapped = !_screensSwapped;
         AuroraTactileFeedbackService.Instance.PlayTabWhoosh();
         PresentCachedFrameWithoutHistoryMutation();
@@ -1550,9 +1818,42 @@ public class DualScreenSessionView : Grid
             return;
         }
 
+        if (MatchesHotkey(e.Key, "HoldFastForward"))
+        {
+            if (!_isHoldFastForwardKey)
+            {
+                _isHoldFastForwardKey = true;
+                StormDsUiState.Instance.IsFastForward = true;
+            }
+            e.Handled = true;
+            return;
+        }
+
         if (MatchesHotkey(e.Key, "FastForward") || e.Key == Key.Space)
         {
-            ToggleFastForward();
+            if (StormDsUiState.Instance.IsFastForwardHoldMode)
+            {
+                if (!_isModeHoldFastForwardKey)
+                {
+                    _isModeHoldFastForwardKey = true;
+                    StormDsUiState.Instance.IsFastForward = true;
+                }
+            }
+            else if (!_isModeHoldFastForwardKey)
+            {
+                _isModeHoldFastForwardKey = true;
+                ToggleFastForward();
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (MatchesHotkey(e.Key, "ScreenViewLock"))
+        {
+            StormDsUiState.Instance.AppConfig.ScreenViewLocked = !StormDsUiState.Instance.AppConfig.ScreenViewLocked;
+            StormDsUiState.Instance.SaveConfig();
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            StormDsUiState.Instance.NotifyStatus(StormDsLoc.T("ScreenViewLockLabel"));
             e.Handled = true;
             return;
         }
@@ -1612,13 +1913,6 @@ public class DualScreenSessionView : Grid
             return;
         }
 
-        if (MatchesHotkey(e.Key, "PauseResume"))
-        {
-            TogglePauseMenu();
-            e.Handled = true;
-            return;
-        }
-
         if (MatchesHotkey(e.Key, "ToggleFps"))
         {
             _showFpsHud = !_showFpsHud;
@@ -1629,6 +1923,12 @@ public class DualScreenSessionView : Grid
 
         if (MatchesHotkey(e.Key, "RotateScreens"))
         {
+            if (StormDsUiState.Instance.AppConfig.ScreenViewLocked)
+            {
+                StormDsUiState.Instance.NotifyStatus(StormDsLoc.T("ScreenViewLockLabel"));
+                e.Handled = true;
+                return;
+            }
             _rotationDegrees = (_rotationDegrees + 90) % 360;
             RefreshDisplayConfig();
             StormDsUiState.Instance.NotifyStatus($"Поворот экранов: {_rotationDegrees}°");
@@ -1689,6 +1989,25 @@ public class DualScreenSessionView : Grid
 
     private void HandleKeyUp(object? sender, KeyEventArgs e)
     {
+        if (MatchesHotkey(e.Key, "HoldFastForward"))
+        {
+            _isHoldFastForwardKey = false;
+            if (!_isModeHoldFastForwardKey) StormDsUiState.Instance.IsFastForward = false;
+            e.Handled = true;
+            return;
+        }
+
+        if (MatchesHotkey(e.Key, "FastForward") || e.Key == Key.Space)
+        {
+            _isModeHoldFastForwardKey = false;
+            if (StormDsUiState.Instance.IsFastForwardHoldMode && !_isHoldFastForwardKey)
+            {
+                StormDsUiState.Instance.IsFastForward = false;
+            }
+            e.Handled = true;
+            return;
+        }
+
         uint bit = MapKeyToBit(e.Key);
         if (bit != 0)
         {

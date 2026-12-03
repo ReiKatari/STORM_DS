@@ -15,6 +15,7 @@ using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
 using Storm.AuroraFluid.Kit.Themes;
 using StormDs.Core.Library;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Bento;
@@ -95,7 +96,7 @@ public class BentoHeroCard : AuroraGlassCard
         };
         featuredBadge.Child = new TextBlock
         {
-            Text = "ИЗБРАННАЯ ИГРА",
+            Text = StormDsLoc.T("HeroFeaturedBadge"),
             FontSize = 9.5,
             FontWeight = FontWeight.Bold,
             Foreground = new SolidColorBrush(Color.Parse("#38BDF8"))
@@ -114,7 +115,7 @@ public class BentoHeroCard : AuroraGlassCard
 
         _titleText = new TextBlock
         {
-            Text = "Выберите игру из библиотеки или перетащите ROM",
+            Text = StormDsLoc.T("HeroEmptyTitle"),
             FontSize = 17,
             FontWeight = FontWeight.Bold,
             Foreground = new SolidColorBrush(Color.Parse("#F8FAFC")),
@@ -125,7 +126,7 @@ public class BentoHeroCard : AuroraGlassCard
 
         _descText = new TextBlock
         {
-            Text = "Быстрый запуск с аппаратным рендерингом Vulkan 1.4 и мгновенным нулевым откликом.",
+            Text = StormDsLoc.T("HeroVulkanDesc"),
             FontSize = 12,
             Foreground = new SolidColorBrush(Color.Parse("#94A3B8")),
             TextWrapping = TextWrapping.Wrap,
@@ -168,7 +169,7 @@ public class BentoHeroCard : AuroraGlassCard
         });
         btnContent.Children.Add(new TextBlock
         {
-            Text = "Запустить игру",
+            Text = StormDsLoc.T("LaunchGame"),
             FontSize = 13.5,
             FontWeight = FontWeight.Bold,
             Foreground = Brushes.White,

@@ -167,6 +167,13 @@
             app:iconSpaceReserved="false">
 
         <Preference
+                android:key="video_shader_catalog"
+                android:title="@string/video_shader_catalog_title"
+                android:summary="@string/video_shader_catalog_summary"
+                app:iconSpaceReserved="false"
+                android:persistent="false" />
+
+        <Preference
                 android:key="video_dslite_preset"
                 android:title="@string/video_dslite_preset_title"
                 android:summary="@string/video_dslite_preset_summary"
@@ -301,6 +308,33 @@
                 app:iconSpaceReserved="false"
                 android:defaultValue="100"
                 app:min="30"
+                android:max="100"
+                app:showSeekBarValue="true" />
+
+        <SwitchPreference
+                android:key="video_bezel_enabled"
+                android:title="@string/video_bezel_title"
+                android:summary="@string/video_bezel_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <ListPreference
+                android:key="video_bezel_type"
+                android:title="@string/video_bezel_type_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/console_bezel_entries"
+                android:entryValues="@array/console_bezel_values"
+                android:defaultValue="ds_lite"
+                android:dependency="video_bezel_enabled" />
+
+        <SeekBarPreference
+                android:key="video_bezel_opacity"
+                android:title="@string/video_bezel_opacity_title"
+                android:dependency="video_bezel_enabled"
+                app:iconSpaceReserved="false"
+                android:defaultValue="94"
+                app:min="25"
                 android:max="100"
                 app:showSeekBarValue="true" />
 

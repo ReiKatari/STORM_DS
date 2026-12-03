@@ -341,6 +341,26 @@ class LayoutEditorManagerView(
         binding.buttonMenu.setOnClickListener {
             openMenu()
         }
+        val prefsForLock = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        fun refreshScreenViewLockUi() {
+            val locked = prefsForLock.getBoolean("screen_view_locked", false)
+            binding.viewLayoutEditor.isScreenViewLocked = locked
+            binding.buttonScreenViewLock.setColorFilter(
+                if (locked) android.graphics.Color.parseColor("#00E5FF") else android.graphics.Color.parseColor("#94A3B8")
+            )
+            binding.buttonScreenViewLock.alpha = if (locked) 1.0f else 0.72f
+        }
+        refreshScreenViewLockUi()
+        binding.buttonScreenViewLock.setOnClickListener {
+            val next = !prefsForLock.getBoolean("screen_view_locked", false)
+            prefsForLock.edit().putBoolean("screen_view_locked", next).apply()
+            refreshScreenViewLockUi()
+            Toast.makeText(
+                context,
+                if (next) R.string.screen_view_locked_toast else R.string.screen_view_unlocked_toast,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
         binding.buttonDeleteButton.setOnClickListener {
             binding.viewLayoutEditor.deleteSelectedView()
         }
@@ -666,6 +686,7 @@ class LayoutEditorManagerView(
             Input.CYCLE_LAYOUT -> context.getString(R.string.input_cycle_layout)
             Input.EXIT_GAME -> context.getString(R.string.input_exit_game)
             Input.TOGGLE_POKEWALKER -> context.getString(R.string.pokewalker_input_toggle)
+            Input.LOCK_SCREEN_VIEW -> context.getString(R.string.input_lock_screen_view)
             else -> input.name
         }
     }

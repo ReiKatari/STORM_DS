@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import me.magnum.melonds.domain.model.*
 import me.magnum.melonds.domain.model.camera.DSiCameraSourceType
+import me.magnum.melonds.domain.model.input.FastForwardMode
 import me.magnum.melonds.domain.model.input.SoftInputBehaviour
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.domain.model.rom.config.RomConfig
@@ -26,6 +27,7 @@ interface SettingsRepository {
     fun getAppOrientation(): AppOrientation = AppOrientation.AUTO
     fun observeAppOrientation(): Flow<AppOrientation> = kotlinx.coroutines.flow.flowOf(AppOrientation.AUTO)
     fun getFastForwardSpeedMultiplier(): Float
+    fun getFastForwardMode(): FastForwardMode = FastForwardMode.TOGGLE
     fun getFrameLimitSpeedMultiplier(): Float
     fun isMuteOnFastForwardEnabled(): Boolean
     fun isDrsEnabled(): Boolean
@@ -274,4 +276,12 @@ interface SettingsRepository {
     fun getDevicePerformanceProfile(): DevicePerformanceProfile? = null
     fun isLiteModeActive(): Boolean = false
     fun syncLiteModePreferencesIfNeeded(): Boolean = false
+    fun isScreenViewLocked(): Boolean = false
+    fun setScreenViewLocked(locked: Boolean) {}
+    fun isBezelEnabled(): Boolean = false
+    fun setBezelEnabled(enabled: Boolean) {}
+    fun getBezelType(): String = "ds_lite"
+    fun setBezelType(type: String) {}
+    fun getBezelOpacity(): Int = 94
+    fun setBezelOpacity(opacity: Int) {}
 }

@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Controls;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Emulation;
@@ -154,6 +155,54 @@ public class EmulationPauseOverlay : Border
 
         var tuningGrid = new UniformGrid { Columns = 2 };
         tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.SwapScreens, "Сменить экраны (Tab)", "Поменять местами верх и низ", () => SwapScreensRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(
+            AuroraIconKind.TouchStylus,
+            StormDsLoc.T("DisableTouchControlsLabel"),
+            StormDsUiState.Instance.AppConfig.DisableTouchControls ? StormDsLoc.T("off") : StormDsLoc.T("on"),
+            () =>
+            {
+                var c = StormDsUiState.Instance.AppConfig;
+                c.DisableTouchControls = !c.DisableTouchControls;
+                if (!c.DisableTouchControls && !OperatingSystem.IsAndroid())
+                {
+                    c.ShowTouchOverlayOnDesktop = true;
+                }
+                StormDsUiState.Instance.SaveConfig();
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
+        tuningGrid.Children.Add(CreateActionTile(
+            AuroraIconKind.GamepadController,
+            StormDsLoc.T("HideTouchOnGamepadLabel"),
+            StormDsUiState.Instance.AppConfig.HideTouchOnGamepad ? StormDsLoc.T("on") : StormDsLoc.T("off"),
+            () =>
+            {
+                var c = StormDsUiState.Instance.AppConfig;
+                c.HideTouchOnGamepad = !c.HideTouchOnGamepad;
+                StormDsUiState.Instance.SaveConfig();
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
+        tuningGrid.Children.Add(CreateActionTile(
+            AuroraIconKind.LockHardcore,
+            StormDsLoc.T("ScreenViewLockLabel"),
+            "F2",
+            () =>
+            {
+                var c = StormDsUiState.Instance.AppConfig;
+                c.ScreenViewLocked = !c.ScreenViewLocked;
+                StormDsUiState.Instance.SaveConfig();
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
+        tuningGrid.Children.Add(CreateActionTile(
+            AuroraIconKind.DualScreenLayout,
+            StormDsLoc.T("ConsoleBezelEnableLabel"),
+            "Bezel",
+            () =>
+            {
+                var c = StormDsUiState.Instance.AppConfig;
+                c.BezelEnabled = !c.BezelEnabled;
+                StormDsUiState.Instance.SaveConfig();
+                StormDsUiState.Instance.NotifyDisplayConfigChanged();
+            }));
         tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.DetachWindow, "Открепить 2-й экран", "Полноэкранный сенсор в окно", () => DetachScreenRequested?.Invoke()));
         tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.MicPulse, "Дунуть в микрофон", "Имитировать поток воздуха (M)", () =>
         {

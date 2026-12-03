@@ -187,7 +187,7 @@ void* openDriverWithAndroidSurface(const DriverConfiguration& config, PFN_vkGetI
         negotiate = reinterpret_cast<PFN_vk_icdNegotiateLoaderICDInterfaceVersion>(
             get(VK_NULL_HANDLE, "vk_icdNegotiateLoaderICDInterfaceVersion"));
     uint32_t interfaceVersion = 5;
-    if (!negotiate || negotiate(&interfaceVersion) != VK_SUCCESS || interfaceVersion != 5)
+    if (!negotiate || negotiate(&interfaceVersion) != VK_SUCCESS || interfaceVersion < 4)
         return nullptr;
 
     const auto version = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(get(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
@@ -1055,10 +1055,20 @@ bool Initialize()
         }
         return false;
     };
-    if (requestedCustomDriver && (containsCI(gConfiguration.CustomDriverName, "panvk") || containsCI(gConfiguration.CustomDriverName, "panfrost")))
+    const bool isPanvkOrMali = requestedCustomDriver && (
+        containsCI(gConfiguration.CustomDriverName, "panvk") ||
+        containsCI(gConfiguration.CustomDriverName, "panfrost") ||
+        containsCI(gConfiguration.CustomDriverName, "malisx2") ||
+        containsCI(gConfiguration.CustomDriverName, "mali") ||
+        containsCI(gConfiguration.DisplayName, "panvk") ||
+        containsCI(gConfiguration.DisplayName, "panfrost") ||
+        containsCI(gConfiguration.DisplayName, "malisx2") ||
+        containsCI(gConfiguration.DisplayName, "mali")
+    );
+    if (isPanvkOrMali)
     {
-        setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 0);
-        setenv("MESA_NO_ERROR", "1", 0);
+        setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
+        setenv("MESA_NO_ERROR", "1", 1);
     }
 
 #if MELONDS_HAS_ADRENOTOOLS

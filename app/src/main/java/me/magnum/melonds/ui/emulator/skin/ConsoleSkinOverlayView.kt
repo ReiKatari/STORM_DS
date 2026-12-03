@@ -3,6 +3,13 @@ package me.magnum.melonds.ui.emulator.skin
 import android.content.SharedPreferences
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -630,20 +637,63 @@ fun ConsoleSkinFullFrame(
 
     val effectiveBrightness = (brightnessOverride ?: savedBrightness).coerceIn(30, 100)
 
-    val ledAlpha = 0.94f
-    val wifiAlpha = 0.78f
-    val threeDAlpha = 0.90f
+    val infiniteTransition = rememberInfiniteTransition(label = "consoleSkinAnim")
+    val ledBreath by infiniteTransition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "ledBreath",
+    )
+    val wifiPulse by infiniteTransition.animateFloat(
+        initialValue = 0.30f,
+        targetValue = 0.95f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 420, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "wifiFlicker",
+    )
+    val rimPulse by infiniteTransition.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "rimGlow",
+    )
 
-    // Observe theme and accent state so AURORA_AUTO_THEME follows all 8 app themes live
+    val ledAlpha = ledBreath
+    val wifiAlpha = wifiPulse
+    val threeDAlpha = 0.85f + 0.15f * ledBreath
+
+    // Observe theme and accent state so AURORA_AUTO_THEME follows all app themes live
     val currentAppTheme = AppThemeManager.themeState.value
     val currentAccentKey = AppThemeManager.accentColorState.value
     val appColors = remember(currentAppTheme, currentAccentKey) {
         AppThemeManager.getCurrentWatermelonColors(context)
     }
 
-    val palette = remember(activeTheme, appColors) {
+    val targetPalette = remember(activeTheme, appColors) {
         resolveSkinPalette(activeTheme, appColors)
     }
+    val animPrimary by animateColorAsState(targetPalette.primaryBody, tween(250), label = "skinPrimary")
+    val animSecondary by animateColorAsState(targetPalette.secondaryBody, tween(250), label = "skinSecondary")
+    val animAccent by animateColorAsState(targetPalette.bezelAccent, tween(250), label = "skinAccent")
+    val animAccentGlow by animateColorAsState(targetPalette.accentGlow, tween(250), label = "skinGlow")
+    val animControls by animateColorAsState(targetPalette.controlsColor, tween(250), label = "skinControls")
+    val animRim by animateColorAsState(targetPalette.screenRimColor, tween(250), label = "skinRim")
+    val palette = targetPalette.copy(
+        primaryBody = animPrimary,
+        secondaryBody = animSecondary,
+        bezelAccent = animAccent,
+        accentGlow = animAccentGlow.copy(alpha = (animAccentGlow.alpha * rimPulse).coerceIn(0f, 1f)),
+        controlsColor = animControls,
+        screenRimColor = animRim,
+    )
 
     val density = LocalDensity.current
 

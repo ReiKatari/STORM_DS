@@ -342,8 +342,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">Cerrar/Abrir consola</string>
-    <string name="input_pause">Pausa</string>
-    <string name="input_fast_forward">Avance rápido (alternar)</string>
+    <string name="input_pause">Abrir menú</string>
+    <string name="input_fast_forward">Avance rápido</string>
     <string name="input_toggle_soft_input">Alternar entrada suave</string>
     <string name="input_reset">Reiniciar</string>
     <string name="input_dpad">Cruceta</string>

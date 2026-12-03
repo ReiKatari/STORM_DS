@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
 using Storm.AuroraFluid.Kit.Themes;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Navigation;
@@ -45,14 +46,15 @@ public class NavDockView : Border
             Spacing = 4
         };
 
-        AddItem(stack, NavSectionKind.Library, AuroraIconKind.LibraryGrid, "Игры");
-        AddItem(stack, NavSectionKind.Favorites, AuroraIconKind.StarFavorite, "Топ");
-        AddItem(stack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "История");
-        AddItem(stack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NAND");
-        AddItem(stack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "Награды");
-        AddItem(stack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "Сеть");
-        AddItem(stack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "ИИ");
-        AddItem(stack, NavSectionKind.Settings, AuroraIconKind.SettingsCore, "Опции");
+        AddItem(stack, NavSectionKind.Library, AuroraIconKind.LibraryGrid, "NavDockLibrary");
+        AddItem(stack, NavSectionKind.Favorites, AuroraIconKind.StarFavorite, "NavDockFavorites");
+        AddItem(stack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "NavDockRecent");
+        AddItem(stack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NavShortNand");
+        AddItem(stack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "NavShortAwards");
+        AddItem(stack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "NavShortNet");
+        AddItem(stack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "NavShortAi");
+        AddItem(stack, NavSectionKind.PlayerStats, AuroraIconKind.TimelineFilm, "NavShortStats");
+        AddItem(stack, NavSectionKind.Settings, AuroraIconKind.SettingsCore, "NavShortSettings");
 
         Child = stack;
 
@@ -94,7 +96,7 @@ public class NavDockView : Border
 
         var text = new TextBlock
         {
-            Text = label,
+            Text = StormDsLoc.T(label),
             FontSize = 8.5,
             FontWeight = FontWeight.Medium,
             Foreground = StormThemeBrushes.SecondaryText,

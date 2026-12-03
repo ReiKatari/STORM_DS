@@ -93,6 +93,7 @@ class NoRomSearchDirectoriesFragment : Fragment() {
         val isPickerDisabled = disabledFilePicker != null
 
         val isShortcutPickerMode = arguments?.getBoolean(KEY_SHORTCUT_PICKER_MODE, false) ?: false
+        val storageVolumes = me.magnum.melonds.utils.RemovableStorageHelper.listStorageVolumes(requireContext())
 
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -102,6 +103,12 @@ class NoRomSearchDirectoriesFragment : Fragment() {
                         isPickerDisabled = isPickerDisabled,
                         pickerNotFound = pickerNotFound,
                         isShortcutPickerMode = isShortcutPickerMode,
+                        storageVolumes = storageVolumes,
+                        onVolumeClick = { volume ->
+                            if (!pickerNotFound && !isPickerDisabled) {
+                                romPickerLauncher.launch(volume.rootTreeUri)
+                            }
+                        },
                         onOpenSettings = {
                             val host = activity
                             if (host is RomListActivity) {
@@ -147,6 +154,8 @@ private fun NoDirectoriesScreen(
     isPickerDisabled: Boolean,
     pickerNotFound: Boolean,
     isShortcutPickerMode: Boolean = false,
+    storageVolumes: List<me.magnum.melonds.utils.StorageVolumeDescriptor> = emptyList(),
+    onVolumeClick: (me.magnum.melonds.utils.StorageVolumeDescriptor) -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenSingleRom: () -> Unit = {},
     onActionClick: () -> Unit,
@@ -255,6 +264,39 @@ private fun NoDirectoriesScreen(
                         )
                     }
 
+                    if (storageVolumes.isNotEmpty() && !isPickerDisabled) {
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            storageVolumes.take(3).forEach { vol ->
+                                val volTitle = when (vol.kind) {
+                                    me.magnum.melonds.utils.StorageVolumeKind.INTERNAL -> stringResource(R.string.storage_volume_internal)
+                                    me.magnum.melonds.utils.StorageVolumeKind.MICRO_SD -> stringResource(R.string.storage_volume_microsd)
+                                    me.magnum.melonds.utils.StorageVolumeKind.USB_OTG -> stringResource(R.string.storage_volume_usb)
+                                }
+                                androidx.compose.material.OutlinedButton(
+                                    onClick = { onVolumeClick(vol) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        backgroundColor = colors.surface2,
+                                        contentColor = colors.text,
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                                    modifier = Modifier.weight(1f).height(42.dp),
+                                ) {
+                                    Text(
+                                        text = volTitle,
+                                        fontFamily = Manrope,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     if (!isShortcutPickerMode) {
                         Spacer(Modifier.height(12.dp))
 

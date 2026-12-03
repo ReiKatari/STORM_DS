@@ -183,6 +183,25 @@ val SakuraWatermelonColors = WatermelonColors(
     shadow = Color(0x1F881337),
 )
 
+// 9. STORM CLASSIC OLED - True Zero-Glow Black + Crisp Electric Cyan
+val ClassicOledWatermelonColors = WatermelonColors(
+    isDark = true,
+    bg = Color(0xFF000000),
+    surface = Color(0xFF07090D),
+    surface2 = Color(0xFF0F131C),
+    surface3 = Color(0xFF1A2130),
+    line = Color(0x3800E5FF),
+    text = Color(0xFFFFFFFF),
+    text2 = Color(0xFFCBD5E1),
+    text3 = Color(0xFF94A3B8),
+    red = Color(0xFFFF2E55),
+    redGlow = Color(0x59FF2E55),
+    green = Color(0xFF00E5FF),
+    greenDim = Color(0x2E00E5FF),
+    switchOff = Color(0x2EFFFFFF),
+    shadow = Color(0xCC000000),
+)
+
 fun baseWatermelonColorsFor(theme: Theme, isSystemDark: Boolean): WatermelonColors {
     return when (theme) {
         Theme.LIGHT -> LightWatermelonColors
@@ -193,6 +212,7 @@ fun baseWatermelonColorsFor(theme: Theme, isSystemDark: Boolean): WatermelonColo
         Theme.SOLAR -> SolarWatermelonColors
         Theme.SAKURA -> SakuraWatermelonColors
         Theme.DARK -> DarkWatermelonColors
+        Theme.CLASSIC_OLED -> ClassicOledWatermelonColors
         Theme.SYSTEM -> if (isSystemDark) DarkWatermelonColors else LightWatermelonColors
     }
 }

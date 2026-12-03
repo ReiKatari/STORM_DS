@@ -677,8 +677,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">画面の開閉</string>
-    <string name="input_pause">一時停止</string>
-    <string name="input_fast_forward">早送り (切り替え)</string>
+    <string name="input_pause">メニューを開く</string>
+    <string name="input_fast_forward">早送り</string>
     <string name="input_hold_fast_forward">早送り (長押し)</string>
     <string name="input_microphone">マイクの切り替え</string>
     <string name="input_toggle_soft_input">仮想ボタンの表示切り替え</string>
@@ -1360,10 +1360,8 @@
     </string-array>
 
     <string-array name="video_renderer_options">
-        <item>ソフトウェア</item>
-        <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>OpenGL</item>
     </string-array>
 
     <string-array name="video_internal_resolution_options">

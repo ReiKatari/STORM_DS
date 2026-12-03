@@ -33,7 +33,7 @@ abstract class CompressedRomFileProcessor(private val context: Context, private 
     private class CouldNotFindExtractedFileException : RomExtractionException("Failed to find extracted NDS ROM file")
 
     private companion object {
-        val SUPPORTED_ROM_EXTENSIONS = listOf("nds", "dsi", "ids", "ndz")
+        val SUPPORTED_ROM_EXTENSIONS = listOf("nds", "dsi", "ids", "srl", "app", "ndz")
     }
 
     protected open fun openRomUriInputStream(uri: Uri): InputStream? {

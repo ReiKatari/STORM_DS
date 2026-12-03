@@ -236,6 +236,9 @@ endif()
 
 if (ANDROID)
     target_link_libraries(core PUBLIC z)
+    if (MELONDS_HAS_ADRENOTOOLS AND TARGET adrenotools)
+        target_link_libraries(core PUBLIC adrenotools)
+    endif()
 endif()
 
 if (ENABLE_JIT)

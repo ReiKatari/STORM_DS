@@ -375,7 +375,7 @@ object AdrenoVulkanDriverSupport {
         maliArch: MaliArchFamily = getMaliArchFamily(),
         sdkInt: Int = Build.VERSION.SDK_INT,
         is64BitProcess: Boolean = is64BitArmProcess(),
-        hasKbaseKernel: Boolean = hasMaliKbaseKernel(),
+        hasKbaseKernel: Boolean = hasMaliKbaseKernel() || hasPanfrostOrPanthorKernel(),
     ): Boolean {
         return maliArch.isSupportedByMalisx2() &&
             sdkInt >= Build.VERSION_CODES.Q &&
@@ -461,7 +461,7 @@ object AdrenoVulkanDriverSupport {
             combined.contains("powervr") || combined.contains("rogue") || combined.contains("b-series") ->
                 GpuVendorFamily.POWERVR
             combined.contains("mali") || combined.contains("immortalis") || hardware.startsWith("mt") ||
-                soc.startsWith("mt") || combined.contains("dimensity") || hasMaliKbaseKernel() ->
+                soc.startsWith("mt") || combined.contains("dimensity") || hasMaliKbaseKernel() || hasPanfrostOrPanthorKernel() ->
                 GpuVendorFamily.ARM_MALI
             else -> GpuVendorFamily.OTHER
         }

@@ -210,7 +210,7 @@
     <string name="mp_step_of">ШАГ %1$d/%2$d</string>
     <string name="mp_tag_download">ЗАГРУЗКА</string>
     <string name="mp_tag_not_connected">НЕ ПОДКЛЮЧЕН</string>
-    <string name="mp_wifi_short">Wi-Fi Android</string>
+    <string name="mp_wifi_short">Сеть Wi-Fi Android</string>
     <plurals name="mp_count_favorites">
         <item quantity="one">%d избранная</item>
         <item quantity="few">%d избранные</item>

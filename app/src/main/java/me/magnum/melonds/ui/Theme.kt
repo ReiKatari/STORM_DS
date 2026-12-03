@@ -11,6 +11,7 @@ enum class Theme(val nightMode: Int, val preferenceValue: String) {
     MATRIX(AppCompatDelegate.MODE_NIGHT_YES, "matrix"),
     SOLAR(AppCompatDelegate.MODE_NIGHT_YES, "solar"),
     SAKURA(AppCompatDelegate.MODE_NIGHT_NO, "sakura"),
+    CLASSIC_OLED(AppCompatDelegate.MODE_NIGHT_YES, "classic_oled"),
     SYSTEM(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, "system");
 
     fun getThemeResId(): Int {
@@ -23,6 +24,7 @@ enum class Theme(val nightMode: Int, val preferenceValue: String) {
             MATRIX -> me.magnum.melonds.R.style.AppTheme_Matrix
             SOLAR -> me.magnum.melonds.R.style.AppTheme_Solar
             SAKURA -> me.magnum.melonds.R.style.AppTheme_Sakura
+            CLASSIC_OLED -> me.magnum.melonds.R.style.AppTheme_Dark
             SYSTEM -> {
                 val sysDark = (android.content.res.Resources.getSystem().configuration.uiMode and
                     android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES

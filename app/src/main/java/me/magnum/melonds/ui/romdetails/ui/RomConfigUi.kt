@@ -214,7 +214,14 @@ private fun Content(
     val globalMicLabel = micOptions.getOrNull(romConfig.globalRuntimeMicSource.ordinal + 1) ?: micOptions.firstOrNull().orEmpty()
     val globalInputModeLabel = context.getString(R.string.global_controller_mapping)
     val globalLayoutLabel = romConfig.globalLayoutName ?: context.getString(R.string.not_set)
-    val globalRendererLabel = rendererOptions.getOrNull(romConfig.globalVideoRenderer.ordinal) ?: romConfig.globalVideoRenderer.name
+    fun rendererDisplayLabel(renderer: VideoRenderer): String {
+        return when (renderer) {
+            VideoRenderer.VULKAN -> "Vulkan"
+            VideoRenderer.OPENGL -> "OpenGL"
+            VideoRenderer.SOFTWARE, VideoRenderer.COMPUTE -> "OpenGL"
+        }
+    }
+    val globalRendererLabel = rendererDisplayLabel(romConfig.globalVideoRenderer)
     val globalThreadedRenderingLabel = if (romConfig.globalThreadedRendering) {
         context.getString(R.string.on)
     } else {
@@ -227,13 +234,9 @@ private fun Content(
     val globalRetroArchParametersLabel = romConfig.globalRetroArchShaderParameters ?: context.getString(R.string.not_set)
     val rendererItems = buildList<VideoRenderer?> {
         add(null)
-        add(VideoRenderer.SOFTWARE)
+        add(VideoRenderer.VULKAN)
         if (supportsOpenGlRenderer) {
             add(VideoRenderer.OPENGL)
-        }
-        add(VideoRenderer.VULKAN)
-        if (supportsComputeRenderer) {
-            add(VideoRenderer.COMPUTE)
         }
     }
     val filteringItems = listOf(null) + VideoFiltering.entries.filter { filtering ->
@@ -577,9 +580,9 @@ private fun Content(
             ConfigRow(
                 title = stringResource(R.string.renderer),
                 value = if (romConfig.isLiteModeActive) {
-                    "${rendererOptions.getOrNull(VideoRenderer.SOFTWARE.ordinal) ?: VideoRenderer.SOFTWARE.name} - $liteVideoLockNotice"
+                    "OpenGL - $liteVideoLockNotice"
                 } else {
-                    selectedRenderer?.let { rendererOptions[it.ordinal] } ?: useGlobalWithValue(globalRendererLabel)
+                    selectedRenderer?.let { rendererDisplayLabel(it) } ?: useGlobalWithValue(globalRendererLabel)
                 },
                 enabled = !romConfig.isLiteModeActive,
                 showDivider = true,
@@ -588,7 +591,7 @@ private fun Content(
                     videoRendererDialogState.show(
                         title = context.getString(R.string.renderer),
                         items = rendererItems,
-                        labelOf = { renderer -> renderer?.let { rendererOptions[it.ordinal] } ?: useGlobalWithValue(globalRendererLabel) },
+                        labelOf = { renderer -> renderer?.let { rendererDisplayLabel(it) } ?: useGlobalWithValue(globalRendererLabel) },
                         selected = selectedRenderer,
                         onSelect = { onConfigUpdate(RomConfigUpdateEvent.VideoRendererUpdate(it)) },
                     )

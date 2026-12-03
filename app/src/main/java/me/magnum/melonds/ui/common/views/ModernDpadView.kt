@@ -92,6 +92,13 @@ class ModernDpadView @JvmOverloads constructor(
     private val directionScales = mutableMapOf<Input, Float>()
     private val directionGlows = mutableMapOf<Input, Float>()
     private val directionAnimators = mutableMapOf<Input, ValueAnimator>()
+    private val directionTargetDown = mutableMapOf<Input, Boolean>()
+    private var tiltX = 0f
+    private var tiltY = 0f
+    private var targetTiltX = 0f
+    private var targetTiltY = 0f
+    private var tiltAnimator: ValueAnimator? = null
+    private val specularPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     private val stickyLockedInputs = mutableSetOf<Input>()
     private val holdTimerRunnables = mutableMapOf<Input, Runnable>()
@@ -101,48 +108,84 @@ class ModernDpadView @JvmOverloads constructor(
         dpadInputs.forEach { input ->
             directionScales[input] = 1.0f
             directionGlows[input] = 0.0f
+            directionTargetDown[input] = false
         }
+    }
+
+    private fun animateDirection(input: Input, pressed: Boolean) {
+        directionAnimators.remove(input)?.cancel()
+        val startScale = directionScales[input] ?: 1.0f
+        val startGlow = directionGlows[input] ?: 0.0f
+        val endScale = if (pressed) 0.88f else 1.0f
+        val endGlow = if (pressed || input in stickyLockedInputs) 1.0f else 0.0f
+        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (pressed) 75L else 165L
+            interpolator = if (pressed) {
+                android.view.animation.DecelerateInterpolator()
+            } else {
+                android.view.animation.OvershootInterpolator(2.1f)
+            }
+            addUpdateListener { va ->
+                val t = va.animatedValue as Float
+                directionScales[input] = startScale + (endScale - startScale) * t
+                directionGlows[input] = (startGlow + (endGlow - startGlow) * t).coerceIn(0f, 1f)
+                invalidate()
+            }
+        }
+        directionAnimators[input] = anim
+        anim.start()
+    }
+
+    private fun animateTilt(nx: Float, ny: Float) {
+        if (nx == targetTiltX && ny == targetTiltY) return
+        targetTiltX = nx
+        targetTiltY = ny
+        tiltAnimator?.cancel()
+        val sx = tiltX
+        val sy = tiltY
+        tiltAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (nx == 0f && ny == 0f) 160L else 75L
+            interpolator = if (nx == 0f && ny == 0f) {
+                android.view.animation.OvershootInterpolator(1.8f)
+            } else {
+                android.view.animation.DecelerateInterpolator()
+            }
+            addUpdateListener { va ->
+                val t = va.animatedValue as Float
+                tiltX = sx + (nx - sx) * t
+                tiltY = sy + (ny - sy) * t
+                invalidate()
+            }
+        }
+        tiltAnimator?.start()
     }
 
     override fun updatePressedInputs(pressedInputs: Set<Input>) {
         dpadInputs.forEach { input ->
             val isPressed = input in pressedInputs
-            val isCurrentlyDown = (directionScales[input] ?: 1.0f) < 0.95f
+            val wasDown = directionTargetDown[input] == true
 
-            if (isPressed) {
-                if (!isCurrentlyDown) {
-                    directionScales[input] = 0.90f
-                    directionGlows[input] = 1.0f
-
-                    val holdRunnable = Runnable {
-                        stickyLockedInputs.add(input)
-                        invalidate()
-                    }
-                    holdTimerRunnables[input] = holdRunnable
-                    mainHandler.postDelayed(holdRunnable, 3000L)
+            if (isPressed && !wasDown) {
+                directionTargetDown[input] = true
+                animateDirection(input, true)
+                val holdRunnable = Runnable {
+                    stickyLockedInputs.add(input)
+                    invalidate()
                 }
-            } else {
-                if (isCurrentlyDown) {
-                    holdTimerRunnables.remove(input)?.let { mainHandler.removeCallbacks(it) }
-
-                    if (input in stickyLockedInputs) {
-                        stickyLockedInputs.remove(input)
-                        directionScales[input] = 1.0f
-                        directionGlows[input] = 0.0f
-                    } else {
-                        directionScales[input] = 1.0f
-                        directionGlows[input] = 0.0f
-                    }
-                } else if (input in stickyLockedInputs) {
-                    directionScales[input] = 1.0f
-                    directionGlows[input] = 1.0f
-                } else {
-                    directionScales[input] = 1.0f
-                    directionGlows[input] = 0.0f
+                holdTimerRunnables[input] = holdRunnable
+                mainHandler.postDelayed(holdRunnable, 3000L)
+            } else if (!isPressed && wasDown) {
+                directionTargetDown[input] = false
+                holdTimerRunnables.remove(input)?.let { mainHandler.removeCallbacks(it) }
+                if (input in stickyLockedInputs) {
+                    stickyLockedInputs.remove(input)
                 }
+                animateDirection(input, false)
             }
         }
-        invalidate()
+        val nx = (if (Input.RIGHT in pressedInputs) 1f else 0f) - (if (Input.LEFT in pressedInputs) 1f else 0f)
+        val ny = (if (Input.DOWN in pressedInputs) 1f else 0f) - (if (Input.UP in pressedInputs) 1f else 0f)
+        animateTilt(nx, ny)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -364,14 +407,37 @@ class ModernDpadView @JvmOverloads constructor(
             close()
         }
 
-        // Drop shadow for tactile cross
+        // 3D volumetric depression & quadrant/diagonal tilt + dynamic shadow compression
+        val maxGlow = dpadInputs.maxOf { directionGlows[it] ?: 0f }.coerceIn(0f, 1f)
+        val avgScale = dpadInputs.map { directionScales[it] ?: 1f }.average().toFloat().coerceIn(0.86f, 1.05f)
+        val pressDepth = ((1.0f - avgScale) / 0.12f).coerceIn(0f, 1f)
+        val shadowOffX = 2.5f * (1f - 0.55f * pressDepth) - tiltX * 1.2f
+        val shadowOffY = 4.5f * (1f - 0.65f * pressDepth) - tiltY * 1.2f
+        val oldShadowAlpha = shadowPaint.alpha
+        shadowPaint.alpha = (89 * (1f - 0.35f * pressDepth)).toInt().coerceIn(24, 120)
+
         canvas.save()
-        canvas.translate(2.5f, 4.5f)
+        canvas.translate(shadowOffX, shadowOffY)
+        canvas.scale(0.98f + 0.02f * avgScale, 0.98f + 0.02f * avgScale, cx, cy)
         canvas.drawPath(crossPath, shadowPaint)
         canvas.restore()
+        shadowPaint.alpha = oldShadowAlpha
 
-        // Draw main body and bevels
+        canvas.save()
+        canvas.scale(avgScale, avgScale, cx, cy)
+        canvas.translate(tiltX * 3.2f, tiltY * 3.2f + pressDepth * 2.2f)
+
+        // Draw main body with subtle 3D tilt shading & bevels
         canvas.drawPath(crossPath, bodyPaint)
+        val specCx = cx - armLength * 0.28f + tiltX * armLength * 0.36f
+        val specCy = cy - armLength * 0.28f + tiltY * armLength * 0.36f
+        specularPaint.shader = RadialGradient(
+            specCx, specCy, armLength * 1.2f,
+            intArrayOf(Color.argb((48 + 30 * maxGlow).toInt(), 255, 255, 255), Color.TRANSPARENT),
+            floatArrayOf(0f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawPath(crossPath, specularPaint)
         canvas.drawPath(crossPath, bevelLightPaint)
 
         // Draw individual arm active states / glows
@@ -439,6 +505,7 @@ class ModernDpadView @JvmOverloads constructor(
         drawArrow(canvas, cx + arrowDist, cy, arrowSize, 90f)
         drawArrow(canvas, cx, cy + arrowDist, arrowSize, 180f)
         drawArrow(canvas, cx - arrowDist, cy, arrowSize, 270f)
+        canvas.restore()
     }
 
     private fun drawArrow(canvas: Canvas, x: Float, y: Float, size: Float, angle: Float) {
@@ -472,6 +539,10 @@ class ModernDpadView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        directionAnimators.values.forEach { it.cancel() }
+        directionAnimators.clear()
+        tiltAnimator?.cancel()
+        tiltAnimator = null
         holdTimerRunnables.values.forEach { mainHandler.removeCallbacks(it) }
         holdTimerRunnables.clear()
         stickyLockedInputs.clear()

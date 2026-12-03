@@ -2,8 +2,8 @@
 <resources>
     <string name="cheats_download_mirror_title">Зеркало загрузки</string>
     <string name="cheats_mirror_auto">Авто (все зеркала по очереди)</string>
-    <string name="cheats_mirror_github_raw">GitHub (DeadSkullzJr)</string>
-    <string name="cheats_mirror_jsdelivr">jsDelivr CDN</string>
+    <string name="cheats_mirror_github_raw">Зеркало GitHub (DeadSkullzJr)</string>
+    <string name="cheats_mirror_jsdelivr">Зеркало jsDelivr CDN</string>
     <string name="cheats_mirror_ghproxy">Зеркало GitHub (ghfast/gh-proxy)</string>
     <string name="cheats_search_database_title">Поиск по базе читов</string>
     <string name="cheats_search_database_summary">Поиск игр по названию или коду Game ID</string>

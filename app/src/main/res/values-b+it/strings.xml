@@ -274,8 +274,8 @@
     <string name="input_start">Start</string>
     <string name="input_select">Select</string>
     <string name="input_lid">Apri/Chiudi console</string>
-    <string name="input_pause">Pausa</string>
-    <string name="input_fast_forward">Avanzamento rapido (attiva/disattiva)</string>
+    <string name="input_pause">Apri menu</string>
+    <string name="input_fast_forward">Avanzamento rapido</string>
     <string name="input_microphone">Attiva/Disattiva microfono</string>
     <string name="input_toggle_soft_input">Mostra/nascondi tasti a schermo</string>
     <string name="input_reset">Reimposta</string>
@@ -398,10 +398,8 @@
         <item>In basso a destra</item>
     </string-array>
     <string-array name="video_renderer_options">
-        <item>Software</item>
-        <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>OpenGL</item>
     </string-array>
     <string-array name="video_internal_resolution_options">
         <item>Nativa x1 (256x192)</item>

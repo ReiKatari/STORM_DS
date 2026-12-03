@@ -3,6 +3,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -22,8 +24,8 @@ namespace StormDs.UI.Views.Bento;
 
 /// <summary>
 /// Center Aurora Bento Command Workspace.
-/// Features Filter Chips row (0% duplicate icons), View Mode Toggle,
-/// Hero Featured Game Card + Vulkan Hardware Card, and Responsive Bento ROM Grid / Collector Table.
+/// Features 10 Filter Chips matching Android, Sort buttons (A-Z, Recent, Play Time),
+/// Cards/List view toggle, EmptyLibraryCard with removable/USB drives, Hero + Hardware cards, and ROM Grid / Collector Table.
 /// </summary>
 public class BentoWorkspaceView : Grid
 {
@@ -32,13 +34,23 @@ public class BentoWorkspaceView : Grid
     private readonly WrapPanel _romsWrapPanel;
     private readonly ScrollViewer _cardsScrollViewer;
     private readonly CollectorTableView _collectorTable;
-    private readonly List<(RomFilter Filter, Border Chip, TextBlock LabelText)> _chips = [];
+    private readonly AuroraGlassCard _emptyLibraryCard;
+    private readonly StackPanel _emptyDrivesPanel;
+    private readonly List<(RomFilter Filter, string LocKey, Border Chip, TextBlock LabelText)> _chips = [];
+    private readonly List<(SortingMode Mode, string LocKey, Border Btn, TextBlock LabelText)> _sortButtons = [];
     private readonly List<(string ModFilter, Border Chip, TextBlock LabelText)> _modChips = [];
     private string _lastModChipsKey = string.Empty;
     private readonly List<TextBlock> _actionLabels = [];
     private readonly Border _viewModeToggle;
+    private readonly TextBlock _viewModeLabel;
     private readonly Border _scanFolderBtn;
+    private readonly TextBlock _scanFolderLabel;
     private readonly AuroraVectorIcon _viewModeIcon;
+    private readonly TextBlock _emptyTitleText;
+    private readonly TextBlock _emptyDescText;
+    private readonly TextBlock _emptyAddFolderBtnText;
+    private readonly TextBlock _emptyOpenRomBtnText;
+    private readonly TextBlock _emptyDrivesHeaderText;
     private string _lastRenderKey = string.Empty;
 
     public BentoWorkspaceView()
@@ -46,7 +58,7 @@ public class BentoWorkspaceView : Grid
         Margin = new Thickness(16, 0, 16, 0);
         RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*");
 
-        // 1. Controls Bar: Wrapping Filter Chips + View Toggle + ROM Folder
+        // 1. Controls Bar: Wrapping Filter Chips + Sort Buttons + View Toggle + ROM Folder
         var controlsBar = new Grid
         {
             Margin = new Thickness(0, 8, 0, 6),
@@ -59,13 +71,16 @@ public class BentoWorkspaceView : Grid
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        AddChip(RomFilter.All, AuroraIconKind.FilterFunnel, "Все игры", Color.Parse("#38BDF8"));
-        AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "Nintendo DS", Color.Parse("#10B981"));
-        AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "Nintendo DSi Enhanced", Color.Parse("#F59E0B"));
-        AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "Nintendo DSiWare", Color.Parse("#A855F7"));
-        AddChip(RomFilter.Pokewalker, AuroraIconKind.Slot2Pedometer, StormDsLoc.T("FilterPokewalker"), Color.Parse("#14B8A6"));
-        AddChip(RomFilter.Favorites, AuroraIconKind.ShieldVerified, "Избранное", Color.Parse("#EF4444"));
-        AddChip(RomFilter.WithAchievements, AuroraIconKind.SpeedGauge, "С достижениями", Color.Parse("#06B6D4"));
+        AddChip(RomFilter.All, AuroraIconKind.FilterFunnel, "FilterAll");
+        AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "FilterNds");
+        AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "FilterDsiEnhanced");
+        AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "FilterDsiWare");
+        AddChip(RomFilter.Pokewalker, AuroraIconKind.Slot2Pedometer, "FilterPokewalker");
+        AddChip(RomFilter.Favorites, AuroraIconKind.ShieldVerified, "FilterFavorites");
+        AddChip(RomFilter.WithAchievements, AuroraIconKind.SpeedGauge, "FilterWithAchievements");
+        AddChip(RomFilter.RecentlyPlayed, AuroraIconKind.RecentClock, "FilterRecentlyPlayed");
+        AddChip(RomFilter.Unplayed, AuroraIconKind.PlayPrism, "FilterUnplayed");
+        AddChip(RomFilter.HasSaves, AuroraIconKind.SaveSlotRibbon, "FilterHasSaves");
 
         controlsBar.Children.Add(_chipsPanel);
         Grid.SetColumn(_chipsPanel, 0);
@@ -73,11 +88,16 @@ public class BentoWorkspaceView : Grid
         var rightStack = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        // View Mode Toggle (Bento Cards <-> Collector Table)
+        // Sort Buttons (A-Z, Recent, Play Time)
+        AddSortButton(rightStack, SortingMode.Title, "SortAz");
+        AddSortButton(rightStack, SortingMode.RecentlyPlayed, "SortRecent");
+        AddSortButton(rightStack, SortingMode.PlayTime, "SortPlayTime");
+
+        // View Mode Toggle (Cards <-> List)
         _viewModeToggle = new Border
         {
             Height = 32,
@@ -99,17 +119,17 @@ public class BentoWorkspaceView : Grid
             VerticalAlignment = VerticalAlignment.Center
         };
         vmStack.Children.Add(_viewModeIcon);
-        var vmLabel = new TextBlock
+        _viewModeLabel = new TextBlock
         {
-            Text = "Вид",
+            Text = StormDsLoc.T("ViewCards"),
             FontSize = 11.5,
             FontWeight = FontWeight.Medium,
             VerticalAlignment = VerticalAlignment.Center
         };
-        _actionLabels.Add(vmLabel);
-        vmStack.Children.Add(vmLabel);
+        _actionLabels.Add(_viewModeLabel);
+        vmStack.Children.Add(_viewModeLabel);
         _viewModeToggle.Child = vmStack;
-        _viewModeToggle.PointerPressed += (s, e) =>
+        _viewModeToggle.PointerPressed += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             var next = StormDsUiState.Instance.ActiveViewMode == BentoViewMode.BentoCards
@@ -141,42 +161,17 @@ public class BentoWorkspaceView : Grid
             Size = 14,
             VerticalAlignment = VerticalAlignment.Center
         });
-        var sfLabel = new TextBlock
+        _scanFolderLabel = new TextBlock
         {
-            Text = "Папка ROM",
+            Text = StormDsLoc.T("RomFolderBtn"),
             FontSize = 11.5,
             FontWeight = FontWeight.Medium,
             VerticalAlignment = VerticalAlignment.Center
         };
-        _actionLabels.Add(sfLabel);
-        sfStack.Children.Add(sfLabel);
+        _actionLabels.Add(_scanFolderLabel);
+        sfStack.Children.Add(_scanFolderLabel);
         _scanFolderBtn.Child = sfStack;
-        _scanFolderBtn.PointerPressed += async (s, e) =>
-        {
-            AuroraTactileFeedbackService.Instance.PlayClick();
-            var top = TopLevel.GetTopLevel(this);
-            if (top?.StorageProvider != null)
-            {
-                var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-                {
-                    Title = StormDs.Core.Localization.StormDsLoc.T("RomFolderBtn"),
-                    AllowMultiple = false
-                });
-                string? folderPath = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
-                if (!string.IsNullOrWhiteSpace(folderPath))
-                {
-                    if (!StormDsUiState.Instance.AppConfig.RomDirectories.Contains(folderPath))
-                    {
-                        StormDsUiState.Instance.AppConfig.RomDirectories.Add(folderPath);
-                        StormDsUiState.Instance.SaveConfig();
-                    }
-                    await StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(new[] { folderPath });
-                    StormDsUiState.Instance.NotifyStatus(folderPath);
-                    return;
-                }
-            }
-            await StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync();
-        };
+        _scanFolderBtn.PointerPressed += async (_, _) => await PickAndScanFolderAsync(null);
         rightStack.Children.Add(_scanFolderBtn);
 
         controlsBar.Children.Add(rightStack);
@@ -196,7 +191,7 @@ public class BentoWorkspaceView : Grid
         Children.Add(_modChipsPanel);
         Grid.SetRow(_modChipsPanel, 1);
 
-        // 2. Top Bento Cards Row: Hero Card + Hardware Card (stacks responsively below 800 DIP)
+        // 2. Top Bento Cards Row: Hero Card + Hardware Card
         var topBentoGrid = new Grid
         {
             Margin = new Thickness(0, 0, 0, 10),
@@ -246,8 +241,7 @@ public class BentoWorkspaceView : Grid
         Children.Add(topBentoGrid);
         Grid.SetRow(topBentoGrid, 2);
 
-        // 3. Lower Content: Bento ROM Grid OR Collector Table
-        // Notice Law 12: ScrollViewer with right clearance Padding="0,0,18,0"
+        // 3. Lower Content: Bento ROM Grid OR Collector Table OR EmptyLibraryCard
         _cardsScrollViewer = new ScrollViewer
         {
             Padding = new Thickness(0, 0, 18, 0),
@@ -267,28 +261,136 @@ public class BentoWorkspaceView : Grid
             IsVisible = false
         };
 
+        // Empty Library Card with Add Folder, Open ROM & Quick Storage Drives (DriveInfo.GetDrives)
+        _emptyLibraryCard = new AuroraGlassCard
+        {
+            IsVisible = false,
+            Padding = new Thickness(24),
+            MaxWidth = 680,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 12, 0, 12),
+            SpotlightEnabled = true
+        };
+        var emptyStack = new StackPanel { Spacing = 12 };
+        var emptyHeader = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
+        emptyHeader.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.FolderVault, Size = 24, VerticalAlignment = VerticalAlignment.Center });
+        _emptyTitleText = new TextBlock
+        {
+            Text = StormDsLoc.T("EmptyLibraryTitle"),
+            FontSize = 18,
+            FontWeight = FontWeight.Bold,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        emptyHeader.Children.Add(_emptyTitleText);
+        emptyStack.Children.Add(emptyHeader);
+
+        _emptyDescText = new TextBlock
+        {
+            Text = StormDsLoc.T("EmptyLibraryDesc"),
+            FontSize = 12.5,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center
+        };
+        emptyStack.Children.Add(_emptyDescText);
+
+        var emptyBtns = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 12,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        var addFolderBtn = new AuroraVolumetricButton { IsHero = true, Height = 38, Padding = new Thickness(18, 0) };
+        _emptyAddFolderBtnText = new TextBlock
+        {
+            Text = StormDsLoc.T("MenuScanFolder"),
+            FontSize = 12.5,
+            FontWeight = FontWeight.Bold,
+            Foreground = Brushes.White,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        addFolderBtn.Content = _emptyAddFolderBtnText;
+        addFolderBtn.Click += async (_, _) => await PickAndScanFolderAsync(null);
+        emptyBtns.Children.Add(addFolderBtn);
+
+        var openRomBtn = new AuroraVolumetricButton { Height = 38, Padding = new Thickness(18, 0) };
+        _emptyOpenRomBtnText = new TextBlock
+        {
+            Text = StormDsLoc.T("MenuOpenRom"),
+            FontSize = 12.5,
+            FontWeight = FontWeight.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        openRomBtn.Content = _emptyOpenRomBtnText;
+        openRomBtn.Click += async (_, _) => await PickAndOpenSingleRomAsync();
+        emptyBtns.Children.Add(openRomBtn);
+        emptyStack.Children.Add(emptyBtns);
+
+        _emptyDrivesHeaderText = new TextBlock
+        {
+            Text = StormDsLoc.T("RemovableDrivesHeader"),
+            FontSize = 11,
+            FontWeight = FontWeight.Bold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 6, 0, 0)
+        };
+        emptyStack.Children.Add(_emptyDrivesHeaderText);
+
+        _emptyDrivesPanel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        emptyStack.Children.Add(_emptyDrivesPanel);
+        _emptyLibraryCard.Content = emptyStack;
+
         var contentContainer = new Grid();
         contentContainer.Children.Add(_cardsScrollViewer);
         contentContainer.Children.Add(_collectorTable);
+        contentContainer.Children.Add(_emptyLibraryCard);
 
         Children.Add(contentContainer);
         Grid.SetRow(contentContainer, 3);
 
         StormDsUiState.Instance.FilterChanged += RefreshGrid;
         StormDsUiState.Instance.StateChanged += RefreshGrid;
+        StormDsLoc.LanguageChanged += _ => ApplyLocalizedTexts();
         StormThemeBrushes.BindTheme(this, UpdateChipStyles);
 
+        ApplyLocalizedTexts();
         UpdateChipStyles();
         RefreshGrid();
     }
 
-    private void AddChip(RomFilter filter, AuroraIconKind icon, string label, Color accent)
+    private void ApplyLocalizedTexts()
+    {
+        foreach (var item in _chips)
+        {
+            item.LabelText.Text = StormDsLoc.T(item.LocKey);
+        }
+        foreach (var s in _sortButtons)
+        {
+            s.LabelText.Text = StormDsLoc.T(s.LocKey);
+        }
+        _scanFolderLabel.Text = StormDsLoc.T("RomFolderBtn");
+        _emptyTitleText.Text = StormDsLoc.T("EmptyLibraryTitle");
+        _emptyDescText.Text = StormDsLoc.T("EmptyLibraryDesc");
+        _emptyAddFolderBtnText.Text = StormDsLoc.T("MenuScanFolder");
+        _emptyOpenRomBtnText.Text = StormDsLoc.T("MenuOpenRom");
+        _emptyDrivesHeaderText.Text = StormDsLoc.T("RemovableDrivesHeader");
+        _lastModChipsKey = string.Empty;
+        UpdateViewModeVisual();
+        RebuildModChipsIfNeeded();
+    }
+
+    private void AddChip(RomFilter filter, AuroraIconKind icon, string locKey)
     {
         var chip = new Border
         {
             Height = 32,
             Padding = new Thickness(10, 4),
-            Margin = new Thickness(0, 0, 8, 6),
+            Margin = new Thickness(0, 0, 6, 6),
             CornerRadius = new CornerRadius(16),
             Background = Brushes.Transparent,
             BorderBrush = StormThemeBrushes.SubtleBorder,
@@ -302,27 +404,19 @@ public class BentoWorkspaceView : Grid
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center
         };
-
-        stack.Children.Add(new AuroraVectorIcon
-        {
-            Kind = icon,
-            Size = 14,
-            VerticalAlignment = VerticalAlignment.Center
-        });
-
+        stack.Children.Add(new AuroraVectorIcon { Kind = icon, Size = 14, VerticalAlignment = VerticalAlignment.Center });
         var labelText = new TextBlock
         {
-            Text = label,
+            Text = StormDsLoc.T(locKey),
             FontSize = 11.5,
             FontWeight = FontWeight.Medium,
             Foreground = StormThemeBrushes.BodyText,
             VerticalAlignment = VerticalAlignment.Center
         };
         stack.Children.Add(labelText);
-
         chip.Child = stack;
 
-        chip.PointerPressed += (s, e) =>
+        chip.PointerPressed += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             StormDsUiState.Instance.SetFilter(filter);
@@ -330,12 +424,134 @@ public class BentoWorkspaceView : Grid
         };
 
         _chipsPanel.Children.Add(chip);
-        _chips.Add((filter, chip, labelText));
+        _chips.Add((filter, locKey, chip, labelText));
+    }
+
+    private void AddSortButton(StackPanel parent, SortingMode mode, string locKey)
+    {
+        var btn = new Border
+        {
+            Height = 32,
+            Padding = new Thickness(9, 4),
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        var tb = new TextBlock
+        {
+            Text = StormDsLoc.T(locKey),
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        btn.Child = tb;
+        btn.PointerPressed += (_, _) =>
+        {
+            AuroraTactileFeedbackService.Instance.PlayClick();
+            StormDsUiState.Instance.SetSorting(mode);
+            UpdateChipStyles();
+        };
+        parent.Children.Add(btn);
+        _sortButtons.Add((mode, locKey, btn, tb));
+    }
+
+    private void PopulateDriveCards()
+    {
+        _emptyDrivesPanel.Children.Clear();
+        try
+        {
+            var drives = DriveInfo.GetDrives()
+                .Where(d => d.IsReady && (d.DriveType == DriveType.Removable || d.DriveType == DriveType.Fixed))
+                .Take(6)
+                .ToList();
+
+            foreach (var drv in drives)
+            {
+                string root = drv.RootDirectory.FullName;
+                string tag = drv.DriveType == DriveType.Removable ? "SD / USB" : "DRIVE";
+                string label = string.IsNullOrWhiteSpace(drv.VolumeLabel) ? root.TrimEnd('\\') : $"{root.TrimEnd('\\')} ({drv.VolumeLabel})";
+
+                var card = new Border
+                {
+                    Padding = new Thickness(10, 6),
+                    CornerRadius = new CornerRadius(10),
+                    Background = StormThemeBrushes.CardSurface,
+                    BorderBrush = StormThemeBrushes.SubtleBorder,
+                    BorderThickness = new Thickness(1),
+                    Cursor = new Cursor(StandardCursorType.Hand)
+                };
+                var st = new StackPanel { Spacing = 2 };
+                st.Children.Add(new TextBlock { Text = label, FontSize = 11.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText });
+                st.Children.Add(new TextBlock { Text = $"{tag} - {drv.TotalSize / (1024L * 1024 * 1024)} GB", FontSize = 10, Foreground = StormThemeBrushes.SecondaryText });
+                card.Child = st;
+                card.PointerPressed += async (_, _) => await PickAndScanFolderAsync(root);
+                _emptyDrivesPanel.Children.Add(card);
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    private async Task PickAndScanFolderAsync(string? suggestedPath)
+    {
+        AuroraTactileFeedbackService.Instance.PlayClick();
+        var top = TopLevel.GetTopLevel(this);
+        if (top?.StorageProvider != null)
+        {
+            IStorageFolder? startFolder = null;
+            if (!string.IsNullOrWhiteSpace(suggestedPath) && Directory.Exists(suggestedPath))
+            {
+                try { startFolder = await top.StorageProvider.TryGetFolderFromPathAsync(suggestedPath); } catch { }
+            }
+            var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = StormDsLoc.T("RomFolderBtn"),
+                AllowMultiple = false,
+                SuggestedStartLocation = startFolder
+            });
+            string? folderPath = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+            if (!string.IsNullOrWhiteSpace(folderPath))
+            {
+                if (!StormDsUiState.Instance.AppConfig.RomDirectories.Contains(folderPath))
+                {
+                    StormDsUiState.Instance.AppConfig.RomDirectories.Add(folderPath);
+                    StormDsUiState.Instance.SaveConfig();
+                }
+                await StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(new[] { folderPath });
+                StormDsUiState.Instance.NotifyStatus(folderPath);
+                return;
+            }
+        }
+        await StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync();
+    }
+
+    private async Task PickAndOpenSingleRomAsync()
+    {
+        var top = TopLevel.GetTopLevel(this);
+        if (top?.StorageProvider == null) return;
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = StormDsLoc.T("MenuOpenRom"),
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("Nintendo DS ROMs") { Patterns = new[] { "*.nds", "*.dsi", "*.srl", "*.ids", "*.app", "*.ndz", "*.zip", "*.7z", "*.rar" } },
+                FilePickerFileTypes.All
+            }
+        });
+        string? localPath = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (!string.IsNullOrWhiteSpace(localPath) && File.Exists(localPath))
+        {
+            StormDsUiState.Instance.StartRomEmulationFromPath(localPath);
+            AuroraTactileFeedbackService.Instance.PlayLaunchChord();
+        }
     }
 
     private void UpdateChipStyles()
     {
         var active = StormDsUiState.Instance.ActiveFilter;
+        var activeSort = StormDsUiState.Instance.ActiveSorting;
         var theme = AuroraThemeManager.Instance.CurrentTheme;
         var (primary, _) = AuroraThemeManager.ResolveAccentColors(theme, AuroraThemeManager.Instance.CurrentAccentOverride);
 
@@ -343,17 +559,30 @@ public class BentoWorkspaceView : Grid
         _viewModeToggle.BorderBrush = StormThemeBrushes.StrongBorder;
         _scanFolderBtn.Background = StormThemeBrushes.CardSurface;
         _scanFolderBtn.BorderBrush = StormThemeBrushes.StrongBorder;
+        _emptyTitleText.Foreground = StormThemeBrushes.Accent;
+        _emptyDescText.Foreground = StormThemeBrushes.SecondaryText;
+        _emptyOpenRomBtnText.Foreground = StormThemeBrushes.PrimaryText;
+        _emptyDrivesHeaderText.Foreground = StormThemeBrushes.BodyText;
+
         foreach (var al in _actionLabels)
         {
             al.Foreground = StormThemeBrushes.PrimaryText;
         }
 
+        foreach (var s in _sortButtons)
+        {
+            bool sel = s.Mode == activeSort;
+            s.Btn.Background = sel
+                ? new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)75 : (byte)42, primary.R, primary.G, primary.B))
+                : StormThemeBrushes.CardSurface;
+            s.Btn.BorderBrush = sel ? new SolidColorBrush(primary) : StormThemeBrushes.SubtleBorder;
+            s.LabelText.Foreground = sel ? StormThemeBrushes.PrimaryText : StormThemeBrushes.SecondaryText;
+        }
+
         foreach (var item in _chips)
         {
             bool isSelected = item.Filter == active && (item.Filter != RomFilter.All || string.IsNullOrEmpty(StormDsUiState.Instance.ActiveModFilter));
-            item.LabelText.Foreground = isSelected
-                ? StormThemeBrushes.PrimaryText
-                : StormThemeBrushes.BodyText;
+            item.LabelText.Foreground = isSelected ? StormThemeBrushes.PrimaryText : StormThemeBrushes.BodyText;
             if (isSelected)
             {
                 item.Chip.Background = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)80 : (byte)42, primary.R, primary.G, primary.B));
@@ -372,9 +601,7 @@ public class BentoWorkspaceView : Grid
             bool isSelected = string.Equals(item.ModFilter, activeMod, StringComparison.OrdinalIgnoreCase);
             bool isRus = item.ModFilter == RomModTagExtractor.AnyModSentinel || RomModTagExtractor.IsRussianModTag(item.ModFilter);
             Color modAccent = isRus ? Color.Parse("#10B981") : Color.Parse("#F59E0B");
-            item.LabelText.Foreground = isSelected
-                ? StormThemeBrushes.PrimaryText
-                : StormThemeBrushes.BodyText;
+            item.LabelText.Foreground = isSelected ? StormThemeBrushes.PrimaryText : StormThemeBrushes.BodyText;
             if (isSelected)
             {
                 item.Chip.Background = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)80 : (byte)42, modAccent.R, modAccent.G, modAccent.B));
@@ -391,7 +618,7 @@ public class BentoWorkspaceView : Grid
     private void RebuildModChipsIfNeeded()
     {
         var (totalModCount, options) = StormDsUiState.Instance.LibraryService.GetAvailableModOptions();
-        string key = $"{totalModCount}|{string.Join(",", options.Select(o => $"{o.Tag}:{o.Count}"))}";
+        string key = $"{StormDsLoc.CurrentLanguage}|{totalModCount}|{string.Join(",", options.Select(o => $"{o.Tag}:{o.Count}"))}";
         if (key == _lastModChipsKey) return;
         _lastModChipsKey = key;
 
@@ -405,7 +632,7 @@ public class BentoWorkspaceView : Grid
         }
 
         _modChipsPanel.IsVisible = true;
-        AddModChip(RomModTagExtractor.AnyModSentinel, $"Все MOD ({totalModCount})");
+        AddModChip(RomModTagExtractor.AnyModSentinel, string.Format(StormDsLoc.T("AllModsFormat"), totalModCount));
         foreach (var (tag, count) in options)
         {
             AddModChip(tag, $"{tag} ({count})");
@@ -425,7 +652,6 @@ public class BentoWorkspaceView : Grid
             BorderThickness = new Thickness(1),
             Cursor = new Cursor(StandardCursorType.Hand)
         };
-
         var labelText = new TextBlock
         {
             Text = label,
@@ -435,14 +661,12 @@ public class BentoWorkspaceView : Grid
             VerticalAlignment = VerticalAlignment.Center
         };
         chip.Child = labelText;
-
-        chip.PointerPressed += (s, e) =>
+        chip.PointerPressed += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             StormDsUiState.Instance.SetModFilter(modFilter);
             UpdateChipStyles();
         };
-
         _modChipsPanel.Children.Add(chip);
         _modChips.Add((modFilter, chip, labelText));
     }
@@ -450,9 +674,13 @@ public class BentoWorkspaceView : Grid
     private void UpdateViewModeVisual()
     {
         bool isTable = StormDsUiState.Instance.ActiveViewMode == BentoViewMode.CollectorTable;
-        _cardsScrollViewer.IsVisible = !isTable;
-        _collectorTable.IsVisible = isTable;
-        if (isTable) _collectorTable.RefreshRows();
+        _viewModeLabel.Text = isTable ? StormDsLoc.T("ViewList") : StormDsLoc.T("ViewCards");
+        bool hasAnyRoms = StormDsUiState.Instance.LibraryService.AllRoms.Count > 0;
+        _emptyLibraryCard.IsVisible = !hasAnyRoms;
+        _cardsScrollViewer.IsVisible = hasAnyRoms && !isTable;
+        _collectorTable.IsVisible = hasAnyRoms && isTable;
+        if (!hasAnyRoms) PopulateDriveCards();
+        else if (isTable) _collectorTable.RefreshRows();
     }
 
     private void RefreshGrid()
@@ -467,10 +695,17 @@ public class BentoWorkspaceView : Grid
         UpdateChipStyles();
         UpdateViewModeVisual();
 
+        if (StormDsUiState.Instance.LibraryService.AllRoms.Count == 0)
+        {
+            _lastRenderKey = string.Empty;
+            _romsWrapPanel.Children.Clear();
+            return;
+        }
+
         if (StormDsUiState.Instance.ActiveViewMode == BentoViewMode.BentoCards)
         {
             var roms = StormDsUiState.Instance.GetFilteredRoms();
-            string renderKey = string.Join("|", roms.Select(r => $"{r.FilePath}:{r.IsFavorite}"));
+            string renderKey = string.Join("|", roms.Select(r => $"{r.FilePath}:{r.IsFavorite}:{r.TotalPlayTimeSeconds}"));
             if (renderKey == _lastRenderKey && _romsWrapPanel.Children.Count == roms.Count)
             {
                 return;
@@ -480,8 +715,7 @@ public class BentoWorkspaceView : Grid
 
             foreach (var rom in roms)
             {
-                var card = new BentoRomCard(rom);
-                _romsWrapPanel.Children.Add(card);
+                _romsWrapPanel.Children.Add(new BentoRomCard(rom));
             }
         }
         else

@@ -16,7 +16,10 @@ public enum RomFilter
     DsiWare = 3,
     Favorites = 4,
     WithAchievements = 5,
-    Pokewalker = 6
+    Pokewalker = 6,
+    RecentlyPlayed = 7,
+    Unplayed = 8,
+    HasSaves = 9
 }
 
 public enum SortingMode
@@ -25,7 +28,8 @@ public enum SortingMode
     RecentlyPlayed = 1,
     MostPlayed = 2,
     FileSize = 3,
-    GameCode = 4
+    GameCode = 4,
+    PlayTime = 5
 }
 
 /// <summary>
@@ -139,6 +143,7 @@ public sealed class RomLibraryService
                     item.IsFavorite = existing.IsFavorite;
                     item.PlayCount = existing.PlayCount;
                     item.LastPlayedUtc = existing.LastPlayedUtc;
+                    item.TotalPlayTimeSeconds = existing.TotalPlayTimeSeconds;
                 }
             }
 
@@ -175,6 +180,9 @@ public sealed class RomLibraryService
             RomFilter.Pokewalker => query.Where(r => PokewalkerService.IsPokewalkerRom(r.GameCode, r.TitleEnglish, r.FileName)),
             RomFilter.Favorites => query.Where(r => r.IsFavorite),
             RomFilter.WithAchievements => query.Where(r => !string.IsNullOrWhiteSpace(r.GameCode)),
+            RomFilter.RecentlyPlayed => query.Where(r => r.PlayCount > 0 || r.LastPlayedUtc.HasValue),
+            RomFilter.Unplayed => query.Where(r => r.PlayCount == 0 && !r.LastPlayedUtc.HasValue),
+            RomFilter.HasSaves => query.Where(HasRomSaveFile),
             _ => query
         };
 
@@ -202,6 +210,7 @@ public sealed class RomLibraryService
             SortingMode.MostPlayed => query.OrderByDescending(r => r.PlayCount),
             SortingMode.FileSize => query.OrderByDescending(r => r.FileSizeBytes),
             SortingMode.GameCode => query.OrderBy(r => r.GameCode, StringComparer.OrdinalIgnoreCase),
+            SortingMode.PlayTime => query.OrderByDescending(r => r.TotalPlayTimeSeconds).ThenByDescending(r => r.PlayCount),
             _ => query.OrderBy(r => r.GetDisplayTitle(preferredLang), StringComparer.OrdinalIgnoreCase)
         };
 
@@ -332,7 +341,7 @@ public sealed class RomLibraryService
     private static bool IsSupportedRomExtension(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
-        return ext is ".nds" or ".srl" or ".dsi" or ".ids" or ".app" or ".zip";
+        return ext is ".nds" or ".srl" or ".dsi" or ".ids" or ".app" or ".zip" or ".ndz" or ".7z" or ".rar";
     }
 
     private void SaveIconToDisk(string gameCode, byte[] iconBgra)
@@ -350,7 +359,17 @@ public sealed class RomLibraryService
         }
     }
 
-    private void SaveCache()
+    private static bool HasRomSaveFile(RomMetadataRecord r)
+    {
+        string saveKey = !string.IsNullOrWhiteSpace(r.GameCode)
+            ? r.GameCode.Trim()
+            : Path.GetFileNameWithoutExtension(r.FilePath);
+        if (File.Exists(StormDsPlatformPaths.GetSaveFilePath(saveKey))) return true;
+        string besideRom = Path.ChangeExtension(r.FilePath, ".sav");
+        return File.Exists(besideRom);
+    }
+
+    public void SaveCache()
     {
         try
         {
