@@ -110,4 +110,24 @@ class StormCoreAndCompilerSettingsTest {
             assertFalse("Standalone 'выкл' found in ${f.name}", vyklRegex.containsMatchIn(f.readText()))
         }
     }
+
+    @Test
+    fun vulkan10MidgardMaliFallback_andSingleCoreLayoutHold() {
+        val root = repoRoot()
+        val ctx = File(root, "melonDS-android-lib/src/VulkanContext.cpp").readText()
+        assertTrue(ctx.contains("vkEnumerateInstanceVersion"))
+        assertTrue(ctx.contains("VK_API_VERSION_1_0"))
+        assertTrue(ctx.contains("retrying with Vulkan 1.0 compatibility"))
+        assertTrue(ctx.contains("void* featuresQueryChain = nullptr;"))
+
+        val dispatch = File(root, "melonDS-android-lib/src/VulkanDispatch.cpp").readText()
+        assertTrue(dispatch.contains("if (apiVersion < VK_API_VERSION_1_0 ||"))
+        assertTrue(dispatch.contains("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER"))
+
+        val filterChain = File(root, "app/src/main/cpp/renderer/VulkanRetroArchFilterChain.cpp").readText()
+        assertTrue(filterChain.contains("use_dynamic_rendering = false"))
+
+        val loader = File(root, "app/src/main/java/me/magnum/melonds/NativeCoreLoader.kt").readText()
+        assertTrue(loader.contains("\"melonDS-android-frontend\""))
+    }
 }

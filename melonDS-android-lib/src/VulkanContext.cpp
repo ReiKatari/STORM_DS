@@ -193,13 +193,24 @@ bool VulkanContext::initializeLocked()
         return false;
     }
 
+    auto enumerateInstanceVersion = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
+        vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
+    u32 supportedInstanceApi = VK_API_VERSION_1_0;
+    if (enumerateInstanceVersion != nullptr && enumerateInstanceVersion(&supportedInstanceApi) != VK_SUCCESS)
+    {
+        supportedInstanceApi = VK_API_VERSION_1_0;
+    }
+    const u32 requestedInstanceApi = (supportedInstanceApi >= VK_API_VERSION_1_1)
+        ? VK_API_VERSION_1_1
+        : VK_API_VERSION_1_0;
+
     VkApplicationInfo appInfo{};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName = "melonDS-android";
-    appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+    appInfo.applicationVersion = VK_MAKE_VERSION(9, 4, 0);
     appInfo.pEngineName = "melonDS";
-    appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-    appInfo.apiVersion = VK_API_VERSION_1_1;
+    appInfo.engineVersion = VK_MAKE_VERSION(1, 1, 0);
+    appInfo.apiVersion = requestedInstanceApi;
 
     u32 extensionCount = 0;
     if (vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr) != VK_SUCCESS)
@@ -286,9 +297,20 @@ bool VulkanContext::initializeLocked()
     if (enableValidationLayers)
         instanceCreateInfo.pNext = &debugMessengerCreateInfo;
 
-    if (vkCreateInstance(&instanceCreateInfo, nullptr, &Instance) != VK_SUCCESS)
+    VkResult createInstanceResult = vkCreateInstance(&instanceCreateInfo, nullptr, &Instance);
+    if (createInstanceResult != VK_SUCCESS && appInfo.apiVersion > VK_API_VERSION_1_0)
     {
-        Platform::Log(Platform::LogLevel::Error, "VulkanContext: vkCreateInstance failed");
+        Platform::Log(
+            Platform::LogLevel::Warn,
+            "VulkanContext: vkCreateInstance(1.1) failed (%d); retrying with Vulkan 1.0 compatibility",
+            static_cast<int>(createInstanceResult)
+        );
+        appInfo.apiVersion = VK_API_VERSION_1_0;
+        createInstanceResult = vkCreateInstance(&instanceCreateInfo, nullptr, &Instance);
+    }
+    if (createInstanceResult != VK_SUCCESS)
+    {
+        Platform::Log(Platform::LogLevel::Error, "VulkanContext: vkCreateInstance failed (%d)", static_cast<int>(createInstanceResult));
         shutdownLocked();
         return false;
     }
@@ -444,16 +466,25 @@ bool VulkanContext::initializeLocked()
 
         const VkQueueFamilyProperties& selectedQueueFamilyProps = queueFamilies[static_cast<u32>(selectedQueueFamily)];
         const bool queueSupportsTimestamps = selectedQueueFamilyProps.timestampValidBits > 0;
+        const bool timelineExtensionAvailable = apiAtLeast12 || hasExtension(kTimelineSemaphoreExtension, deviceExtensions);
         VkPhysicalDeviceTimelineSemaphoreFeatures timelineFeaturesAvailable{};
         timelineFeaturesAvailable.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES;
 
         VkPhysicalDeviceHostQueryResetFeatures hostQueryResetFeaturesAvailable{};
         hostQueryResetFeaturesAvailable.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_QUERY_RESET_FEATURES;
-        hostQueryResetFeaturesAvailable.pNext = &timelineFeaturesAvailable;
+
+        void* featuresQueryChain = nullptr;
+        if (timelineExtensionAvailable)
+            featuresQueryChain = &timelineFeaturesAvailable;
+        if (hasHostQueryReset)
+        {
+            hostQueryResetFeaturesAvailable.pNext = featuresQueryChain;
+            featuresQueryChain = &hostQueryResetFeaturesAvailable;
+        }
 
         VkPhysicalDeviceFeatures2 deviceFeatures2{};
         deviceFeatures2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-        deviceFeatures2.pNext = &hostQueryResetFeaturesAvailable;
+        deviceFeatures2.pNext = featuresQueryChain;
         auto getPhysicalDeviceFeatures2 = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(
             vkGetInstanceProcAddr(Instance, "vkGetPhysicalDeviceFeatures2"));
         if (getPhysicalDeviceFeatures2 == nullptr)
@@ -473,7 +504,6 @@ bool VulkanContext::initializeLocked()
         }
 
         const bool timelineFeatureAvailable = timelineFeaturesAvailable.timelineSemaphore == VK_TRUE;
-        const bool timelineExtensionAvailable = apiAtLeast12 || hasExtension(kTimelineSemaphoreExtension, deviceExtensions);
         const bool enableTimelineSemaphores =
             !ForceDisableTimelineSemaphores && timelineFeatureAvailable && timelineExtensionAvailable;
         if (!enableTimelineSemaphores)

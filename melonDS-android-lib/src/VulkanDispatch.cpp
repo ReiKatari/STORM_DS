@@ -193,9 +193,11 @@ void* openDriverWithAndroidSurface(const DriverConfiguration& config, PFN_vkGetI
     const auto version = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(get(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
     const auto enumerate = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
         get(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties"));
-    uint32_t apiVersion = 0;
+    uint32_t apiVersion = VK_API_VERSION_1_0;
+    if (version && version(&apiVersion) != VK_SUCCESS)
+        apiVersion = VK_API_VERSION_1_0;
     uint32_t count = 0;
-    if (!version || version(&apiVersion) != VK_SUCCESS || apiVersion < VK_API_VERSION_1_1 ||
+    if (apiVersion < VK_API_VERSION_1_0 ||
         !get(VK_NULL_HANDLE, "vkCreateInstance") || !get(VK_NULL_HANDLE, "vkEnumerateInstanceLayerProperties") ||
         !enumerate || enumerate(nullptr, &count, nullptr) != VK_SUCCESS || count == 0)
         return nullptr;

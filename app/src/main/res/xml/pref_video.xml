@@ -114,7 +114,7 @@
         <ListPreference
                 android:key="video_vulkan_3d_depth_strength"
                 android:title="@string/video_vulkan_3d_depth_strength_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_3d_depth_strength_options"
                 android:entryValues="@array/video_vulkan_3d_depth_strength_values"

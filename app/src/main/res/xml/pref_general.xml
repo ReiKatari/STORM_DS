@@ -99,7 +99,6 @@
         <Preference
                 android:key="enable_rewind"
                 android:title="@string/rewind"
-                android:summary="%s"
                 app:iconSpaceReserved="false" />
 
         <SwitchPreference

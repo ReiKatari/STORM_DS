@@ -89,7 +89,7 @@
     <string name="pause_quick_touch_controls">Сенсорные кнопки</string>
     <string name="pause_quick_auto_hide_gamepad">Скрывать с геймпадом</string>
     <string-array name="input_fast_forward_mode_options">
-        <item>Переключатель (вкл/выкл)</item>
+        <item>Переключатель (включено/выключено)</item>
         <item>Удержание</item>
     </string-array>
     <string name="shader_gallery_title">Галерея шейдеров</string>

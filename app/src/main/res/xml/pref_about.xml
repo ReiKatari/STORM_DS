@@ -14,7 +14,6 @@
         <Preference
                 android:key="about_version"
                 android:title="@string/about_version_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false" />
 
         <Preference
