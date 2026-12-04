@@ -181,9 +181,9 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.about_credits_libraries_title)
                 .setMessage(
-                    "• STORM CORE & melonDS Engine (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
+                    "• melonDS Engine (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
                     "• FreeBIOS (DraStic Open-Source Replacement BIOS)\n" +
-                    "• STORM COMPILER (ARM64 & x64 Emitters powered by Dolphin ARMJIT)\n" +
+                    "• Dolphin Emulator Team (ARM64 & x64 JIT Emitters / ARMJIT)\n" +
                     "• Teakra (Nintendo DSi DSP Engine)\n" +
                     "• SoundTouch, blip_buf & FAAD2 Audio Processing\n" +
                     "• Khronos Vulkan, OpenGL ES, SPIR-V & PanVK\n" +

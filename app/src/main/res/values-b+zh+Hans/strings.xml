@@ -1185,7 +1185,7 @@
     <string name="shader_compatibility_report_clear">清空</string>
     <string name="about_app_title">关于与致谢</string>
     <string name="about_app_description">基于 melonDS 核心的高性能 Android 端 STORM DS 分支模拟器，支持 Vulkan 3D、RetroArch 着色器与 RetroAchievements。</string>
-    <string name="about_app_summary">STORM DS, melonDS, STORM DS, 作者与开源许可</string>
+    <string name="about_app_summary">STORM DS, melonDS, 作者与开源许可</string>
     <string name="about_fork_info_title">项目基础：WatermelonDS 分支</string>
     <string name="about_fork_info_summary">STORM DS 是基于 melonDS 核心（StapleButter、Nadia、RSDuck、genericretrogeek、Arisotura 及团队）的 WatermelonDS（SapphireRhodonite、rafaelvcaetano 及贡献者）增强分支。包含 DSiWare 直接启动修复、NAND 完整性保护、离线 RetroAchievements 同步、USB-C/HDMI 双屏与自定义主题。</string>
     <string name="about_version_title">版本</string>

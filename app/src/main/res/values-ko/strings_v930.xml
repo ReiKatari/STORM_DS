@@ -92,4 +92,25 @@
         <item>토글 (켜기/끄기)</item>
         <item>누르고 있기</item>
     </string-array>
+    <string name="shader_gallery_title">셰이더 갤러리</string>
+    <string name="shader_gallery_subtitle">적용 전 실시간 전후 비교 미리보기</string>
+    <string name="shader_gallery_cat_all">전체</string>
+    <string name="shader_gallery_cat_builtin">내장</string>
+    <string name="shader_gallery_cat_featured">추천</string>
+    <string name="shader_gallery_cat_handheld">휴대용 (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">픽셀 아트</string>
+    <string name="shader_gallery_cat_upscale">업스케일</string>
+    <string name="shader_gallery_cat_analog">아날로그</string>
+    <string name="shader_gallery_cat_custom">사용자 지정</string>
+    <string name="shader_gallery_search_hint">셰이더 검색...</string>
+    <string name="shader_gallery_browse_folder">폴더 선택</string>
+    <string name="shader_gallery_preview_original">원본</string>
+    <string name="shader_gallery_preview_effect">미리보기</string>
+    <string name="shader_gallery_mode_split">분할</string>
+    <string name="shader_gallery_mode_after">적용 후</string>
+    <string name="shader_gallery_mode_before">적용 전</string>
+    <string name="shader_gallery_apply">적용</string>
+    <string name="shader_gallery_empty">셰이더를 찾을 수 없습니다</string>
+    <string name="shader_gallery_custom_empty">.slangp 프리셋이 있는 SAF 폴더를 선택하세요</string>
 </resources>

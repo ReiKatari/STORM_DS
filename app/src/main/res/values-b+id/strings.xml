@@ -1193,7 +1193,7 @@ Impor ke STORM DS?</string>
     <string name="shader_compatibility_report_clear">Bersihkan</string>
     <string name="about_app_title">Tentang dan kredit</string>
     <string name="about_app_description">Fork berperforma tinggi dari STORM DS (ditenagai inti melonDS) untuk Android, dilengkapi Vulkan 3D, shader RetroArch, dan RetroAchievements.</string>
-    <string name="about_app_summary">STORM DS, melonDS, STORM DS, pembuat dan lisensi sumber terbuka</string>
+    <string name="about_app_summary">STORM DS, melonDS, pembuat dan lisensi sumber terbuka</string>
     <string name="about_fork_info_title">Basis proyek: fork WatermelonDS</string>
     <string name="about_fork_info_summary">STORM DS adalah fork lanjutan dari WatermelonDS (oleh SapphireRhodonite, rafaelvcaetano dan kontributor), berbasis inti melonDS (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura dan tim). Mencakup boot langsung DSiWare, perlindungan NAND, RetroAchievements offline, layar ganda USB-C/HDMI, dan tema kustom.</string>
     <string name="about_version_title">Versi</string>

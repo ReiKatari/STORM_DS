@@ -1027,7 +1027,7 @@
     <string name="shader_compatibility_report_clear">Löschen</string>
     <string name="about_app_title">Über die App und Danksagungen</string>
     <string name="about_app_description">Leistungsstarker Fork von STORM DS (basierend auf dem melonDS-Core) für Android mit Vulkan 3D, RetroArch-Shadern und RetroAchievements.</string>
-    <string name="about_app_summary">STORM DS, melonDS, STORM DS, Autoren und Open-Source-Lizenzen</string>
+    <string name="about_app_summary">STORM DS, melonDS, Autoren und Open-Source-Lizenzen</string>
     <string name="about_fork_info_title">Projektbasis: Fork von WatermelonDS</string>
     <string name="about_fork_info_summary">STORM DS ist ein erweiterter Fork von WatermelonDS (von SapphireRhodonite, rafaelvcaetano und Mitwirkenden) auf Basis des melonDS-Kerns (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura und Team). Bietet direkten DSiWare-Boot, NAND-Schutz, Offline-RetroAchievements, USB-C/HDMI-Zweitbildschirm, schnellen ROM-Scanner und Designs.</string>
     <string name="about_version_title">Version</string>

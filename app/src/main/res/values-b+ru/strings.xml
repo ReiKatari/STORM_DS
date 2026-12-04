@@ -1220,13 +1220,13 @@
   <string name="dsiware_manager_fix_setup">Исправить настройки DSi</string>
     <string name="about_app_title">О программе и благодарности</string>
     <string name="about_app_description">Мощный форк эмулятора STORM DS (на ядре melonDS) для Android с Vulkan 3D, поддержкой шейдеров RetroArch и RetroAchievements.</string>
-    <string name="about_app_summary">STORM DS, melonDS, STORM DS, авторы и лицензии</string>
+    <string name="about_app_summary">STORM DS, melonDS, авторы и лицензии</string>
     <string name="about_fork_info_title">Основа проекта: форк WatermelonDS</string>
     <string name="about_fork_info_summary">STORM DS является расширенным форком WatermelonDS (авторы SapphireRhodonite, rafaelvcaetano и контрибьюторы), основанным на ядре melonDS (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura и команда). Включает исправления прямого запуска DSiWare, защиту целостности NAND, оффлайн-достижения RetroAchievements, вывод на внешний экран USB-C/HDMI, быстрый сканер и темы оформления.</string>
     <string name="about_version_title">Версия</string>
     <string name="about_credits_title">Благодарности авторам</string>
     <string name="about_credits_jpeacekeeper_title">JPeacekeeper (сообщество 4PDA)</string>
-    <string name="about_credits_jpeacekeeper_summary">Неоценимый вклад в тестирование, детальные отчеты об ошибках DSi/NAND, стандартизацию фреймрейта и развитие проекта STORM DS</string>
+    <string name="about_credits_jpeacekeeper_summary">Неоценимый вклад в тестирование, детальные отчеты об ошибках DSi/NAND, стандартизацию фреймрейта и развитие проекта</string>
     <string name="about_credits_melonds_title">melonDS (Оригинальное ядро)</string>
     <string name="about_credits_melonds_summary">StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura и команда melonDS - разработка эталонного ядра эмулятора Nintendo DS и Nintendo DSi</string>
     <string name="about_credits_melonds_ds_title">melonDS DS (ядро RetroArch)</string>

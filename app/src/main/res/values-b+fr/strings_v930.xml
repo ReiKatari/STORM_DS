@@ -92,4 +92,25 @@
         <item>Bascule (activer/désactiver)</item>
         <item>Maintenir</item>
     </string-array>
+    <string name="shader_gallery_title">Galerie de shaders</string>
+    <string name="shader_gallery_subtitle">Aperçu avant/après en direct avant application</string>
+    <string name="shader_gallery_cat_all">Tous</string>
+    <string name="shader_gallery_cat_builtin">Intégrés</string>
+    <string name="shader_gallery_cat_featured">Favoris</string>
+    <string name="shader_gallery_cat_handheld">Portables (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Mise à l\'échelle</string>
+    <string name="shader_gallery_cat_analog">Analogiques</string>
+    <string name="shader_gallery_cat_custom">Personnalisés</string>
+    <string name="shader_gallery_search_hint">Rechercher des shaders...</string>
+    <string name="shader_gallery_browse_folder">Choisir un dossier</string>
+    <string name="shader_gallery_preview_original">Original</string>
+    <string name="shader_gallery_preview_effect">Aperçu</string>
+    <string name="shader_gallery_mode_split">Divisé</string>
+    <string name="shader_gallery_mode_after">Après</string>
+    <string name="shader_gallery_mode_before">Avant</string>
+    <string name="shader_gallery_apply">Appliquer</string>
+    <string name="shader_gallery_empty">Aucun shader trouvé</string>
+    <string name="shader_gallery_custom_empty">Sélectionnez un dossier SAF contenant des fichiers .slangp</string>
 </resources>

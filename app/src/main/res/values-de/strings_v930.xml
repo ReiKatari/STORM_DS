@@ -92,4 +92,25 @@
         <item>Umschalter (Ein/Aus)</item>
         <item>Halten</item>
     </string-array>
+    <string name="shader_gallery_title">Shader-Galerie</string>
+    <string name="shader_gallery_subtitle">Live-Vorschau vor dem Anwenden</string>
+    <string name="shader_gallery_cat_all">Alle</string>
+    <string name="shader_gallery_cat_builtin">Integriert</string>
+    <string name="shader_gallery_cat_featured">Favoriten</string>
+    <string name="shader_gallery_cat_handheld">Handheld (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel-Art</string>
+    <string name="shader_gallery_cat_upscale">Upscaling</string>
+    <string name="shader_gallery_cat_analog">Analog</string>
+    <string name="shader_gallery_cat_custom">Benutzerdefiniert</string>
+    <string name="shader_gallery_search_hint">Shader suchen...</string>
+    <string name="shader_gallery_browse_folder">Ordner wählen</string>
+    <string name="shader_gallery_preview_original">Original</string>
+    <string name="shader_gallery_preview_effect">Vorschau</string>
+    <string name="shader_gallery_mode_split">Geteilt</string>
+    <string name="shader_gallery_mode_after">Nachher</string>
+    <string name="shader_gallery_mode_before">Vorher</string>
+    <string name="shader_gallery_apply">Anwenden</string>
+    <string name="shader_gallery_empty">Keine Shader gefunden</string>
+    <string name="shader_gallery_custom_empty">Wählen Sie einen SAF-Ordner mit .slangp-Presets</string>
 </resources>

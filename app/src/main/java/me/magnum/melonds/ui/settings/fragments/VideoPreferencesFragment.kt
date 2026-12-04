@@ -137,6 +137,26 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     private var shaderInstallPhaseText: TextView? = null
     private var shaderInstallDetailText: TextView? = null
     private var pendingDsLitePreset: String? = null
+    private val galleryCustomFolderState = mutableStateOf<Uri?>(null)
+    private val galleryCustomFolderPickerLauncher = registerForActivityResult(
+        me.magnum.melonds.common.contracts.DirectoryPickerContract(me.magnum.melonds.common.Permission.READ)
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        if (directoryAccessValidator.getDirectoryAccessForPermission(uri, me.magnum.melonds.common.Permission.READ) == DirectoryAccessValidator.DirectoryAccessResult.OK) {
+            uriPermissionManager.persistDirectoryPermissions(uri, me.magnum.melonds.common.Permission.READ)
+            preferenceManager.sharedPreferences?.edit()
+                ?.putStringSet("video_retroarch_shader_root", setOf(uri.toString()))
+                ?.putString("video_retroarch_shader_source", RetroArchShaderSource.FOLDER.preferenceValue)
+                ?.apply()
+            if (::shaderRootPreference.isInitialized) {
+                shaderRootPreference.onDirectoryPicked(uri)
+            }
+            galleryCustomFolderState.value = uri
+            refreshShaderPreferenceVisibility()
+        } else {
+            Toast.makeText(requireContext(), R.string.error_invalid_directory, Toast.LENGTH_SHORT).show()
+        }
+    }
     private val vulkanDriverImportLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri ?: return@registerForActivityResult
         handleVulkanDriverImport(uri)
@@ -1108,7 +1128,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun resolveShaderDirectoryLister(): ShaderDirectoryLister? {
         return when (resolveShaderSource()) {
-            RetroArchShaderSource.INTERNAL -> shaderLibraryManager.libraryRoot?.let { fileDirectoryLister(it) }
+            RetroArchShaderSource.INTERNAL -> fileDirectoryLister(
+                shaderLibraryManager.libraryRoot ?: shaderLibraryManager.ensureBundledShadersExtracted()
+            )
             RetroArchShaderSource.FOLDER -> preferenceManager.sharedPreferences
                 ?.getStringSet("video_retroarch_shader_root", null)
                 ?.firstOrNull()
@@ -1274,8 +1296,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     }
 
     private fun weighPresetAsync(relativePath: String, onResult: (RetroArchShaderPreset.Weight) -> Unit) {
-        val root = shaderLibraryManager.libraryRoot?.takeIf { resolveShaderSource() == RetroArchShaderSource.INTERNAL }
-            ?: return
+        if (resolveShaderSource() != RetroArchShaderSource.INTERNAL) return
+        val root = shaderLibraryManager.resolveBundledOrInstalledRoot(relativePath)
         shaderWeightCache[relativePath]?.let {
             onResult(it)
             return
@@ -1613,7 +1635,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val source = resolveShaderSource()
         val isFolderSource = source == RetroArchShaderSource.FOLDER
         val isInternalSource = source == RetroArchShaderSource.INTERNAL
-        val hasLibrary = isFolderSource || (isInternalSource && shaderLibraryManager.isInstalled())
+        val hasLibrary = isFolderSource || (isInternalSource && (shaderLibraryManager.isInstalled() || shaderLibraryManager.bundledRoot.isDirectory || shaderLibraryManager.ensureBundledShadersExtracted().isDirectory))
 
         val dsLitePreset = DSLITE_PRESETS.firstOrNull {
             retroArchEnabled && isInternalSource && it.second == retroArchShaderPresetPreference.value
@@ -1653,10 +1675,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun resolveShaderSource(): RetroArchShaderSource? {
         val preferences = preferenceManager.sharedPreferences
+        val hasInternal = shaderLibraryManager.isInstalled() ||
+            shaderLibraryManager.ensureBundledShadersExtracted().let { it.isDirectory && (it.list()?.isNotEmpty() == true) }
         return RetroArchShaderRootResolver.resolveSource(
             rawSourcePreference = preferences?.getString("video_retroarch_shader_source", null),
             hasPickedFolder = !preferences?.getStringSet("video_retroarch_shader_root", null).isNullOrEmpty(),
-            hasInternalInstall = shaderLibraryManager.isInstalled(),
+            hasInternalInstall = hasInternal,
         )
     }
 
@@ -2151,121 +2175,58 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         preference.value = selectedPreset
         preference.entries = arrayOf(selectedPreset)
         preference.entryValues = arrayOf(selectedPreset)
-        preference.summary = selectedPreset
+        preference.summaryProvider = Preference.SummaryProvider<ListPreference> { selectedPreset }
         refreshShaderPreferenceVisibility()
-    }
-
-    private data class CatalogShaderEntry(
-        val id: String,
-        val name: String,
-        val group: String,
-        val presetPath: String,
-        val slangpFallback: String,
-        val featured: Boolean,
-        val dsBuiltin: String,
-    )
-
-    private fun loadBundledShaderCatalog(): List<CatalogShaderEntry> {
-        return runCatching {
-            val raw = requireContext().assets.open("shaders/shaders_catalog.json")
-                .bufferedReader()
-                .use { it.readText() }
-            val arr = org.json.JSONArray(raw)
-            buildList(arr.length()) {
-                for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    add(
-                        CatalogShaderEntry(
-                            id = obj.optString("id"),
-                            name = obj.optString("name"),
-                            group = obj.optString("group", obj.optString("category", "pixel")),
-                            presetPath = obj.optString("presetPath"),
-                            slangpFallback = obj.optString("slangpFallback"),
-                            featured = obj.optBoolean("featured", false),
-                            dsBuiltin = obj.optString("dsBuiltin", "RETROARCH"),
-                        )
-                    )
-                }
-            }
-        }.getOrDefault(emptyList())
     }
 
     private fun showGroupedShaderCatalogDialog(
         videoFilteringPreference: InGameLockedListPreference,
         retroArchShaderPresetPreference: ListPreference,
     ) {
-        val entries = loadBundledShaderCatalog()
-        if (entries.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.video_retroarch_shader_browser_empty, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val categories = listOf(
-            "featured" to getString(R.string.shader_cat_featured),
-            "handheld" to getString(R.string.shader_cat_handheld),
-            "crt" to getString(R.string.shader_cat_crt),
-            "pixel" to getString(R.string.shader_cat_pixel),
-            "upscale_aa" to getString(R.string.shader_cat_upscale_aa),
-            "analog_fx" to getString(R.string.shader_cat_analog_fx),
-        )
-        val catLabels = categories.map { (key, title) ->
-            val count = if (key == "featured") entries.count { it.featured } else entries.count { it.group == key }
-            "$title ($count)"
-        }.toTypedArray()
+        val prefs = preferenceManager.sharedPreferences
+        val currentFolderUri = prefs?.getStringSet("video_retroarch_shader_root", null)
+            ?.firstOrNull()
+            ?.toUri()
+        galleryCustomFolderState.value = currentFolderUri
 
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.video_shader_catalog_title)
-            .setItems(catLabels) { _, catIdx ->
-                val (catKey, catTitle) = categories[catIdx]
-                val filtered = if (catKey == "featured") {
-                    entries.filter { it.featured }
-                } else {
-                    entries.filter { it.group == catKey }
+        val allowedFilterings = videoFilteringPreference.entryValues?.map { it.toString() }?.toSet()
+        me.magnum.melonds.ui.settings.dialogs.showStormShaderGalleryDialog(
+            context = requireContext(),
+            initialFilteringValue = videoFilteringPreference.value ?: "none",
+            initialPresetPath = retroArchShaderPresetPreference.value,
+            allowedBuiltinFilterings = allowedFilterings,
+            customFolderUriState = galleryCustomFolderState,
+            onBrowseCustomFolder = {
+                galleryCustomFolderPickerLauncher.launch(galleryCustomFolderState.value)
+            },
+            onApply = { item ->
+                val targetFiltering = item.filteringValue
+                val effectivePreset = item.presetPath
+                val editor = prefs?.edit()?.putString("video_filtering", targetFiltering)
+                if (targetFiltering == "retroarch" && !effectivePreset.isNullOrBlank()) {
+                    if (item.isCustom) {
+                        editor?.putString("video_retroarch_shader_source", RetroArchShaderSource.FOLDER.preferenceValue)
+                    } else {
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            shaderLibraryManager.ensureBundledShadersExtracted()
+                        }
+                        editor?.putString("video_retroarch_shader_source", RetroArchShaderSource.INTERNAL.preferenceValue)
+                    }
+                    editor?.putString("video_retroarch_shader_preset", effectivePreset)
                 }
-                val itemLabels = filtered.map { it.name }.toTypedArray()
-                AlertDialog.Builder(requireContext())
-                    .setTitle(catTitle)
-                    .setItems(itemLabels) { _, itemIdx ->
-                        val chosen = filtered[itemIdx]
-                        val targetFiltering = when (chosen.dsBuiltin.uppercase()) {
-                            "NONE" -> "none"
-                            "LINEAR" -> "linear"
-                            "QUILEZ" -> "quilez"
-                            "XBR2" -> "xbr2"
-                            "HQ2X" -> "hq2x"
-                            "HQ4X" -> "hq4x"
-                            "LCD" -> "lcd"
-                            "SCANLINES" -> "scanlines"
-                            "SCALE2X" -> "scale2x"
-                            "AI_UPSCALE" -> "ai_upscale"
-                            "FSR1" -> "fsr1"
-                            "FSR3" -> "fsr3"
-                            else -> "retroarch"
-                        }
-                        val effectivePreset = chosen.slangpFallback.ifBlank { chosen.presetPath }
-                        val prefs = preferenceManager.sharedPreferences
-                        prefs?.edit()
-                            ?.putString("video_filtering", targetFiltering)
-                            ?.apply {
-                                if (effectivePreset.isNotBlank()) {
-                                    putString("video_retroarch_shader_preset", effectivePreset)
-                                }
-                            }
-                            ?.apply()
-                        videoFilteringPreference.value = targetFiltering
-                        if (effectivePreset.isNotBlank()) {
-                            applyRetroArchPresetSelection(retroArchShaderPresetPreference, effectivePreset)
-                        } else {
-                            refreshShaderPreferenceVisibility()
-                        }
-                        Toast.makeText(requireContext(), chosen.name, Toast.LENGTH_SHORT).show()
-                    }
-                    .setNegativeButton(R.string.navigate_back) { _, _ ->
-                        showGroupedShaderCatalogDialog(videoFilteringPreference, retroArchShaderPresetPreference)
-                    }
-                    .show()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+                editor?.apply()
+
+                videoFilteringPreference.value = targetFiltering
+                findPreference<androidx.preference.TwoStatePreference>("video_ai_upscale_enabled")?.isChecked =
+                    targetFiltering.equals("ai_upscale", ignoreCase = true)
+                if (targetFiltering == "retroarch" && !effectivePreset.isNullOrBlank()) {
+                    applyRetroArchPresetSelection(retroArchShaderPresetPreference, effectivePreset)
+                } else {
+                    refreshShaderPreferenceVisibility()
+                }
+                Toast.makeText(requireContext(), item.name, Toast.LENGTH_SHORT).show()
+            },
+        )
     }
 
     private fun showDsLitePresetDialog() {
@@ -2291,7 +2252,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         lifecycleScope.launch {
             val available = withContext(Dispatchers.IO) {
-                shaderLibraryManager.libraryRoot?.let { File(it, preset).isFile } == true
+                val installedMatch = shaderLibraryManager.libraryRoot?.let { File(it, preset).isFile } == true
+                installedMatch || File(shaderLibraryManager.ensureBundledShadersExtracted(), preset).isFile
             }
             if (!isAdded) return@launch
             if (available) {

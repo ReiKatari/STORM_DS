@@ -81,8 +81,13 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             pref.isEnabled = false
             val lockNotice = getString(me.magnum.melonds.R.string.performance_mode_locked_by_lite)
             val entryLabel = (pref as? ListPreference)?.entry?.toString()?.takeIf { it.isNotBlank() }
-            pref.summaryProvider = null
-            pref.summary = if (entryLabel != null) "$entryLabel - $lockNotice" else lockNotice
+            val lockedSummary = if (entryLabel != null) "$entryLabel - $lockNotice" else lockNotice
+            if (pref is ListPreference) {
+                pref.summaryProvider = Preference.SummaryProvider<ListPreference> { lockedSummary }
+            } else {
+                pref.summaryProvider = null
+                pref.summary = lockedSummary
+            }
         } else {
             val hadSavedState = liteSavedSummaryProviders.containsKey(key) || liteSavedSummaries.containsKey(key)
             if (hadSavedState) {
@@ -90,6 +95,9 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 val savedSummary = liteSavedSummaries.remove(key)
                 if (savedProvider != null) {
                     pref.summaryProvider = savedProvider
+                } else if (pref is ListPreference) {
+                    val safeSaved = savedSummary ?: ""
+                    pref.summaryProvider = Preference.SummaryProvider<ListPreference> { safeSaved }
                 } else {
                     pref.summaryProvider = null
                     pref.summary = savedSummary
@@ -108,11 +116,16 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         pref.isEnabled = false
         val lockNotice = getString(me.magnum.melonds.R.string.video_setting_cannot_change_ingame)
         val current = pref.summary?.toString()
-        pref.summaryProvider = null
-        pref.summary = when {
+        val lockedSummary = when {
             current.isNullOrBlank() || current == "%s" -> lockNotice
             current.contains(lockNotice) -> current
             else -> "$current ($lockNotice)"
+        }
+        if (pref is ListPreference) {
+            pref.summaryProvider = Preference.SummaryProvider<ListPreference> { lockedSummary }
+        } else {
+            pref.summaryProvider = null
+            pref.summary = lockedSummary
         }
     }
 

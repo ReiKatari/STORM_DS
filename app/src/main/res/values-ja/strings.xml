@@ -1023,7 +1023,7 @@
     <string name="shader_compatibility_report_clear">クリア</string>
     <string name="about_app_title">アプリ情報とクレジット</string>
     <string name="about_app_description">Vulkan 3D、RetroArchシェーダー、RetroAchievementsを搭載したAndroid向けSTORM DS (melonDSコア) 高パフォーマンスフォーク。</string>
-    <string name="about_app_summary">STORM DS、melonDS、STORM DS、開発者およびオープンソースライセンス</string>
+    <string name="about_app_summary">STORM DS、melonDS、開発者およびオープンソースライセンス</string>
     <string name="about_fork_info_title">ベースプロジェクト: WatermelonDS フォーク</string>
     <string name="about_fork_info_summary">STORM DSはmelonDSコア(StapleButter、Nadia、RSDuck、genericretrogeek、Arisotura他)を基盤としたWatermelonDS(SapphireRhodonite、rafaelvcaetano他)の拡張フォークです。DSiWare直接起動修正、NAND保護、オフラインRetroAchievements同期、USB-C/HDMIデュアル画面、高速スキャナとカスタムテーマを搭載。</string>
     <string name="about_version_title">バージョン</string>

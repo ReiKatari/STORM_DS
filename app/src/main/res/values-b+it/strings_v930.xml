@@ -92,4 +92,25 @@
         <item>Interruttore (on/off)</item>
         <item>Tieni premuto</item>
     </string-array>
+    <string name="shader_gallery_title">Galleria shader</string>
+    <string name="shader_gallery_subtitle">Anteprima dal vivo prima di applicare</string>
+    <string name="shader_gallery_cat_all">Tutti</string>
+    <string name="shader_gallery_cat_builtin">Integrati</string>
+    <string name="shader_gallery_cat_featured">In evidenza</string>
+    <string name="shader_gallery_cat_handheld">Portatili (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Upscale</string>
+    <string name="shader_gallery_cat_analog">Analogici</string>
+    <string name="shader_gallery_cat_custom">Personalizzati</string>
+    <string name="shader_gallery_search_hint">Cerca shader...</string>
+    <string name="shader_gallery_browse_folder">Scegli cartella</string>
+    <string name="shader_gallery_preview_original">Originale</string>
+    <string name="shader_gallery_preview_effect">Anteprima</string>
+    <string name="shader_gallery_mode_split">Diviso</string>
+    <string name="shader_gallery_mode_after">Dopo</string>
+    <string name="shader_gallery_mode_before">Prima</string>
+    <string name="shader_gallery_apply">Applica</string>
+    <string name="shader_gallery_empty">Nessuno shader trovato</string>
+    <string name="shader_gallery_custom_empty">Seleziona una cartella SAF con preset .slangp</string>
 </resources>

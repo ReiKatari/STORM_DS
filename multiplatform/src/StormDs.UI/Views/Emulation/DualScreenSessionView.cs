@@ -131,6 +131,10 @@ public class DualScreenSessionView : Grid
 
     private readonly WriteableBitmap _topBitmap;
     private readonly WriteableBitmap _bottomBitmap;
+    private readonly WriteableBitmap _topShaderBitmap;
+    private readonly WriteableBitmap _bottomShaderBitmap;
+    private readonly byte[] _shaderTopBgra = new byte[512 * 384 * 4];
+    private readonly byte[] _shaderBotBgra = new byte[512 * 384 * 4];
 
     private readonly TouchControlsOverlay _touchControls;
     private readonly PokewalkerWearablePanel _pokewalkerPanel;
@@ -195,6 +199,8 @@ public class DualScreenSessionView : Grid
 
         _topBitmap = new WriteableBitmap(new PixelSize(256, 192), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         _bottomBitmap = new WriteableBitmap(new PixelSize(256, 192), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        _topShaderBitmap = new WriteableBitmap(new PixelSize(512, 384), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        _bottomShaderBitmap = new WriteableBitmap(new PixelSize(512, 384), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
 
         _quickBar = new Border
         {
@@ -900,6 +906,10 @@ public class DualScreenSessionView : Grid
         }
 
         RecalculateScreenLayout();
+        if (_hasUiFrame && StormDsUiState.Instance.IsPaused)
+        {
+            PresentCachedFrameWithoutHistoryMutation();
+        }
     }
 
     private Size FitScreenBox(double boxW, double boxH, ScreenScaleMode scaleMode)
@@ -1370,36 +1380,57 @@ public class DualScreenSessionView : Grid
         topBgra = ApplyDepth3dSkslIfEnabled(topBgra, _depthTopBgra, cfg);
         botBgra = ApplyDepth3dSkslIfEnabled(botBgra, _depthBotBgra, cfg);
 
-        if (!_screensSwapped || _detachedWindow != null)
+        byte[] activeTop = !_screensSwapped || _detachedWindow != null ? topBgra : botBgra;
+        byte[] activeBot = !_screensSwapped || _detachedWindow != null ? botBgra : topBgra;
+
+        WriteableBitmap targetTopBmp = _topBitmap;
+        WriteableBitmap targetBotBmp = _bottomBitmap;
+
+        if (cfg.ScreenFilter == ScreenFilter.SlangShader)
         {
-            BitmapHelper.UpdateBgraBitmap(_topBitmap, topBgra, 256, 192);
-            BitmapHelper.UpdateBgraBitmap(_bottomBitmap, botBgra, 256, 192);
+            long frame = Interlocked.Read(ref _frameCounter);
+            bool okTop = RetroArchSkslShaderEngine.ApplyToBgraBuffer(
+                activeTop, 256, 192, _shaderTopBgra, 512, 384, frame, cfg.ActiveSlangPreset);
+            bool okBot = RetroArchSkslShaderEngine.ApplyToBgraBuffer(
+                activeBot, 256, 192, _shaderBotBgra, 512, 384, frame, cfg.ActiveSlangPreset);
+            if (okTop && okBot)
+            {
+                BitmapHelper.UpdateBgraBitmap(_topShaderBitmap, _shaderTopBgra, 512, 384);
+                BitmapHelper.UpdateBgraBitmap(_bottomShaderBitmap, _shaderBotBgra, 512, 384);
+                targetTopBmp = _topShaderBitmap;
+                targetBotBmp = _bottomShaderBitmap;
+            }
+            else
+            {
+                BitmapHelper.UpdateBgraBitmap(_topBitmap, activeTop, 256, 192);
+                BitmapHelper.UpdateBgraBitmap(_bottomBitmap, activeBot, 256, 192);
+            }
         }
         else
         {
-            BitmapHelper.UpdateBgraBitmap(_topBitmap, botBgra, 256, 192);
-            BitmapHelper.UpdateBgraBitmap(_bottomBitmap, topBgra, 256, 192);
+            BitmapHelper.UpdateBgraBitmap(_topBitmap, activeTop, 256, 192);
+            BitmapHelper.UpdateBgraBitmap(_bottomBitmap, activeBot, 256, 192);
         }
 
-        if (!ReferenceEquals(_topScreenImage.Source, _topBitmap))
+        if (!ReferenceEquals(_topScreenImage.Source, targetTopBmp))
         {
-            _topScreenImage.Source = _topBitmap;
+            _topScreenImage.Source = targetTopBmp;
         }
         _topScreenImage.InvalidateVisual();
 
         if (_detachedWindow != null)
         {
-            if (!ReferenceEquals(_detachedWindow.ScreenImage.Source, _bottomBitmap))
+            if (!ReferenceEquals(_detachedWindow.ScreenImage.Source, targetBotBmp))
             {
-                _detachedWindow.ScreenImage.Source = _bottomBitmap;
+                _detachedWindow.ScreenImage.Source = targetBotBmp;
             }
             _detachedWindow.ScreenImage.InvalidateVisual();
         }
         else
         {
-            if (!ReferenceEquals(_bottomScreenImage.Source, _bottomBitmap))
+            if (!ReferenceEquals(_bottomScreenImage.Source, targetBotBmp))
             {
-                _bottomScreenImage.Source = _bottomBitmap;
+                _bottomScreenImage.Source = targetBotBmp;
             }
             _bottomScreenImage.InvalidateVisual();
         }

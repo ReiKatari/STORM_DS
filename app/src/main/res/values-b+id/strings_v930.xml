@@ -92,4 +92,25 @@
         <item>Sakelar (aktif/nonaktif)</item>
         <item>Tahan</item>
     </string-array>
+    <string name="shader_gallery_title">Galeri Shader</string>
+    <string name="shader_gallery_subtitle">Pratinjau langsung sebelum menerapkan</string>
+    <string name="shader_gallery_cat_all">Semua</string>
+    <string name="shader_gallery_cat_builtin">Bawaan</string>
+    <string name="shader_gallery_cat_featured">Unggulan</string>
+    <string name="shader_gallery_cat_handheld">Genggam (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Upscale</string>
+    <string name="shader_gallery_cat_analog">Analog</string>
+    <string name="shader_gallery_cat_custom">Kustom</string>
+    <string name="shader_gallery_search_hint">Cari shader...</string>
+    <string name="shader_gallery_browse_folder">Pilih folder</string>
+    <string name="shader_gallery_preview_original">Asli</string>
+    <string name="shader_gallery_preview_effect">Pratinjau</string>
+    <string name="shader_gallery_mode_split">Bagi</string>
+    <string name="shader_gallery_mode_after">Sesudah</string>
+    <string name="shader_gallery_mode_before">Sebelum</string>
+    <string name="shader_gallery_apply">Terapkan</string>
+    <string name="shader_gallery_empty">Shader tidak ditemukan</string>
+    <string name="shader_gallery_custom_empty">Pilih folder SAF berisi preset .slangp</string>
 </resources>

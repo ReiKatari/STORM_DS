@@ -3250,6 +3250,21 @@ bool VulkanSurfacePresenter::ensureSwapchain(SurfaceState& surfaceState)
         return false;
     };
     bool swapchainCreated = false;
+    VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    constexpr VkCompositeAlphaFlagBitsKHR kCompositeAlphaCandidates[] = {
+        VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+        VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
+        VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
+        VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR,
+    };
+    for (const VkCompositeAlphaFlagBitsKHR candidate : kCompositeAlphaCandidates)
+    {
+        if ((capabilities.supportedCompositeAlpha & candidate) != 0)
+        {
+            compositeAlpha = candidate;
+            break;
+        }
+    }
 
     for (const VkPresentModeKHR candidatePresentMode : rankedPresentModes)
     {
@@ -3275,7 +3290,7 @@ bool VulkanSurfacePresenter::ensureSwapchain(SurfaceState& surfaceState)
             swapchainInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
             swapchainInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
             swapchainInfo.preTransform = preTransform;
-            swapchainInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+            swapchainInfo.compositeAlpha = compositeAlpha;
             swapchainInfo.presentMode = candidatePresentMode;
             swapchainInfo.clipped = VK_TRUE;
             swapchainInfo.oldSwapchain = retiredSwapchain;

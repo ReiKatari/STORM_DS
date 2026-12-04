@@ -13,7 +13,7 @@
 ## **Ключевые возможности**
 
 * **Нативная архитектура WinUI 3 (Windows App SDK Canary/Dev)**: Полностью автономный (`Unpackaged Self-Contained`) графический конвейер DirectComposition с кастомной шапкой окна, векторными кнопками управления и мгновенным переключением тем в реальном времени.
-* **Пакетная многопоточная дешифровка (`Parallel.ForEachAsync` + Batch AES-NI)**: Задействует все ядра процессора (`Environment.ProcessorCount`) и пакетную трансформацию по 256 AES-блоков за вызов, ускоряя обработку коллекций из сотен игр в 6–12 раз.
+* **Пакетная многопоточная дешифровка (`Parallel.ForEachAsync` + Batch AES-NI)**: Задействует все ядра процессора (`Environment.ProcessorCount`) и пакетную трансформацию по 256 AES-блоков за вызов, ускоряя обработку коллекций из сотен игр в 6-12 раз.
 * **Атомарная безопасная перезапись на месте (`Atomic Safe In-Place`)**: Дешифровка во временный образ `.tmp_storm`, проверка заголовков и таблиц ARM9/ARM7 и атомарная подмена через `File.Replace()` с опцией сохранения резервной копии `.bak`.
 * **Извлечение ретро-иконок картриджей (Game Banner Icon 32×32 → 128×128 Nearest-Neighbor)**: Чтение 4-битных тайлов и 16-цветной палитры `BGR555` из секции баннера (`0x68`) с 4-кратным попиксельным масштабированием без размытия и кэшированием по `CRC32`.
 * **Встроенный инспектор ROM и баннера (`ROM & Banner Inspector`)**: Отображение полной карты секций (`ARM9`, `ARM7`, `FNT`, `FAT`, `Modcrypt 1/2`), `TWL Title ID`, мультиязычных названий баннера на 8 языках (`JP, EN, FR, DE, IT, ES, ZH, KO`) и контрольных сумм (`Header CRC16`, `Secure Area CRC16`, `CRC32`, `MD5`, `SHA-1`, `SHA-256`).
@@ -48,8 +48,7 @@
 
 ## **Благодарности**
 
-* **SharpCompress** — за потоковую распаковку архивов `.zip`, `.7z`, `.rar`, `.tar` ([GitHub](https://github.com/adamhathcock/sharpcompress), MIT).
-* **Microsoft Windows App SDK (WinUI 3) & .NET Cryptography** — за современный графический стек WinUI 3 и аппаратно-ускоренные примитивы `AES` (MIT).
-* **Arisotura (StapleButter) и команда melonDS** — за исследования криптографии Nintendo DSi (`Modcrypt`, `KeyX`/`KeyY`, `ROL16`) ([GitHub](https://github.com/melonDS-emu/melonDS), GPLv3).
-* **Martin Korth (GBATEK)** — за спецификацию заголовков Nintendo DS / DSi (`NTR`/`TWL`), структуры баннеров и таблиц `CRC16`.
-* **STORM TEAM** — за разработку архитектуры **STORM AURORA FLUID**, многопоточного конвейера дешифровки, инспектора картриджей и единого установщика **STORM INSTALLER**.
+* **SharpCompress** - за потоковую распаковку архивов `.zip`, `.7z`, `.rar`, `.tar` ([GitHub](https://github.com/adamhathcock/sharpcompress), MIT).
+* **Microsoft Windows App SDK (WinUI 3) & .NET Cryptography** - за современный графический стек WinUI 3 и аппаратно-ускоренные примитивы `AES` (MIT).
+* **Arisotura (StapleButter) и команда melonDS** - за исследования криптографии Nintendo DSi (`Modcrypt`, `KeyX`/`KeyY`, `ROL16`) ([GitHub](https://github.com/melonDS-emu/melonDS), GPLv3).
+* **Martin Korth (GBATEK)** - за спецификацию заголовков Nintendo DS / DSi (`NTR`/`TWL`), структуры баннеров и таблиц `CRC16`.

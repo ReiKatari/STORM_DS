@@ -92,4 +92,25 @@
         <item>Alternar (activar/desactivar)</item>
         <item>Mantener pulsado</item>
     </string-array>
+    <string name="shader_gallery_title">Galería de shaders</string>
+    <string name="shader_gallery_subtitle">Vista previa en vivo antes de aplicar</string>
+    <string name="shader_gallery_cat_all">Todos</string>
+    <string name="shader_gallery_cat_builtin">Integrados</string>
+    <string name="shader_gallery_cat_featured">Destacados</string>
+    <string name="shader_gallery_cat_handheld">Portátiles (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Reescalado</string>
+    <string name="shader_gallery_cat_analog">Analógicos</string>
+    <string name="shader_gallery_cat_custom">Personalizados</string>
+    <string name="shader_gallery_search_hint">Buscar shaders...</string>
+    <string name="shader_gallery_browse_folder">Elegir carpeta</string>
+    <string name="shader_gallery_preview_original">Original</string>
+    <string name="shader_gallery_preview_effect">Vista previa</string>
+    <string name="shader_gallery_mode_split">Dividido</string>
+    <string name="shader_gallery_mode_after">Después</string>
+    <string name="shader_gallery_mode_before">Antes</string>
+    <string name="shader_gallery_apply">Aplicar</string>
+    <string name="shader_gallery_empty">No se encontraron shaders</string>
+    <string name="shader_gallery_custom_empty">Elige una carpeta SAF con preajustes .slangp</string>
 </resources>

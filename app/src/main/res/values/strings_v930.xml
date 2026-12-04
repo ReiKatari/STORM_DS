@@ -92,4 +92,25 @@
         <item>Toggle (on/off)</item>
         <item>Hold</item>
     </string-array>
+    <string name="shader_gallery_title">Shader Gallery</string>
+    <string name="shader_gallery_subtitle">Live before/after preview before applying</string>
+    <string name="shader_gallery_cat_all">All</string>
+    <string name="shader_gallery_cat_builtin">Built-in</string>
+    <string name="shader_gallery_cat_featured">Featured</string>
+    <string name="shader_gallery_cat_handheld">Handheld (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Upscale</string>
+    <string name="shader_gallery_cat_analog">Analog</string>
+    <string name="shader_gallery_cat_custom">Custom</string>
+    <string name="shader_gallery_search_hint">Search shaders...</string>
+    <string name="shader_gallery_browse_folder">Browse folder</string>
+    <string name="shader_gallery_preview_original">Original</string>
+    <string name="shader_gallery_preview_effect">Preview</string>
+    <string name="shader_gallery_mode_split">Split</string>
+    <string name="shader_gallery_mode_after">After</string>
+    <string name="shader_gallery_mode_before">Before</string>
+    <string name="shader_gallery_apply">Apply</string>
+    <string name="shader_gallery_empty">No shaders match your filter</string>
+    <string name="shader_gallery_custom_empty">Pick a custom SAF shader folder to list .slangp presets</string>
 </resources>

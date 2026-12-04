@@ -67,9 +67,7 @@ class PreferenceFragmentHelper(
                         preference.entries?.getOrNull(index) ?: preference.context.getString(R.string.not_set)
                     else
                         preference.context.getString(R.string.not_set)
-                    if (preference.summaryProvider == null) {
-                        preference.setSummary(summary)
-                    }
+                    preference.summaryProvider = Preference.SummaryProvider<ListPreference> { summary }
                 }
                 is StoragePickerPreference -> {
                     if (value == null || value !is Set<*> || value.isEmpty())
@@ -107,7 +105,9 @@ class PreferenceFragmentHelper(
         if (preference == null)
             return
 
-        preference.summaryProvider = null
+        if (preference !is ListPreference) {
+            preference.summaryProvider = null
+        }
         preference.addOnPreferenceChangeListener(sBindPreferenceSummaryToValueListener)
 
         val initialValue: Any? = when (preference) {

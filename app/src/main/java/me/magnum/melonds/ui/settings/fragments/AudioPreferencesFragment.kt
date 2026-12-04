@@ -450,7 +450,8 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             "high" -> getString(R.string.v780_audio_latency_approx_high)
             else -> null
         }
-        pref.summary = if (approx != null) "$entry ($approx)" else entry
+        val latencyText = if (approx != null) "$entry ($approx)" else entry
+        pref.summaryProvider = androidx.preference.Preference.SummaryProvider<ListPreference> { latencyText }
     }
 
     private fun updateMicGainSummary(pref: SeekBarPreference, value: Int) {
@@ -462,17 +463,18 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val index = pref.findIndexOfValue(value)
         val entry = if (index >= 0 && index < pref.entries.size) pref.entries[index] else (value ?: "")
         val newMicSource = enumValueOfIgnoreCase<MicSource>(value ?: "")
-        if (newMicSource == MicSource.DEVICE) {
+        val micText = if (newMicSource == MicSource.DEVICE) {
             val hasPerm = requireContext().isMicrophonePermissionGranted()
             val status = if (hasPerm) {
                 getString(R.string.v780_mic_permission_granted)
             } else {
                 getString(R.string.v780_mic_permission_required)
             }
-            pref.summary = "$entry - $status"
+            "$entry - $status"
         } else {
-            pref.summary = entry
+            entry
         }
+        pref.summaryProvider = androidx.preference.Preference.SummaryProvider<ListPreference> { micText }
     }
 
     private fun updateVolumePreferenceSummary(volumePreference: SeekBarPreference, volume: Int) {

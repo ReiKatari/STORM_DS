@@ -20,6 +20,7 @@ import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.hardware.display.DisplayManager
 import android.hardware.input.InputManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -305,6 +306,20 @@ open class EmulatorActivity : AppCompatActivity() {
         updateJoystickUnbufferedDispatch()
     }
     private var applyButtonClusterJob: kotlinx.coroutines.Job? = null
+    private val shaderGalleryCustomFolderState = mutableStateOf<Uri?>(null)
+    private val shaderGalleryCustomFolderLauncher = registerForActivityResult(
+        me.magnum.melonds.common.contracts.DirectoryPickerContract(me.magnum.melonds.common.Permission.READ)
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        runCatching {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+            .putStringSet("video_retroarch_shader_root", setOf(uri.toString()))
+            .putString("video_retroarch_shader_source", me.magnum.melonds.domain.model.RetroArchShaderSource.FOLDER.preferenceValue)
+            .apply()
+        shaderGalleryCustomFolderState.value = uri
+    }
     private var presentation: ExternalPresentation? = null
     private var lastKnownGoodTopRect: Rect? = null
     private var lastKnownGoodBottomRect: Rect? = null
@@ -4445,6 +4460,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     showRomRetroArchPresetPathDialog(
                         hasValidRetroArchShaderRoot = menuState.hasValidRetroArchShaderRoot,
                         selectedPresetPath = rom.config.retroArchShaderPresetPath,
+                        selectedFiltering = rom.config.videoFiltering,
                     )
                 })
                 add(romSettingsMenuLabel(getString(R.string.video_retroarch_shader_parameters_title), menuState.retroArchParametersValue) to {
@@ -4773,54 +4789,71 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     private fun showRomRetroArchPresetPathDialog(
         hasValidRetroArchShaderRoot: Boolean,
         selectedPresetPath: String?,
+        selectedFiltering: VideoFiltering? = null,
     ) {
-        showRomRetroArchTextDialog(
-            titleRes = R.string.video_retroarch_shader_preset_title,
-            hasValidRetroArchShaderRoot = hasValidRetroArchShaderRoot,
-            initialText = selectedPresetPath,
-            onConfirm = viewModel::onRunningRomRetroArchPresetPathSelected,
-        )
+        lifecycleScope.launch {
+            val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
+            shaderGalleryCustomFolderState.value = prefs.getStringSet("video_retroarch_shader_root", null)
+                ?.firstOrNull()
+                ?.let { Uri.parse(it) }
+            val livePreview = runCatching { viewModel.captureScreenshot() }.getOrNull()
+            val initialFiltering = (selectedFiltering?.name ?: prefs.getString("video_filtering", "none") ?: "none").lowercase()
+
+            me.magnum.melonds.ui.settings.dialogs.showStormShaderGalleryDialog(
+                context = this@EmulatorActivity,
+                initialFilteringValue = initialFiltering,
+                initialPresetPath = selectedPresetPath,
+                livePreviewBitmap = livePreview,
+                customFolderUriState = shaderGalleryCustomFolderState,
+                onBrowseCustomFolder = {
+                    shaderGalleryCustomFolderLauncher.launch(shaderGalleryCustomFolderState.value)
+                },
+                onApply = { item ->
+                    if (item.filteringValue == "retroarch") {
+                        if (item.isCustom) {
+                            prefs.edit()
+                                .putString("video_retroarch_shader_source", me.magnum.melonds.domain.model.RetroArchShaderSource.FOLDER.preferenceValue)
+                                .apply()
+                        } else if (hasValidRetroArchShaderRoot) {
+                            prefs.edit()
+                                .putString("video_retroarch_shader_source", me.magnum.melonds.domain.model.RetroArchShaderSource.INTERNAL.preferenceValue)
+                                .apply()
+                        }
+                        viewModel.onRunningRomVideoFilteringSelected(VideoFiltering.RETROARCH)
+                        viewModel.onRunningRomRetroArchPresetPathSelected(item.presetPath)
+                    } else {
+                        val chosenFilter = VideoFiltering.entries.firstOrNull {
+                            it.name.equals(item.filteringValue, ignoreCase = true)
+                        }
+                        viewModel.onRunningRomVideoFilteringSelected(chosenFilter)
+                        viewModel.onRunningRomRetroArchPresetPathSelected(null)
+                    }
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            )
+        }
     }
 
     private fun showRomRetroArchParametersDialog(
         hasValidRetroArchShaderRoot: Boolean,
         selectedParameters: String?,
     ) {
-        showRomRetroArchTextDialog(
-            titleRes = R.string.video_retroarch_shader_parameters_title,
-            hasValidRetroArchShaderRoot = hasValidRetroArchShaderRoot,
-            initialText = selectedParameters,
-            onConfirm = viewModel::onRunningRomRetroArchParametersSelected,
-        )
-    }
-
-    private fun showRomRetroArchTextDialog(
-        titleRes: Int,
-        hasValidRetroArchShaderRoot: Boolean,
-        initialText: String?,
-        onConfirm: (String?) -> Unit,
-    ) {
         if (!hasValidRetroArchShaderRoot) {
             Toast.makeText(this, R.string.retroarch_shader_root_not_valid, Toast.LENGTH_LONG).show()
             return
         }
-
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            setSingleLine(false)
-            setText(initialText.orEmpty())
-            setSelection(text.length)
+        me.magnum.melonds.ui.settings.dialogs.showSettingsComposeDialog(this) { dismiss ->
+            me.magnum.melonds.ui.settings.dialogs.SettingsEditTextDialogContent(
+                title = getString(R.string.video_retroarch_shader_parameters_title),
+                subtitle = getString(R.string.video_retroarch_shader_parameters_summary),
+                currentText = selectedParameters.orEmpty(),
+                onConfirm = { newText ->
+                    viewModel.onRunningRomRetroArchParametersSelected(newText.ifBlank { null })
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+                onDismiss = dismiss,
+            )
         }
-
-        AlertDialog.Builder(this)
-            .setTitle(titleRes)
-            .setView(input)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                onConfirm(input.text.toString().ifBlank { null })
-                handler.post { refreshRomSettingsMenuIfOpen() }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun showRomMicSourceDialog(selectedMicSource: RuntimeMicSource) {

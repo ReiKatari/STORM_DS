@@ -64,11 +64,9 @@
         <item>Motion Pak (Homebrew)</item>
         <item>Motion Pak (Comercial)</item>
     </string-array>
-    <string-array name="video_renderer_options" tools:ignore="InconsistentArrays">
-        <item>Software</item>
-        <item>OpenGL</item>
+    <string-array name="video_renderer_options">
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>OpenGL</item>
     </string-array>
     <string-array name="external_display_mode_options" tools:ignore="InconsistentArrays">
         <item>Espejo</item>

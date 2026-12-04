@@ -91,7 +91,10 @@ class RetroArchShaderLibraryManager @Inject constructor(
         }
     }
     private val installedRoot: File get() = File(shaderRoot, "installed")
+    val bundledRoot: File get() = File(shaderRoot, "bundled")
     private val manifestFile: File get() = File(shaderRoot, "installed.json")
+    @Volatile private var bundledExtracted: Boolean = false
+    private val bundledExtractLock = Any()
     private val downloadFile: File get() {
         val extRoot = runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()
         val extCacheDir = extRoot?.let { File(it, "STORM DS/cache/retroarch-shaders") }
@@ -114,6 +117,62 @@ class RetroArchShaderLibraryManager @Inject constructor(
         }
 
     fun isInstalled(): Boolean = libraryRoot != null
+
+    fun ensureBundledShadersExtracted(): File {
+        val target = bundledRoot
+        if (bundledExtracted && target.isDirectory) {
+            return target
+        }
+        synchronized(bundledExtractLock) {
+            if (bundledExtracted && target.isDirectory) {
+                return target
+            }
+            runCatching {
+                target.mkdirs()
+                extractAssetTree("shaders", target)
+                bundledExtracted = true
+            }.onFailure {
+                Log.w(TAG, "Failed to extract bundled shaders", it)
+            }
+        }
+        return target
+    }
+
+    fun resolveBundledOrInstalledRoot(relativePath: String? = null): File {
+        val installed = libraryRoot
+        if (installed != null) {
+            if (relativePath.isNullOrBlank() || File(installed, relativePath).isFile) {
+                return installed
+            }
+        }
+        return ensureBundledShadersExtracted()
+    }
+
+    private fun extractAssetTree(assetPath: String, destFile: File) {
+        val children = runCatching { context.assets.list(assetPath) }.getOrNull()
+        if (!children.isNullOrEmpty()) {
+            if (!destFile.exists()) {
+                destFile.mkdirs()
+            }
+            for (child in children) {
+                extractAssetTree("$assetPath/$child", File(destFile, child))
+            }
+            return
+        }
+
+        runCatching {
+            context.assets.open(assetPath).use { input ->
+                val bytes = input.readBytes()
+                if (destFile.isFile && destFile.length() == bytes.size.toLong()) {
+                    return@runCatching
+                }
+                destFile.parentFile?.mkdirs()
+                FileOutputStream(destFile).use { output ->
+                    output.write(bytes)
+                }
+            }
+        }
+    }
 
     fun readManifest(): ShaderLibraryManifest? {
         if (!manifestFile.isFile) {

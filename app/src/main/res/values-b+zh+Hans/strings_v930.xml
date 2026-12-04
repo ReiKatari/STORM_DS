@@ -92,4 +92,25 @@
         <item>切换（开/关）</item>
         <item>按住</item>
     </string-array>
+    <string name="shader_gallery_title">着色器画廊</string>
+    <string name="shader_gallery_subtitle">应用前实时对比预览效果</string>
+    <string name="shader_gallery_cat_all">全部</string>
+    <string name="shader_gallery_cat_builtin">内置</string>
+    <string name="shader_gallery_cat_featured">精选</string>
+    <string name="shader_gallery_cat_handheld">掌机 (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">像素艺术</string>
+    <string name="shader_gallery_cat_upscale">超分辨率</string>
+    <string name="shader_gallery_cat_analog">模拟复古</string>
+    <string name="shader_gallery_cat_custom">自定义</string>
+    <string name="shader_gallery_search_hint">搜索着色器...</string>
+    <string name="shader_gallery_browse_folder">选择文件夹</string>
+    <string name="shader_gallery_preview_original">原图</string>
+    <string name="shader_gallery_preview_effect">预览</string>
+    <string name="shader_gallery_mode_split">对比分割</string>
+    <string name="shader_gallery_mode_after">应用后</string>
+    <string name="shader_gallery_mode_before">应用前</string>
+    <string name="shader_gallery_apply">应用</string>
+    <string name="shader_gallery_empty">未找到匹配的着色器</string>
+    <string name="shader_gallery_custom_empty">请选择包含 .slangp 预设的 SAF 文件夹</string>
 </resources>

@@ -92,4 +92,25 @@
         <item>टॉगल (चालू/बंद)</item>
         <item>दबाए रखें</item>
     </string-array>
+    <string name="shader_gallery_title">शेडर गैलरी</string>
+    <string name="shader_gallery_subtitle">लागू करने से पहले लाइव पूर्वावलोकन</string>
+    <string name="shader_gallery_cat_all">सभी</string>
+    <string name="shader_gallery_cat_builtin">बिल्ट-इन</string>
+    <string name="shader_gallery_cat_featured">पसंदीदा</string>
+    <string name="shader_gallery_cat_handheld">हैंडहेल्ड (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">पिक्सेल आर्ट</string>
+    <string name="shader_gallery_cat_upscale">अपस्केल</string>
+    <string name="shader_gallery_cat_analog">एनालॉग</string>
+    <string name="shader_gallery_cat_custom">कस्टम</string>
+    <string name="shader_gallery_search_hint">शेडर खोजें...</string>
+    <string name="shader_gallery_browse_folder">फ़ोल्डर चुनें</string>
+    <string name="shader_gallery_preview_original">मूल</string>
+    <string name="shader_gallery_preview_effect">पूर्वावलोकन</string>
+    <string name="shader_gallery_mode_split">विभाजित</string>
+    <string name="shader_gallery_mode_after">बाद में</string>
+    <string name="shader_gallery_mode_before">पहले</string>
+    <string name="shader_gallery_apply">लागू करें</string>
+    <string name="shader_gallery_empty">कोई शेडर नहीं मिला</string>
+    <string name="shader_gallery_custom_empty">.slangp प्रीसेट के लिए SAF फ़ोल्डर चुनें</string>
 </resources>

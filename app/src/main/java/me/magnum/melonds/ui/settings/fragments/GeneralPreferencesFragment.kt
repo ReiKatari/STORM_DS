@@ -255,7 +255,8 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                     accPref.value = me.magnum.melonds.ui.theme.AppThemeManager.DEFAULT_ACCENT_KEY
                     val accIdx = accPref.findIndexOfValue(me.magnum.melonds.ui.theme.AppThemeManager.DEFAULT_ACCENT_KEY)
                     if (accIdx >= 0) {
-                        accPref.summary = accPref.entries?.getOrNull(accIdx)
+                        val accEntry = accPref.entries?.getOrNull(accIdx) ?: ""
+                        accPref.summaryProvider = Preference.SummaryProvider<ListPreference> { accEntry }
                     }
                 }
                 view?.post { activity?.recreate() }
@@ -544,7 +545,8 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         val hardcoreEnabled = preferences.getBoolean("ra_hardcore_enabled", false)
         frameLimitSpeedPreference.isVisible = !hardcoreEnabled
         if (!hardcoreEnabled) {
-            frameLimitSpeedPreference.summary = frameLimitSpeedPreference.entry ?: getString(R.string.not_set)
+            val speedSummary = frameLimitSpeedPreference.entry ?: getString(R.string.not_set)
+            frameLimitSpeedPreference.summaryProvider = Preference.SummaryProvider<ListPreference> { speedSummary }
         }
     }
     private fun exportSettingsToJson(uri: android.net.Uri) {

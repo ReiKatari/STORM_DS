@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,8 +12,11 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using SkiaSharp;
 using Storm.AuroraFluid.Kit.Controls;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Services;
@@ -21,6 +25,7 @@ using StormDs.Core.Configuration;
 using StormDs.Core.Input;
 using StormDs.Core.Localization;
 using StormDs.UI.Common;
+using StormDs.UI.Views.Emulation;
 
 namespace StormDs.UI.Views.Settings;
 
@@ -464,71 +469,564 @@ public class SettingsView : Grid
             }));
 
         
-        var catalog = ShaderCatalogLoader.LoadCatalog();
-        if (catalog.Count > 0)
-        {
-            var catOrder = new[]
-            {
-                ("featured", "Featured"),
-                ("handheld", "Handheld & LCD"),
-                ("crt", "CRT Displays"),
-                ("pixel", "Pixel & Smoothing"),
-                ("upscale_aa", "Upscale & Anti-Aliasing"),
-                ("analog_fx", "Analog & Retro FX")
-            };
-            var groupedEntries = new List<ShaderCatalogEntry>();
-            var groupedNames = new List<string> { "Off (None)" };
-            foreach (var (catId, catLabel) in catOrder)
-            {
-                var items = catId == "featured"
-                    ? catalog.Where(x => x.Featured).ToList()
-                    : catalog.Where(x => string.Equals(x.Category, catId, StringComparison.OrdinalIgnoreCase)).ToList();
-                foreach (var item in items)
-                {
-                    groupedEntries.Add(item);
-                    groupedNames.Add($"[{catLabel}] {item.Name}");
-                }
-            }
-            int selShaderIdx = 0;
-            if (!string.IsNullOrWhiteSpace(cfg.ActiveSlangPreset))
-            {
-                int found = groupedEntries.FindIndex(x => string.Equals(x.File, cfg.ActiveSlangPreset, StringComparison.OrdinalIgnoreCase));
-                if (found >= 0) selShaderIdx = found + 1;
-            }
-            var shaderDescText = new TextBlock
-            {
-                Text = selShaderIdx > 0
-                    ? (StormDsLoc.CurrentLanguage == "ru" ? groupedEntries[selShaderIdx - 1].DescRu : groupedEntries[selShaderIdx - 1].DescEn)
-                    : StormDsLoc.T("SlangShader"),
-                FontSize = 10.5,
-                Foreground = StormThemeBrushes.SecondaryText,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, -2, 0, 6)
-            };
-            p.Children.Add(CreateComboBoxRow(
-                StormDsLoc.T("ShaderCatalogLabel"),
-                groupedNames.ToArray(),
-                selShaderIdx,
-                (idx) =>
-                {
-                    if (idx <= 0)
-                    {
-                        cfg.ActiveSlangPreset = string.Empty;
-                        shaderDescText.Text = StormDsLoc.T("SlangShader");
-                    }
-                    else
-                    {
-                        var entry = groupedEntries[idx - 1];
-                        cfg.ActiveSlangPreset = entry.File;
-                        cfg.ScreenFilter = ScreenFilter.SlangShader;
-                        shaderDescText.Text = StormDsLoc.CurrentLanguage == "ru" ? entry.DescRu : entry.DescEn;
-                    }
-                    StormDsUiState.Instance.NotifyDisplayConfigChanged();
-                }));
-            p.Children.Add(shaderDescText);
-        }
+        BuildShaderGallerySection(p, cfg);
 
         p.Children.Add(CreatePathSettingRow("Пользовательский Vulkan драйвер:", cfg.CustomTurnipDriverPath, new[] { "*.adpkg", "*.zip", "*.so", "*.dll" }, (txt) => { cfg.CustomTurnipDriverPath = txt; CommitSave(); }));
+    }
+
+    private sealed record DesktopShaderGalleryItem(
+        string Id,
+        string Name,
+        string Category,
+        string FileOrPath,
+        string Description,
+        bool Featured,
+        bool IsBuiltin,
+        bool IsCustom);
+
+    private void BuildShaderGallerySection(StackPanel parent, StormDsAppConfig cfg)
+    {
+        bool isRu = string.Equals(StormDsLoc.CurrentLanguage, "ru", StringComparison.OrdinalIgnoreCase);
+
+        var galleryCard = new Border
+        {
+            Background = StormThemeBrushes.RowSurface,
+            BorderBrush = StormThemeBrushes.SubtleBorder,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(12),
+            Margin = new Thickness(0, 8, 0, 6)
+        };
+        var gStack = new StackPanel { Spacing = 8 };
+
+        gStack.Children.Add(new TextBlock
+        {
+            Text = isRu ? "ГАЛЕРЕЯ ШЕЙДЕРОВ (ЖИВОЙ ПРЕДПРОСМОТР SKIASHARP)" : "SHADER GALLERY (LIVE SKIASHARP PREVIEW)",
+            FontSize = 11,
+            FontWeight = FontWeight.Bold,
+            Foreground = StormThemeBrushes.Accent
+        });
+
+        List<DesktopShaderGalleryItem> BuildAllItems()
+        {
+            var list = new List<DesktopShaderGalleryItem>
+            {
+                new("builtin_off", isRu ? "Выключен (Оригинал)" : "Off (None)", "builtin", string.Empty,
+                    isRu ? "Исходное изображение без постобработки" : "Original unfiltered image", true, true, false)
+            };
+            foreach (var entry in ShaderCatalogLoader.LoadCatalog())
+            {
+                string desc = isRu ? entry.DescRu : entry.DescEn;
+                list.Add(new DesktopShaderGalleryItem(
+                    entry.Id,
+                    entry.Name,
+                    entry.Category,
+                    entry.File,
+                    desc,
+                    entry.Featured,
+                    entry.File.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase),
+                    false));
+            }
+            foreach (string customPath in RetroArchSkslShaderEngine.DiscoverCustomShaders())
+            {
+                string name = Path.GetFileNameWithoutExtension(customPath);
+                list.Add(new DesktopShaderGalleryItem(
+                    "custom_" + customPath,
+                    name,
+                    "custom",
+                    customPath,
+                    customPath,
+                    false,
+                    false,
+                    true));
+            }
+            return list;
+        }
+
+        var allItems = BuildAllItems();
+        string selectedCategory = "all";
+        string searchQuery = string.Empty;
+        string pendingPreset = cfg.ActiveSlangPreset ?? string.Empty;
+        int previewMode = 0; // 0=Split, 1=After, 2=Before
+        double splitRatio = 0.5;
+
+        const int prevW = 512;
+        const int prevH = 384;
+        byte[] sampleSrcBgra = CreateSampleDsPreviewBgra(256, 192);
+        byte[] originalScaledBgra = new byte[prevW * prevH * 4];
+        byte[] effectScaledBgra = new byte[prevW * prevH * 4];
+        byte[] compositeBgra = new byte[prevW * prevH * 4];
+        RetroArchSkslShaderEngine.ApplyToBgraBuffer(sampleSrcBgra, 256, 192, originalScaledBgra, prevW, prevH, 0, null);
+
+        var previewBitmap = new WriteableBitmap(
+            new PixelSize(prevW, prevH),
+            new Vector(96, 96),
+            PixelFormat.Bgra8888,
+            AlphaFormat.Premul);
+
+        var previewImage = new Image
+        {
+            Source = previewBitmap,
+            Stretch = Stretch.Uniform,
+            Height = 180,
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+
+        var splitOverlayLine = new Border
+        {
+            Width = 2,
+            Background = StormThemeBrushes.Accent,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            IsHitTestVisible = false
+        };
+
+        var shaderDescText = new TextBlock
+        {
+            Text = string.Empty,
+            FontSize = 11,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap
+        };
+
+        var splitLabelLeft = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(180, 10, 14, 24)),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(7, 2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(8),
+            IsHitTestVisible = false,
+            Child = new TextBlock { Text = isRu ? "Оригинал" : "Original", FontSize = 10, FontWeight = FontWeight.Bold, Foreground = Brushes.White }
+        };
+
+        var splitLabelRight = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(180, 10, 14, 24)),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(7, 2),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(8),
+            IsHitTestVisible = false,
+            Child = new TextBlock { Text = isRu ? "Предпросмотр" : "Preview", FontSize = 10, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.Accent }
+        };
+
+        var previewContainer = new Grid
+        {
+            Height = 180,
+            Background = Brushes.Black,
+            ClipToBounds = true,
+            Cursor = new Cursor(StandardCursorType.SizeWestEast)
+        };
+        previewContainer.Children.Add(previewImage);
+        previewContainer.Children.Add(splitOverlayLine);
+        previewContainer.Children.Add(splitLabelLeft);
+        previewContainer.Children.Add(splitLabelRight);
+
+        void RefreshComposite()
+        {
+            int splitPx = previewMode switch
+            {
+                1 => 0,
+                2 => prevW,
+                _ => Math.Clamp((int)Math.Round(prevW * splitRatio), 1, prevW - 1)
+            };
+
+            for (int y = 0; y < prevH; y++)
+            {
+                int row = y * prevW * 4;
+                if (splitPx > 0)
+                {
+                    Buffer.BlockCopy(originalScaledBgra, row, compositeBgra, row, splitPx * 4);
+                }
+                if (splitPx < prevW)
+                {
+                    Buffer.BlockCopy(effectScaledBgra, row + splitPx * 4, compositeBgra, row + splitPx * 4, (prevW - splitPx) * 4);
+                }
+            }
+
+            BitmapHelper.UpdateBgraBitmap(previewBitmap, compositeBgra, prevW, prevH);
+            previewImage.InvalidateVisual();
+
+            double boundsW = previewContainer.Bounds.Width > 10 ? previewContainer.Bounds.Width : 460;
+            splitOverlayLine.IsVisible = previewMode == 0;
+            splitOverlayLine.Margin = new Thickness(Math.Clamp(boundsW * splitRatio, 1, boundsW - 2), 0, 0, 0);
+            splitLabelLeft.IsVisible = previewMode != 1;
+            splitLabelRight.IsVisible = previewMode != 2;
+        }
+
+        void RenderPendingEffect()
+        {
+            if (string.IsNullOrWhiteSpace(pendingPreset))
+            {
+                Buffer.BlockCopy(originalScaledBgra, 0, effectScaledBgra, 0, originalScaledBgra.Length);
+            }
+            else if (!RetroArchSkslShaderEngine.ApplyToBgraBuffer(sampleSrcBgra, 256, 192, effectScaledBgra, prevW, prevH, 0, pendingPreset))
+            {
+                Buffer.BlockCopy(originalScaledBgra, 0, effectScaledBgra, 0, originalScaledBgra.Length);
+            }
+
+            var currentItem = allItems.FirstOrDefault(x => string.Equals(x.FileOrPath, pendingPreset, StringComparison.OrdinalIgnoreCase));
+            shaderDescText.Text = currentItem?.Description ?? (string.IsNullOrWhiteSpace(pendingPreset) ? StormDsLoc.T("SlangShader") : pendingPreset);
+            RefreshComposite();
+        }
+
+        bool draggingPreview = false;
+        previewContainer.PointerPressed += (_, e) =>
+        {
+            if (previewMode != 0 || previewContainer.Bounds.Width <= 0) return;
+            draggingPreview = true;
+            e.Pointer.Capture(previewContainer);
+            splitRatio = Math.Clamp(e.GetPosition(previewContainer).X / previewContainer.Bounds.Width, 0.05, 0.95);
+            RefreshComposite();
+        };
+        previewContainer.PointerMoved += (_, e) =>
+        {
+            if (!draggingPreview || previewMode != 0 || previewContainer.Bounds.Width <= 0) return;
+            splitRatio = Math.Clamp(e.GetPosition(previewContainer).X / previewContainer.Bounds.Width, 0.05, 0.95);
+            RefreshComposite();
+        };
+        previewContainer.PointerReleased += (_, e) =>
+        {
+            draggingPreview = false;
+            if (e.Pointer.Captured == previewContainer) e.Pointer.Capture(null);
+        };
+        previewContainer.SizeChanged += (_, _) => RefreshComposite();
+
+        gStack.Children.Add(new Border
+        {
+            BorderBrush = StormThemeBrushes.SubtleBorder,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10),
+            ClipToBounds = true,
+            Child = previewContainer
+        });
+
+        // Preview mode bar (Split / After / Before + slider)
+        var modeRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,Auto,*"), ColumnSpacing = 6 };
+        Button MakeModeBtn(string text, int modeVal)
+        {
+            var b = new Button
+            {
+                Content = text,
+                FontSize = 10.5,
+                Padding = new Thickness(9, 4),
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            b.Click += (_, _) =>
+            {
+                previewMode = modeVal;
+                RefreshComposite();
+            };
+            return b;
+        }
+        var btnSplit = MakeModeBtn(isRu ? "Разделение" : "Split", 0);
+        var btnAfter = MakeModeBtn(isRu ? "После" : "After", 1);
+        var btnBefore = MakeModeBtn(isRu ? "До" : "Before", 2);
+        var splitSlider = new AuroraVolumetricSlider { Minimum = 5, Maximum = 95, Value = 50, Height = 22 };
+        splitSlider.ValueChanged += (_, v) =>
+        {
+            previewMode = 0;
+            splitRatio = Math.Clamp(v / 100.0, 0.05, 0.95);
+            RefreshComposite();
+        };
+        modeRow.Children.Add(btnSplit); Grid.SetColumn(btnSplit, 0);
+        modeRow.Children.Add(btnAfter); Grid.SetColumn(btnAfter, 1);
+        modeRow.Children.Add(btnBefore); Grid.SetColumn(btnBefore, 2);
+        modeRow.Children.Add(splitSlider); Grid.SetColumn(splitSlider, 3);
+        gStack.Children.Add(modeRow);
+
+        // Search + Browse Custom Shader button
+        var searchRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        var shaderSearchBox = new AuroraSearchBox
+        {
+            PlaceholderText = isRu ? "Поиск шейдеров..." : "Search shaders...",
+            Height = 32
+        };
+        var browseShaderBtn = new Button
+        {
+            Content = isRu ? "Обзор (.slangp/.glsl/.zip)..." : "Browse (.slangp/.glsl/.zip)...",
+            Height = 32,
+            Padding = new Thickness(10, 4),
+            FontSize = 11,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        searchRow.Children.Add(shaderSearchBox); Grid.SetColumn(shaderSearchBox, 0);
+        searchRow.Children.Add(browseShaderBtn); Grid.SetColumn(browseShaderBtn, 1);
+        gStack.Children.Add(searchRow);
+
+        // Category Filter Pills
+        var catOrder = new[]
+        {
+            ("all", isRu ? "Все" : "All"),
+            ("builtin", isRu ? "Встроенные" : "Built-in"),
+            ("featured", isRu ? "Избранные" : "Featured"),
+            ("handheld", isRu ? "Портативные (LCD)" : "Handheld (LCD)"),
+            ("crt", isRu ? "ЭЛТ (CRT)" : "CRT"),
+            ("pixel", isRu ? "Пиксель-арт" : "Pixel Art"),
+            ("upscale_aa", isRu ? "Апскейл" : "Upscale"),
+            ("analog_fx", isRu ? "Аналоговые" : "Analog"),
+            ("custom", isRu ? "Пользовательские" : "Custom"),
+        };
+        var pillsWrap = new WrapPanel { Orientation = Orientation.Horizontal };
+        var pillButtons = new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
+        var itemsPanel = new StackPanel { Spacing = 4 };
+
+        void UpdateCategoryPillStyles()
+        {
+            foreach (var kv in pillButtons)
+            {
+                bool active = string.Equals(kv.Key, selectedCategory, StringComparison.OrdinalIgnoreCase);
+                kv.Value.Background = active ? StormThemeBrushes.Accent : StormThemeBrushes.CardSurface;
+                kv.Value.Foreground = active ? Brushes.Black : StormThemeBrushes.BodyText;
+                kv.Value.FontWeight = active ? FontWeight.Bold : FontWeight.Medium;
+            }
+        }
+
+        void RebuildShaderItems()
+        {
+            itemsPanel.Children.Clear();
+            string q = searchQuery.Trim().ToLowerInvariant();
+            var filtered = allItems.Where(item =>
+            {
+                bool catMatch = selectedCategory switch
+                {
+                    "all" => true,
+                    "builtin" => item.IsBuiltin,
+                    "featured" => item.Featured,
+                    "custom" => item.IsCustom,
+                    _ => string.Equals(item.Category, selectedCategory, StringComparison.OrdinalIgnoreCase),
+                };
+                bool qMatch = q.Length == 0 ||
+                    item.Name.ToLowerInvariant().Contains(q) ||
+                    item.FileOrPath.ToLowerInvariant().Contains(q) ||
+                    item.Description.ToLowerInvariant().Contains(q);
+                return catMatch && qMatch;
+            }).ToList();
+
+            if (filtered.Count == 0)
+            {
+                itemsPanel.Children.Add(new TextBlock
+                {
+                    Text = isRu ? "Шейдеры не найдены" : "No shaders found",
+                    FontSize = 11.5,
+                    Foreground = StormThemeBrushes.SecondaryText,
+                    Margin = new Thickness(6, 10)
+                });
+                return;
+            }
+
+            foreach (var item in filtered)
+            {
+                bool isSel = string.Equals(item.FileOrPath, pendingPreset, StringComparison.OrdinalIgnoreCase);
+                var rowBtn = new Button
+                {
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Padding = new Thickness(10, 6),
+                    Background = isSel ? StormThemeBrushes.Accent : StormThemeBrushes.CardSurface,
+                    Foreground = isSel ? Brushes.Black : StormThemeBrushes.BodyText,
+                    Cursor = new Cursor(StandardCursorType.Hand),
+                    Content = new TextBlock
+                    {
+                        Text = item.Name,
+                        FontSize = 11.5,
+                        FontWeight = isSel ? FontWeight.Bold : FontWeight.Medium,
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    }
+                };
+                rowBtn.Click += (_, _) =>
+                {
+                    pendingPreset = item.FileOrPath;
+                    RenderPendingEffect();
+                    RebuildShaderItems();
+                };
+                itemsPanel.Children.Add(rowBtn);
+            }
+        }
+
+        foreach (var (catId, catLabel) in catOrder)
+        {
+            var pill = new Button
+            {
+                Content = catLabel,
+                FontSize = 10.5,
+                Padding = new Thickness(9, 4),
+                Margin = new Thickness(0, 0, 5, 5),
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            pill.Click += (_, _) =>
+            {
+                selectedCategory = catId;
+                UpdateCategoryPillStyles();
+                RebuildShaderItems();
+            };
+            pillButtons[catId] = pill;
+            pillsWrap.Children.Add(pill);
+        }
+        gStack.Children.Add(pillsWrap);
+
+        shaderSearchBox.TextChanged += (_, _) =>
+        {
+            searchQuery = shaderSearchBox.Text ?? string.Empty;
+            RebuildShaderItems();
+        };
+
+        browseShaderBtn.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(this);
+            if (top?.StorageProvider == null) return;
+            var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = isRu ? "Выберите шейдер (.slangp, .glslp, .slang, .glsl, .zip)" : "Select shader (.slangp, .glslp, .slang, .glsl, .zip)",
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType("RetroArch Shaders") { Patterns = new[] { "*.slangp", "*.glslp", "*.slang", "*.glsl", "*.zip" } },
+                    FilePickerFileTypes.All
+                }
+            });
+            string? picked = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+            if (string.IsNullOrWhiteSpace(picked)) return;
+            string? imported = RetroArchSkslShaderEngine.ImportCustomShader(picked);
+            if (!string.IsNullOrWhiteSpace(imported))
+            {
+                allItems = BuildAllItems();
+                selectedCategory = "custom";
+                pendingPreset = imported;
+                UpdateCategoryPillStyles();
+                RenderPendingEffect();
+                RebuildShaderItems();
+            }
+        };
+
+        var listScroll = new ScrollViewer
+        {
+            MaxHeight = 175,
+            Content = itemsPanel
+        };
+        gStack.Children.Add(new Border
+        {
+            Background = StormThemeBrushes.GlassPanel,
+            BorderBrush = StormThemeBrushes.SubtleBorder,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(4),
+            Child = listScroll
+        });
+
+        gStack.Children.Add(shaderDescText);
+
+        // Explicit Apply / Cancel row
+        var actionRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        var cancelBtn = new Button
+        {
+            Content = StormDsLoc.T("ActionCancel"),
+            MinWidth = 105,
+            Height = 32,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        cancelBtn.Click += (_, _) =>
+        {
+            pendingPreset = cfg.ActiveSlangPreset ?? string.Empty;
+            RenderPendingEffect();
+            RebuildShaderItems();
+        };
+
+        var applyBtn = new AuroraVolumetricButton
+        {
+            Height = 32,
+            MinWidth = 130,
+            Content = new TextBlock
+            {
+                Text = StormDsLoc.T("ActionApply"),
+                FontSize = 11.5,
+                FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+        applyBtn.Click += (_, _) =>
+        {
+            cfg.ActiveSlangPreset = pendingPreset;
+            if (string.IsNullOrWhiteSpace(pendingPreset))
+            {
+                if (cfg.ScreenFilter == ScreenFilter.SlangShader)
+                {
+                    cfg.ScreenFilter = ScreenFilter.Nearest;
+                }
+            }
+            else
+            {
+                cfg.ScreenFilter = ScreenFilter.SlangShader;
+            }
+            CommitSave(showBanner: true);
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        };
+        actionRow.Children.Add(cancelBtn);
+        actionRow.Children.Add(applyBtn);
+        gStack.Children.Add(actionRow);
+
+        UpdateCategoryPillStyles();
+        RenderPendingEffect();
+        RebuildShaderItems();
+
+        galleryCard.Child = gStack;
+        parent.Children.Add(galleryCard);
+    }
+
+    private static byte[] CreateSampleDsPreviewBgra(int w, int h)
+    {
+        byte[] buf = new byte[w * h * 4];
+        void FillRect(int rx, int ry, int rw, int rh, byte r, byte g, byte b)
+        {
+            int x0 = Math.Max(0, rx);
+            int y0 = Math.Max(0, ry);
+            int x1 = Math.Min(w, rx + rw);
+            int y1 = Math.Min(h, ry + rh);
+            for (int y = y0; y < y1; y++)
+            {
+                for (int x = x0; x < x1; x++)
+                {
+                    int idx = (y * w + x) * 4;
+                    buf[idx] = b;
+                    buf[idx + 1] = g;
+                    buf[idx + 2] = r;
+                    buf[idx + 3] = 255;
+                }
+            }
+        }
+
+        FillRect(0, 0, w, 32, 28, 62, 148);
+        FillRect(0, 32, w, 32, 46, 98, 188);
+        FillRect(0, 64, w, 32, 74, 142, 224);
+        FillRect(0, 96, w, 32, 120, 188, 244);
+        FillRect(204, 18, 24, 24, 255, 228, 108);
+        FillRect(28, 24, 48, 14, 255, 255, 255);
+        for (int s = 0; s < 44; s++) FillRect(16 + s, 128 - s, 88 - s * 2, 1, 66, 92, 140);
+        for (int s = 0; s < 54; s++) FillRect(96 + s, 128 - s, 108 - s * 2, 1, 86, 118, 168);
+        FillRect(0, 128, w, 14, 52, 168, 72);
+        FillRect(0, 128, w, 6, 86, 208, 92);
+        FillRect(0, 142, w, h - 142, 132, 78, 44);
+        FillRect(64, 94, 20, 8, 220, 48, 56);
+        FillRect(66, 102, 16, 10, 252, 204, 158);
+        FillRect(64, 112, 20, 12, 42, 108, 224);
+        FillRect(84, 104, 12, 4, 224, 236, 248);
+        FillRect(136, 98, 12, 16, 252, 208, 44);
+        FillRect(8, 8, 108, 20, 18, 22, 34);
+        FillRect(14, 13, 10, 10, 255, 68, 92);
+        FillRect(28, 13, 10, 10, 255, 68, 92);
+        FillRect(42, 13, 10, 10, 255, 68, 92);
+        FillRect(60, 15, 48, 6, 72, 228, 152);
+        return buf;
     }
 
     // --- Tab 2: Audio & DSP ---

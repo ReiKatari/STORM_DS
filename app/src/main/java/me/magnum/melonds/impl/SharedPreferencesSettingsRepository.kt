@@ -1530,14 +1530,16 @@ class SharedPreferencesSettingsRepository(
 
     private fun resolveRetroArchShaderRoot(sourcePreference: String?, rootUri: Uri?): ResolvedShaderRoot? {
         val libraryRoot = retroArchShaderLibraryManager.libraryRoot
+        val bundledRoot = retroArchShaderLibraryManager.ensureBundledShadersExtracted()
+        val hasBundled = bundledRoot.isDirectory && (bundledRoot.list()?.isNotEmpty() == true)
         val source = RetroArchShaderRootResolver.resolveSource(
             rawSourcePreference = sourcePreference,
             hasPickedFolder = rootUri != null,
-            hasInternalInstall = libraryRoot != null,
+            hasInternalInstall = libraryRoot != null || hasBundled,
         ) ?: return null
 
         return when (source) {
-            RetroArchShaderSource.INTERNAL -> libraryRoot?.let { ResolvedShaderRoot.Local(it) }
+            RetroArchShaderSource.INTERNAL -> ResolvedShaderRoot.Local(libraryRoot ?: bundledRoot)
             RetroArchShaderSource.FOLDER -> rootUri?.let { ResolvedShaderRoot.Saf(it) }
         }
     }
@@ -1630,13 +1632,22 @@ class SharedPreferencesSettingsRepository(
             getRetroArchShaderCurrentDir().deleteRecursively()
         }
 
-        val presetFile = File(rootDir, relativePath)
+        var effectiveRootDir = rootDir
+        var presetFile = File(effectiveRootDir, relativePath)
+        if (!presetFile.exists() || !presetFile.isFile) {
+            val bundledRoot = retroArchShaderLibraryManager.ensureBundledShadersExtracted()
+            val bundledFile = File(bundledRoot, relativePath)
+            if (bundledFile.exists() && bundledFile.isFile) {
+                effectiveRootDir = bundledRoot
+                presetFile = bundledFile
+            }
+        }
         if (!presetFile.exists() || !presetFile.isFile) {
             Log.w(TAG, "RetroArch shader preset not found in installed library: $relativePath")
             return EmptyRetroArchShaderConfiguration
         }
 
-        val escapedReference = findRetroArchPresetReferenceOutsideRoot(presetFile, rootDir)
+        val escapedReference = findRetroArchPresetReferenceOutsideRoot(presetFile, effectiveRootDir)
         if (escapedReference != null) {
             Log.w(
                 TAG,
@@ -1647,7 +1658,7 @@ class SharedPreferencesSettingsRepository(
         }
 
         return buildImportedRetroArchShaderConfiguration(
-            importRoot = rootDir,
+            importRoot = effectiveRootDir,
             relativePath = relativePath,
             parameterOverrides = parameterOverrides,
             clearHistory = clearHistory,

@@ -92,4 +92,25 @@
         <item>トグル (オン/オフ)</item>
         <item>長押し</item>
     </string-array>
+    <string name="shader_gallery_title">シェーダーギャラリー</string>
+    <string name="shader_gallery_subtitle">適用前にライブで比較プレビュー</string>
+    <string name="shader_gallery_cat_all">すべて</string>
+    <string name="shader_gallery_cat_builtin">内蔵</string>
+    <string name="shader_gallery_cat_featured">おすすめ</string>
+    <string name="shader_gallery_cat_handheld">携帯機 (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">ピクセルアート</string>
+    <string name="shader_gallery_cat_upscale">アップスケール</string>
+    <string name="shader_gallery_cat_analog">アナログ</string>
+    <string name="shader_gallery_cat_custom">カスタム</string>
+    <string name="shader_gallery_search_hint">シェーダーを検索...</string>
+    <string name="shader_gallery_browse_folder">フォルダを選択</string>
+    <string name="shader_gallery_preview_original">オリジナル</string>
+    <string name="shader_gallery_preview_effect">プレビュー</string>
+    <string name="shader_gallery_mode_split">分割</string>
+    <string name="shader_gallery_mode_after">適用後</string>
+    <string name="shader_gallery_mode_before">適用前</string>
+    <string name="shader_gallery_apply">適用</string>
+    <string name="shader_gallery_empty">シェーダーが見つかりません</string>
+    <string name="shader_gallery_custom_empty">.slangp プリセットを含む SAF フォルダを選択してください</string>
 </resources>
