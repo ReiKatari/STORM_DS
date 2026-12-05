@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Appliquer</string>
     <string name="shader_gallery_empty">Aucun shader trouvé</string>
     <string name="shader_gallery_custom_empty">Sélectionnez un dossier SAF contenant des fichiers .slangp</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Garder les raccourcis avec manette connectee</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Masquer les touches tactiles de jeu avec une manette physique, tout en gardant visibles pause, sauvegarde, chargement et avance rapide</string>
 </resources>

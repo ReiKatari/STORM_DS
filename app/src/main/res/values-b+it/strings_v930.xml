@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Applica</string>
     <string name="shader_gallery_empty">Nessuno shader trovato</string>
     <string name="shader_gallery_custom_empty">Seleziona una cartella SAF con preset .slangp</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Mantieni tasti scorciatoia con gamepad connesso</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Nascondi i controlli touch di gioco con gamepad fisico connesso, mantenendo visibili pausa, salvataggio, caricamento e avanzamento rapido</string>
 </resources>

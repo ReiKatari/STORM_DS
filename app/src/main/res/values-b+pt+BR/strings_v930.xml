@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Aplicar</string>
     <string name="shader_gallery_empty">Nenhum shader encontrado</string>
     <string name="shader_gallery_custom_empty">Escolha uma pasta SAF com presets .slangp</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Manter botoes de atalho com gamepad conectado</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Ocultar controles de toque de jogo ao conectar controle fisico, mantendo visiveis pausa, salvar, carregar e avanco rapido</string>
 </resources>

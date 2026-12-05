@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Применить</string>
     <string name="shader_gallery_empty">Шейдеры не найдены</string>
     <string name="shader_gallery_custom_empty">Выберите пользовательскую папку SAF с пресетами .slangp</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Оставлять горячие клавиши при подключении геймпада</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Скрывать игровые сенсорные кнопки при подключении геймпада, оставляя на экране горячие клавиши паузы, сохранения, загрузки и перемотки</string>
 </resources>

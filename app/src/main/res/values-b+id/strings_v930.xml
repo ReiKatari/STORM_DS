@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Terapkan</string>
     <string name="shader_gallery_empty">Shader tidak ditemukan</string>
     <string name="shader_gallery_custom_empty">Pilih folder SAF berisi preset .slangp</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Pertahankan tombol pintas saat gamepad terhubung</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Sembunyikan tombol kontrol sentuh saat gamepad terhubung, namun tetap tampilkan tombol jeda, simpan, muat, dan percepat</string>
 </resources>

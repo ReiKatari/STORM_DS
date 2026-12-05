@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">应用</string>
     <string name="shader_gallery_empty">未找到匹配的着色器</string>
     <string name="shader_gallery_custom_empty">请选择包含 .slangp 预设的 SAF 文件夹</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">连接手柄时保留快捷键按钮</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">连接实体手柄后隐藏游戏触控按键，但保留暂停、存档、读档和快进等快捷键在屏幕上</string>
 </resources>

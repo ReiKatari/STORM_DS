@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">적용</string>
     <string name="shader_gallery_empty">셰이더를 찾을 수 없습니다</string>
     <string name="shader_gallery_custom_empty">.slangp 프리셋이 있는 SAF 폴더를 선택하세요</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">게임패드 연결 시 단축키 버튼 유지</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">물리 컨트롤러 연결 시 게임 조작 버튼을 숨기면서 일시정지, 저장, 불러오기, 빨리감기 단축키는 화면에 유지합니다</string>
 </resources>

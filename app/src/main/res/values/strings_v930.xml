@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Apply</string>
     <string name="shader_gallery_empty">No shaders match your filter</string>
     <string name="shader_gallery_custom_empty">Pick a custom SAF shader folder to list .slangp presets</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Keep hotkey buttons when gamepad connected</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Hide gameplay touch controls when a physical gamepad connects, but keep Pause, Save/Load, Rewind, and Fast-Forward hotkeys visible</string>
 </resources>

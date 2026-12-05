@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">適用</string>
     <string name="shader_gallery_empty">シェーダーが見つかりません</string>
     <string name="shader_gallery_custom_empty">.slangp プリセットを含む SAF フォルダを選択してください</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">ゲームパッド接続時にホットキーを残す</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">物理コントローラー接続時にゲーム用タッチ操作を隠し、ポーズ・セーブ・ロード・早送りなどのホットキーのみ表示したままにします</string>
 </resources>

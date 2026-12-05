@@ -53,10 +53,12 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private val defaultPrefs by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
     private var disableTouchControls = false
     private var hideTouchOnGamepad = true
+    private var keepHotkeysOnGamepad = false
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-        if (key == null || key == "input_disable_touch_controls" || key == "input_hide_touch_on_gamepad") {
+        if (key == null || key == "input_disable_touch_controls" || key == "input_hide_touch_on_gamepad" || key == "input_keep_hotkeys_on_gamepad") {
             disableTouchControls = prefs.getBoolean("input_disable_touch_controls", false)
             hideTouchOnGamepad = prefs.getBoolean("input_hide_touch_on_gamepad", true)
+            keepHotkeysOnGamepad = prefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
             updateVisibility()
         }
     }
@@ -72,12 +74,14 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         isMotionEventSplittingEnabled = true
         disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
         hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+        keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
         hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+        keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
         defaultPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
         updateVisibility()
     }
@@ -119,6 +123,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     fun refreshTouchControlPreferences() {
         disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
         hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+        keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
         updateVisibility()
     }
 
@@ -354,9 +359,14 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
 
-        val forceHideAllTouchControls = disableTouchControls || (hideTouchOnGamepad && hasPhysicalGamepadConnected)
+        val forceHideAllTouchControls = disableTouchControls
+        val hideGamepadOnly = !disableTouchControls && hideTouchOnGamepad && hasPhysicalGamepadConnected
         if (forceHideAllTouchControls) {
             hiddenComponents = LayoutComponent.entries.filter { !it.isScreen() }.toMutableList()
+        } else if (hideGamepadOnly) {
+            hiddenComponents = LayoutComponent.entries.filter {
+                !it.isScreen() && !(keepHotkeysOnGamepad && it.isHotkeyButton())
+            }.toMutableList()
         } else if (!isSoftInputVisible) {
             // Hide everything except the soft input toggle button if it was not already hidden by the soft input behaviour logic
             hiddenComponents = if (hiddenComponents.contains(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT)) {

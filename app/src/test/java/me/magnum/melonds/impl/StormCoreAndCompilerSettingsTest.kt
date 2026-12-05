@@ -130,4 +130,17 @@ class StormCoreAndCompilerSettingsTest {
         val loader = File(root, "app/src/main/java/me/magnum/melonds/NativeCoreLoader.kt").readText()
         assertTrue(loader.contains("\"melonDS-android-frontend\""))
     }
+
+    @Test
+    fun gamepadHideKeepHotkeys_andVersion941Hold() {
+        val root = repoRoot()
+        val runtime = File(root, "app/src/main/java/me/magnum/melonds/ui/emulator/RuntimeLayoutView.kt").readText()
+        assertTrue(runtime.contains("input_keep_hotkeys_on_gamepad"))
+        assertTrue(me.magnum.melonds.domain.model.layout.LayoutComponent.BUTTON_PAUSE.isHotkeyButton())
+        assertTrue(me.magnum.melonds.domain.model.layout.LayoutComponent.BUTTON_QUICK_SAVE.isHotkeyButton())
+        assertFalse(me.magnum.melonds.domain.model.layout.LayoutComponent.BUTTON_A.isHotkeyButton())
+
+        val prefInput = File(root, "app/src/main/res/xml/pref_input.xml").readText()
+        assertTrue(prefInput.contains("android:key=\"input_keep_hotkeys_on_gamepad\""))
+    }
 }

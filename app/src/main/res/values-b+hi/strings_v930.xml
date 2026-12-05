@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">लागू करें</string>
     <string name="shader_gallery_empty">कोई शेडर नहीं मिला</string>
     <string name="shader_gallery_custom_empty">.slangp प्रीसेट के लिए SAF फ़ोल्डर चुनें</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">गेमपैड जुड़ने पर हॉटकी बटन रखें</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">भौतिक गेमपैड जुड़ने पर गेम के टच बटन छिपाएँ, लेकिन पॉज, सेव, लोड और फास्ट-फॉरवर्ड हॉटकी स्क्रीन पर रखें</string>
 </resources>

@@ -37,6 +37,24 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
         return this == TOP_SCREEN || this == BOTTOM_SCREEN || this == HYBRID_SCREEN
     }
 
+    fun isHotkeyButton(): Boolean {
+        return this == BUTTON_HINGE ||
+            this == BUTTON_FAST_FORWARD_TOGGLE ||
+            this == BUTTON_TOGGLE_SOFT_INPUT ||
+            this == BUTTON_RESET ||
+            this == BUTTON_PAUSE ||
+            this == BUTTON_SWAP_SCREENS ||
+            this == BUTTON_QUICK_SAVE ||
+            this == BUTTON_QUICK_LOAD ||
+            this == BUTTON_REWIND ||
+            this == BUTTON_MICROPHONE_TOGGLE ||
+            this == BUTTON_TRANSLATE ||
+            this == BUTTON_TOGGLE_EXTRA_BUTTONS ||
+            this == BUTTON_LOCK_ROTATION ||
+            this == BUTTON_TOGGLE_ANALOG_STICK ||
+            this == BUTTON_POKEWALKER
+    }
+
     fun supportsButtonMode(): Boolean {
         return this == BUTTON_A || this == BUTTON_B || this == BUTTON_X || this == BUTTON_Y
     }

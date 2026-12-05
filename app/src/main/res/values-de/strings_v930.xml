@@ -113,4 +113,6 @@
     <string name="shader_gallery_apply">Anwenden</string>
     <string name="shader_gallery_empty">Keine Shader gefunden</string>
     <string name="shader_gallery_custom_empty">Wählen Sie einen SAF-Ordner mit .slangp-Presets</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Hotkey-Tasten bei angeschlossenem Gamepad behalten</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Touch-Steuertasten bei angeschlossenem Gamepad ausblenden, aber Hotkeys fur Pause, Speichern, Laden und Vorspulen behalten</string>
 </resources>
