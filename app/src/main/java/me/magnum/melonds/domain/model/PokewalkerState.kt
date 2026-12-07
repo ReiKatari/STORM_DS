@@ -81,54 +81,14 @@ data class PokewalkerSnapshot(
     }
 }
 
-object PokewalkerRomDetector {
-    fun isPokewalkerFolderPath(vararg rawPaths: String?): Boolean {
-        return rawPaths.any { raw ->
-            if (raw.isNullOrBlank()) return@any false
-            val decoded = runCatching {
-                java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8")
-            }.getOrDefault(raw)
-            val segments = decoded
-                .replace('\\', '/')
-                .replace(':', '/')
-                .split('/')
-                .map { it.trim().lowercase() }
-                .filter { it.isNotEmpty() }
-            segments.any { it == "nintendo pokewalker" }
-        }
-    }
-
-    fun isPokewalkerRom(rom: me.magnum.melonds.domain.model.rom.Rom): Boolean {
-        return isPokewalkerRom(rom.gameCode, rom.name, rom.fileName) ||
-            isPokewalkerFolderPath(rom.parentTreeUri?.toString(), rom.uri.toString())
-    }
-
-    fun isPokewalkerRom(
-        gameCode: String?,
-        title: String? = null,
-        fileName: String? = null,
-    ): Boolean {
-        val rawCode = gameCode?.trim()?.uppercase()
-        val code = rawCode
+object PokewalkerIrSupport {
+    fun isHgssIrCart(gameCode: String?): Boolean {
+        val code = gameCode?.trim()?.uppercase()
             ?.removePrefix("NTR-")
             ?.removePrefix("TWL-")
             ?.removePrefix("USG-")
-        if (!code.isNullOrBlank() && (code.startsWith("IPK") || code.startsWith("IPG"))) {
-            return true
-        }
-        val combined = listOfNotNull(title, fileName)
-            .joinToString(" ")
-            .trim()
-            .lowercase()
-            .replace('é', 'e')
-        if (combined.isBlank()) return false
-        return combined.contains("pokewalker") ||
-            (combined.contains("pokemon") && (
-                combined.contains("heartgold") ||
-                    combined.contains("heart gold") ||
-                    combined.contains("soulsilver") ||
-                    combined.contains("soul silver")
-                ))
+            ?: return false
+        return code.startsWith("IPK") || code.startsWith("IPG")
     }
 
     fun isIrCartridgeRom(gameCode: String?): Boolean {

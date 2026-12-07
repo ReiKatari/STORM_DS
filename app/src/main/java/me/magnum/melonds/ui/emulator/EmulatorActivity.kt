@@ -4988,7 +4988,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val pwPrefs = PreferenceManager.getDefaultSharedPreferences(this)
         val pwPrefEnabled = pwPrefs.getBoolean("pokewalker_enabled", true)
         pokewalkerEnabledState.value = pwPrefEnabled
-        if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom.gameCode) && pwPrefEnabled) {
+        if (me.magnum.melonds.domain.model.PokewalkerIrSupport.isHgssIrCart(rom.gameCode) && pwPrefEnabled) {
             runCatching { MelonEmulator.setPokewalkerEnabled(true) }
         } else {
             runCatching { MelonEmulator.setPokewalkerEnabled(pwPrefEnabled) }

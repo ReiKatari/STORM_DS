@@ -14,10 +14,7 @@ enum class SgwPlatform(
     val matchFamily: SgwPlatformFamily,
 ) {
     NDS(184, "Nintendo DS", SgwPlatformFamily.NDS),
-    DSI(185, "Nintendo DSi", SgwPlatformFamily.DSI),
-    DSI_ENHANCED(0, "Nintendo DSi Enhanced", SgwPlatformFamily.NDS),
-    DSIWARE(0, "Nintendo DSiWare", SgwPlatformFamily.DSI),
-    POKEWALKER(815, "Nintendo Pokewalker", SgwPlatformFamily.NDS);
+    DSI(185, "Nintendo DSi", SgwPlatformFamily.DSI);
 
     val isDsiFamily: Boolean
         get() = matchFamily == SgwPlatformFamily.DSI
@@ -25,7 +22,6 @@ enum class SgwPlatform(
     companion object {
         fun fromPlatformId(id: Int): SgwPlatform = when (id) {
             185 -> DSI
-            815 -> POKEWALKER
             else -> NDS
         }
 
@@ -37,18 +33,20 @@ enum class SgwPlatform(
                 .replace(Regex("""[\s_\-]+"""), " ")
                 .trim()
             return when {
-                id == 815 || "pokewalker" in normalized -> POKEWALKER
-                "dsi enhanced" in normalized || "dsi enchanced" in normalized -> DSI_ENHANCED
-                "dsiware" in normalized || "dsi ware" in normalized -> DSIWARE
-                id == 185 || normalized == "nintendo dsi" || normalized == "dsi" -> DSI
-                id == 184 || normalized == "nintendo ds" || normalized == "nds" || normalized == "ds" -> NDS
+                id == 185 || "dsiware" in normalized || "dsi ware" in normalized || normalized == "nintendo dsi" || normalized == "dsi" -> DSI
+                id == 184 || "dsi enhanced" in normalized || "dsi enchanced" in normalized || normalized == "nintendo ds" || normalized == "nds" || normalized == "ds" -> NDS
                 else -> null
             }
         }
 
         fun fromStoredNameOrId(storedName: String?, platformId: Int): SgwPlatform {
             if (!storedName.isNullOrBlank()) {
-                entries.firstOrNull { it.name == storedName.trim() }?.let { return it }
+                val trimmed = storedName.trim()
+                entries.firstOrNull { it.name == trimmed }?.let { return it }
+                when (trimmed) {
+                    "DSIWARE" -> return DSI
+                    "DSI_ENHANCED", "POKEWALKER" -> return NDS
+                }
             }
             return fromPlatformId(platformId)
         }
@@ -146,9 +144,6 @@ enum class SgwUpdateReason {
 data class SgwCatalogSnapshot(
     val ndsGames: List<SgwGameEntry> = emptyList(),
     val dsiGames: List<SgwGameEntry> = emptyList(),
-    val dsiEnhancedGames: List<SgwGameEntry> = emptyList(),
-    val dsiWareGames: List<SgwGameEntry> = emptyList(),
-    val pokewalkerGames: List<SgwGameEntry> = emptyList(),
     val allCatalogGames: List<SgwGameEntry> = emptyList(),
     val translations: List<SgwGameEntry> = emptyList(),
     val updates: List<SgwUpdateCandidate> = emptyList(),

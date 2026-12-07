@@ -889,7 +889,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.4.2")
+                .header("User-Agent", "STORM-DS/9.4.4")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -912,7 +912,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/json")
-                .header("User-Agent", "STORM-DS/9.4.2")
+                .header("User-Agent", "STORM-DS/9.4.4")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body

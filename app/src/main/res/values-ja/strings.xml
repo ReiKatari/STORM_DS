@@ -325,12 +325,10 @@
     <string name="rom_filter_all">すべて</string>
     <string name="rom_filter_favorites">お気に入り</string>
     <string name="rom_filter_ds">DS</string>
-    <string name="rom_filter_dsi_enhanced">DSi対応 (DSi Enhanced)</string>
-    <string name="rom_filter_dsiware">Nintendo DSiWare</string>
+    <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RA</string>
     <string name="rom_filter_ds_empty">DSゲームが見つかりません</string>
-    <string name="rom_filter_dsi_enhanced_empty">DSi Enhancedゲームが見つかりません</string>
-    <string name="rom_filter_dsiware_empty">Nintendo DSiWareゲームが見つかりません</string>
+    <string name="rom_filter_dsi_empty">Nintendo DSiゲームが見つかりません</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements対応ゲームが見つかりません</string>
     <string name="rom_continue_playing">プレイを再開</string>
     <string name="rom_no_results_filter">この条件に一致するROMはありません</string>

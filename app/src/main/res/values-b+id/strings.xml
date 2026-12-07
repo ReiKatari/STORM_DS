@@ -754,12 +754,10 @@
     <string name="rom_filter_all">Semua</string>
     <string name="rom_filter_favorites">Favorit</string>
     <string name="rom_filter_ds">DS</string>
-    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
-    <string name="rom_filter_dsiware">Nintendo DSiWare</string>
+    <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RA</string>
     <string name="rom_filter_ds_empty">Tidak ada game DS yang ditemukan</string>
-    <string name="rom_filter_dsi_enhanced_empty">Tidak ada game DSi Enhanced yang ditemukan</string>
-    <string name="rom_filter_dsiware_empty">Tidak ada game Nintendo DSiWare yang ditemukan</string>
+    <string name="rom_filter_dsi_empty">Tidak ada game Nintendo DSi yang ditemukan</string>
     <string name="rom_filter_retro_achievements_empty">Tidak ada game dengan RetroAchievements yang ditemukan</string>
     <string name="rom_continue_playing">Lanjutkan bermain</string>
     <string name="rom_no_results_filter">Tidak ada ROM yang cocok dengan filter ini</string>

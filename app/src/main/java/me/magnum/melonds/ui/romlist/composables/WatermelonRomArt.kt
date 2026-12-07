@@ -82,10 +82,14 @@ fun romGradient(title: String): Brush {
     return Brush.linearGradient(colors = listOf(start, end))
 }
 
-fun romPlatformLabel(rom: Rom): String = when {
-    rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut -> "DSiWare"
-    rom.isDsiEnhanced -> "DSi"
-    else -> "DS"
+fun romPlatformLabel(rom: Rom): String = if (
+    rom.isDsiWareTitle ||
+    rom.isInstalledDsiWareShortcut ||
+    rom.fileName.endsWith(".dsi", ignoreCase = true)
+) {
+    "DSi"
+} else {
+    "DS"
 }
 
 fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {

@@ -140,10 +140,14 @@ object SgwVersionMatcher {
         keyId: String = rom.uri.toString(),
         installedMeta: SgwInstalledMeta? = null,
     ): LocalRomDescriptor {
-        val localPlatform = when {
-            rom.isDsiWareTitle || rom.fileName.endsWith(".dsi", ignoreCase = true) -> SgwPlatform.DSIWARE
-            rom.isDsiEnhanced -> SgwPlatform.DSI_ENHANCED
-            else -> SgwPlatform.NDS
+        val localPlatform = if (
+            rom.isDsiWareTitle ||
+            rom.isInstalledDsiWareShortcut ||
+            rom.fileName.endsWith(".dsi", ignoreCase = true)
+        ) {
+            SgwPlatform.DSI
+        } else {
+            SgwPlatform.NDS
         }
         return LocalRomDescriptor(
             id = keyId,

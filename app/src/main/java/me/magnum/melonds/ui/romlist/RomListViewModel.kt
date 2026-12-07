@@ -705,15 +705,19 @@ class RomListViewModel @Inject constructor(
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.DS_ONLY -> !rom.isDsiWareTitle && !rom.isInstalledDsiWareShortcut && !rom.isDsiEnhanced
-            RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced
-            RomFilter.DSIWARE_ONLY -> rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut
-            RomFilter.POKEWALKER -> me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom)
+            RomFilter.DS_ONLY -> !isDsiLibraryRom(rom)
+            RomFilter.DSI -> isDsiLibraryRom(rom)
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotEmpty()
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L
             RomFilter.HAS_SAVES -> rom.uri.toString() in romsWithSavesUris
         }
+    }
+
+    private fun isDsiLibraryRom(rom: Rom): Boolean {
+        return rom.isDsiWareTitle ||
+            rom.isInstalledDsiWareShortcut ||
+            rom.fileName.endsWith(".dsi", ignoreCase = true)
     }
 
     private fun computeAlphabetIndex(entries: List<RomBrowserEntry>, sortingMode: SortingMode): Map<Char, Int> {

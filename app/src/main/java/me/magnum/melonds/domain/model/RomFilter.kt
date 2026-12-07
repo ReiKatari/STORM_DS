@@ -7,8 +7,6 @@ enum class RomFilter {
     UNPLAYED,
     HAS_SAVES,
     DS_ONLY,
-    DSI_ENHANCED_ONLY,
-    DSIWARE_ONLY,
-    POKEWALKER,
+    DSI,
     WITH_RETRO_ACHIEVEMENTS,
 }

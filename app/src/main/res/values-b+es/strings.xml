@@ -568,7 +568,7 @@
     <string name="rom_filter_all">Todos</string>
     <string name="rom_filter_favorites">Favoritos</string>
     <string name="rom_filter_ds">DS</string>
-    <string name="rom_filter_dsiware">DSiWare</string>
+    <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RA</string>
     <string name="rom_continue_playing">Seguir jugando</string>
     <string name="rom_no_results_filter">Ninguna ROM coincide con este filtro</string>
@@ -798,10 +798,8 @@
     <string name="rom_view_mode">Vista predeterminada de la lista de ROM</string>
     <string name="rom_ra_cover_enabled">Usar insignia de RetroAchievements como portada</string>
     <string name="rom_ra_cover_enabled_summary">Muestra la insignia oficial del juego en RetroAchievements como portada de la ROM una vez abierto el juego con una sesión activa.</string>
-    <string name="rom_filter_dsi_enhanced">Mejorado para DSi</string>
     <string name="rom_filter_ds_empty">No se encontraron juegos de DS</string>
-    <string name="rom_filter_dsi_enhanced_empty">No se encontraron juegos mejorados para DSi</string>
-    <string name="rom_filter_dsiware_empty">No se encontraron juegos de Nintendo DSiWare</string>
+    <string name="rom_filter_dsi_empty">No se encontraron juegos de Nintendo DSi</string>
     <string name="rom_filter_retro_achievements_empty">No se encontraron juegos con RetroAchievements</string>
     <string name="rom_config">Configuración de la ROM</string>
     <string name="app_brand_watermelon">STORM</string>

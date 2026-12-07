@@ -655,12 +655,10 @@
     <string name="rom_filter_all">Tutti</string>
     <string name="rom_filter_favorites">Preferiti</string>
     <string name="rom_filter_ds">DS</string>
-    <string name="rom_filter_dsi_enhanced">Ottimizzato DSi</string>
-    <string name="rom_filter_dsiware">Nintendo DSiWare</string>
+    <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RA</string>
     <string name="rom_filter_ds_empty">Nessun gioco DS trovato</string>
-    <string name="rom_filter_dsi_enhanced_empty">Nessun gioco ottimizzato DSi trovato</string>
-    <string name="rom_filter_dsiware_empty">Nessun gioco Nintendo DSiWare trovato</string>
+    <string name="rom_filter_dsi_empty">Nessun gioco Nintendo DSi trovato</string>
     <string name="rom_filter_retro_achievements_empty">Nessun gioco con RetroAchievements trovato</string>
     <string name="rom_continue_playing">Continua a giocare</string>
     <string name="rom_no_results_filter">Nessuna ROM corrisponde a questo filtro</string>

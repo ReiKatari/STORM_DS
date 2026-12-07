@@ -141,7 +141,7 @@ fun RomListRow(
         ) {
         // 1. Column 1: Box Art with fixed-position badges (STORM SWITCH cover badge layout)
         val pills = rememberStormPillPalette()
-        val isDsiPlatform = rom.isDsiWareTitle || rom.isDsiEnhanced
+        val isDsiPlatform = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -169,9 +169,6 @@ fun RomListRow(
                     text = romPlatformLabel(rom),
                     isDsi = isDsiPlatform,
                 )
-                if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom)) {
-                    me.magnum.melonds.ui.common.StormCoverWearablesPill(compact = true)
-                }
             }
             if (rom.isFavorite) {
                 Box(

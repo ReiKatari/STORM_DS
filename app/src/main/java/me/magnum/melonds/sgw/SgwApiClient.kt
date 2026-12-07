@@ -8,7 +8,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import me.magnum.melonds.domain.model.PokewalkerRomDetector
 import okhttp3.Call
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -31,7 +30,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.4.2 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.4.4 (Android)"
 
         private val REGION_TAG_REGEX = Regex(
             """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
@@ -355,7 +354,7 @@ class SgwApiClient @Inject constructor() {
 
             val hasEnhancedTag = hints.any { DSI_ENHANCED_REGEX.containsMatchIn(it) } ||
                 (sourcePlatform == SgwPlatform.NDS && TWL_ENHANCED_CODE_REGEX.matches(cleanCode))
-            val isDsiEnhanced = sourcePlatform == SgwPlatform.DSI_ENHANCED || hasEnhancedTag
+            val isDsiEnhanced = hasEnhancedTag
 
             val hasDsiWareHint = hints.any { DSI_WARE_REGEX.containsMatchIn(it) } ||
                 cleanFile.endsWith(".dsi") ||
@@ -364,18 +363,12 @@ class SgwApiClient @Inject constructor() {
                 TWL_DSIWARE_CODE_REGEX.matches(cleanCode)
             val isDsiExclusiveCartridge = hints.any { DSI_EXCLUSIVE_TAG_REGEX.containsMatchIn(it) } ||
                 normalizedTitle in DSI_EXCLUSIVE_CARTRIDGE_TITLES
-            val isDsiWare = sourcePlatform == SgwPlatform.DSIWARE ||
-                hasDsiWareHint ||
+            val isDsiWare = hasDsiWareHint ||
                 (sourcePlatform == SgwPlatform.DSI && !isDsiEnhanced && !isDsiExclusiveCartridge)
 
-            val isPokewalker = sourcePlatform == SgwPlatform.POKEWALKER ||
-                PokewalkerRomDetector.isPokewalkerRom(codeName, title, fileName) ||
-                hints.any { POKEWALKER_TAG_REGEX.containsMatchIn(it) }
-
             val resolvedPlatform = when {
-                sourcePlatform == SgwPlatform.POKEWALKER -> SgwPlatform.POKEWALKER
-                isDsiEnhanced -> SgwPlatform.DSI_ENHANCED
-                isDsiWare -> SgwPlatform.DSIWARE
+                isDsiEnhanced -> SgwPlatform.NDS
+                isDsiWare || sourcePlatform == SgwPlatform.DSI -> SgwPlatform.DSI
                 else -> sourcePlatform
             }
 
@@ -383,7 +376,7 @@ class SgwApiClient @Inject constructor() {
                 platform = resolvedPlatform,
                 isDsiEnhanced = isDsiEnhanced,
                 isDsiWare = isDsiWare,
-                isPokewalker = isPokewalker,
+                isPokewalker = false,
             )
         }
 
@@ -405,7 +398,6 @@ class SgwApiClient @Inject constructor() {
         internal fun defaultPlatformIdMap(): Map<Int, SgwPlatform> = linkedMapOf(
             SgwPlatform.NDS.platformId to SgwPlatform.NDS,
             SgwPlatform.DSI.platformId to SgwPlatform.DSI,
-            SgwPlatform.POKEWALKER.platformId to SgwPlatform.POKEWALKER,
         )
 
         private fun optCleanStringStatic(obj: JSONObject, key: String, fallback: String = ""): String {

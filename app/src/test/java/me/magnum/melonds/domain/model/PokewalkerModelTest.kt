@@ -10,23 +10,19 @@ import org.junit.Test
 class PokewalkerModelTest {
 
     @Test
-    fun romDetector_recognizesOfficialPokewalkerAndIrCarts() {
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("IPKE"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("NTR-IPKE-USA"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("NTR-IPGE-USA"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("ipgj"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("IPKP"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Pokemon HeartGold Version (USA)", null))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Pokémon HeartGold", null))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom("", null, "Pokemon_SoulSilver_RUS.nds"))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Nintendo Pokewalker Utility", null))
-        assertTrue(PokewalkerRomDetector.isPokewalkerRom(null, "Nintendo Pokéwalker", null))
-        assertFalse(PokewalkerRomDetector.isPokewalkerRom("AWRP", "Advance Wars - Dual Strike", "Advance_Wars.nds"))
-        assertFalse(PokewalkerRomDetector.isPokewalkerRom("IRAO"))
-        assertTrue(PokewalkerRomDetector.isIrCartridgeRom("IRAO"))
-        assertFalse(PokewalkerRomDetector.isPokewalkerRom("AWRP"))
-        assertFalse(PokewalkerRomDetector.isPokewalkerRom(null))
-        assertTrue(RomFilter.entries.contains(RomFilter.POKEWALKER))
+    fun irSupport_recognizesOfficialHgssAndIrCartsWithoutStandalonePlatformFilter() {
+        assertTrue(PokewalkerIrSupport.isHgssIrCart("IPKE"))
+        assertTrue(PokewalkerIrSupport.isHgssIrCart("NTR-IPKE-USA"))
+        assertTrue(PokewalkerIrSupport.isHgssIrCart("NTR-IPGE-USA"))
+        assertTrue(PokewalkerIrSupport.isHgssIrCart("ipgj"))
+        assertTrue(PokewalkerIrSupport.isHgssIrCart("IPKP"))
+        assertFalse(PokewalkerIrSupport.isHgssIrCart("IRAO"))
+        assertTrue(PokewalkerIrSupport.isIrCartridgeRom("IRAO"))
+        assertFalse(PokewalkerIrSupport.isHgssIrCart("AWRP"))
+        assertFalse(PokewalkerIrSupport.isHgssIrCart(null))
+        assertTrue(RomFilter.entries.contains(RomFilter.DS_ONLY))
+        assertTrue(RomFilter.entries.contains(RomFilter.DSI))
+        assertEquals(2, RomFilter.entries.count { it == RomFilter.DS_ONLY || it == RomFilter.DSI })
     }
 
     @Test

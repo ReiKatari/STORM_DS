@@ -85,11 +85,11 @@ fun RomTechnicalInfoDialog(
         rom.lastPlayed?.let { dateFormat.format(it) } ?: context.getString(R.string.rom_info_never_played)
     }
 
-    val platformStr = remember(rom.isDsiWareTitle, rom.isDsiEnhanced) {
-        when {
-            rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut -> "Nintendo DSiWare"
-            rom.isDsiEnhanced -> "Nintendo DS (DSi Enhanced)"
-            else -> "Nintendo DS"
+    val platformStr = remember(rom.isDsiWareTitle, rom.isInstalledDsiWareShortcut, rom.fileName) {
+        if (rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)) {
+            "Nintendo DSi"
+        } else {
+            "Nintendo DS"
         }
     }
 

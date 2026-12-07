@@ -84,9 +84,6 @@ class FileSystemRomsRepository(
         internal enum class PlatformFolderKind {
             DS,
             DSI,
-            DSI_ENHANCED,
-            DSIWARE,
-            POKEWALKER,
         }
 
         internal data class PlatformFolderSpec(
@@ -105,21 +102,6 @@ class FileSystemRomsRepository(
                 relativePath = "GAMES/HANDHELDS/Nintendo DSi",
                 treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi",
                 kind = PlatformFolderKind.DSI,
-            ),
-            PlatformFolderSpec(
-                relativePath = "GAMES/HANDHELDS/Nintendo DSi Enhanced",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi%20Enhanced",
-                kind = PlatformFolderKind.DSI_ENHANCED,
-            ),
-            PlatformFolderSpec(
-                relativePath = "GAMES/HANDHELDS/Nintendo DSiWare",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSiWare",
-                kind = PlatformFolderKind.DSIWARE,
-            ),
-            PlatformFolderSpec(
-                relativePath = "GAMES/WEARABLES/Nintendo Pokewalker",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FWEARABLES%2FNintendo%20Pokewalker",
-                kind = PlatformFolderKind.POKEWALKER,
             ),
         )
 
@@ -186,10 +168,7 @@ class FileSystemRomsRepository(
                     .filter { it.isNotEmpty() }
                 for (segment in segments.asReversed()) {
                     when (segment) {
-                        "nintendo dsiware" -> return PlatformFolderKind.DSIWARE
-                        "nintendo dsi enhanced" -> return PlatformFolderKind.DSI_ENHANCED
                         "nintendo dsi" -> return PlatformFolderKind.DSI
-                        "nintendo pokewalker" -> return PlatformFolderKind.POKEWALKER
                         "nintendo ds" -> return PlatformFolderKind.DS
                     }
                 }
@@ -215,10 +194,6 @@ class FileSystemRomsRepository(
             val targetDsiWare: Boolean
             val targetDsiEnhanced: Boolean
             when (folderKind) {
-                PlatformFolderKind.DSIWARE -> {
-                    targetDsiWare = true
-                    targetDsiEnhanced = false
-                }
                 PlatformFolderKind.DSI -> {
                     if (rom.isDsiWareTitle || hasDsiFileHint) {
                         targetDsiWare = true
@@ -231,16 +206,7 @@ class FileSystemRomsRepository(
                         targetDsiEnhanced = false
                     }
                 }
-                PlatformFolderKind.DSI_ENHANCED -> {
-                    if (rom.isDsiWareTitle || hasDsiFileHint) {
-                        targetDsiWare = true
-                        targetDsiEnhanced = false
-                    } else {
-                        targetDsiWare = false
-                        targetDsiEnhanced = true
-                    }
-                }
-                PlatformFolderKind.POKEWALKER, PlatformFolderKind.DS, null -> {
+                PlatformFolderKind.DS, null -> {
                     if (hasDsiFileHint) {
                         targetDsiWare = true
                         targetDsiEnhanced = false

@@ -158,34 +158,6 @@ fun StormCoverPlatformPill(
 }
 
 @Composable
-fun StormCoverWearablesPill(
-    modifier: Modifier = Modifier,
-    compact: Boolean = false,
-) {
-    val shape = RoundedCornerShape(if (compact) 4.dp else 5.dp)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(Color(0xE60F766E))
-            .border(if (compact) 0.6.dp else 0.7.dp, Color(0xCC2DD4BF), shape)
-            .padding(
-                horizontal = if (compact) 3.dp else 4.5.dp,
-                vertical = if (compact) 1.dp else 1.5.dp,
-            ),
-    ) {
-        Text(
-            text = "WEARABLES",
-            color = Color.White,
-            fontFamily = Manrope,
-            fontSize = if (compact) 6.sp else 7.5.sp,
-            lineHeight = if (compact) 7.5.sp else 9.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
 fun StormCoverModPill(
     text: String,
     modifier: Modifier = Modifier,

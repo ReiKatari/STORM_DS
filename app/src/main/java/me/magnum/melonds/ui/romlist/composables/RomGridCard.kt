@@ -201,7 +201,7 @@ fun RomGridCard(
             )
         }
 
-        val isDsiPlatform = rom.isDsiWareTitle || rom.isDsiEnhanced
+        val isDsiPlatform = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -276,9 +276,6 @@ fun RomGridCard(
                         text = modLabel,
                         compact = false,
                     )
-                }
-                if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom)) {
-                    me.magnum.melonds.ui.common.StormCoverWearablesPill(compact = false)
                 }
             }
 
