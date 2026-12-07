@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -62,13 +64,18 @@ fun LayoutPropertiesDialog(
                 modifier = Modifier
                     .widthIn(max = 460.dp)
                     .fillMaxWidth(0.92f)
+                    .heightIn(max = 640.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.2.dp, colors.line, RoundedCornerShape(20.dp))
                     .clickable(enabled = false) {}
                     .padding(20.dp),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                ) {
                     // Header
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

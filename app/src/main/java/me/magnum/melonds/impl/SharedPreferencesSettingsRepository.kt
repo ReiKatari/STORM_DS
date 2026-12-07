@@ -823,9 +823,9 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun getRomViewMode(): RomViewMode {
-        val viewModePreference = preferences.getString("rom_view_mode", "grid") ?: "grid"
+        val viewModePreference = preferences.getString("rom_view_mode", "list") ?: "list"
         return runCatching { enumValueOfIgnoreCase<RomViewMode>(viewModePreference) }
-            .getOrDefault(RomViewMode.GRID)
+            .getOrDefault(RomViewMode.LIST)
     }
 
     override fun setRomViewMode(viewMode: RomViewMode) {

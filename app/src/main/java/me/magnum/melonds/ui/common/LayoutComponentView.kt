@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.updateLayoutParams
 import me.magnum.melonds.domain.model.layout.LayoutComponent
+import me.magnum.melonds.domain.model.layout.RightStickMode
 import me.magnum.melonds.domain.model.layout.ScreenAspectRatio
 import me.magnum.melonds.domain.model.layout.VirtualButtonMode
 import me.magnum.melonds.domain.model.Point
@@ -21,6 +22,7 @@ class LayoutComponentView(val view: View, val aspectRatio: Float, val component:
     var initialRect: Rect? = null
     var buttonMode: VirtualButtonMode = VirtualButtonMode.NORMAL
     var screenAspectRatio: ScreenAspectRatio? = null
+    var rightStickMode: RightStickMode = RightStickMode.TOUCH_CAMERA
 
     fun setPosition(position: Point) {
         view.updateLayoutParams<FrameLayout.LayoutParams> {

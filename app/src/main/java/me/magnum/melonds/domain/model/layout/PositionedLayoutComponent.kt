@@ -27,6 +27,7 @@ data class PositionedLayoutComponent(
     val locked: Boolean = false,
     val buttonMode: VirtualButtonMode = VirtualButtonMode.NORMAL,
     val screenAspectRatio: ScreenAspectRatio? = null,
+    val rightStickMode: RightStickMode = RightStickMode.TOUCH_CAMERA,
 ) {
 
     fun isScreen(): Boolean {

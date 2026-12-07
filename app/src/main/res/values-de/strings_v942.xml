@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Rechter Stick</string>
+    <string name="v942_comp_desc_right_stick">Konfigurierbarer rechter Analogstick (Steuerkreuz, ABXY, Touch/Kamera oder L/R)</string>
+    <string name="right_stick_mode_title">Modus des rechten Sticks</string>
+    <string name="right_stick_mode_value">Stick-Modus: %s</string>
+    <string name="right_stick_mode_dpad">Steuerkreuz</string>
+    <string name="right_stick_mode_abxy">ABXY-Tasten</string>
+    <string name="right_stick_mode_touch_camera">Touch / Kamera</string>
+    <string name="right_stick_mode_lr">L / R-Schultertasten</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Schnelltasten behalten</string>
+</resources>

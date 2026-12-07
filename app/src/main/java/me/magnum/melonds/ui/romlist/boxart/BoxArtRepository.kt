@@ -21,15 +21,19 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.common.network.SharedOkHttpClient
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.sgw.SgwPlatform
+import me.magnum.melonds.sgw.SgwSmartDns
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.net.URLDecoder
 import java.text.Normalizer
 import java.util.Collections
@@ -46,10 +50,20 @@ class BoxArtRepository @Inject constructor(
 ) {
     companion object {
         private const val TAG = "BoxArtRepository"
-        private const val BASE_URL_DS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/"
-        private const val BASE_URL_DSI = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DSi/master/Named_Boxarts/"
-        private const val TREE_API_DS = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_DS/git/trees/master?recursive=1"
-        private const val TREE_API_DSI = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_DSi/git/trees/master?recursive=1"
+        private const val REPO_DS = "Nintendo_-_Nintendo_DS"
+        private const val REPO_DSI = "Nintendo_-_Nintendo_DSi"
+        private const val LIBRETRO_NAME_DS = "Nintendo%20-%20Nintendo%20DS"
+        private const val LIBRETRO_NAME_DSI = "Nintendo%20-%20Nintendo%20DSi"
+        private const val FOLDER_BOXARTS = "Named_Boxarts"
+        private const val FOLDER_TITLES = "Named_Titles"
+        private const val FOLDER_SNAPS = "Named_Snaps"
+        private val LIBRETRO_FOLDERS = listOf(FOLDER_BOXARTS, FOLDER_TITLES, FOLDER_SNAPS)
+        private const val BASE_URL_DS = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$REPO_DS@master/$FOLDER_BOXARTS/"
+        private const val BASE_URL_DSI = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$REPO_DSI@master/$FOLDER_BOXARTS/"
+        private const val TREE_API_DS = "https://api.github.com/repos/libretro-thumbnails/$REPO_DS/git/trees/master?recursive=1"
+        private const val TREE_API_DSI = "https://api.github.com/repos/libretro-thumbnails/$REPO_DSI/git/trees/master?recursive=1"
+        private const val JSDELIVR_TREE_API_DS = "https://data.jsdelivr.com/v1/package/gh/libretro-thumbnails/$REPO_DS@master/flat"
+        private const val JSDELIVR_TREE_API_DSI = "https://data.jsdelivr.com/v1/package/gh/libretro-thumbnails/$REPO_DSI@master/flat"
         private const val INDEX_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
         private const val NO_MATCH = "-"
         private const val INDEX_RETRY_BACKOFF_MS = 10L * 60 * 1000
@@ -57,6 +71,28 @@ class BoxArtRepository @Inject constructor(
         private val CODE4_PLAIN_REGEX = Regex("""^[A-Z0-9]{4}$""", RegexOption.IGNORE_CASE)
         private const val MAX_FAILED_COVER_URLS = 2000
         private const val FAILED_URL_TTL_MS = 24L * 60 * 60 * 1000
+
+        private fun folderRankFor(folder: String): Int = when (folder) {
+            FOLDER_BOXARTS -> 0
+            FOLDER_TITLES -> 1
+            FOLDER_SNAPS -> 2
+            else -> 3
+        }
+
+        private fun buildLibretroCdnUrls(
+            isDsi: Boolean,
+            folder: String,
+            encodedFileName: String,
+        ): List<String> {
+            val repo = if (isDsi) REPO_DSI else REPO_DS
+            val libretroName = if (isDsi) LIBRETRO_NAME_DSI else LIBRETRO_NAME_DS
+            return listOf(
+                "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encodedFileName",
+                "https://fastly.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encodedFileName",
+                "https://thumbnails.libretro.com/$libretroName/$folder/$encodedFileName",
+                "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$folder/$encodedFileName",
+            )
+        }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -65,16 +101,19 @@ class BoxArtRepository @Inject constructor(
     private val cacheDir: File by lazy {
         File(context.filesDir, "boxart").apply { mkdirs() }
     }
-    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v4.txt") }
+    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v5.txt") }
+    private val legacyIndexFile: File by lazy { File(cacheDir, "named_boxarts_index_v4.txt") }
     private val matchesFile: File by lazy { File(cacheDir, "matches_v3.json") }
     private val sgwWinnersFile: File by lazy { File(cacheDir, "sgw_cover_winners_v1.json") }
     private val sgwFailedFile: File by lazy { File(cacheDir, "sgw_cover_failed_v1.json") }
 
     private val mutex = Mutex()
+    private val coverSemaphore = Semaphore(6)
     private val memoryCache = ConcurrentHashMap<String, String>()
-    private val sgwCoverCache = ConcurrentHashMap<String, String>()
+    private val sgwCoverCache = ConcurrentHashMap<String, List<String>>()
     private val sgwCoverWinners = ConcurrentHashMap<String, String>()
     private val failedCoverUrls = ConcurrentHashMap<String, Long>()
+    private val explicitSgwCoverUrls = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val sgwCachesReady = CompletableDeferred<Unit>()
     private val sgwWinnersLoaded = AtomicBoolean(false)
     private val sgwWinnersPersistQueued = AtomicBoolean(false)
@@ -93,9 +132,11 @@ class BoxArtRepository @Inject constructor(
     private val persistQueued = AtomicBoolean(false)
     private val httpClient by lazy {
         SharedOkHttpClient.instance.newBuilder()
+            .dns(SgwSmartDns)
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
             .build()
     }
 
@@ -113,6 +154,9 @@ class BoxArtRepository @Inject constructor(
 
     private data class IndexEntry(
         val fullUrl: String,
+        val encodedFileName: String,
+        val folder: String,
+        val folderRank: Int,
         val normalized: String,
         val tokens: Set<String>,
         val regionTag: String = "",
@@ -440,6 +484,17 @@ class BoxArtRepository @Inject constructor(
             }
         }
 
+        if (legacyIndexFile.isFile) {
+            val raw = runCatching { legacyIndexFile.readText() }.getOrNull()
+            if (raw != null) {
+                val entries = parseIndex(raw)
+                indexEntries = entries
+                // Upgrade v4 (Named_Boxarts only) to v5 (Boxarts + Titles + Snaps) in background.
+                scheduleIndexDownload()
+                return entries
+            }
+        }
+
         // First time - schedule background download without stalling callers
         scheduleIndexDownload()
         return null
@@ -481,14 +536,13 @@ class BoxArtRepository @Inject constructor(
         val entries = raw.lineSequence()
             .filter { it.isNotBlank() }
             .mapNotNull { line ->
-                val separatorIndex = line.indexOf('\t')
-                val (prefix, encoded) = if (separatorIndex != -1) {
-                    line.substring(0, separatorIndex) to line.substring(separatorIndex + 1)
-                } else {
-                    "DS" to line
+                val parts = line.split('\t')
+                val (prefix, folder, encoded) = when {
+                    parts.size >= 3 -> Triple(parts[0], parts[1].ifBlank { FOLDER_BOXARTS }, parts[2])
+                    parts.size == 2 -> Triple(parts[0], FOLDER_BOXARTS, parts[1])
+                    else -> Triple("DS", FOLDER_BOXARTS, line)
                 }
                 val isDsi = prefix == "DSI"
-                val baseUrl = if (isDsi) BASE_URL_DSI else BASE_URL_DS
                 val decoded = runCatching { URLDecoder.decode(encoded, "UTF-8") }.getOrDefault(encoded)
                 val regionScore = when {
                     decoded.contains("(USA, Europe", ignoreCase = true) -> 5
@@ -508,8 +562,13 @@ class BoxArtRepository @Inject constructor(
                 val cleanName = decoded.removeSuffix(".png").substringBefore(" (").substringBefore(" [")
                 val normalized = normalize(cleanName)
                 if (normalized.isNotBlank()) {
+                    val rank = folderRankFor(folder)
+                    val primaryUrl = buildLibretroCdnUrls(isDsi, folder, encoded).first()
                     val entry = IndexEntry(
-                        fullUrl = baseUrl + encoded,
+                        fullUrl = primaryUrl,
+                        encodedFileName = encoded,
+                        folder = folder,
+                        folderRank = rank,
                         normalized = normalized,
                         tokens = normalized.split(' ').filter { it.isNotEmpty() }.toSet(),
                         regionTag = regionTag,
@@ -517,7 +576,9 @@ class BoxArtRepository @Inject constructor(
                         isDsi = isDsi,
                     )
                     val prev = newExactMap[normalized]
-                    if (prev == null || entry.regionScore > prev.regionScore) {
+                    if (prev == null || entry.folderRank < prev.folderRank ||
+                        (entry.folderRank == prev.folderRank && entry.regionScore > prev.regionScore)
+                    ) {
                         newExactMap[normalized] = entry
                     }
                     newExactMultiMap.getOrPut(normalized) { ArrayList(2) }.add(entry)
@@ -574,8 +635,23 @@ class BoxArtRepository @Inject constructor(
         }
     }
 
+    fun markExplicitSgwCoverUrl(url: String?) {
+        val clean = url?.trim()?.takeIf { it.isNotBlank() } ?: return
+        explicitSgwCoverUrls.add(clean)
+        if (failedCoverUrls.remove(clean) != null) {
+            schedulePersistFailedUrls()
+        }
+    }
+
+    private fun isExplicitSgwCoverUrl(url: String): Boolean {
+        val clean = url.trim()
+        if (clean.isEmpty()) return false
+        return explicitSgwCoverUrls.contains(clean) ||
+            clean.contains("stormgamesworld.ru", ignoreCase = true)
+    }
+
     fun recordFailedCoverUrl(url: String) {
-        if (url.isBlank()) return
+        if (url.isBlank() || isExplicitSgwCoverUrl(url)) return
         val now = System.currentTimeMillis()
         if (failedCoverUrls.size >= MAX_FAILED_COVER_URLS) {
             // Evict expired entries first, then oldest half instead of dropping all negative caches.
@@ -603,7 +679,7 @@ class BoxArtRepository @Inject constructor(
     }
 
     fun isCoverUrlFailed(url: String): Boolean {
-        if (url.isBlank()) return false
+        if (url.isBlank() || isExplicitSgwCoverUrl(url)) return false
         val failedAt = failedCoverUrls[url] ?: return false
         if (System.currentTimeMillis() - failedAt >= FAILED_URL_TTL_MS) {
             failedCoverUrls.remove(url, failedAt)
@@ -648,7 +724,7 @@ class BoxArtRepository @Inject constructor(
             while (keys.hasNext()) {
                 val url = keys.next()
                 val ts = json.optLong(url, 0L)
-                if (url.isNotBlank() && ts > 0L && now - ts < FAILED_URL_TTL_MS) {
+                if (url.isNotBlank() && !isExplicitSgwCoverUrl(url) && ts > 0L && now - ts < FAILED_URL_TTL_MS) {
                     failedCoverUrls.putIfAbsent(url, ts)
                 }
             }
@@ -709,13 +785,20 @@ class BoxArtRepository @Inject constructor(
     ): List<String> {
         val code4 = extract4CharGameCode(codeName) ?: extract4CharGameCode(serialId) ?: return emptyList()
         val orderedRegions = LinkedHashSet<String>()
+        var hasRuOrWw = regions.isEmpty()
         for (raw in regions) {
             val u = raw.trim().uppercase()
             when {
                 u == "US" || u == "USA" || "USA" in u -> orderedRegions.add("US")
                 u == "JP" || u == "JPN" || u == "JAPAN" || "JAPAN" in u -> orderedRegions.add("JA")
                 u == "EU" || u == "EUR" || u == "EUROPE" || "EUROPE" in u -> orderedRegions.add("EN")
-                u == "WW" || u == "WORLD" || "WORLD" in u -> {
+                u == "WW" || u == "WORLD" || u == "WLD" || u == "МИР" || "WORLD" in u -> {
+                    hasRuOrWw = true
+                    orderedRegions.add("US")
+                    orderedRegions.add("EN")
+                }
+                u == "RU" || u == "RUS" || u == "RUSSIA" || u == "РОССИЯ" -> {
+                    hasRuOrWw = true
                     orderedRegions.add("US")
                     orderedRegions.add("EN")
                 }
@@ -736,7 +819,11 @@ class BoxArtRepository @Inject constructor(
         orderedRegions.add("JA")
 
         val urls = LinkedHashSet<String>()
-        val topRegions = orderedRegions.take(2)
+        val topRegions = if (hasRuOrWw) {
+            (orderedRegions.take(2) + listOf("US", "EN")).distinct()
+        } else {
+            orderedRegions.take(2)
+        }
         if (preferThumbnail) {
             for (reg in topRegions) {
                 urls.add("https://art.gametdb.com/ds/cover/$reg/$code4.jpg")
@@ -763,8 +850,12 @@ class BoxArtRepository @Inject constructor(
 
     private suspend fun downloadIndex(): String? = coroutineScope {
         runCatching {
-            val dsDeferred = async(Dispatchers.IO) { downloadRepoIndex(TREE_API_DS, "DS") }
-            val dsiDeferred = async(Dispatchers.IO) { downloadRepoIndex(TREE_API_DSI, "DSI") }
+            val dsDeferred = async(Dispatchers.IO) {
+                downloadRepoIndexWithRetry(TREE_API_DS, JSDELIVR_TREE_API_DS, "DS")
+            }
+            val dsiDeferred = async(Dispatchers.IO) {
+                downloadRepoIndexWithRetry(TREE_API_DSI, JSDELIVR_TREE_API_DSI, "DSI")
+            }
             val dsLines = dsDeferred.await()
             val dsiLines = dsiDeferred.await()
             if (dsLines.size < 500 && dsiLines.size < 5) return@runCatching null
@@ -772,12 +863,33 @@ class BoxArtRepository @Inject constructor(
         }.getOrNull()
     }
 
-    private fun downloadRepoIndex(treeApiUrl: String, prefix: String): List<String> {
+    private suspend fun downloadRepoIndexWithRetry(
+        githubTreeApiUrl: String,
+        jsDelivrTreeApiUrl: String,
+        prefix: String,
+    ): List<String> {
+        coverSemaphore.withPermit {
+            val backoffs = longArrayOf(0L, 350L, 900L)
+            for (delayMs in backoffs) {
+                if (delayMs > 0L) delay(delayMs)
+                val gh = downloadRepoIndexFromGitHub(githubTreeApiUrl, prefix)
+                if (gh.isNotEmpty()) return gh
+            }
+            for (delayMs in backoffs) {
+                if (delayMs > 0L) delay(delayMs)
+                val jsd = downloadRepoIndexFromJsDelivr(jsDelivrTreeApiUrl, prefix)
+                if (jsd.isNotEmpty()) return jsd
+            }
+            return emptyList()
+        }
+    }
+
+    private fun downloadRepoIndexFromGitHub(treeApiUrl: String, prefix: String): List<String> {
         return runCatching {
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.1.1")
+                .header("User-Agent", "STORM-DS/9.4.2")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -788,17 +900,43 @@ class BoxArtRepository @Inject constructor(
                 for (i in 0 until tree.length()) {
                     val obj = tree.optJSONObject(i) ?: continue
                     val path = obj.optString("path", "")
-                    if (!path.startsWith("Named_Boxarts/") || !path.endsWith(".png", ignoreCase = true)) {
-                        continue
-                    }
-                    val fileName = path.removePrefix("Named_Boxarts/")
-                    if (fileName.isBlank() || fileName.contains('/')) continue
-                    val encoded = android.net.Uri.encode(fileName)
-                    out.add("$prefix\t$encoded")
+                    appendLibretroIndexLine(path, prefix, out)
                 }
                 out
             }
         }.getOrElse { emptyList() }
+    }
+
+    private fun downloadRepoIndexFromJsDelivr(treeApiUrl: String, prefix: String): List<String> {
+        return runCatching {
+            val request = Request.Builder()
+                .url(treeApiUrl)
+                .header("Accept", "application/json")
+                .header("User-Agent", "STORM-DS/9.4.2")
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                val body = response.body
+                if (!response.isSuccessful || body == null) return@runCatching emptyList()
+                val json = JSONObject(body.string())
+                val files = json.optJSONArray("files") ?: return@runCatching emptyList()
+                val out = ArrayList<String>(files.length())
+                for (i in 0 until files.length()) {
+                    val obj = files.optJSONObject(i) ?: continue
+                    val rawName = obj.optString("name", "").trimStart('/')
+                    appendLibretroIndexLine(rawName, prefix, out)
+                }
+                out
+            }
+        }.getOrElse { emptyList() }
+    }
+
+    private fun appendLibretroIndexLine(path: String, prefix: String, out: MutableList<String>) {
+        if (!path.endsWith(".png", ignoreCase = true)) return
+        val folder = LIBRETRO_FOLDERS.firstOrNull { path.startsWith("$it/") } ?: return
+        val fileName = path.removePrefix("$folder/")
+        if (fileName.isBlank() || fileName.contains('/')) return
+        val encoded = Uri.encode(fileName)
+        out.add("$prefix\t$folder\t$encoded")
     }
 
     private fun findBestMatch(candidates: List<String>, entries: List<IndexEntry>): IndexEntry? {
@@ -843,27 +981,34 @@ class BoxArtRepository @Inject constructor(
         title: String,
         platform: SgwPlatform,
         regions: List<String>,
-    ): String? {
-        if (title.isBlank()) return null
+    ): String? = resolveExactLibretroCoverCandidatesFast(title, platform, regions).firstOrNull()
+
+    fun resolveExactLibretroCoverCandidatesFast(
+        title: String,
+        platform: SgwPlatform,
+        regions: List<String>,
+    ): List<String> {
+        if (title.isBlank()) return emptyList()
         val entries = indexEntries
-        if (entries.isNullOrEmpty()) return null
+        if (entries.isNullOrEmpty()) return emptyList()
 
         val preferredRegions = mapSgwRegionsToLibretro(regions)
         val baseNorm = normalizeSgwCoverTitle(title)
-        if (baseNorm.isBlank()) return null
+        if (baseNorm.isBlank()) return emptyList()
 
         val cacheKey = "${platform.name}|${preferredRegions.joinToString(",")}|$baseNorm"
         sgwCoverCache[cacheKey]?.let { cached ->
-            return if (cached == NO_MATCH) null else cached
+            return cached
         }
 
         val wantDsi = platform.isDsiFamily
-        val chosen = findExactSgwEntry(buildSgwTitleVariants(title), wantDsi, preferredRegions) ?: return null
-        val url = chosen.fullUrl
-        if (entries.size >= 500) {
-            sgwCoverCache[cacheKey] = url
+        val matches = findExactSgwEntries(buildSgwTitleVariants(title), wantDsi, preferredRegions)
+        if (matches.isEmpty()) return emptyList()
+        val urls = expandEntriesToCdnCandidates(matches)
+        if (entries.size >= 500 && urls.isNotEmpty()) {
+            sgwCoverCache[cacheKey] = urls
         }
-        return url
+        return urls
     }
 
     private fun findExactSgwEntry(
@@ -871,6 +1016,14 @@ class BoxArtRepository @Inject constructor(
         wantDsi: Boolean,
         preferredRegions: List<String>,
     ): IndexEntry? {
+        return findExactSgwEntries(titleVariants, wantDsi, preferredRegions).firstOrNull()
+    }
+
+    private fun findExactSgwEntries(
+        titleVariants: List<String>,
+        wantDsi: Boolean,
+        preferredRegions: List<String>,
+    ): List<IndexEntry> {
         for (variant in titleVariants) {
             val normA = normalize(variant)
             val normB = normalizeSgwCoverTitle(variant)
@@ -879,77 +1032,139 @@ class BoxArtRepository @Inject constructor(
                 if (norm.isBlank()) continue
                 val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
                 if (!bucket.isNullOrEmpty()) {
-                    val chosen = pickBestSgwEntry(bucket, wantDsi, preferredRegions)
-                    if (chosen != null) return chosen
+                    val ordered = sortSgwEntries(bucket, wantDsi, preferredRegions)
+                    if (ordered.isNotEmpty()) return ordered
                 }
             }
         }
-        return null
+        return emptyList()
     }
 
     suspend fun resolveCoverUrlForSgw(
         title: String,
         platform: SgwPlatform,
         regions: List<String>,
-    ): String? = withContext(Dispatchers.IO) {
-        if (title.isBlank()) return@withContext null
+    ): String? = resolveCoverCandidatesForSgw(title, platform, regions).firstOrNull()
+
+    suspend fun resolveCoverCandidatesForSgw(
+        title: String,
+        platform: SgwPlatform,
+        regions: List<String>,
+    ): List<String> = withContext(Dispatchers.IO) {
+        if (title.isBlank()) return@withContext emptyList()
 
         val preferredRegions = mapSgwRegionsToLibretro(regions)
         val baseNorm = normalizeSgwCoverTitle(title)
-        if (baseNorm.isBlank()) return@withContext null
+        if (baseNorm.isBlank()) return@withContext emptyList()
 
         val cacheKey = "${platform.name}|${preferredRegions.joinToString(",")}|$baseNorm"
         sgwCoverCache[cacheKey]?.let { cached ->
-            return@withContext if (cached == NO_MATCH) null else cached
+            return@withContext cached
         }
 
-        val entries = indexEntries ?: loadIndex() ?: return@withContext null
-        val wantDsi = platform.isDsiFamily
+        coverSemaphore.withPermit {
+            sgwCoverCache[cacheKey]?.let { cached ->
+                return@withPermit cached
+            }
+            val entries = indexEntries ?: loadIndex() ?: return@withPermit emptyList()
+            val wantDsi = platform.isDsiFamily
 
-        val titleVariants = buildSgwTitleVariants(title)
-        val exactMatch = findExactSgwEntry(titleVariants, wantDsi, preferredRegions)
+            val titleVariants = buildSgwTitleVariants(title)
+            val exactMatches = findExactSgwEntries(titleVariants, wantDsi, preferredRegions)
 
-        val resolved = exactMatch ?: findBestSgwFuzzyMatch(titleVariants, entries, wantDsi, preferredRegions)
-        val url = resolved?.fullUrl
-        if (entries.size >= 500) {
-            sgwCoverCache[cacheKey] = url ?: NO_MATCH
+            val resolvedEntries = if (exactMatches.isNotEmpty()) {
+                exactMatches
+            } else {
+                listOfNotNull(findBestSgwFuzzyMatch(titleVariants, entries, wantDsi, preferredRegions))
+            }
+            val urls = expandEntriesToCdnCandidates(resolvedEntries)
+            if (entries.size >= 500) {
+                sgwCoverCache[cacheKey] = urls
+            }
+            urls
         }
-        url
+    }
+
+    private fun expandEntriesToCdnCandidates(entries: List<IndexEntry>): List<String> {
+        if (entries.isEmpty()) return emptyList()
+        val out = LinkedHashSet<String>()
+        val byFolder = entries.sortedBy { it.folderRank }
+        // Emit primary and indexed folder variants across all 4 CDNs in exact order:
+        // cdn.jsdelivr.net -> fastly.jsdelivr.net -> thumbnails.libretro.com -> raw.githubusercontent.com
+        for (entry in byFolder.take(3)) {
+            if (entry.encodedFileName.isNotBlank()) {
+                out.addAll(buildLibretroCdnUrls(entry.isDsi, entry.folder, entry.encodedFileName))
+            } else if (entry.fullUrl.isNotBlank()) {
+                out.add(entry.fullUrl)
+            }
+        }
+        // Always include Named_Titles and Named_Snaps fallbacks for the primary matched filename
+        // if they were not already emitted from indexed entries.
+        val primary = byFolder.first()
+        if (primary.encodedFileName.isNotBlank()) {
+            for (fallbackFolder in listOf(FOLDER_TITLES, FOLDER_SNAPS)) {
+                out.addAll(buildLibretroCdnUrls(primary.isDsi, fallbackFolder, primary.encodedFileName))
+            }
+        }
+        return out.toList()
     }
 
     private fun mapSgwRegionsToLibretro(regions: List<String>): List<String> {
-        if (regions.isEmpty()) return emptyList()
+        if (regions.isEmpty()) return listOf("USA", "EUROPE", "WORLD")
         val mapped = LinkedHashSet<String>()
+        var hasRuOrWw = false
         for (raw in regions) {
             val u = raw.trim().uppercase()
             when {
                 u == "US" || u == "USA" || "USA" in u -> mapped.add("USA")
                 u == "EU" || u == "EUR" || u == "EUROPE" || "EUROPE" in u -> mapped.add("EUROPE")
                 u == "JP" || u == "JPN" || u == "JAPAN" || "JAPAN" in u -> mapped.add("JAPAN")
-                u == "WW" || u == "WORLD" || "WORLD" in u -> mapped.add("WORLD")
+                u == "WW" || u == "WORLD" || u == "WLD" || u == "МИР" || "WORLD" in u -> {
+                    hasRuOrWw = true
+                    mapped.add("WORLD")
+                }
+                u == "RU" || u == "RUS" || u == "RUSSIA" || u == "РОССИЯ" -> {
+                    hasRuOrWw = true
+                }
             }
         }
+        if (hasRuOrWw) {
+            // Never drop [US]/[EU] covers on [RU]/[WW] releases.
+            mapped.add("USA")
+            mapped.add("EUROPE")
+            mapped.add("WORLD")
+        }
         return mapped.toList()
+    }
+
+    private fun sortSgwEntries(
+        candidates: List<IndexEntry>,
+        wantDsi: Boolean,
+        preferredRegions: List<String>,
+    ): List<IndexEntry> {
+        if (candidates.isEmpty()) return emptyList()
+        return candidates.sortedWith { a, b ->
+            val aFolder = a.folderRank
+            val bFolder = b.folderRank
+            if (aFolder != bFolder) return@sortedWith aFolder.compareTo(bFolder)
+
+            val aRegRank = regionMatchRank(a, preferredRegions)
+            val bRegRank = regionMatchRank(b, preferredRegions)
+            if (aRegRank != bRegRank) return@sortedWith bRegRank.compareTo(aRegRank)
+
+            val aPlat = if (a.isDsi == wantDsi) 1 else 0
+            val bPlat = if (b.isDsi == wantDsi) 1 else 0
+            if (aPlat != bPlat) return@sortedWith bPlat.compareTo(aPlat)
+
+            b.regionScore.compareTo(a.regionScore)
+        }
     }
 
     private fun pickBestSgwEntry(
         candidates: List<IndexEntry>,
         wantDsi: Boolean,
         preferredRegions: List<String>,
-    ): IndexEntry? {
-        if (candidates.isEmpty()) return null
-        return candidates.maxWithOrNull { a, b ->
-            val aRegRank = regionMatchRank(a, preferredRegions)
-            val bRegRank = regionMatchRank(b, preferredRegions)
-            if (aRegRank != bRegRank) return@maxWithOrNull aRegRank.compareTo(bRegRank)
-
-            val aPlat = if (a.isDsi == wantDsi) 1 else 0
-            val bPlat = if (b.isDsi == wantDsi) 1 else 0
-            if (aPlat != bPlat) return@maxWithOrNull aPlat.compareTo(bPlat)
-
-            a.regionScore.compareTo(b.regionScore)
-        }
-    }
+    ): IndexEntry? = sortSgwEntries(candidates, wantDsi, preferredRegions).firstOrNull()
 
     private fun regionMatchRank(entry: IndexEntry, preferredRegions: List<String>): Int {
         if (preferredRegions.isEmpty()) return 0

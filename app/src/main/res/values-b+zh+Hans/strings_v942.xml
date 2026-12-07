@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">右摇杆</string>
+    <string name="v942_comp_desc_right_stick">可配置右模拟摇杆 (十字键、ABXY、触屏/视角或 L/R)</string>
+    <string name="right_stick_mode_title">右摇杆模式</string>
+    <string name="right_stick_mode_value">摇杆模式: %s</string>
+    <string name="right_stick_mode_dpad">十字键 (D-Pad)</string>
+    <string name="right_stick_mode_abxy">ABXY 按键</string>
+    <string name="right_stick_mode_touch_camera">触屏 / 视角</string>
+    <string name="right_stick_mode_lr">L / R 扳机</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">保留快捷键</string>
+</resources>

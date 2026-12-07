@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">右スティック</string>
+    <string name="v942_comp_desc_right_stick">設定可能な右アナログスティック (十字キー、ABXY、タッチ/カメラ、L/R)</string>
+    <string name="right_stick_mode_title">右スティックのモード</string>
+    <string name="right_stick_mode_value">スティックモード: %s</string>
+    <string name="right_stick_mode_dpad">十字キー</string>
+    <string name="right_stick_mode_abxy">ABXY ボタン</string>
+    <string name="right_stick_mode_touch_camera">タッチ / カメラ</string>
+    <string name="right_stick_mode_lr">L / R トリガー</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">ホットキーを残す</string>
+</resources>

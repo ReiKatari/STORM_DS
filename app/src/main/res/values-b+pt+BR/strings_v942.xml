@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Direcional direito</string>
+    <string name="v942_comp_desc_right_stick">Analogico direito configuravel (D-Pad, ABXY, Toque/Camera ou L/R)</string>
+    <string name="right_stick_mode_title">Modo do analogico direito</string>
+    <string name="right_stick_mode_value">Modo do analogico: %s</string>
+    <string name="right_stick_mode_dpad">D-Pad</string>
+    <string name="right_stick_mode_abxy">Botoes ABXY</string>
+    <string name="right_stick_mode_touch_camera">Toque / Camera</string>
+    <string name="right_stick_mode_lr">Gatilhos L / R</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Manter atalhos</string>
+</resources>

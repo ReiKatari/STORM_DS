@@ -57,7 +57,7 @@ fun romDisplayName(rom: Rom): String {
     if (RomDisplayNameManager.currentMode == "internal_name" && rom.name.isNotBlank()) {
         return rom.name
     }
-    val fileBase = rom.fileName.substringBeforeLast('.')
+    val fileBase = rom.fileName.substringBeforeLast('.').replace('_', ' ').replace(Regex("""\s+"""), " ").trim()
     if (fileBase.isNotBlank()) {
         return fileBase
     }

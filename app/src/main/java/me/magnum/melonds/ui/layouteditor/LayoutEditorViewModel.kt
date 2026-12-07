@@ -522,4 +522,8 @@ class LayoutEditorViewModel @Inject constructor(
     fun getCurrentLayoutName(): String? {
         return _currentLayoutConfiguration.value?.name
     }
+
+    fun getCurrentLayoutVariant(): UILayoutVariant? {
+        return currentLayoutVariant
+    }
 }

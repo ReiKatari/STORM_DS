@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Stick derecho</string>
+    <string name="v942_comp_desc_right_stick">Stick analogico derecho configurable (Cruceta, ABXY, Tactil/Camara o L/R)</string>
+    <string name="right_stick_mode_title">Modo del stick derecho</string>
+    <string name="right_stick_mode_value">Modo de stick: %s</string>
+    <string name="right_stick_mode_dpad">Cruceta (D-Pad)</string>
+    <string name="right_stick_mode_abxy">Botones ABXY</string>
+    <string name="right_stick_mode_touch_camera">Tactil / Camara</string>
+    <string name="right_stick_mode_lr">Gatillos L / R</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Mantener atajos</string>
+</resources>

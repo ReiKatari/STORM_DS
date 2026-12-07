@@ -74,6 +74,7 @@ fun LayoutEditorMenuDialog(
                 modifier = Modifier
                     .widthIn(max = 440.dp)
                     .fillMaxWidth(0.92f)
+                    .fillMaxHeight(0.88f)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.2.dp, colors.line, RoundedCornerShape(20.dp))
@@ -184,7 +185,9 @@ fun LayoutEditorMenuDialog(
                     // Menu Options
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false),
                     ) {
                         items(menuItems) { item ->
                             val isEnabled = item.option != MenuOption.UNDO || canUndo

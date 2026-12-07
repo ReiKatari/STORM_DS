@@ -89,6 +89,7 @@ private val COMPONENT_GROUPS = listOf(
         components = listOf(
             LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK,
             LayoutComponent.SLOT2_ANALOG,
+            LayoutComponent.RIGHT_STICK,
         ),
     ),
 )
@@ -245,6 +246,7 @@ fun LayoutComponentsVisibilityDialog(
                                     LayoutComponent.BUTTON_Y -> stringResource(R.string.v882_comp_desc_button_single)
                                     LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> stringResource(R.string.v870_comp_desc_toggle_stick)
                                     LayoutComponent.SLOT2_ANALOG -> stringResource(R.string.v882_comp_desc_slot2_analog)
+                                    LayoutComponent.RIGHT_STICK -> stringResource(R.string.v942_comp_desc_right_stick)
                                     LayoutComponent.BUTTON_POKEWALKER -> stringResource(R.string.pokewalker_pref_enabled_summary)
                                 }
 
@@ -297,6 +299,7 @@ fun LayoutComponentsVisibilityDialog(
                                                 LayoutComponent.BUTTON_Y -> Icons.Filled.SportsEsports
                                                 LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> Icons.Filled.ChangeCircle
                                                 LayoutComponent.SLOT2_ANALOG -> Icons.Filled.Gamepad
+                                                LayoutComponent.RIGHT_STICK -> Icons.Filled.SportsEsports
                                                 LayoutComponent.BUTTON_POKEWALKER -> Icons.Filled.Sensors
                                             },
                                             contentDescription = null,

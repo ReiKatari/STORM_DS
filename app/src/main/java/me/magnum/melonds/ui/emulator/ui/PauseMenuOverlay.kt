@@ -285,6 +285,7 @@ fun PauseMenuOverlay(
     var bezelTypeKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite") }
     var isTouchControlsDisabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_disable_touch_controls", false)) }
     var isHideTouchOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)) }
+    var isKeepHotkeysOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)) }
     androidx.compose.runtime.DisposableEffect(context) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -883,6 +884,45 @@ fun PauseMenuOverlay(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+
+                if (isHideTouchOnGamepad && !isTouchControlsDisabled) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isKeepHotkeysOnGamepad) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                            .border(
+                                1.dp,
+                                if (isKeepHotkeysOnGamepad) colors.green else colors.line,
+                                RoundedCornerShape(10.dp),
+                            )
+                            .bouncingClickable {
+                                val nextKeep = !isKeepHotkeysOnGamepad
+                                isKeepHotkeysOnGamepad = nextKeep
+                                defaultPrefs.edit().putBoolean("input_keep_hotkeys_on_gamepad", nextKeep).apply()
+                            }
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Tune,
+                            contentDescription = null,
+                            tint = if (isKeepHotkeysOnGamepad) colors.green else colors.text2,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.pause_quick_keep_hotkeys_gamepad),
+                            color = if (isKeepHotkeysOnGamepad) colors.green else colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 

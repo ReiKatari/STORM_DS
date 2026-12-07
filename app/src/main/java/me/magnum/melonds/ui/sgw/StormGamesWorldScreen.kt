@@ -345,7 +345,7 @@ fun StormGamesWorldScreen(
         val topItems = evaluatedCatalogItems.take(24)
         if (topItems.isEmpty()) return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            val gate = Semaphore(8)
+            val gate = Semaphore(6)
             coroutineScope {
                 for (item in topItems) {
                     launch {

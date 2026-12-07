@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Правый стик</string>
+    <string name="v942_comp_desc_right_stick">Настраиваемый правый аналоговый стик (крестовина, ABXY, сенсор/камера или L/R)</string>
+    <string name="right_stick_mode_title">Режим правого стика</string>
+    <string name="right_stick_mode_value">Режим стика: %s</string>
+    <string name="right_stick_mode_dpad">Крестовина (D-Pad)</string>
+    <string name="right_stick_mode_abxy">Кнопки ABXY</string>
+    <string name="right_stick_mode_touch_camera">Сенсор и камера</string>
+    <string name="right_stick_mode_lr">Триггеры L и R</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Оставлять горячие клавиши</string>
+</resources>

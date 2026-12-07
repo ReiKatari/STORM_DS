@@ -19,6 +19,7 @@ import me.magnum.melonds.ui.emulator.input.DpadInputHandler
 import me.magnum.melonds.ui.emulator.input.FrontendInputHandler
 import me.magnum.melonds.ui.emulator.input.HybridScreenTouchscreenInputHandler
 import me.magnum.melonds.ui.emulator.input.IInputListener
+import me.magnum.melonds.ui.emulator.input.RightStickInputHandler
 import me.magnum.melonds.ui.emulator.input.SingleButtonInputHandler
 import me.magnum.melonds.ui.emulator.input.Slot2AnalogInput
 import me.magnum.melonds.ui.emulator.input.Slot2AnalogInputHandler
@@ -64,6 +65,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     }
     private var slot2AnalogInput: Slot2AnalogInput? = null
     private var slot2AnalogHandler: Slot2AnalogInputHandler? = null
+    private var rightStickHandler: RightStickInputHandler? = null
     private var dpadHandler: DpadInputHandler? = null
     private var buttonsHandler: ButtonsInputHandler? = null
     private val virtualButtonInputs = mutableMapOf<LayoutComponent, SingleButtonInputHandler>()
@@ -160,6 +162,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         releaseVirtualButtonInputs()
         virtualButtonInputs.clear()
         slot2AnalogHandler = null
+        rightStickHandler = null
         dpadHandler = null
         buttonsHandler = null
         val currentRuntimeLayout = currentRuntimeLayout
@@ -181,6 +184,17 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         }
         val enableHapticFeedback = currentRuntimeLayout.isHapticFeedbackEnabled
         systemInputHandler?.let {
+            getLayoutComponentView(LayoutComponent.RIGHT_STICK)?.let { rightStickComp ->
+                RightStickInputHandler(
+                    inputListener = it,
+                    mode = rightStickComp.rightStickMode,
+                    enableHapticFeedback = enableHapticFeedback,
+                    touchVibrator = touchVibrator,
+                ).also { handler ->
+                    rightStickHandler = handler
+                    rightStickComp.view.setOnTouchListener(handler)
+                }
+            }
             getLayoutComponentView(LayoutComponent.DPAD)?.view?.let { view ->
                 DpadInputHandler(it, enableHapticFeedback, touchVibrator).also { handler ->
                     dpadHandler = handler
@@ -248,6 +262,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     fun releaseVirtualButtonInputs() {
         slot2AnalogHandler?.release()
+        rightStickHandler?.release()
         dpadHandler?.release()
         buttonsHandler?.release()
         virtualButtonInputs.values.forEach { it.release() }
@@ -258,6 +273,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         releaseVirtualButtonInputs()
         virtualButtonInputs.clear()
         slot2AnalogHandler = null
+        rightStickHandler = null
         dpadHandler = null
         buttonsHandler = null
         screenTouchHandlers.clear()
@@ -322,6 +338,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                         LayoutComponent.BUTTON_X,
                         LayoutComponent.BUTTON_Y,
                         LayoutComponent.SLOT2_ANALOG,
+                        LayoutComponent.RIGHT_STICK,
                         LayoutComponent.DPAD,
                         LayoutComponent.BUTTON_L,
                         LayoutComponent.BUTTON_R,
@@ -335,9 +352,13 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 is ConnectedControllersState.ControllersConnected -> {
                     LayoutComponent.entries.filter {
                         // The component can be hidden if all matching inputs are assigned to connected controllers
-                        it != LayoutComponent.SLOT2_ANALOG && it.matchingInputs.all {
-                            currentConnectedControllersState.assignedInputs.contains(it)
-                        }
+                        !it.isScreen() &&
+                            it != LayoutComponent.SLOT2_ANALOG &&
+                            it != LayoutComponent.RIGHT_STICK &&
+                            it.matchingInputs.isNotEmpty() &&
+                            it.matchingInputs.all { input ->
+                                currentConnectedControllersState.assignedInputs.contains(input)
+                            }
                     }
                 }
             }
@@ -347,6 +368,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         if (!areExtraButtonsVisible) {
             LayoutComponent.entries.forEach { c ->
                 val isCore = c == LayoutComponent.DPAD || c == LayoutComponent.BUTTONS ||
+                        c == LayoutComponent.RIGHT_STICK || c == LayoutComponent.SLOT2_ANALOG ||
                         c == LayoutComponent.BUTTON_A || c == LayoutComponent.BUTTON_B ||
                         c == LayoutComponent.BUTTON_X || c == LayoutComponent.BUTTON_Y ||
                         c == LayoutComponent.BUTTON_L || c == LayoutComponent.BUTTON_R ||
@@ -386,6 +408,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         hiddenComponents.forEach { component ->
             if (!component.isScreen()) {
                 if (component == LayoutComponent.SLOT2_ANALOG) slot2AnalogHandler?.release()
+                if (component == LayoutComponent.RIGHT_STICK) rightStickHandler?.release()
                 if (component == LayoutComponent.DPAD) dpadHandler?.release()
                 if (component == LayoutComponent.BUTTONS) buttonsHandler?.release()
                 virtualButtonInputs[component]?.release()

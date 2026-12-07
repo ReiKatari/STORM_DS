@@ -752,7 +752,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private var currentScreenLayoutMode: me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode? = null
     private val pauseMenuState = mutableStateOf<me.magnum.melonds.ui.emulator.model.PauseMenu?>(null)
 
-    private val showBootAnimation = mutableStateOf(true)
+    private val showBootAnimation = mutableStateOf(false)
     private val bootRomReady = mutableStateOf(false)
     private val bootRomTitle = mutableStateOf<String?>(null)
     private val bootIsDsi = mutableStateOf(false)
@@ -2244,7 +2244,7 @@ open class EmulatorActivity : AppCompatActivity() {
                             bootRomReady.value = false
                             bootRom.value = null
                             bootBoxArtUrl.value = null
-                            showBootAnimation.value = true
+                            showBootAnimation.value = false
                             bootStatus.value = null
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null
@@ -2255,7 +2255,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.ValidatingRom -> {
                             bootRomReady.value = false
-                            showBootAnimation.value = true
+                            showBootAnimation.value = false
                             bootStatus.value = null
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null

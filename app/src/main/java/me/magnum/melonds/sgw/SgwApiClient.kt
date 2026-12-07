@@ -5,12 +5,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.domain.model.PokewalkerRomDetector
 import okhttp3.Call
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedOutputStream
@@ -18,6 +21,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URLDecoder
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
@@ -27,9 +31,12 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.3.0 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.4.2 (Android)"
 
-        private val REGION_TAG_REGEX = Regex("""\[(US|EU|JP|WW)\]""", RegexOption.IGNORE_CASE)
+        private val REGION_TAG_REGEX = Regex(
+            """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
+            RegexOption.IGNORE_CASE,
+        )
         private val FULL_PAREN_META_REGEX = Regex(
             """\([^()]*?\s-\s((?:NTR|TWL|USG)-[A-Za-z0-9]{3,5}(?:-[A-Za-z0-9]{2,4})?)\s-\s([0-9A-Fa-f]{4,16})\)""",
             RegexOption.IGNORE_CASE,
@@ -417,14 +424,63 @@ class SgwApiClient @Inject constructor() {
 
     private val downloadClient: OkHttpClient by lazy { SgwSmartDns.createHttpClient() }
 
+    private val imageRequestSemaphore = Semaphore(6)
+
     val imageHttpClient: OkHttpClient by lazy {
         SgwSmartDns.createFastHttpClient(
-            connectTimeoutSec = 3L,
-            readTimeoutSec = 4L,
-            writeTimeoutSec = 4L,
-            callTimeoutSec = 6L,
-            maxRequestsPerHost = 24,
-        )
+            connectTimeoutSec = 5L,
+            readTimeoutSec = 8L,
+            writeTimeoutSec = 8L,
+            callTimeoutSec = 15L,
+            maxRequestsPerHost = 12,
+        ).newBuilder()
+            .addInterceptor(TransientCoverRetryInterceptor(imageRequestSemaphore))
+            .build()
+    }
+
+    private class TransientCoverRetryInterceptor(
+        private val semaphore: Semaphore,
+    ) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            semaphore.acquire()
+            try {
+                var lastIo: IOException? = null
+                val backoffsMs = longArrayOf(0L, 200L, 450L)
+                for (attempt in backoffsMs.indices) {
+                    if (chain.call().isCanceled()) {
+                        throw IOException("Canceled")
+                    }
+                    if (backoffsMs[attempt] > 0L) {
+                        try {
+                            Thread.sleep(backoffsMs[attempt])
+                        } catch (ie: InterruptedException) {
+                            Thread.currentThread().interrupt()
+                            throw IOException("Interrupted", ie)
+                        }
+                    }
+                    try {
+                        val response = chain.proceed(request)
+                        val transientStatus = response.code == 408 ||
+                            response.code == 429 ||
+                            response.code in 500..599
+                        if (transientStatus && attempt < backoffsMs.lastIndex && !chain.call().isCanceled()) {
+                            response.close()
+                            continue
+                        }
+                        return response
+                    } catch (e: IOException) {
+                        lastIo = e
+                        if (chain.call().isCanceled() || attempt == backoffsMs.lastIndex) {
+                            throw e
+                        }
+                    }
+                }
+                throw lastIo ?: IOException("Cover request failed")
+            } finally {
+                semaphore.release()
+            }
+        }
     }
 
     private data class ParsedTranslationRelease(
@@ -885,25 +941,48 @@ class SgwApiClient @Inject constructor() {
     }
 
     private suspend fun executeGetString(url: String): String {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", USER_AGENT)
-            .header("Accept", "application/json")
-            .build()
-        val call = jsonClient.newCall(request)
-        val completionHandle = currentCoroutineContext()[Job]?.invokeOnCompletion {
-            call.cancel()
-        }
-        return try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw IOException("HTTP ${response.code} for $url")
-                }
-                response.body?.string().orEmpty()
+        val backoffs = longArrayOf(0L, 250L, 600L)
+        var lastError: IOException? = null
+        for (attempt in backoffs.indices) {
+            if (!currentCoroutineContext().isActive) {
+                throw CancellationException("Cancelled")
             }
-        } finally {
-            completionHandle?.dispose()
+            if (backoffs[attempt] > 0L) {
+                delay(backoffs[attempt])
+            }
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json")
+                .build()
+            val call = jsonClient.newCall(request)
+            val completionHandle = currentCoroutineContext()[Job]?.invokeOnCompletion {
+                call.cancel()
+            }
+            try {
+                call.execute().use { response ->
+                    if (response.isSuccessful) {
+                        return response.body?.string().orEmpty()
+                    }
+                    val transient = response.code == 408 || response.code == 429 || response.code in 500..599
+                    val err = IOException("HTTP ${response.code} for $url")
+                    if (!transient || attempt == backoffs.lastIndex) {
+                        throw err
+                    }
+                    lastError = err
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                lastError = e
+                if (attempt == backoffs.lastIndex || !currentCoroutineContext().isActive) {
+                    throw e
+                }
+            } finally {
+                completionHandle?.dispose()
+            }
         }
+        throw lastError ?: IOException("HTTP request failed for $url")
     }
 
     internal fun parseGamesResponse(raw: String, platform: SgwPlatform, sourceKind: SgwSourceKind): List<SgwGameEntry> {

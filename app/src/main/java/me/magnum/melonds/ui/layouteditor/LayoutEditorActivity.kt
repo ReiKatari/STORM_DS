@@ -33,6 +33,7 @@ import me.magnum.melonds.domain.model.Rect
 import me.magnum.melonds.domain.model.layout.Insets
 import me.magnum.melonds.domain.model.layout.LayoutConfiguration
 import me.magnum.melonds.domain.model.layout.ScreenFold
+import me.magnum.melonds.domain.model.layout.UILayoutVariant
 import me.magnum.melonds.domain.model.ui.Orientation
 import me.magnum.melonds.extensions.insetsControllerCompat
 import me.magnum.melonds.extensions.setLayoutOrientation
@@ -240,6 +241,7 @@ class LayoutEditorActivity : AppCompatActivity() {
                 var lastResetToken: Long = -1L
                 var lastSecondaryDisplayId: Int? = null
                 var lastFoldsSignature: String? = null
+                var lastVariant: UILayoutVariant? = null
                 viewModel.currentLayout.collect {
                     if (it == null) {
                         layoutEditorManager.layoutEditorView.destroyLayout()
@@ -249,6 +251,7 @@ class LayoutEditorActivity : AppCompatActivity() {
                         lastResetToken = -1L
                         lastSecondaryDisplayId = null
                         lastFoldsSignature = null
+                        lastVariant = null
                     } else {
                         pendingApplyLayoutRunnable?.let { pending -> handler.removeCallbacks(pending) }
                         val applyRunnable = Runnable {
@@ -256,13 +259,17 @@ class LayoutEditorActivity : AppCompatActivity() {
                             val resetChanged = lastResetToken != it.layoutResetToken
                             val displayOrFoldChanged = lastSecondaryDisplayId != latestSecondaryDisplayId ||
                                 lastFoldsSignature != latestFoldsSignature
+                            val currentVariant = viewModel.getCurrentLayoutVariant()
+                            val variantChangedWithCleanCanvas = currentVariant != lastVariant &&
+                                !layoutEditorManager.layoutEditorView.isModifiedByUser() &&
+                                !layoutEditorManager.layoutEditorView.canUndo()
                             val hasAnyEdits = layoutEditorManager.layoutEditorView.isModifiedByUser() ||
                                 layoutEditorManager.layoutEditorView.canUndo() ||
                                 (externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.let { v ->
                                     v.isModifiedByUser() || v.canUndo()
                                 } == true) ||
                                 viewModel.hasUnsavedChanges.value
-                            if (resetChanged || orientationChanged || displayOrFoldChanged || !hasAnyEdits) {
+                            if (resetChanged || orientationChanged || displayOrFoldChanged || variantChangedWithCleanCanvas || !hasAnyEdits) {
                                 val spread = viewModel.pendingButtonSpread.value
                                 val innerScale = viewModel.pendingButtonInnerScale.value
                                 layoutEditorManager.layoutEditorView.applyButtonClusterAppearance(spread, innerScale)
@@ -274,6 +281,7 @@ class LayoutEditorActivity : AppCompatActivity() {
                                 lastResetToken = it.layoutResetToken
                                 lastSecondaryDisplayId = latestSecondaryDisplayId
                                 lastFoldsSignature = latestFoldsSignature
+                                lastVariant = currentVariant
                             }
                             setLayoutOrientation(it.orientation)
                         }

@@ -44,7 +44,7 @@
             app:iconSpaceReserved="false"
             android:entries="@array/rom_view_mode_options"
             android:entryValues="@array/rom_view_mode_values"
-            android:defaultValue="grid" />
+            android:defaultValue="list" />
 
     <SwitchPreference
             android:key="rom_gametdb_covers_enabled"

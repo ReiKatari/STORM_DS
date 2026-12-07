@@ -28,7 +28,7 @@ data class RomBrowserUiState(
     val isSearchActive: Boolean,
     val isAtVirtualRoot: Boolean,
     val searchQuery: String = "",
-    val viewMode: RomViewMode = RomViewMode.GRID,
+    val viewMode: RomViewMode = RomViewMode.LIST,
     val filter: RomFilter = RomFilter.ALL,
     val modFilter: RomModFilter = RomModFilter.NONE,
     val availableModOptions: List<RomModFilterOption> = emptyList(),

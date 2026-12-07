@@ -2,6 +2,7 @@ package me.magnum.melonds.impl.dtos.layout
 
 import com.google.gson.annotations.SerializedName
 import me.magnum.melonds.domain.model.layout.PositionedLayoutComponent
+import me.magnum.melonds.domain.model.layout.RightStickMode
 import me.magnum.melonds.domain.model.layout.ScreenAspectRatio
 import me.magnum.melonds.domain.model.layout.VirtualButtonMode
 import me.magnum.melonds.utils.enumValueOfIgnoreCase
@@ -21,6 +22,8 @@ data class PositionedLayoutComponentDto(
     val buttonMode: String? = null,
     @SerializedName("screenAspectRatio")
     val screenAspectRatio: String? = null,
+    @SerializedName("rightStickMode")
+    val rightStickMode: String? = null,
 ) {
 
     companion object {
@@ -33,6 +36,7 @@ data class PositionedLayoutComponentDto(
                 positionedLayoutComponent.locked,
                 positionedLayoutComponent.buttonMode.takeUnless { it == VirtualButtonMode.NORMAL }?.name,
                 positionedLayoutComponent.screenAspectRatio?.name,
+                positionedLayoutComponent.rightStickMode.takeUnless { it == RightStickMode.TOUCH_CAMERA }?.name,
             )
         }
     }
@@ -46,6 +50,7 @@ data class PositionedLayoutComponentDto(
             locked ?: false,
             VirtualButtonMode.entries.firstOrNull { it.name.equals(buttonMode, ignoreCase = true) } ?: VirtualButtonMode.NORMAL,
             ScreenAspectRatio.entries.firstOrNull { it.name == screenAspectRatio },
+            RightStickMode.entries.firstOrNull { it.name.equals(rightStickMode, ignoreCase = true) } ?: RightStickMode.TOUCH_CAMERA,
         )
     }
 }

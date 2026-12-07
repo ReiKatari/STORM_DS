@@ -17,12 +17,14 @@ import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.*
 import me.magnum.melonds.domain.model.layout.LayoutComponent
 import me.magnum.melonds.domain.model.layout.PositionedLayoutComponent
+import me.magnum.melonds.domain.model.layout.RightStickMode
 import me.magnum.melonds.domain.model.layout.UILayout
 import me.magnum.melonds.domain.model.layout.VirtualButtonMode
 import me.magnum.melonds.impl.dpToPixels
 import me.magnum.melonds.ui.common.LayoutComponentView
 import me.magnum.melonds.ui.common.LayoutView
 import me.magnum.melonds.ui.common.views.IAnimatedInputView
+import me.magnum.melonds.ui.emulator.input.view.RightStickView
 import me.magnum.melonds.ui.emulator.input.view.Slot2AnalogView
 import me.magnum.melonds.ui.layouteditor.model.LayoutComponentPositionEditorState
 import me.magnum.melonds.ui.layouteditor.model.LayoutTarget
@@ -412,21 +414,33 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
     }
 
     fun addLayoutComponent(component: LayoutComponent) {
+        if (views.containsKey(component)) return
         pushUndoSnapshot()
+        val maxCanvasW = width.coerceAtLeast(minComponentSize)
+        val maxCanvasH = height.coerceAtLeast(minComponentSize)
         val baseWidth = when (component) {
             LayoutComponent.DPAD, LayoutComponent.BUTTONS -> context.dpToPixels(140f).toInt()
-            LayoutComponent.SLOT2_ANALOG -> context.dpToPixels(110f).toInt()
+            LayoutComponent.SLOT2_ANALOG, LayoutComponent.RIGHT_STICK -> context.dpToPixels(110f).toInt()
             LayoutComponent.BUTTON_A, LayoutComponent.BUTTON_B, LayoutComponent.BUTTON_X, LayoutComponent.BUTTON_Y -> context.dpToPixels(52f).toInt()
             LayoutComponent.BUTTON_L, LayoutComponent.BUTTON_R -> context.dpToPixels(56f).toInt()
             LayoutComponent.BUTTON_SELECT, LayoutComponent.BUTTON_START -> context.dpToPixels(54f).toInt()
             LayoutComponent.TOP_SCREEN, LayoutComponent.BOTTOM_SCREEN -> (width * 0.5f).toInt().coerceAtLeast(defaultComponentWidth)
+            LayoutComponent.HYBRID_SCREEN -> (width * 0.45f).toInt().coerceAtLeast(defaultComponentWidth)
             else -> context.dpToPixels(40f).toInt()
-        }
+        }.coerceIn(minComponentSize, maxCanvasW)
         val componentBuilder = viewBuilderFactory.getLayoutComponentViewBuilder(component)
-        val componentHeight = (baseWidth / componentBuilder.getAspectRatio()).toInt().coerceAtLeast(minComponentSize)
-        val startX = ((width - baseWidth) / 2).coerceAtLeast(0)
+        val aspect = componentBuilder.getAspectRatio().coerceAtLeast(0.1f)
+        var finalWidth = baseWidth
+        var componentHeight = (finalWidth / aspect).toInt().coerceAtLeast(minComponentSize)
+        if (componentHeight > maxCanvasH) {
+            componentHeight = maxCanvasH
+            finalWidth = (componentHeight * aspect).toInt().coerceIn(minComponentSize, maxCanvasW)
+        }
+        val startX = ((width - finalWidth) / 2).coerceAtLeast(0)
         val startY = ((height - componentHeight) / 2).coerceAtLeast(0)
-        val componentView = addPositionedLayoutComponent(PositionedLayoutComponent(Rect(startX, startY, baseWidth, componentHeight), component))
+        val componentView = addPositionedLayoutComponent(
+            PositionedLayoutComponent(Rect(startX, startY, finalWidth, componentHeight), component)
+        )
         views[component] = componentView
         modifiedByUser = true
         notifyLayoutChanged()
@@ -450,6 +464,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                 it.locked,
                 it.buttonMode,
                 it.screenAspectRatio,
+                it.rightStickMode,
             )
         }
     }
@@ -757,6 +772,7 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                 LayoutComponent.BUTTONS -> handleLiveTestButtons(v, event)
                 LayoutComponent.DPAD -> handleLiveTestDpad(v, event)
                 LayoutComponent.SLOT2_ANALOG -> handleLiveTestSlot2Analog(v, event)
+                LayoutComponent.RIGHT_STICK -> handleLiveTestRightStick(v, event, compView.rightStickMode)
                 else -> handleLiveTestSingleButton(v, event, component)
             }
             true
@@ -875,6 +891,67 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                 stick.setAxes(0f, 0f)
             }
         }
+    }
+
+    private fun handleLiveTestRightStick(v: View, event: MotionEvent, mode: RightStickMode) {
+        val stick = v as? RightStickView ?: return
+        val modeInputs = when (mode) {
+            RightStickMode.DPAD -> setOf(Input.UP, Input.DOWN, Input.LEFT, Input.RIGHT)
+            RightStickMode.ABXY -> setOf(Input.X, Input.B, Input.Y, Input.A)
+            RightStickMode.L_R -> setOf(Input.L, Input.R)
+            RightStickMode.TOUCH_CAMERA -> setOf(Input.TOUCHSCREEN)
+        }
+        val touched = mutableSetOf<Input>()
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                val radius = stick.travelRadius.coerceAtLeast(1f)
+                val rawX = (event.x - stick.width / 2f) / radius
+                val rawY = (event.y - stick.height / 2f) / radius
+                val length = hypot(rawX, rawY).coerceAtLeast(1f)
+                val x = (rawX / length).coerceIn(-1f, 1f)
+                val y = (rawY / length).coerceIn(-1f, 1f)
+                stick.setAxes(x, y)
+                val mag = hypot(x, y)
+                when (mode) {
+                    RightStickMode.TOUCH_CAMERA -> {
+                        if (mag >= 0.12f) touched.add(Input.TOUCHSCREEN)
+                    }
+                    RightStickMode.L_R -> {
+                        if (x < -0.28f) touched.add(Input.L)
+                        else if (x > 0.28f) touched.add(Input.R)
+                    }
+                    RightStickMode.DPAD, RightStickMode.ABXY -> {
+                        if (mag >= 0.28f) {
+                            val up = if (mode == RightStickMode.DPAD) Input.UP else Input.X
+                            val right = if (mode == RightStickMode.DPAD) Input.RIGHT else Input.A
+                            val down = if (mode == RightStickMode.DPAD) Input.DOWN else Input.B
+                            val left = if (mode == RightStickMode.DPAD) Input.LEFT else Input.Y
+                            val angle = ((Math.toDegrees(atan2(y.toDouble(), x.toDouble())).toFloat()) + 360f) % 360f
+                            when {
+                                angle >= 337.5f || angle < 22.5f -> touched.add(right)
+                                angle in 22.5f..67.5f -> { touched.add(right); touched.add(down) }
+                                angle in 67.5f..112.5f -> touched.add(down)
+                                angle in 112.5f..157.5f -> { touched.add(down); touched.add(left) }
+                                angle in 157.5f..202.5f -> touched.add(left)
+                                angle in 202.5f..247.5f -> { touched.add(left); touched.add(up) }
+                                angle in 247.5f..292.5f -> touched.add(up)
+                                angle in 292.5f..337.5f -> { touched.add(up); touched.add(right) }
+                            }
+                        }
+                    }
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                stick.setAxes(0f, 0f)
+            }
+        }
+        val newlyPressed = touched - liveTestActiveInputs
+        if (newlyPressed.isNotEmpty()) {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        }
+        liveTestActiveInputs.removeAll(modeInputs)
+        liveTestActiveInputs.addAll(touched)
+        onLiveTestInputsChangedListener?.invoke(liveTestActiveInputs.toSet())
     }
 
     private fun handleLiveTestSingleButton(v: View, event: MotionEvent, component: LayoutComponent) {
@@ -1070,6 +1147,17 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
         notifyLayoutChanged()
     }
 
+    fun setComponentRightStickMode(component: LayoutComponent, mode: RightStickMode) {
+        if (!component.supportsRightStickMode()) return
+        val view = views[component] ?: return
+        if (view.rightStickMode == mode) return
+        pushUndoSnapshot()
+        view.rightStickMode = mode
+        (view.view as? RightStickView)?.setStickMode(mode)
+        modifiedByUser = true
+        notifyLayoutChanged()
+    }
+
     fun setSelectedScreenOnTop(onTop: Boolean) {
         selectedView?.let {
             pushUndoSnapshot()
@@ -1157,34 +1245,40 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
         val ratio = currentW / currentH
 
         val baseDimension = (min(width, height) - minComponentSize).toFloat().coerceAtLeast(1f)
-        val targetH = (baseDimension * scale + minComponentSize).coerceAtLeast(minComponentSize.toFloat())
-        val targetW = (targetH * ratio).coerceIn(minComponentSize.toFloat(), (width - minComponentSize).toFloat())
+        var targetH = (baseDimension * scale + minComponentSize).coerceIn(minComponentSize.toFloat(), height.toFloat())
+        var targetW = (targetH * ratio).coerceIn(minComponentSize.toFloat(), width.toFloat())
+        if (targetW >= width.toFloat() && ratio > 0f) {
+            targetH = (targetW / ratio).coerceIn(minComponentSize.toFloat(), height.toFloat())
+        }
 
-        val widthScale = ((targetW - minComponentSize) / (width - minComponentSize).toFloat()).coerceIn(0f, 1f)
-        val heightScale = ((targetH - minComponentSize) / (height - minComponentSize).toFloat()).coerceIn(0f, 1f)
+        val widthScale = ((targetW - minComponentSize) / (width - minComponentSize).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+        val heightScale = ((targetH - minComponentSize) / (height - minComponentSize).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
 
         scaleSelectedView(widthScale, heightScale)
     }
 
     fun scaleSelectedView(widthScale: Float, heightScale: Float) {
         val currentlySelectedView = selectedView ?: return
-        if (currentlySelectedView.locked) return
+        if (currentlySelectedView.locked || isScreenViewLocked) return
         scaleComponent(currentlySelectedView.component, widthScale, heightScale, selectedViewAnchor)
     }
 
     fun scaleComponent(component: LayoutComponent, scale: Float): Boolean {
         val currentView = views[component] ?: return false
-        if (currentView.locked) return false
+        if (currentView.locked || isScreenViewLocked) return false
         val currentW = currentView.getWidth().toFloat().coerceAtLeast(minComponentSize.toFloat())
         val currentH = currentView.getHeight().toFloat().coerceAtLeast(minComponentSize.toFloat())
         val ratio = currentW / currentH
 
         val baseDimension = (min(width, height) - minComponentSize).toFloat().coerceAtLeast(1f)
-        val targetH = (baseDimension * scale + minComponentSize).coerceAtLeast(minComponentSize.toFloat())
-        val targetW = (targetH * ratio).coerceIn(minComponentSize.toFloat(), (width - minComponentSize).toFloat())
+        var targetH = (baseDimension * scale + minComponentSize).coerceIn(minComponentSize.toFloat(), height.toFloat())
+        var targetW = (targetH * ratio).coerceIn(minComponentSize.toFloat(), width.toFloat())
+        if (targetW >= width.toFloat() && ratio > 0f) {
+            targetH = (targetW / ratio).coerceIn(minComponentSize.toFloat(), height.toFloat())
+        }
 
-        val widthScale = ((targetW - minComponentSize) / (width - minComponentSize).toFloat()).coerceIn(0f, 1f)
-        val heightScale = ((targetH - minComponentSize) / (height - minComponentSize).toFloat()).coerceIn(0f, 1f)
+        val widthScale = ((targetW - minComponentSize) / (width - minComponentSize).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+        val heightScale = ((targetH - minComponentSize) / (height - minComponentSize).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
 
         return scaleComponent(component, widthScale, heightScale)
     }

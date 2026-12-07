@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Stik Kanan</string>
+    <string name="v942_comp_desc_right_stick">Stik analog kanan yang dapat dikonfigurasi (D-Pad, ABXY, Sentuh/Kamera, atau L/R)</string>
+    <string name="right_stick_mode_title">Mode stik kanan</string>
+    <string name="right_stick_mode_value">Mode stik: %s</string>
+    <string name="right_stick_mode_dpad">D-Pad</string>
+    <string name="right_stick_mode_abxy">Tombol ABXY</string>
+    <string name="right_stick_mode_touch_camera">Sentuh / Kamera</string>
+    <string name="right_stick_mode_lr">Pemicu L / R</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Pertahankan pintasan</string>
+</resources>

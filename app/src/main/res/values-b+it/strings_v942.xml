@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">Stick destro</string>
+    <string name="v942_comp_desc_right_stick">Stick analogico destro configurabile (Croce, ABXY, Touch/Camera o L/R)</string>
+    <string name="right_stick_mode_title">Modalita stick destro</string>
+    <string name="right_stick_mode_value">Modalita stick: %s</string>
+    <string name="right_stick_mode_dpad">Croce direzionale</string>
+    <string name="right_stick_mode_abxy">Pulsanti ABXY</string>
+    <string name="right_stick_mode_touch_camera">Touch / Camera</string>
+    <string name="right_stick_mode_lr">Grilletti L / R</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">Mantieni scorciatoie</string>
+</resources>

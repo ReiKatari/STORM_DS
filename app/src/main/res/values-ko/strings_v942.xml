@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">오른쪽 스틱</string>
+    <string name="v942_comp_desc_right_stick">설정 가능한 오른쪽 아날로그 스틱 (방향키, ABXY, 터치/카메라 또는 L/R)</string>
+    <string name="right_stick_mode_title">오른쪽 스틱 모드</string>
+    <string name="right_stick_mode_value">스틱 모드: %s</string>
+    <string name="right_stick_mode_dpad">방향키 (D-Pad)</string>
+    <string name="right_stick_mode_abxy">ABXY 버튼</string>
+    <string name="right_stick_mode_touch_camera">터치 / 카메라</string>
+    <string name="right_stick_mode_lr">L / R 트리거</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">단축키 유지</string>
+</resources>

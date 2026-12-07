@@ -36,6 +36,7 @@ import me.magnum.melonds.databinding.ViewLayoutEditorManagerBinding
 import me.magnum.melonds.domain.model.Input
 import me.magnum.melonds.domain.model.RuntimeBackground
 import me.magnum.melonds.domain.model.layout.LayoutComponent
+import me.magnum.melonds.domain.model.layout.RightStickMode
 import me.magnum.melonds.domain.model.layout.ScreenAspectRatio
 import me.magnum.melonds.domain.model.layout.VirtualButtonMode
 import me.magnum.melonds.extensions.setBackgroundMode
@@ -327,6 +328,9 @@ class LayoutEditorManagerView(
             binding.buttonUndo.isEnabled = canUndo
             binding.buttonUndo.alpha = if (canUndo) 1.0f else 0.45f
         }
+        binding.viewLayoutEditor.setOnLayoutInstantiatedListener {
+            instantiatedComponentsState = binding.viewLayoutEditor.getInstantiatedComponents().toSet()
+        }
         binding.viewLayoutEditor.setOnButtonClusterAppearanceRestoredListener { spread, innerScale ->
             viewModel.setPendingButtonSpread(spread)
             viewModel.setPendingButtonInnerScale(innerScale)
@@ -373,7 +377,12 @@ class LayoutEditorManagerView(
         }
         binding.buttonInputMode.captureEditTargetOnTouchDown()
         binding.buttonInputMode.setOnClickListener {
-            openButtonModeDialog()
+            val comp = pendingEditTargetComponent ?: binding.viewLayoutEditor.getSelectedComponent()
+            if (comp?.supportsRightStickMode() == true) {
+                openRightStickModeDialog()
+            } else {
+                openButtonModeDialog()
+            }
         }
         binding.buttonCenterHorizontal.setOnClickListener {
             binding.viewLayoutEditor.centerSelectedViewHorizontally()
@@ -442,8 +451,12 @@ class LayoutEditorManagerView(
             hideScalingControls(false)
             selectedViewIsScreen = view.component.isScreen()
             selectedViewSupportsAspectRatio = view.component.supportsAspectRatioSelection()
-            binding.buttonInputMode.isVisible = view.component.supportsButtonMode()
-            binding.buttonInputMode.text = resources.getString(R.string.button_mode_value, buttonModeLabel(view.buttonMode))
+            binding.buttonInputMode.isVisible = view.component.supportsButtonMode() || view.component.supportsRightStickMode()
+            binding.buttonInputMode.text = if (view.component.supportsRightStickMode()) {
+                resources.getString(R.string.right_stick_mode_value, rightStickModeLabel(view.rightStickMode))
+            } else {
+                resources.getString(R.string.button_mode_value, buttonModeLabel(view.buttonMode))
+            }
             selectedAspectRatio = if (selectedViewSupportsAspectRatio) {
                 view.screenAspectRatio ?: ScreenAspectRatio.fromRect(view.getRect())
             } else {
@@ -799,7 +812,7 @@ class LayoutEditorManagerView(
             R.string.center_vertical,
             R.string.delete,
         )
-        if (editor.getSelectedComponent()?.supportsButtonMode() == true) {
+        if (editor.getSelectedComponent()?.supportsButtonMode() == true || editor.getSelectedComponent()?.supportsRightStickMode() == true) {
             actionLabels.add(R.string.button_mode)
         }
         val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
@@ -812,7 +825,13 @@ class LayoutEditorManagerView(
                     R.string.center_horizontal -> editor.centerSelectedViewHorizontally()
                     R.string.center_vertical -> editor.centerSelectedViewVertically()
                     R.string.delete -> editor.deleteSelectedView()
-                    R.string.button_mode -> openButtonModeDialog()
+                    R.string.button_mode -> {
+                        if (editor.getSelectedComponent()?.supportsRightStickMode() == true) {
+                            openRightStickModeDialog()
+                        } else {
+                            openButtonModeDialog()
+                        }
+                    }
                 }
             }
             .setNegativeButton(R.string.cancel, null)
@@ -827,6 +846,36 @@ class LayoutEditorManagerView(
                 VirtualButtonMode.TURBO -> R.string.button_mode_turbo
             }
         )
+    }
+
+    private fun rightStickModeLabel(mode: RightStickMode): String {
+        return resources.getString(
+            when (mode) {
+                RightStickMode.DPAD -> R.string.right_stick_mode_dpad
+                RightStickMode.ABXY -> R.string.right_stick_mode_abxy
+                RightStickMode.TOUCH_CAMERA -> R.string.right_stick_mode_touch_camera
+                RightStickMode.L_R -> R.string.right_stick_mode_lr
+            }
+        )
+    }
+
+    private fun openRightStickModeDialog() {
+        val editor = binding.viewLayoutEditor
+        val component = consumeEditTargetComponent() ?: return
+        if (!component.supportsRightStickMode()) return
+        val componentView = editor.getLayoutComponentView(component) ?: return
+        val modes = RightStickMode.entries
+        val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
+        AlertDialog.Builder(themedContext)
+            .setTitle(R.string.right_stick_mode_title)
+            .setSingleChoiceItems(modes.map { rightStickModeLabel(it) }.toTypedArray(), modes.indexOf(componentView.rightStickMode)) { dialog, which ->
+                editor.setComponentRightStickMode(component, modes[which])
+                binding.buttonInputMode.text = resources.getString(R.string.right_stick_mode_value, rightStickModeLabel(modes[which]))
+                listener?.onStoreLayoutChanges()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .showInCurrentWindow()
     }
 
     private fun openButtonModeDialog() {

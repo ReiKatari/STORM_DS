@@ -31,6 +31,7 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
     BUTTON_X(listOf(Input.X)),
     BUTTON_Y(listOf(Input.Y)),
     SLOT2_ANALOG(emptyList()),
+    RIGHT_STICK(emptyList()),
     BUTTON_POKEWALKER(listOf(Input.TOGGLE_POKEWALKER));
 
     fun isScreen(): Boolean {
@@ -57,5 +58,9 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
 
     fun supportsButtonMode(): Boolean {
         return this == BUTTON_A || this == BUTTON_B || this == BUTTON_X || this == BUTTON_Y
+    }
+
+    fun supportsRightStickMode(): Boolean {
+        return this == RIGHT_STICK
     }
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_right_stick">दायां स्टिक</string>
+    <string name="v942_comp_desc_right_stick">कॉन्फ़िगर करने योग्य दायां एनालॉग स्टिक (D-Pad, ABXY, टच/कैमरा, या L/R)</string>
+    <string name="right_stick_mode_title">दाएं स्टिक का मोड</string>
+    <string name="right_stick_mode_value">स्टिक मोड: %s</string>
+    <string name="right_stick_mode_dpad">D-Pad</string>
+    <string name="right_stick_mode_abxy">ABXY बटन</string>
+    <string name="right_stick_mode_touch_camera">टच / कैमरा</string>
+    <string name="right_stick_mode_lr">L / R ट्रिगर</string>
+    <string name="pause_quick_keep_hotkeys_gamepad">हॉटकी रखें</string>
+</resources>

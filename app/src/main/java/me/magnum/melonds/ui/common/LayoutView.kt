@@ -75,7 +75,9 @@ open class LayoutView(context: Context, attrs: AttributeSet?) : FrameLayout(cont
             initialRect = layoutComponent.rect
             buttonMode = layoutComponent.buttonMode
             screenAspectRatio = layoutComponent.screenAspectRatio
+            rightStickMode = layoutComponent.rightStickMode
         }
+        (view as? me.magnum.melonds.ui.emulator.input.view.RightStickView)?.setStickMode(layoutComponent.rightStickMode)
 
         if (layoutComponent.isScreen()) {
             // Screens should be below other views

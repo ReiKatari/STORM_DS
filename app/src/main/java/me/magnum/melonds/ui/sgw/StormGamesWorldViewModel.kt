@@ -113,13 +113,22 @@ class StormGamesWorldViewModel @Inject constructor(
     suspend fun resolveCoverCandidates(entry: SgwGameEntry): List<String> {
         boxArtRepository.awaitSgwCachesReady()
         val entryKey = coverEntryKey(entry)
+        val explicitCover = entry.coverUrl?.trim()?.takeIf { it.isNotBlank() }
+        if (explicitCover != null) {
+            boxArtRepository.markExplicitSgwCoverUrl(explicitCover)
+        }
         boxArtRepository.getCachedSgwCoverWinner(entryKey)?.let { cachedWinner ->
+            if (explicitCover != null && cachedWinner != explicitCover) {
+                return listOf(explicitCover, cachedWinner)
+            }
             return listOf(cachedWinner)
         }
 
         val candidates = LinkedHashSet<String>()
-        entry.coverUrl?.trim()?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
-            ?.let { candidates.add(it) }
+        // Never drop explicit SGW covers.
+        if (explicitCover != null) {
+            candidates.add(explicitCover)
+        }
         val tdb = boxArtRepository.buildGameTdbCoverCandidates(
             codeName = entry.codeName,
             serialId = entry.serialId,
@@ -127,13 +136,20 @@ class StormGamesWorldViewModel @Inject constructor(
             preferThumbnail = true,
         ).filterNot(boxArtRepository::isCoverUrlFailed)
         candidates.addAll(tdb)
-        boxArtRepository.resolveExactLibretroCoverFast(entry.title, entry.platform, entry.regions)
-            ?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
-            ?.let { candidates.add(it) }
-        if (candidates.isEmpty()) {
-            boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform, entry.regions)
-                ?.takeIf { it.isNotBlank() && !boxArtRepository.isCoverUrlFailed(it) }
-                ?.let { candidates.add(it) }
+        val fastLibretro = boxArtRepository.resolveExactLibretroCoverCandidatesFast(
+            entry.title,
+            entry.platform,
+            entry.regions,
+        ).filterNot(boxArtRepository::isCoverUrlFailed)
+        if (fastLibretro.isNotEmpty()) {
+            candidates.addAll(fastLibretro)
+        } else {
+            val fullLibretro = boxArtRepository.resolveCoverCandidatesForSgw(
+                entry.title,
+                entry.platform,
+                entry.regions,
+            ).filterNot(boxArtRepository::isCoverUrlFailed)
+            candidates.addAll(fullLibretro)
         }
         return candidates.toList()
     }
