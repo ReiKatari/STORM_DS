@@ -147,10 +147,11 @@ class RomFileReplacementManager @Inject constructor(
 
             partFile.delete()
             extractedTempFile?.delete()
+            val scanSeqBefore = romsRepository.observeScanCompletionSequence().value
             romsRepository.rescanRoms()
 
             if (existingLibraryRom != null) {
-                restoreLibraryRomState(existingLibraryRom, writtenDoc.uri, resolvedNewName)
+                restoreLibraryRomState(existingLibraryRom, writtenDoc.uri, resolvedNewName, scanSeqBefore)
             }
 
             SgwReplaceResult(
@@ -253,9 +254,10 @@ class RomFileReplacementManager @Inject constructor(
 
             partFile.delete()
             extractedTempFile?.delete()
+            val scanSeqBefore = romsRepository.observeScanCompletionSequence().value
             romsRepository.rescanRoms()
 
-            restoreLibraryRomState(oldRom, newDoc.uri, resolvedNewName)
+            restoreLibraryRomState(oldRom, newDoc.uri, resolvedNewName, scanSeqBefore)
 
             SgwReplaceResult(
                 success = true,
@@ -279,8 +281,16 @@ class RomFileReplacementManager @Inject constructor(
         migratePlayStats(oldRom.uri, newUri, entry.title)
     }
 
-    private suspend fun restoreLibraryRomState(oldRom: Rom, newUri: Uri, resolvedNewName: String) {
-        val rescannedRom = withTimeoutOrNull(RESCAN_MATCH_TIMEOUT_MS) {
+    private suspend fun restoreLibraryRomState(
+        oldRom: Rom,
+        newUri: Uri,
+        resolvedNewName: String,
+        scanSeqBefore: Long,
+    ) {
+        withTimeoutOrNull(RESCAN_MATCH_TIMEOUT_MS) {
+            romsRepository.observeScanCompletionSequence().first { it > scanSeqBefore }
+        }
+        val rescannedRom = withTimeoutOrNull(1_500L) {
             romsRepository.getRoms()
                 .mapNotNull { list ->
                     list.firstOrNull { it.uri == newUri }

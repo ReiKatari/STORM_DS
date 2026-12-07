@@ -73,6 +73,7 @@ class RomListActivity : AppCompatActivity() {
     private var romBrowserDpadDownGate: (() -> Boolean)? = null
     private var hasPromptedStoragePermissionThisSession = false
     private var hasPromptedNotificationPermissionThisSession = false
+    private var hasCompletedInitialResume = false
     private val externalInfoController by lazy { me.magnum.melonds.ui.common.ExternalInfoDisplayController(this) }
     private val highlightedRom = kotlinx.coroutines.flow.MutableStateFlow<Rom?>(null)
 
@@ -690,6 +691,11 @@ class RomListActivity : AppCompatActivity() {
         }
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             settingsBackupManager.syncExternalSettingsIfModified(force = false)
+        }
+        if (hasCompletedInitialResume) {
+            viewModel.refreshOnResume()
+        } else {
+            hasCompletedInitialResume = true
         }
     }
 

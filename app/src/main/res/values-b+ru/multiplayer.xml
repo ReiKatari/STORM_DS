@@ -180,7 +180,7 @@
     <string name="mp_hint_edit">Изменить</string>
     <string name="mp_hint_letter">Буква</string>
     <string name="mp_host_ip">IP хоста</string>
-    <string name="mp_max">МАКС. %1$d</string>
+    <string name="mp_max">МАКСИМУМ %1$d</string>
     <string name="mp_meta_chat">До 16 игроков · меню DS</string>
     <string name="mp_meta_chat_locked">Нужны ваши DS BIOS и прошивка · Настроить</string>
     <string name="mp_meta_download">До 8 игроков · гостям нужен DS BIOS</string>

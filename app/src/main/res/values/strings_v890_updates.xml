@@ -5,7 +5,7 @@
     <string name="update_dialog_whats_new">What\'s new:</string>
     <string name="update_dialog_current_label">Installed</string>
     <string name="update_dialog_new_label">New Version</string>
-    <string name="update_dialog_update_now">Update Now</string>
+    <string name="update_dialog_update_now">Update</string>
     <string name="update_dialog_remind_later">Remind Later</string>
     <string name="update_dialog_skip_version">Skip Version</string>
     <string name="update_dialog_open_page">Open Release Page</string>

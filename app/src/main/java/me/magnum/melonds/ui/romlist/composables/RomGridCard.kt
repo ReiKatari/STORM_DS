@@ -277,7 +277,7 @@ fun RomGridCard(
                         compact = false,
                     )
                 }
-                if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom.gameCode, rom.name, rom.fileName)) {
+                if (me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom)) {
                     me.magnum.melonds.ui.common.StormCoverWearablesPill(compact = false)
                 }
             }

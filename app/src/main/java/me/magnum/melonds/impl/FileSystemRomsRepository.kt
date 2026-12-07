@@ -80,6 +80,201 @@ class FileSystemRomsRepository(
         private const val ROM_DATA_FILE = "rom_data.json"
         private const val ROM_METADATA_MIRROR_FILE = "rom_metadata_mirror.json"
         private const val ROM_DIRECTORY_STATE_FILE = "rom_directory_state.json"
+
+        internal enum class PlatformFolderKind {
+            DS,
+            DSI,
+            DSI_ENHANCED,
+            DSIWARE,
+            POKEWALKER,
+        }
+
+        internal data class PlatformFolderSpec(
+            val relativePath: String,
+            val treeUriString: String,
+            val kind: PlatformFolderKind,
+        )
+
+        internal val PLATFORM_FOLDER_SPECS = listOf(
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo DS",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DS",
+                kind = PlatformFolderKind.DS,
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo DSi",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi",
+                kind = PlatformFolderKind.DSI,
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo DSi Enhanced",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi%20Enhanced",
+                kind = PlatformFolderKind.DSI_ENHANCED,
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo DSiWare",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSiWare",
+                kind = PlatformFolderKind.DSIWARE,
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/WEARABLES/Nintendo Pokewalker",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FWEARABLES%2FNintendo%20Pokewalker",
+                kind = PlatformFolderKind.POKEWALKER,
+            ),
+        )
+
+        internal fun normalizeDirectoryKey(rawUriOrPath: String): String {
+            val trimmed = rawUriOrPath.trim().trimEnd('/')
+            val decoded = runCatching {
+                java.net.URLDecoder.decode(trimmed.replace("+", "%2B"), "UTF-8")
+            }.getOrDefault(trimmed)
+            val normalizedSlashes = decoded.replace('\\', '/').trimEnd('/')
+            val primaryMarker = "primary:"
+            val primaryIdx = normalizedSlashes.indexOf(primaryMarker, ignoreCase = true)
+            if (primaryIdx >= 0) {
+                val rel = normalizedSlashes.substring(primaryIdx + primaryMarker.length)
+                    .substringBefore("/document/")
+                    .trim('/')
+                if (rel.isNotEmpty()) {
+                    return "primary:${rel.lowercase()}"
+                }
+            }
+            val emulatedPrefix = "/storage/emulated/0/"
+            val emuIdx = normalizedSlashes.indexOf(emulatedPrefix, ignoreCase = true)
+            if (emuIdx >= 0) {
+                val rel = normalizedSlashes.substring(emuIdx + emulatedPrefix.length).trim('/')
+                if (rel.isNotEmpty()) {
+                    return "primary:${rel.lowercase()}"
+                }
+            }
+            return normalizedSlashes.lowercase()
+        }
+
+        internal fun findMissingReadablePlatformUriStrings(
+            existingDirectoryUris: List<String>,
+            storageRoots: List<File>,
+        ): List<String> {
+            val seenKeys = LinkedHashSet<String>(existingDirectoryUris.size + PLATFORM_FOLDER_SPECS.size)
+            existingDirectoryUris.forEach { seenKeys.add(normalizeDirectoryKey(it)) }
+
+            val toAdd = ArrayList<String>()
+            for (spec in PLATFORM_FOLDER_SPECS) {
+                val isReadable = storageRoots.any { root ->
+                    val dir = File(root, spec.relativePath)
+                    dir.exists() && dir.isDirectory && dir.canRead()
+                }
+                if (!isReadable) continue
+                val key = normalizeDirectoryKey(spec.treeUriString)
+                if (seenKeys.add(key)) {
+                    toAdd.add(spec.treeUriString)
+                }
+            }
+            return toAdd
+        }
+
+        internal fun detectPlatformFolderKind(vararg rawPaths: String?): PlatformFolderKind? {
+            for (raw in rawPaths) {
+                if (raw.isNullOrBlank()) continue
+                val decoded = runCatching {
+                    java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8")
+                }.getOrDefault(raw)
+                val segments = decoded
+                    .replace('\\', '/')
+                    .replace(':', '/')
+                    .split('/')
+                    .map { it.trim().lowercase() }
+                    .filter { it.isNotEmpty() }
+                for (segment in segments.asReversed()) {
+                    when (segment) {
+                        "nintendo dsiware" -> return PlatformFolderKind.DSIWARE
+                        "nintendo dsi enhanced" -> return PlatformFolderKind.DSI_ENHANCED
+                        "nintendo dsi" -> return PlatformFolderKind.DSI
+                        "nintendo pokewalker" -> return PlatformFolderKind.POKEWALKER
+                        "nintendo ds" -> return PlatformFolderKind.DS
+                    }
+                }
+            }
+            return null
+        }
+
+        internal fun classifyRomWithFolderContext(rom: Rom, directoryUri: Uri? = rom.parentTreeUri): Rom {
+            val gc0 = rom.gameCode.firstOrNull()
+            val hasDsiFileHint = rom.fileName.endsWith(".dsi", ignoreCase = true) ||
+                rom.uri.path?.endsWith(".dsi", ignoreCase = true) == true ||
+                rom.isInstalledDsiWareShortcut ||
+                rom.installedDsiWareTitleId != null ||
+                gc0 == 'K' || gc0 == 'H' ||
+                (!rom.isDsiEnhanced && gc0 == '4')
+
+            val folderKind = detectPlatformFolderKind(
+                rom.parentTreeUri?.toString(),
+                directoryUri?.toString(),
+                rom.uri.toString(),
+            )
+
+            val targetDsiWare: Boolean
+            val targetDsiEnhanced: Boolean
+            when (folderKind) {
+                PlatformFolderKind.DSIWARE -> {
+                    targetDsiWare = true
+                    targetDsiEnhanced = false
+                }
+                PlatformFolderKind.DSI -> {
+                    if (rom.isDsiWareTitle || hasDsiFileHint) {
+                        targetDsiWare = true
+                        targetDsiEnhanced = false
+                    } else if (rom.isDsiEnhanced) {
+                        targetDsiWare = false
+                        targetDsiEnhanced = true
+                    } else {
+                        targetDsiWare = true
+                        targetDsiEnhanced = false
+                    }
+                }
+                PlatformFolderKind.DSI_ENHANCED -> {
+                    if (rom.isDsiWareTitle || hasDsiFileHint) {
+                        targetDsiWare = true
+                        targetDsiEnhanced = false
+                    } else {
+                        targetDsiWare = false
+                        targetDsiEnhanced = true
+                    }
+                }
+                PlatformFolderKind.POKEWALKER, PlatformFolderKind.DS, null -> {
+                    if (hasDsiFileHint) {
+                        targetDsiWare = true
+                        targetDsiEnhanced = false
+                    } else {
+                        targetDsiWare = rom.isDsiWareTitle
+                        targetDsiEnhanced = rom.isDsiEnhanced
+                    }
+                }
+            }
+
+            val shouldUseDsiConsole = targetDsiWare || folderKind == PlatformFolderKind.DSI
+            val updatedConfig = if (
+                shouldUseDsiConsole &&
+                rom.config.runtimeConsoleType == me.magnum.melonds.domain.model.rom.config.RuntimeConsoleType.DEFAULT
+            ) {
+                rom.config.copy(runtimeConsoleType = me.magnum.melonds.domain.model.rom.config.RuntimeConsoleType.DSi)
+            } else {
+                rom.config
+            }
+
+            return if (
+                targetDsiWare == rom.isDsiWareTitle &&
+                targetDsiEnhanced == rom.isDsiEnhanced &&
+                updatedConfig == rom.config
+            ) {
+                rom
+            } else {
+                rom.copy(
+                    isDsiWareTitle = targetDsiWare,
+                    isDsiEnhanced = targetDsiEnhanced,
+                    config = updatedConfig,
+                )
+            }
+        }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -95,6 +290,7 @@ class FileSystemRomsRepository(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private val scanningStatusSubject = MutableStateFlow(RomScanningStatus.NOT_SCANNING)
+    private val scanCompletionSequence = MutableStateFlow(0L)
     private val roms: java.util.concurrent.CopyOnWriteArrayList<Rom> = java.util.concurrent.CopyOnWriteArrayList()
     private var areRomsLoaded = AtomicBoolean(false)
     private val directoryStatesLock = Any()
@@ -153,22 +349,25 @@ class FileSystemRomsRepository(
     }
 
     private fun ensureRomSearchDirectoriesInitialized() {
-        if (settingsRepository.getRomSearchDirectories().isNotEmpty()) {
-            return
+        if (settingsRepository.getRomSearchDirectories().isEmpty()) {
+            val stateUris = synchronized(directoryStatesLock) {
+                directoryStates.keys.mapNotNull { runCatching { it.toUri() }.getOrNull() }
+            }
+            if (stateUris.isNotEmpty()) {
+                stateUris.forEach { settingsRepository.addRomSearchDirectory(it) }
+            }
         }
-        val stateUris = synchronized(directoryStatesLock) {
-            directoryStates.keys.mapNotNull { runCatching { it.toUri() }.getOrNull() }
+        val roots = buildList {
+            runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()?.let { add(it) }
+            val canonicalEmulated = File("/storage/emulated/0")
+            if (none { it.absolutePath == canonicalEmulated.absolutePath }) {
+                add(canonicalEmulated)
+            }
         }
-        if (stateUris.isNotEmpty()) {
-            stateUris.forEach { settingsRepository.addRomSearchDirectory(it) }
-            return
-        }
-        val extRoot = runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull() ?: return
-        val defaultNdsFolder = File(extRoot, "GAMES/HANDHELDS/Nintendo DS")
-        if (defaultNdsFolder.exists() && defaultNdsFolder.isDirectory) {
-            settingsRepository.addRomSearchDirectory(
-                "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DS".toUri()
-            )
+        val existing = settingsRepository.getRomSearchDirectories().map { it.toString() }
+        val missingUris = findMissingReadablePlatformUriStrings(existing, roots)
+        missingUris.forEach { uriString ->
+            settingsRepository.addRomSearchDirectory(uriString.toUri())
         }
     }
 
@@ -210,6 +409,7 @@ class FileSystemRomsRepository(
      */
     private suspend fun runSerialisedScan(targetDirectories: Set<String>? = null) {
         initJob.join()
+        ensureRomSearchDirectoriesInitialized()
         scanMutex.withLock {
             executeScanLocked(targetDirectories)
         }
@@ -237,6 +437,7 @@ class FileSystemRomsRepository(
             Log.e(TAG, "Error during ROM scan", e)
         } finally {
             scanningStatusSubject.value = RomScanningStatus.NOT_SCANNING
+            scanCompletionSequence.value = scanCompletionSequence.value + 1L
         }
     }
 
@@ -255,6 +456,10 @@ class FileSystemRomsRepository(
 
     override fun observeRomDirectoryScanStatuses(): Flow<List<RomDirectoryScanStatus>> {
         return directoryScanStatusFlow.asStateFlow()
+    }
+
+    override fun observeScanCompletionSequence(): StateFlow<Long> {
+        return scanCompletionSequence.asStateFlow()
     }
 
     override suspend fun getRomAtPath(path: String): Rom? {
@@ -331,7 +536,7 @@ class FileSystemRomsRepository(
         return romFileProcessorFactory.getFileRomProcessorForDocument(uri)
             ?.getRomFromUri(uri, null)
             ?.let { rom ->
-                applyRestoredRomMetadata(rom, readRomOptionsConfig(rom))
+                classifyRomWithFolderContext(applyRestoredRomMetadata(rom, readRomOptionsConfig(rom)))
             }
     }
 
@@ -428,6 +633,13 @@ class FileSystemRomsRepository(
             if (directoryCacheFile.isFile) {
                 directoryCacheFile.delete()
             }
+            runSerialisedScan()
+        }
+    }
+
+    override fun scanForChanges() {
+        coroutineScope.launch {
+            initJob.join()
             runSerialisedScan()
         }
     }
@@ -790,6 +1002,7 @@ class FileSystemRomsRepository(
 
             ensureRomSearchDirectoriesInitialized()
             val searchDirectories = settingsRepository.getRomSearchDirectories()
+            currentDirectoryUris = searchDirectories.associateBy { it.toString() }
             val unavailableDirectories = updateUnavailableSearchDirectories(searchDirectories)
             val cacheReadResult = getCachedRoms()
             val cachedRoms = if (unavailableDirectories.isEmpty()) {
@@ -824,23 +1037,7 @@ class FileSystemRomsRepository(
             }
 
             val fixedCachedRoms = validCachedRoms.map { rom ->
-                val gc0 = rom.gameCode.firstOrNull()
-                val isDsiFile = rom.fileName.endsWith(".dsi", ignoreCase = true) ||
-                    rom.uri.path?.endsWith(".dsi", ignoreCase = true) == true ||
-                    rom.isInstalledDsiWareShortcut ||
-                    rom.installedDsiWareTitleId != null ||
-                    gc0 == 'K' || gc0 == 'H' ||
-                    (!rom.isDsiEnhanced && gc0 == '4')
-                if (isDsiFile && (!rom.isDsiWareTitle || rom.config.runtimeConsoleType == me.magnum.melonds.domain.model.rom.config.RuntimeConsoleType.DEFAULT)) {
-                    val updatedConfig = if (rom.config.runtimeConsoleType == me.magnum.melonds.domain.model.rom.config.RuntimeConsoleType.DEFAULT) {
-                        rom.config.copy(runtimeConsoleType = me.magnum.melonds.domain.model.rom.config.RuntimeConsoleType.DSi)
-                    } else {
-                        rom.config
-                    }
-                    rom.copy(isDsiWareTitle = true, isDsiEnhanced = false, config = updatedConfig)
-                } else {
-                    rom
-                }
+                classifyRomWithFolderContext(rom)
             }
 
             if (fixedCachedRoms.any { it.gameCode.isBlank() && !it.isInstalledDsiWareShortcut }) {
@@ -881,6 +1078,7 @@ class FileSystemRomsRepository(
             Log.e(TAG, "Error in loadCachedRoms", e)
         } finally {
             scanningStatusSubject.emit(RomScanningStatus.NOT_SCANNING)
+            scanCompletionSequence.value = scanCompletionSequence.value + 1L
         }
         }
     }
@@ -1007,6 +1205,7 @@ class FileSystemRomsRepository(
                                         ?: romFileProcessorFactory.getFileRomProcessorForDocument(fileState.documentFile)
                                         ?: return@runCatching null
                                     val rom = fileRomProcessor.getRomFromUri(fileState.uri, fileState.parentUri)
+                                        ?.let { classifyRomWithFolderContext(it, directoryUri) }
                                         ?: return@runCatching null
 
                                     processedUpdatedFileUris.add(fileState.uri.toString())

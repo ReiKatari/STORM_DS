@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -93,10 +94,16 @@ class StormGamesWorldViewModel @Inject constructor(
         boxArtRepository.ensureIndexLoaded()
         refreshCatalog(force = false)
         viewModelScope.launch {
-            installedRoms
+            combine(
+                installedRoms,
+                romsRepository.observeScanCompletionSequence(),
+                installedMetaStore.metaFlow,
+            ) { romList, scanSeq, metaMap ->
+                Triple(romList, scanSeq, metaMap)
+            }
                 .drop(1)
                 .distinctUntilChanged()
-                .collect { romList ->
+                .collect { (romList, _, _) ->
                     sgwCatalogRepository.recomputeUpdates(romList)
                 }
         }
@@ -200,6 +207,7 @@ class StormGamesWorldViewModel @Inject constructor(
                         totalBytes = entry.fileSizeBytes,
                         statusText = statusText,
                     )
+                    val scanSeqBefore = romsRepository.observeScanCompletionSequence().value
                     var lastProgressMs = 0L
                     val result = sgwCatalogRepository.downloadEntry(
                         entry = entry,
@@ -221,7 +229,7 @@ class StormGamesWorldViewModel @Inject constructor(
                     _downloadProgress.value = null
                     _lastReplaceResult.value = result
                     if (result.success) {
-                        val localRoms = awaitRefreshedRomList(result.newRomUri)
+                        val localRoms = awaitRefreshedRomList(result.newRomUri, scanSeqBefore)
                         sgwCatalogRepository.recomputeUpdates(localRoms)
                     }
                 } finally {
@@ -247,6 +255,7 @@ class StormGamesWorldViewModel @Inject constructor(
                         totalBytes = candidate.remoteEntry.fileSizeBytes,
                         statusText = statusText,
                     )
+                    val scanSeqBefore = romsRepository.observeScanCompletionSequence().value
                     var lastProgressMs = 0L
                     val result = sgwCatalogRepository.updateLocalRom(
                         candidate = candidate,
@@ -268,7 +277,7 @@ class StormGamesWorldViewModel @Inject constructor(
                     _downloadProgress.value = null
                     _lastReplaceResult.value = result
                     if (result.success) {
-                        val localRoms = awaitRefreshedRomList(result.newRomUri)
+                        val localRoms = awaitRefreshedRomList(result.newRomUri, scanSeqBefore)
                         sgwCatalogRepository.recomputeUpdates(localRoms)
                     }
                 } finally {
@@ -279,9 +288,15 @@ class StormGamesWorldViewModel @Inject constructor(
         }
     }
 
-    private suspend fun awaitRefreshedRomList(expectedUri: android.net.Uri?): List<Rom> {
+    internal suspend fun awaitRefreshedRomList(
+        expectedUri: android.net.Uri?,
+        scanSeqBefore: Long,
+    ): List<Rom> {
+        withTimeoutOrNull(6_000L) {
+            romsRepository.observeScanCompletionSequence().first { it > scanSeqBefore }
+        }
         if (expectedUri != null) {
-            val matched = withTimeoutOrNull(4_000L) {
+            val matched = withTimeoutOrNull(1_500L) {
                 romsRepository.getRoms().first { list ->
                     list.any { it.uri == expectedUri }
                 }

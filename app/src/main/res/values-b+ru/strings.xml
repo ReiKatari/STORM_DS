@@ -1374,7 +1374,7 @@
     <string name="lang_uk">Украинский (Українська)</string>
     <string name="lang_pt">Португальский (Português)</string>
     <string name="label_button_spread">Разнос кнопок</string>
-    <string name="input_toggle_extra_buttons">Скрыть/показать доп. кнопки</string>
+    <string name="input_toggle_extra_buttons">Скрыть/показать дополнительные кнопки</string>
     <string name="toggle_visibility">Скрыть / показать</string>
     <string name="components_visibility_title">Управление элементами</string>
     <string name="back">Назад</string>
@@ -1510,8 +1510,8 @@
     <string name="rewind_status_disabled">Функция перемотки отключена</string>
     <string name="rewind_save_interval">Интервал сохранения</string>
     <string name="rewind_history_depth">Глубина истории</string>
-    <string name="rewind_memory_estimate">Оценочный расход RAM: ~%1$d МБ (макс. снимков: %2$d)</string>
-    <string name="seconds_short">%d сек.</string>
+    <string name="rewind_memory_estimate">Оценочный расход RAM: ~%1$d МБ (максимум снимков: %2$d)</string>
+    <string name="seconds_short">%d с</string>
     <string name="firmware_birthday_format">Формат: день / месяц</string>
     <string name="day_label">День</string>
     <string name="month_label">Месяц</string>
@@ -1713,6 +1713,9 @@
     <string name="freedreno_save_failed">Не удалось сохранить настройку. Нажмите «Перезапустить», чтобы повторить попытку.</string>
     <string name="freedreno_settings">Настройки Freedreno</string>
     <string name="freedreno_summary">Расширенные параметры Turnip/Freedreno. Оставьте пустым для настроек драйвера по умолчанию. Изменения требуют перезапуска приложения. Неподдерживаемые параметры могут игнорироваться драйвером.</string>
+    <string name="freedreno_name_fd_dev_features" tools:ignore="ExtraTranslation">Функции устройства Freedreno (FD_DEV_FEATURES)</string>
+    <string name="freedreno_name_tu_debug" tools:ignore="ExtraTranslation">Отладка Turnip (TU_DEBUG)</string>
+    <string name="freedreno_name_fd_mesa_debug" tools:ignore="ExtraTranslation">Отладка Mesa Freedreno (FD_MESA_DEBUG)</string>
     <string name="hint_search_cheats">Найти чит-коды</string>
     <string name="info_rendered_ir">IR %1$dx / %2$dx</string>
     <string name="input_combo">Комбинация</string>

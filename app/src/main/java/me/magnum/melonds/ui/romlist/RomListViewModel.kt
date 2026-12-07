@@ -65,6 +65,7 @@ class RomListViewModel @Inject constructor(
     private val saveStatesRepository: me.magnum.melonds.domain.repositories.SaveStatesRepository,
     private val romSaveFileManager: me.magnum.melonds.impl.RomSaveFileManager,
     private val sgwCatalogRepository: me.magnum.melonds.sgw.SgwCatalogRepository,
+    private val sgwInstalledMetaStore: me.magnum.melonds.sgw.SgwInstalledMetaStore,
 ) : ViewModel() {
 
     private val _isShortcutPickerMode = MutableStateFlow(false)
@@ -333,19 +334,33 @@ class RomListViewModel @Inject constructor(
         viewModelScope.launch {
             @OptIn(FlowPreview::class)
             combine(
-                romsRepository.getRoms()
-                    .distinctUntilChanged { old, new ->
-                        old.size == new.size && old.map { it.uri.toString() } == new.map { it.uri.toString() }
-                    },
+                romsRepository.getRoms(),
+                romsRepository.observeScanCompletionSequence(),
+                sgwInstalledMetaStore.metaFlow,
                 _isShortcutPickerMode,
-            ) { romList, isShortcutPicker ->
-                romList to isShortcutPicker
+            ) { romList, scanSeq, installedMeta, isShortcutPicker ->
+                val fingerprints = withContext(Dispatchers.IO) {
+                    romList.map(::buildRomUpdateFingerprint)
+                }
+                SgwRefreshKey(
+                    romList = romList,
+                    fingerprints = fingerprints,
+                    scanSeq = scanSeq,
+                    installedMeta = installedMeta,
+                    isShortcutPicker = isShortcutPicker,
+                )
             }
+                .distinctUntilChanged { old, new ->
+                    old.isShortcutPicker == new.isShortcutPicker &&
+                        old.scanSeq == new.scanSeq &&
+                        old.installedMeta == new.installedMeta &&
+                        old.fingerprints == new.fingerprints
+                }
                 .debounce(1500L)
-                .collectLatest { (romList, isShortcutPicker) ->
-                    if (!isShortcutPicker && romList.isNotEmpty()) {
+                .collectLatest { key ->
+                    if (!key.isShortcutPicker && key.romList.isNotEmpty()) {
                         withContext(Dispatchers.IO) {
-                            sgwCatalogRepository.refreshCatalog(romList, forceRefresh = false)
+                            sgwCatalogRepository.refreshCatalog(key.romList, forceRefresh = false)
                         }
                     }
                 }
@@ -434,6 +449,20 @@ class RomListViewModel @Inject constructor(
         }
         refreshSavesStatus()
         romsRepository.rescanRoms()
+    }
+
+    fun refreshOnResume() {
+        refreshAuthenticationState()
+        refreshSavesStatus()
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentRoms = romsWithParents.value.map { it.rom }
+            if (currentRoms.isNotEmpty()) {
+                sgwCatalogRepository.recomputeUpdates(currentRoms)
+            }
+        }
+        if (romsRepository.getRomScanningStatus().value != me.magnum.melonds.domain.model.RomScanningStatus.SCANNING) {
+            romsRepository.scanForChanges()
+        }
     }
 
     fun refreshSavesStatus() {
@@ -679,11 +708,7 @@ class RomListViewModel @Inject constructor(
             RomFilter.DS_ONLY -> !rom.isDsiWareTitle && !rom.isInstalledDsiWareShortcut && !rom.isDsiEnhanced
             RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced
             RomFilter.DSIWARE_ONLY -> rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut
-            RomFilter.POKEWALKER -> me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(
-                rom.gameCode,
-                rom.name,
-                rom.fileName,
-            )
+            RomFilter.POKEWALKER -> me.magnum.melonds.domain.model.PokewalkerRomDetector.isPokewalkerRom(rom)
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotEmpty()
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L
@@ -829,8 +854,25 @@ class RomListViewModel @Inject constructor(
         val searchKey: String,
     )
 
+    private data class SgwRefreshKey(
+        val romList: List<Rom>,
+        val fingerprints: List<String>,
+        val scanSeq: Long,
+        val installedMeta: Map<String, me.magnum.melonds.sgw.SgwInstalledMeta>,
+        val isShortcutPicker: Boolean,
+    )
+
     companion object {
         private val combiningMarksRegex = "\\p{M}".toRegex()
+
+        internal fun buildRomUpdateFingerprint(rom: Rom): String {
+            val directMeta = runCatching {
+                me.magnum.melonds.utils.FileUtils.resolveDirectFileFromExternalStorageUri(rom.uri)
+                    ?.takeIf { it.isFile }
+                    ?.let { "${it.lastModified()}:${it.length()}" }
+            }.getOrNull().orEmpty()
+            return "${rom.uri}|${rom.fileName}|${rom.name}|${rom.retroAchievementsHash}|${rom.gameCode}|$directMeta"
+        }
 
         fun normalizeForSearch(input: String): String {
             val eReplaced = input.replace('ё', 'е').replace('Ё', 'е')

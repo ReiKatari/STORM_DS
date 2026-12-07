@@ -31,11 +31,11 @@
     <string name="debug_bg_type_enables">Типы фоновых слоёв</string>
     <string name="debug_obj_sprites_layers">Слои спрайтов (OBJ)</string>
     <string name="debug_engine_a_bg_mode">Режим BG: движок A (основной)</string>
-    <string name="debug_engine_b_bg_mode">Режим BG: движок B (доп.)</string>
+    <string name="debug_engine_b_bg_mode">Режим BG: движок B (дополнительный)</string>
     <string name="debug_top_screen_compmode">compMode верхнего экрана</string>
     <string name="debug_bottom_screen_compmode">compMode нижнего экрана</string>
     <string name="debug_engine_a_bg_layers">Слои BG: движок A (основной)</string>
-    <string name="debug_engine_b_bg_layers">Слои BG: движок B (доп.)</string>
+    <string name="debug_engine_b_bg_layers">Слои BG: движок B (дополнительный)</string>
     <string name="debug_engine_a_bg_priorities">Приоритеты BG: движок A</string>
     <string name="debug_engine_b_bg_priorities">Приоритеты BG: движок B</string>
     <string name="debug_tile_bg_types">Тайловые фоны</string>
