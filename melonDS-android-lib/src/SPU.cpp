@@ -562,6 +562,15 @@ void SPU::DoSavestate(Savestate* file)
 
     file->Bool32(&Mute);
 
+    if (!file->Saving)
+    {
+        blip_clear(BlipLeft);
+        blip_clear(BlipRight);
+        BlipTimer = 0;
+        if (OutputTempo)
+            OutputTempo->stream.clear();
+    }
+
     for (SPUChannel& channel : Channels)
         channel.DoSavestate(file);
 
@@ -1499,7 +1508,10 @@ void SPU::BufferAudio()
         float pcm[blip_max_frame * 2];
         for (int i = 0; i < avail * 2; ++i)
             pcm[i] = static_cast<float>(temp[i]) / 32768.0f;
-        OutputTempo->stream.setTempo(static_cast<float>(sourceAppliedSkew));
+        const float tempo = (std::isfinite(sourceAppliedSkew) && sourceAppliedSkew > 0.0)
+            ? static_cast<float>(std::clamp(sourceAppliedSkew, 0.05, 16.0))
+            : 1.0f;
+        OutputTempo->stream.setTempo(tempo);
         OutputTempo->stream.putSamples(pcm, static_cast<u32>(avail));
         avail = static_cast<int>(OutputTempo->stream.receiveSamples(
             pcm, blip_max_frame));

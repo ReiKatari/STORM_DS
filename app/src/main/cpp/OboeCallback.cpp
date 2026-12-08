@@ -37,111 +37,183 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
     melonDS::AudioOutputDrainObservation drain {};
     int readFrames = 0;
 
+    constexpr float kMuteRampStep = 1.0f / 128.0f;
+    const bool rewindActive = MelonDSAndroid::isRewindActive();
+    const bool fastForwardActive = MelonDSAndroid::isFastForwardActive();
+    const float fastForwardSpeed = MelonDSAndroid::getFastForwardSpeedMultiplier();
+    const bool fastForwardMuted = fastForwardActive && (
+        MelonDSAndroid::isMuteOnFastForward() ||
+        fastForwardSpeed <= 0.0f ||
+        fastForwardSpeed > 4.0f
+    );
+    const float targetOutputGain = (rewindActive || fastForwardMuted) ? 0.0f : 1.0f;
+    s16* samples = static_cast<s16*>(audioData);
+
     if (!currentInstance)
     {
-        std::fill_n(static_cast<s16*>(audioData), numFrames * 2, 0);
+        std::fill_n(samples, numFrames * 2, 0);
+        outputMuteGain = targetOutputGain;
+        lastOutputSampleL = 0;
+        lastOutputSampleR = 0;
         drain.valid = true;
         drain.requestedFrames = static_cast<std::uint32_t>(numFrames);
         drain.returnedFrames = static_cast<std::uint32_t>(numFrames);
         drain.inactiveZeroFrames = static_cast<std::uint32_t>(numFrames);
+    }
+    else if (rewindActive)
+    {
+        if (captureRequested)
+        {
+            before = currentInstance->getAudioOutputAdaptiveSnapshot();
+            after = before;
+            controller = currentInstance->getAudioOutputControllerSnapshot();
+        }
+        drain.valid = true;
+        drain.requestedFrames = static_cast<std::uint32_t>(numFrames);
+        drain.returnedFrames = static_cast<std::uint32_t>(numFrames);
+        drain.inactiveZeroFrames = static_cast<std::uint32_t>(numFrames);
+
+        if (outputMuteGain <= 0.0f)
+        {
+            std::fill_n(samples, numFrames * 2, 0);
+            lastOutputSampleL = 0;
+            lastOutputSampleR = 0;
+        }
+        else
+        {
+            for (int i = 0; i < numFrames; ++i)
+            {
+                outputMuteGain = std::max(0.0f, outputMuteGain - kMuteRampStep);
+                samples[i * 2] = static_cast<s16>(std::lround(
+                    static_cast<float>(lastOutputSampleL) * outputMuteGain));
+                samples[i * 2 + 1] = static_cast<s16>(std::lround(
+                    static_cast<float>(lastOutputSampleR) * outputMuteGain));
+            }
+            if (outputMuteGain <= 0.0f)
+            {
+                lastOutputSampleL = 0;
+                lastOutputSampleR = 0;
+            }
+        }
     }
     else
     {
         if (captureRequested)
             before = currentInstance->getAudioOutputAdaptiveSnapshot();
         readFrames = currentInstance->readAudioOutputAdaptivo(
-            (s16*) audioData, numFrames, captureRequested ? &drain : nullptr);
+            samples, numFrames, captureRequested ? &drain : nullptr);
         if (captureRequested)
         {
             after = currentInstance->getAudioOutputAdaptiveSnapshot();
             controller = currentInstance->getAudioOutputControllerSnapshot();
         }
-    }
 
-    if (MelonDSAndroid::isRewindActive() ||
-        (MelonDSAndroid::isFastForwardActive() && MelonDSAndroid::isMuteOnFastForward()))
-    {
-        std::fill_n(static_cast<s16*>(audioData), numFrames * 2, 0);
-    }
-    else if (currentInstance)
-    {
-        const bool useSoftLimit = softLimiterEnabled.load(std::memory_order_relaxed);
-        const bool useBassBoost = bassBoostEnabled.load(std::memory_order_relaxed);
-        const int bassStrength = bassBoostStrength.load(std::memory_order_relaxed);
-        const bool useSpatialAudio = spatialAudioEnabled.load(std::memory_order_relaxed);
-        const bool useReverb = reverbEnabled.load(std::memory_order_relaxed);
-        const bool needsDsp = (_volume < 256) || useSoftLimit || useBassBoost || useSpatialAudio || useReverb;
-
-        if (needsDsp)
+        if (outputMuteGain <= 0.0f && targetOutputGain == 0.0f)
         {
-            s16* samples = static_cast<s16*>(audioData);
-            for (int i = 0; i < numFrames; ++i)
+            std::fill_n(samples, numFrames * 2, 0);
+            lastOutputSampleL = 0;
+            lastOutputSampleR = 0;
+        }
+        else
+        {
+            const bool useSoftLimit = softLimiterEnabled.load(std::memory_order_relaxed);
+            const bool useBassBoost = bassBoostEnabled.load(std::memory_order_relaxed);
+            const int bassStrength = bassBoostStrength.load(std::memory_order_relaxed);
+            const bool useSpatialAudio = spatialAudioEnabled.load(std::memory_order_relaxed);
+            const bool useReverb = reverbEnabled.load(std::memory_order_relaxed);
+            const bool needsDsp = (_volume < 256) || useSoftLimit || useBassBoost || useSpatialAudio || useReverb;
+            const bool needsRamp = (outputMuteGain != targetOutputGain) || (outputMuteGain < 1.0f);
+
+            if (needsDsp || needsRamp)
             {
-                s32 sampleL = static_cast<s32>(samples[i * 2]);
-                s32 sampleR = static_cast<s32>(samples[i * 2 + 1]);
-
-                if (_volume != 256)
+                for (int i = 0; i < numFrames; ++i)
                 {
-                    sampleL = (sampleL * _volume) >> 8;
-                    sampleR = (sampleR * _volume) >> 8;
-                }
+                    s32 sampleL = static_cast<s32>(samples[i * 2]);
+                    s32 sampleR = static_cast<s32>(samples[i * 2 + 1]);
 
-                if (useBassBoost)
-                {
-                    constexpr float alpha = 0.08f;
-                    bassFilterStateL += alpha * (static_cast<float>(sampleL) - bassFilterStateL);
-                    bassFilterStateR += alpha * (static_cast<float>(sampleR) - bassFilterStateR);
-                    const float boostFactor = static_cast<float>(bassStrength) * 0.25f;
-                    sampleL += static_cast<s32>(bassFilterStateL * boostFactor);
-                    sampleR += static_cast<s32>(bassFilterStateR * boostFactor);
-                }
-
-                if (useSpatialAudio)
-                {
-                    const s32 mid = (sampleL + sampleR) / 2;
-                    const s32 side = ((sampleL - sampleR) / 2 * 14) / 10;
-                    sampleL = mid + side;
-                    sampleR = mid - side;
-                }
-
-                if (useReverb)
-                {
-                    const int delayTap = (reverbHead - 800 + 1024) % 1024;
-                    const float delayedL = reverbBufferL[delayTap];
-                    const float delayedR = reverbBufferR[delayTap];
-                    reverbBufferL[reverbHead] = static_cast<float>(sampleL) + delayedL * 0.35f;
-                    reverbBufferR[reverbHead] = static_cast<float>(sampleR) + delayedR * 0.35f;
-                    reverbHead = (reverbHead + 1) % 1024;
-                    sampleL += static_cast<s32>(delayedL * 0.25f);
-                    sampleR += static_cast<s32>(delayedR * 0.25f);
-                }
-
-                if (useSoftLimit)
-                {
-                    // Smooth Audio DRC (PI envelope follower + gentle knee compression)
-                    const float absL = std::abs(static_cast<float>(sampleL)) / 32768.0f;
-                    const float absR = std::abs(static_cast<float>(sampleR)) / 32768.0f;
-                    const float peak = std::max(absL, absR);
-                    const float envCoeff = (peak > drcEnvelope) ? 0.012f : 0.0008f;
-                    drcEnvelope += envCoeff * (peak - drcEnvelope);
-
-                    constexpr float kThreshold = 0.62f;
-                    constexpr float kRatioInv = 0.28f;
-                    float targetGain = 1.0f;
-                    if (drcEnvelope > kThreshold)
+                    if (needsDsp)
                     {
-                        const float over = drcEnvelope - kThreshold;
-                        const float compressed = kThreshold + over * kRatioInv;
-                        targetGain = compressed / std::max(drcEnvelope, 1e-5f);
-                    }
-                    drcGainSmooth += 0.015f * (targetGain - drcGainSmooth);
-                    sampleL = static_cast<s32>(static_cast<float>(sampleL) * drcGainSmooth);
-                    sampleR = static_cast<s32>(static_cast<float>(sampleR) * drcGainSmooth);
-                }
+                        if (_volume != 256)
+                        {
+                            sampleL = (sampleL * _volume) >> 8;
+                            sampleR = (sampleR * _volume) >> 8;
+                        }
 
-                samples[i * 2] = applySoftLimit(sampleL, useSoftLimit);
-                samples[i * 2 + 1] = applySoftLimit(sampleR, useSoftLimit);
+                        if (useBassBoost)
+                        {
+                            constexpr float alpha = 0.08f;
+                            bassFilterStateL += alpha * (static_cast<float>(sampleL) - bassFilterStateL);
+                            bassFilterStateR += alpha * (static_cast<float>(sampleR) - bassFilterStateR);
+                            const float boostFactor = static_cast<float>(bassStrength) * 0.25f;
+                            sampleL += static_cast<s32>(bassFilterStateL * boostFactor);
+                            sampleR += static_cast<s32>(bassFilterStateR * boostFactor);
+                        }
+
+                        if (useSpatialAudio)
+                        {
+                            const s32 mid = (sampleL + sampleR) / 2;
+                            const s32 side = ((sampleL - sampleR) / 2 * 14) / 10;
+                            sampleL = mid + side;
+                            sampleR = mid - side;
+                        }
+
+                        if (useReverb)
+                        {
+                            const int delayTap = (reverbHead - 800 + 1024) % 1024;
+                            const float delayedL = reverbBufferL[delayTap];
+                            const float delayedR = reverbBufferR[delayTap];
+                            reverbBufferL[reverbHead] = static_cast<float>(sampleL) + delayedL * 0.35f;
+                            reverbBufferR[reverbHead] = static_cast<float>(sampleR) + delayedR * 0.35f;
+                            reverbHead = (reverbHead + 1) % 1024;
+                            sampleL += static_cast<s32>(delayedL * 0.25f);
+                            sampleR += static_cast<s32>(delayedR * 0.25f);
+                        }
+
+                        if (useSoftLimit)
+                        {
+                            // Smooth Audio DRC (PI envelope follower + gentle knee compression)
+                            const float absL = std::abs(static_cast<float>(sampleL)) / 32768.0f;
+                            const float absR = std::abs(static_cast<float>(sampleR)) / 32768.0f;
+                            const float peak = std::max(absL, absR);
+                            const float envCoeff = (peak > drcEnvelope) ? 0.012f : 0.0008f;
+                            drcEnvelope += envCoeff * (peak - drcEnvelope);
+
+                            constexpr float kThreshold = 0.62f;
+                            constexpr float kRatioInv = 0.28f;
+                            float drcTargetGain = 1.0f;
+                            if (drcEnvelope > kThreshold)
+                            {
+                                const float over = drcEnvelope - kThreshold;
+                                const float compressed = kThreshold + over * kRatioInv;
+                                drcTargetGain = compressed / std::max(drcEnvelope, 1e-5f);
+                            }
+                            drcGainSmooth += 0.015f * (drcTargetGain - drcGainSmooth);
+                            sampleL = static_cast<s32>(static_cast<float>(sampleL) * drcGainSmooth);
+                            sampleR = static_cast<s32>(static_cast<float>(sampleR) * drcGainSmooth);
+                        }
+
+                        sampleL = applySoftLimit(sampleL, useSoftLimit);
+                        sampleR = applySoftLimit(sampleR, useSoftLimit);
+                    }
+
+                    if (needsRamp)
+                    {
+                        if (outputMuteGain > targetOutputGain)
+                            outputMuteGain = std::max(targetOutputGain, outputMuteGain - kMuteRampStep);
+                        else if (outputMuteGain < targetOutputGain)
+                            outputMuteGain = std::min(targetOutputGain, outputMuteGain + kMuteRampStep);
+
+                        sampleL = static_cast<s32>(std::lround(static_cast<float>(sampleL) * outputMuteGain));
+                        sampleR = static_cast<s32>(std::lround(static_cast<float>(sampleR) * outputMuteGain));
+                    }
+
+                    samples[i * 2] = static_cast<s16>(std::clamp<s32>(sampleL, -32768, 32767));
+                    samples[i * 2 + 1] = static_cast<s16>(std::clamp<s32>(sampleR, -32768, 32767));
+                }
             }
+
+            lastOutputSampleL = samples[(numFrames - 1) * 2];
+            lastOutputSampleR = samples[(numFrames - 1) * 2 + 1];
         }
     }
 

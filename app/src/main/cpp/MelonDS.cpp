@@ -47,8 +47,9 @@ namespace MelonDSAndroid
     namespace
     {
         std::atomic_bool fastForwardActive = false;
-
+        std::atomic<float> fastForwardSpeedMultiplierAtomic{1.0f};
         std::atomic_bool muteOnFastForward = false;
+        std::atomic_bool rewindActiveFlag{false};
         std::atomic_bool rendererDebugToolsEnabled = false;
         std::atomic_bool rendererDebugBgObjEnabled = false;
         std::atomic_bool rendererDebugLatchTraceEnabled = false;
@@ -1609,6 +1610,16 @@ namespace MelonDSAndroid
         return fastForwardActive.load(std::memory_order_acquire);
     }
 
+    void setFastForwardSpeedMultiplier(float speed)
+    {
+        fastForwardSpeedMultiplierAtomic.store(speed, std::memory_order_release);
+    }
+
+    float getFastForwardSpeedMultiplier()
+    {
+        return fastForwardSpeedMultiplierAtomic.load(std::memory_order_acquire);
+    }
+
     void setMuteOnFastForward(bool enabled)
     {
         muteOnFastForward.store(enabled, std::memory_order_release);
@@ -1896,6 +1907,7 @@ namespace MelonDSAndroid
             else
                 Platform::Log(Platform::LogLevel::Info, "Backup state loaded");
         }
+        currentInstance->resetAudioOutputAdaptivo();
 
         return result;
     }
@@ -1923,6 +1935,8 @@ namespace MelonDSAndroid
 
     void stop()
     {
+        fastForwardActive.store(false, std::memory_order_release);
+        rewindActiveFlag.store(false, std::memory_order_release);
         flushPendingSaveStateWrites();
         flushSramSaves();
         auto currentInstance = GetInstanceSnapshot();
@@ -1965,8 +1979,6 @@ namespace MelonDSAndroid
 
         openGlContext->Release();
     }
-
-    std::atomic_bool rewindActiveFlag{false};
 
     void setMuteOnFastForwardActive(bool enabled)
     {

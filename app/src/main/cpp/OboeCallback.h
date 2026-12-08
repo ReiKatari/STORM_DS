@@ -23,6 +23,9 @@ private:
     float reverbBufferL[1024]{};
     float reverbBufferR[1024]{};
     int reverbHead = 0;
+    float outputMuteGain = 1.0f;
+    melonDS::s16 lastOutputSampleL = 0;
+    melonDS::s16 lastOutputSampleR = 0;
 
     static inline melonDS::s16 applySoftLimit(melonDS::s32 sample, bool softLimiter);
 

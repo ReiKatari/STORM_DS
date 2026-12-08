@@ -1068,6 +1068,8 @@ Java_me_magnum_melonds_MelonEmulator_setupEmulatorInternal(JNIEnv* env, jobject 
     fastForwardSpeedMultiplier.store(
         finalEmulatorConfiguration.fastForwardSpeedMultiplier,
         std::memory_order_release);
+    MelonDSAndroid::setFastForwardSpeedMultiplier(
+        finalEmulatorConfiguration.fastForwardSpeedMultiplier);
     frameLimitSpeedMultiplier.store(
         sanitizeFrameLimitSpeedMultiplier(finalEmulatorConfiguration.frameLimitSpeedMultiplier),
         std::memory_order_release);
@@ -3110,9 +3112,12 @@ Java_me_magnum_melonds_MelonEmulator_setFastForwardEnabled(JNIEnv* env, jobject 
             multiplier = 1.0f;
         limitFps = multiplier > 0;
         targetFps = static_cast<int>(60.0f * multiplier);
+        MelonDSAndroid::setFastForwardSpeedMultiplier(multiplier);
     } else {
         limitFps = true;
         targetFps = targetFpsForFrameLimit();
+        MelonDSAndroid::setFastForwardSpeedMultiplier(
+            fastForwardSpeedMultiplier.load(std::memory_order_acquire));
     }
     if (wasFastForwardEnabled != fastForwardEnabled)
         MelonDSAndroid::requestVulkanFastForwardPresentationTransition();
@@ -3185,6 +3190,8 @@ Java_me_magnum_melonds_MelonEmulator_updateEmulatorConfiguration(JNIEnv* env, jo
     fastForwardSpeedMultiplier.store(
         newConfiguration.fastForwardSpeedMultiplier,
         std::memory_order_release);
+    MelonDSAndroid::setFastForwardSpeedMultiplier(
+        newConfiguration.fastForwardSpeedMultiplier);
     frameLimitSpeedMultiplier.store(
         sanitizeFrameLimitSpeedMultiplier(newConfiguration.frameLimitSpeedMultiplier),
         std::memory_order_release);
@@ -3201,9 +3208,12 @@ Java_me_magnum_melonds_MelonEmulator_updateEmulatorConfiguration(JNIEnv* env, jo
         const float multiplier = fastForwardSpeedMultiplier.load(std::memory_order_acquire);
         limitFps = multiplier > 0;
         targetFps = static_cast<int>(60.0f * multiplier);
+        MelonDSAndroid::setFastForwardSpeedMultiplier(multiplier);
     } else {
         limitFps = true;
         targetFps = targetFpsForFrameLimit();
+        MelonDSAndroid::setFastForwardSpeedMultiplier(
+            fastForwardSpeedMultiplier.load(std::memory_order_acquire));
     }
     publishCurrentAudioOutputSpeedHint();
     updatePerformanceHintTarget();

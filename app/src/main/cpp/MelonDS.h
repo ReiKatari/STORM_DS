@@ -279,6 +279,8 @@ namespace MelonDSAndroid {
     extern void dumpCurrentRendererDebugSnapshot();
     extern void setFastForwardActive(bool enabled);
     extern bool isFastForwardActive();
+    extern void setFastForwardSpeedMultiplier(float speed);
+    extern float getFastForwardSpeedMultiplier();
     extern void setMuteOnFastForward(bool enabled);
     extern void setMuteOnFastForwardActive(bool enabled);
     extern bool isMuteOnFastForwardActive();
