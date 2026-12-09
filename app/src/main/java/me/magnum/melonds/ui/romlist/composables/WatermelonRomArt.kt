@@ -82,14 +82,12 @@ fun romGradient(title: String): Brush {
     return Brush.linearGradient(colors = listOf(start, end))
 }
 
-fun romPlatformLabel(rom: Rom): String = if (
+fun romPlatformLabel(rom: Rom): String = when {
     rom.isDsiWareTitle ||
-    rom.isInstalledDsiWareShortcut ||
-    rom.fileName.endsWith(".dsi", ignoreCase = true)
-) {
-    "DSi"
-} else {
-    "DS"
+        rom.isInstalledDsiWareShortcut ||
+        rom.fileName.endsWith(".dsi", ignoreCase = true) -> "DSi"
+    rom.isDsiEnhanced -> "DSi+"
+    else -> "DS"
 }
 
 fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
@@ -129,11 +127,11 @@ fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
         if (s.containsAny("(AUSTRALIA", "[AUSTRALIA", "(AUS", "[AUS", " (AU)", " [AU]")) {
             return "🇦🇺" to "AUS"
         }
-        if (s.containsAny("(WORLD", "[WORLD", "(GLOBAL", "[GLOBAL", "(WLD", "[WLD", " (W)", " [W]")) {
+        if (s.containsAny("(WORLD", "[WORLD", "(GLOBAL", "[GLOBAL", "(WLD", "[WLD", " (W)", " [W]", "(WW", "[WW", " WW.", " WW ")) {
             return "🌐" to "WW"
         }
     }
-    return "🌐" to "DS"
+    return "🌐" to "WW"
 }
 
 private fun String.containsAny(vararg terms: String): Boolean {
@@ -205,6 +203,7 @@ fun PlatformBadge(
 ) {
     val (bgColor, fgColor) = when (text) {
         "DSiWare" -> Color(0xFF6200EA).copy(alpha = 0.70f) to Color(0xFFE1BEE7)
+        "DSi+" -> Color(0xFFD97706).copy(alpha = 0.80f) to Color(0xFFFEF3C7)
         "DSi" -> Color(0xFF00695C).copy(alpha = 0.75f) to Color(0xFF80E27E)
         else -> Color.Black.copy(alpha = 0.55f) to Color.White
     }
@@ -291,8 +290,11 @@ internal object CoverPrefsObserver {
 }
 
 fun getGameTdbCover3dUrl(rom: Rom): String? {
+    val cleanedGameCode = rom.gameCode.trim().uppercase()
+        .removePrefix("NTR-").removePrefix("TWL-").removePrefix("USG-")
+        .substringBefore('-')
     val code = when {
-        rom.gameCode.isNotBlank() && rom.gameCode.length == 4 && rom.gameCode.all { it.isLetterOrDigit() } -> rom.gameCode.uppercase()
+        cleanedGameCode.length == 4 && cleanedGameCode.all { it.isLetterOrDigit() } -> cleanedGameCode
         rom.name.length == 4 && rom.name.all { it.isLetterOrDigit() } -> rom.name.uppercase()
         else -> null
     } ?: return null
@@ -314,8 +316,11 @@ fun getGameTdbCover3dUrl(rom: Rom): String? {
 }
 
 fun getGameTdbCover2dUrl(rom: Rom): String? {
+    val cleanedGameCode = rom.gameCode.trim().uppercase()
+        .removePrefix("NTR-").removePrefix("TWL-").removePrefix("USG-")
+        .substringBefore('-')
     val code = when {
-        rom.gameCode.isNotBlank() && rom.gameCode.length == 4 && rom.gameCode.all { it.isLetterOrDigit() } -> rom.gameCode.uppercase()
+        cleanedGameCode.length == 4 && cleanedGameCode.all { it.isLetterOrDigit() } -> cleanedGameCode
         rom.name.length == 4 && rom.name.all { it.isLetterOrDigit() } -> rom.name.uppercase()
         else -> null
     } ?: return null

@@ -124,6 +124,10 @@ struct EmulatorConfiguration
     bool showBootScreen;
     bool useJit;
     int stormCompilerBlockSize = 64;
+    bool compilerLiteralOptimizations = true;
+    bool compilerBranchOptimizations = true;
+    bool compilerFastMemory = true;
+    bool compilerTurboAudioVideo = false;
     bool hgEngineFixEnabled;
     int consoleType;
     AudioSettings audioSettings;

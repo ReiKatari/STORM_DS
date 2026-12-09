@@ -74,6 +74,9 @@ interface SettingsRepository {
     fun isJitEnabled(): Boolean
     fun isStormCompilerEnabled(): Boolean
     fun getStormCompilerBlockSize(): Int
+    fun getStormCompilerProfile(): StormCompilerProfile = StormCompilerProfile.AUTO
+    fun setStormCompilerProfile(profile: StormCompilerProfile) {}
+    fun getEffectiveStormCompilerProfile(): StormCompilerProfile = StormCompilerProfile.BALANCED
     fun getDsiWareBootMode(): me.magnum.melonds.domain.model.dsinand.DSiWareBootMode
     fun setDsiWareBootMode(mode: me.magnum.melonds.domain.model.dsinand.DSiWareBootMode)
 
@@ -282,6 +285,7 @@ interface SettingsRepository {
     fun setBezelEnabled(enabled: Boolean) {}
     fun getBezelType(): String = "ds_lite"
     fun setBezelType(type: String) {}
+    fun isTranslatorFloatingButtonShown(): Boolean = false
     fun getBezelOpacity(): Int = 94
     fun setBezelOpacity(opacity: Int) {}
 }

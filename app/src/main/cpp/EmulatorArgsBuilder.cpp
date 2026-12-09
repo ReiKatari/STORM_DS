@@ -655,9 +655,9 @@ std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const Emulato
     );
     JITArgs _jitArgs {
         .MaxBlockSize = compilerBlockSize,
-        .LiteralOptimizations = true,
-        .BranchOptimizations = true,
-        .FastMemory = true,
+        .LiteralOptimizations = configuration.compilerLiteralOptimizations,
+        .BranchOptimizations = configuration.compilerBranchOptimizations,
+        .FastMemory = configuration.compilerFastMemory,
         .HgEngineFix = configuration.hgEngineFixEnabled,
     };
     auto jitArgs = configuration.useJit ? std::make_optional(_jitArgs) : std::nullopt;
@@ -677,13 +677,17 @@ std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const Emulato
     if (!firmware)
         return std::nullopt;
 
+    int effectiveInterp = configuration.audioSettings.audioInterpolation;
+    if (configuration.compilerTurboAudioVideo && effectiveInterp > 1)
+        effectiveInterp = 1;
+
     NDSArgs* _ndsArgs = new NDSArgs {
         .ARM9BIOS = std::move(arm9bios),
         .ARM7BIOS = std::move(arm7bios),
         .Firmware = std::move(*firmware),
         .JIT = jitArgs,
         .BitDepth = static_cast<AudioBitDepth>(configuration.audioSettings.audioBitrate),
-        .Interpolation = static_cast<AudioInterpolation>(configuration.audioSettings.audioInterpolation),
+        .Interpolation = static_cast<AudioInterpolation>(effectiveInterp),
         .OutputSampleRate = 48000.0,
         .GDB = std::nullopt,
     };

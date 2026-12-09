@@ -690,10 +690,10 @@ class GameTranslationOverlayView @JvmOverloads constructor(
             // Center vertical divider
             canvas.drawLine(floatBtnX, panelRect.top + 8f * density, floatBtnX, panelRect.bottom - 8f * density, floatBtnDividerPaint)
 
-            // Left Action: TR (Translate / Lasso)
+            // Left Action: Unified Translate Glyph (A/文)
             val leftCx = floatBtnX - halfW / 2f
-            val textY = floatBtnY - (floatBtnTextPaint.descent() + floatBtnTextPaint.ascent()) / 2f
-            canvas.drawText("TR", leftCx, textY, floatBtnTextPaint)
+            val iconSize = min(halfW * 0.62f, floatBtnPanelHeight * 0.56f)
+            me.magnum.melonds.ui.common.TranslateGlyphDrawer.draw(canvas, leftCx, floatBtnY, iconSize, floatBtnTextPaint.color)
 
             // Right Action: LOG (Dialogue Backlog)
             val rightCx = floatBtnX + halfW / 2f

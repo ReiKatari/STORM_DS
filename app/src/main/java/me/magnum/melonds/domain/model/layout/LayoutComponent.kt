@@ -21,6 +21,7 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
     BUTTON_QUICK_SAVE(listOf(Input.QUICK_SAVE)),
     BUTTON_QUICK_LOAD(listOf(Input.QUICK_LOAD)),
     BUTTON_REWIND(listOf(Input.REWIND)),
+    BUTTON_SCREENSHOT(listOf(Input.TAKE_SCREENSHOT)),
     BUTTON_MICROPHONE_TOGGLE(listOf(Input.MICROPHONE)),
     BUTTON_TRANSLATE(listOf(Input.TRANSLATE)),
     BUTTON_TOGGLE_EXTRA_BUTTONS(listOf(Input.TOGGLE_EXTRA_BUTTONS)),
@@ -48,6 +49,7 @@ enum class LayoutComponent(val matchingInputs: List<Input>) {
             this == BUTTON_QUICK_SAVE ||
             this == BUTTON_QUICK_LOAD ||
             this == BUTTON_REWIND ||
+            this == BUTTON_SCREENSHOT ||
             this == BUTTON_MICROPHONE_TOGGLE ||
             this == BUTTON_TRANSLATE ||
             this == BUTTON_TOGGLE_EXTRA_BUTTONS ||

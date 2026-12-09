@@ -318,10 +318,10 @@ namespace MelonDSAndroid
 
 #ifdef JIT_ENABLED
             JITArgs effectiveJit{};
-            effectiveJit.MaxBlockSize = 32;
-            effectiveJit.LiteralOptimizations = true;
-            effectiveJit.BranchOptimizations = true;
-            effectiveJit.FastMemory = true;
+            effectiveJit.MaxBlockSize = 64;
+            effectiveJit.LiteralOptimizations = configuration.compilerLiteralOptimizations;
+            effectiveJit.BranchOptimizations = configuration.compilerBranchOptimizations;
+            effectiveJit.FastMemory = configuration.compilerFastMemory;
             effectiveJit.HgEngineFix = configuration.hgEngineFixEnabled;
 
             const bool jitEnabled = args.JIT.has_value();
@@ -330,19 +330,21 @@ namespace MelonDSAndroid
 
             Platform::Log(
                 Platform::LogLevel::Warn,
-                "VulkanRuntime[JIT]: enabled=%d maxBlockSize=%u literalOpt=%d branchOpt=%d fastMemory=%d hgEngineFix=%d",
+                "VulkanRuntime[JIT]: enabled=%d maxBlockSize=%u literalOpt=%d branchOpt=%d fastMemory=%d hgEngineFix=%d turboAV=%d",
                 jitEnabled ? 1 : 0,
                 effectiveJit.MaxBlockSize,
                 effectiveJit.LiteralOptimizations ? 1 : 0,
                 effectiveJit.BranchOptimizations ? 1 : 0,
                 effectiveJit.FastMemory ? 1 : 0,
-                effectiveJit.HgEngineFix ? 1 : 0
+                effectiveJit.HgEngineFix ? 1 : 0,
+                configuration.compilerTurboAudioVideo ? 1 : 0
             );
 #else
             Platform::Log(
                 Platform::LogLevel::Warn,
-                "VulkanRuntime[JIT]: enabled=0 compiled=0 maxBlockSize=32 literalOpt=1 branchOpt=1 fastMemory=1 hgEngineFix=%d",
-                configuration.hgEngineFixEnabled ? 1 : 0
+                "VulkanRuntime[JIT]: enabled=0 compiled=0 maxBlockSize=64 literalOpt=1 branchOpt=1 fastMemory=1 hgEngineFix=%d turboAV=%d",
+                configuration.hgEngineFixEnabled ? 1 : 0,
+                configuration.compilerTurboAudioVideo ? 1 : 0
             );
 #endif
         }

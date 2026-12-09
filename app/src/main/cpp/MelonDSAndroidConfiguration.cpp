@@ -423,6 +423,14 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
         1,
         128
     );
+    finalEmulatorConfiguration.compilerLiteralOptimizations = getBooleanFieldOrDefault(
+        env, emulatorConfiguration, emulatorConfigurationClass, "compilerLiteralOptimizations", JNI_TRUE);
+    finalEmulatorConfiguration.compilerBranchOptimizations = getBooleanFieldOrDefault(
+        env, emulatorConfiguration, emulatorConfigurationClass, "compilerBranchOptimizations", JNI_TRUE);
+    finalEmulatorConfiguration.compilerFastMemory = getBooleanFieldOrDefault(
+        env, emulatorConfiguration, emulatorConfigurationClass, "compilerFastMemory", JNI_TRUE);
+    finalEmulatorConfiguration.compilerTurboAudioVideo = getBooleanFieldOrDefault(
+        env, emulatorConfiguration, emulatorConfigurationClass, "compilerTurboAudioVideo", JNI_FALSE);
     jfieldID audioSoftLimiterEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioSoftLimiterEnabled", "Z");
     jfieldID audioBassBoostEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioBassBoostEnabled", "Z");
     jfieldID audioBassBoostStrengthField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioBassBoostStrength", "I");

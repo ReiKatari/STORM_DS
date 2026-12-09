@@ -12,6 +12,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,6 +76,37 @@ import me.magnum.melonds.domain.model.PokewalkerScreenMode
 import me.magnum.melonds.domain.model.PokewalkerSkinVariant
 import me.magnum.melonds.domain.model.PokewalkerSnapshot
 import kotlin.math.roundToInt
+
+data class PokewalkerOverlayBounds(
+    val cardWidthDp: Int,
+    val cardMaxHeightDp: Int,
+    val pokeballSizeDp: Int,
+    val isHorizontalCompact: Boolean,
+)
+
+object PokewalkerOverlayGeometry {
+    fun computeBounds(viewportWidthPx: Int, viewportHeightPx: Int, density: Float): PokewalkerOverlayBounds {
+        val safeDensity = density.coerceAtLeast(1f)
+        val vwDp = (viewportWidthPx / safeDensity).toInt()
+        val vhDp = (viewportHeightPx / safeDensity).toInt()
+        val isHorizontalCompact = vhDp < 480 && vwDp > vhDp
+        return if (isHorizontalCompact) {
+            PokewalkerOverlayBounds(
+                cardWidthDp = (vwDp - 32).coerceIn(340, 520),
+                cardMaxHeightDp = (vhDp - 20).coerceAtLeast(220),
+                pokeballSizeDp = (vhDp - 84).coerceIn(136, 178),
+                isHorizontalCompact = true,
+            )
+        } else {
+            PokewalkerOverlayBounds(
+                cardWidthDp = (vwDp - 28).coerceIn(280, 326),
+                cardMaxHeightDp = (vhDp - 28).coerceAtLeast(320),
+                pokeballSizeDp = 214.coerceAtMost((vhDp - 220).coerceAtLeast(140)),
+                isHorizontalCompact = false,
+            )
+        }
+    }
+}
 
 private data class PokewalkerShellColors(
     val topPrimary: Color,
@@ -168,9 +206,11 @@ fun PokewalkerWearableOverlay(
         PokewalkerSkinVariant.SOULSILVER -> stringResource(R.string.pokewalker_edition_soulsilver)
     }
 
-    Box(
+    val density = LocalDensity.current.density
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .onPreviewKeyEvent { ev ->
                 if (ev.type == KeyEventType.KeyDown &&
                     (ev.key == Key.Escape || ev.key == Key.Back || ev.key == Key.ButtonB)
@@ -181,9 +221,12 @@ fun PokewalkerWearableOverlay(
                     false
                 }
             }
-            .padding(14.dp),
+            .padding(10.dp),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val bounds = remember(constraints.maxWidth, constraints.maxHeight, density) {
+            PokewalkerOverlayGeometry.computeBounds(constraints.maxWidth, constraints.maxHeight, density)
+        }
         Surface(
             modifier = Modifier
                 .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
@@ -194,7 +237,9 @@ fun PokewalkerWearableOverlay(
                         offsetY += dragAmount.y
                     }
                 }
-                .width(326.dp),
+                .widthIn(max = bounds.cardWidthDp.dp)
+                .width(bounds.cardWidthDp.dp)
+                .heightIn(max = bounds.cardMaxHeightDp.dp),
             shape = RoundedCornerShape(24.dp),
             color = Color(0xEB0B1018),
             elevation = 12.dp,
@@ -202,9 +247,10 @@ fun PokewalkerWearableOverlay(
             Column(
                 modifier = Modifier
                     .border(1.dp, shell.irGlow.copy(alpha = 0.45f), RoundedCornerShape(24.dp))
-                    .padding(12.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(if (bounds.isHorizontalCompact) 10.dp else 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(if (bounds.isHorizontalCompact) 5.dp else 8.dp),
             ) {
                 // Header with official title, WEARABLES tag & close button
                 Row(
@@ -260,7 +306,7 @@ fun PokewalkerWearableOverlay(
                 // Round Pokeball Wearable Body (Top Dome + Dark Ruby IR Window + 96x64 Sage LCD + 3 Physical Buttons)
                 Box(
                     modifier = Modifier
-                        .size(214.dp)
+                        .size(bounds.pokeballSizeDp.dp)
                         .clip(CircleShape)
                         .background(Color(0xFF141820)),
                     contentAlignment = Alignment.Center,

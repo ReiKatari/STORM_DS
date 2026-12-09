@@ -52,4 +52,9 @@ data class EmulatorConfiguration(
         val wfcSettingsPath: String? = null,
         val micGain: Int = 1,
         val liteModeEnabled: Boolean = false,
+        val stormCompilerProfile: String = "auto",
+        val compilerLiteralOptimizations: Boolean = true,
+        val compilerBranchOptimizations: Boolean = true,
+        val compilerFastMemory: Boolean = true,
+        val compilerTurboAudioVideo: Boolean = false,
 )

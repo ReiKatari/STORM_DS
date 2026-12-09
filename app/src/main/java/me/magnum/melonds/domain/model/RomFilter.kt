@@ -7,6 +7,7 @@ enum class RomFilter {
     UNPLAYED,
     HAS_SAVES,
     DS_ONLY,
+    DSI_ENHANCED_ONLY,
     DSI,
     WITH_RETRO_ACHIEVEMENTS,
 }

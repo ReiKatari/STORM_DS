@@ -323,6 +323,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private var presentation: ExternalPresentation? = null
     private var lastKnownGoodTopRect: Rect? = null
     private var lastKnownGoodBottomRect: Rect? = null
+    private var latestUiInsets: Insets = Insets.Zero
 
     private lateinit var handler: Handler
     private val displayListener = object : DisplayManager.DisplayListener {
@@ -973,14 +974,18 @@ open class EmulatorActivity : AppCompatActivity() {
         }
         setupFullscreen()
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout())
-            binding.listRewind.setPadding(insets.left, 0, insets.right, insets.bottom)
+            val safeInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.systemBars()
+            )
+            val systemBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.listRewind.setPadding(safeInsets.left, 0, safeInsets.right, safeInsets.bottom)
 
             val uiInsets = if (viewModel.shouldIgnoreDisplayCutoutInLayouts()) {
-                Insets.Zero
+                Insets(systemBarInsets.left, systemBarInsets.top, systemBarInsets.right, systemBarInsets.bottom)
             } else {
-                Insets(insets.left, insets.top, insets.right, insets.bottom)
+                Insets(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
             }
+            latestUiInsets = uiInsets
             viewModel.setUiInsets(uiInsets)
 
             WindowInsetsCompat.CONSUMED
@@ -1848,6 +1853,7 @@ open class EmulatorActivity : AppCompatActivity() {
                 connectedControllerManager.hasPhysicalGamepad.collect { connected ->
                     binding.viewLayoutControls.setHasPhysicalGamepadConnected(connected)
                     presentation?.layoutView?.setHasPhysicalGamepadConnected(connected)
+                    updateRendererScreenAreas()
                 }
             }
         }
@@ -3567,6 +3573,16 @@ open class EmulatorActivity : AppCompatActivity() {
 
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val (surfaceW, surfaceH) = resolveActiveMainSurfaceSize()
+        val densityPx = resources.displayMetrics.density
+        val dpFn: (Float) -> Int = { (it * densityPx).toInt() }
+        val defaultPrefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
+        val hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
+        val keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
+        val hasGamepad = connectedControllerManager.hasPhysicalGamepad.value
+        val softInputAlwaysInvisible = defaultPrefs.getString("soft_input_behaviour", null) == "always_invisible"
+        val reserveRails = !disableTouchControls && !softInputAlwaysInvisible && !(hideTouchOnGamepad && hasGamepad)
+        val reserveTopHotkeys = reserveRails || (!disableTouchControls && !softInputAlwaysInvisible && hideTouchOnGamepad && hasGamepad && keepHotkeysOnGamepad)
 
         var topRect: Rect? = null
         var bottomRect: Rect? = null
@@ -3576,12 +3592,15 @@ open class EmulatorActivity : AppCompatActivity() {
 
         when (currentScreenLayoutMode) {
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.EVEN_LANDSCAPE -> {
-                // 1. Ровная альбомная: 2 экрана в альбомном режиме одинакового размера (Side-by-Side)
-                val sWidth = surfaceW / 2
-                val sHeight = (sWidth / me.magnum.melonds.domain.model.consoleAspectRatio).toInt().coerceAtMost(surfaceH)
-                val vMargin = ((surfaceH - sHeight) / 2).coerceAtLeast(0)
-                val first = Rect(0, vMargin, sWidth, sHeight)
-                val second = Rect(sWidth, vMargin, sWidth, sHeight)
+                // 1. Ровная альбомная: 2 экрана в альбомном режиме одинакового размера (Side-by-Side) в чистой центральной зоне
+                val (first, second) = me.magnum.melonds.impl.layout.DefaultLayoutProvider.computeLandscapeDualScreenRects(
+                    width = surfaceW,
+                    height = surfaceH,
+                    insets = latestUiInsets,
+                    reserveRails = reserveRails,
+                    reserveTopHotkeys = reserveTopHotkeys,
+                    dpFn = dpFn,
+                )
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.TOP_SCREEN, first)
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, second)
                 topRect = if (areScreensSwapped) second else first
@@ -3590,20 +3609,14 @@ open class EmulatorActivity : AppCompatActivity() {
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.UNEVEN_LANDSCAPE -> {
                 // 2. Неровная альбомная: 2 экрана (один большой, второй маленький)
                 if (isLandscape) {
-                    var mainW = (surfaceH * me.magnum.melonds.domain.model.consoleAspectRatio).toInt()
-                    var mainH = surfaceH
-                    if (mainW > (surfaceW * 0.72f).toInt()) {
-                        mainW = (surfaceW * 0.70f).toInt()
-                        mainH = (mainW / me.magnum.melonds.domain.model.consoleAspectRatio).toInt()
-                    }
-                    val mainVMargin = ((surfaceH - mainH) / 2).coerceAtLeast(0)
-                    val mainRect = Rect(0, mainVMargin, mainW, mainH)
-
-                    val subW = ((surfaceW - mainW) - 12).coerceAtLeast(100)
-                    val subH = (subW / me.magnum.melonds.domain.model.consoleAspectRatio).toInt().coerceAtMost(surfaceH)
-                    val subX = surfaceW - subW
-                    val subY = 8 // прижат к верхнему краю
-                    val subRect = Rect(subX, subY, subW, subH)
+                    val (mainRect, subRect) = me.magnum.melonds.impl.layout.DefaultLayoutProvider.computeUnevenLandscapeScreenRects(
+                        width = surfaceW,
+                        height = surfaceH,
+                        insets = latestUiInsets,
+                        reserveRails = reserveRails,
+                        reserveTopHotkeys = reserveTopHotkeys,
+                        dpFn = dpFn,
+                    )
 
                     binding.viewLayoutControls.updateComponentRect(LayoutComponent.TOP_SCREEN, mainRect)
                     binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, subRect)
@@ -3666,15 +3679,14 @@ open class EmulatorActivity : AppCompatActivity() {
             }
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.PROPORTIONAL_LANDSCAPE -> {
                 // 4. Пропорциональная альбомная: один большой экран по центру (4:3), второй скрыт
-                var sWidth = (surfaceH * me.magnum.melonds.domain.model.consoleAspectRatio).toInt()
-                var sHeight = surfaceH
-                if (sWidth > surfaceW) {
-                    sWidth = surfaceW
-                    sHeight = (sWidth / me.magnum.melonds.domain.model.consoleAspectRatio).toInt()
-                }
-                val x = (surfaceW - sWidth) / 2
-                val y = (surfaceH - sHeight) / 2
-                val visibleRect = Rect(x, y, sWidth, sHeight)
+                val visibleRect = me.magnum.melonds.impl.layout.DefaultLayoutProvider.computeProportionalLandscapeScreenRect(
+                    width = surfaceW,
+                    height = surfaceH,
+                    insets = latestUiInsets,
+                    reserveRails = reserveRails,
+                    reserveTopHotkeys = reserveTopHotkeys,
+                    dpFn = dpFn,
+                )
                 val hiddenRect = Rect(0, 0, 0, 0)
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.TOP_SCREEN, visibleRect)
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, hiddenRect)
@@ -3751,10 +3763,14 @@ open class EmulatorActivity : AppCompatActivity() {
                 } else {
                     // Two screens placed or fallback default layout
                     val defLayout = if (isLandscape) {
-                        val sWidth = surfaceW / 2
-                        val sHeight = (sWidth / me.magnum.melonds.domain.model.consoleAspectRatio).toInt().coerceAtMost(surfaceH)
-                        val vMargin = ((surfaceH - sHeight) / 2).coerceAtLeast(0)
-                        Rect(0, vMargin, sWidth, sHeight) to Rect(sWidth, vMargin, sWidth, sHeight)
+                        me.magnum.melonds.impl.layout.DefaultLayoutProvider.computeLandscapeDualScreenRects(
+                            width = surfaceW,
+                            height = surfaceH,
+                            insets = latestUiInsets,
+                            reserveRails = reserveRails,
+                            reserveTopHotkeys = reserveTopHotkeys,
+                            dpFn = dpFn,
+                        )
                     } else {
                         val isSkin = isConsoleSkinActive()
                         val density = resources.displayMetrics.density
@@ -4411,6 +4427,7 @@ open class EmulatorActivity : AppCompatActivity() {
         setupConsoleSkin()
         binding.viewLayoutControls.refreshTouchControlPreferences()
         presentation?.layoutView?.refreshTouchControlPreferences()
+        updateRendererScreenAreas()
         if (pauseMenuState.value != null) {
             pauseMenuState.value = null
             activeOverlays.removeActiveOverlay(EmulatorOverlay.PAUSE_MENU)
@@ -4529,6 +4546,9 @@ open class EmulatorActivity : AppCompatActivity() {
             add(romSettingsMenuLabel(getString(R.string.video_console_skin_type_title), currentConsoleSkinLabel(prefs)) to {
                 showConsoleSkinChoiceOverlay()
             })
+            add(romSettingsMenuLabel(getString(R.string.video_bezel_title), currentConsoleBezelLabel(prefs)) to {
+                showConsoleBezelChoiceOverlay()
+            })
             add(romSettingsMenuLabel(getString(R.string.rom_settings_slot2_addon_title), slot2AddonLabel(activeSlot2AddonState.value)) to {
                 showSlot2AddonChoiceOverlay()
             })
@@ -4607,6 +4627,53 @@ open class EmulatorActivity : AppCompatActivity() {
                             .putBoolean("video_console_skin_enabled", true)
                             .putBoolean("video_oled_battery_saver", false)
                             .putString("video_console_skin_type", chosenKey)
+                            .apply()
+                    }
+                    setupConsoleSkin()
+                    updateRendererScreenAreas()
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            ),
+        )
+    }
+
+    private fun currentConsoleBezelLabel(prefs: android.content.SharedPreferences): String {
+        if (!prefs.getBoolean("video_bezel_enabled", false)) {
+            return getString(R.string.off)
+        }
+        val bezelValues = resources.getStringArray(R.array.console_bezel_values)
+        val bezelEntries = resources.getStringArray(R.array.console_bezel_entries)
+        val currentKey = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        val idx = bezelValues.indexOf(currentKey)
+        return if (idx in bezelEntries.indices) bezelEntries[idx] else bezelEntries.firstOrNull().orEmpty()
+    }
+
+    private fun showConsoleBezelChoiceOverlay() {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val bezelValues = resources.getStringArray(R.array.console_bezel_values)
+        val bezelEntries = resources.getStringArray(R.array.console_bezel_entries)
+        val allLabels = listOf(getString(R.string.off)) + bezelEntries.toList()
+        val isEnabled = prefs.getBoolean("video_bezel_enabled", false)
+        val currentKey = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        val selectedIdx = if (!isEnabled) {
+            0
+        } else {
+            val found = bezelValues.indexOf(currentKey)
+            if (found >= 0) found + 1 else 1
+        }
+        pushConsoleOverlay(
+            ConsoleOverlayNode.Choice(
+                title = getString(R.string.video_bezel_title),
+                labels = allLabels,
+                selectedIndex = selectedIdx,
+                onSelect = { which ->
+                    if (which == 0) {
+                        prefs.edit().putBoolean("video_bezel_enabled", false).apply()
+                    } else {
+                        val chosenKey = bezelValues.getOrElse(which - 1) { "ds_lite" }
+                        prefs.edit()
+                            .putBoolean("video_bezel_enabled", true)
+                            .putString("video_bezel_type", chosenKey)
                             .apply()
                     }
                     setupConsoleSkin()

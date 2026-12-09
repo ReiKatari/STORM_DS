@@ -5,14 +5,4 @@
         <item>4x (1024×768 - HD)</item>
         <item>8x (2048×1536 - Ultra HD)</item>
     </string-array>
-    <string-array name="storm_compiler_block_size_options">
-        <item>32 instrucciones - Compatibilidad</item>
-        <item>64 instrucciones - Equilibrado (STORM CORE)</item>
-        <item>128 instrucciones - Maxima velocidad</item>
-    </string-array>
-    <string-array name="storm_compiler_block_size_values">
-        <item>32</item>
-        <item>64</item>
-        <item>128</item>
-    </string-array>
 </resources>

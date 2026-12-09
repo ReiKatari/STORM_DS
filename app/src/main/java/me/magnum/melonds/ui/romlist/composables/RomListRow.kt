@@ -141,7 +141,8 @@ fun RomListRow(
         ) {
         // 1. Column 1: Box Art with fixed-position badges (STORM SWITCH cover badge layout)
         val pills = rememberStormPillPalette()
-        val isDsiPlatform = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
+        val isDsiOnly = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
+        val isDsiEnhancedOnly = rom.isDsiEnhanced && !isDsiOnly
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -167,7 +168,8 @@ fun RomListRow(
             ) {
                 StormCoverPlatformPill(
                     text = romPlatformLabel(rom),
-                    isDsi = isDsiPlatform,
+                    isDsi = isDsiOnly,
+                    isDsiEnhanced = isDsiEnhancedOnly,
                 )
             }
             if (rom.isFavorite) {

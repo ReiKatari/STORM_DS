@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.Manifest
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,11 +72,11 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         micNoiseGateThresholdPreference?.let { pref ->
             val initVal = pref.value.coerceIn(0, 100)
-            pref.summary = getString(R.string.mic_noise_gate_threshold_summary, initVal)
+            pref.setSummarySafe(getString(R.string.mic_noise_gate_threshold_summary, initVal))
             MelonEmulator.setMicrophoneNoiseGateThreshold(initVal)
             pref.setOnPreferenceChangeListener { _, newValue ->
                 val pct = (newValue as? Int)?.coerceIn(0, 100) ?: 25
-                pref.summary = getString(R.string.mic_noise_gate_threshold_summary, pct)
+                pref.setSummarySafe(getString(R.string.mic_noise_gate_threshold_summary, pct))
                 MelonEmulator.setMicrophoneNoiseGateThreshold(pct)
                 micVuMeterPreference?.setGateSettings(agcNoiseGatePreference?.isChecked ?: true, pct)
                 true
@@ -456,7 +458,7 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun updateMicGainSummary(pref: SeekBarPreference, value: Int) {
         val gain = value.coerceIn(1, 10)
-        pref.summary = "${gain}x - ${getString(R.string.device_microphone_gain_summary)}"
+        pref.setSummarySafe("${gain}x - ${getString(R.string.device_microphone_gain_summary)}")
     }
 
     private fun updateMicSourceSummary(pref: ListPreference, value: String?) {
@@ -479,14 +481,14 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun updateVolumePreferenceSummary(volumePreference: SeekBarPreference, volume: Int) {
         val pct = kotlin.math.round(volume / 256f * 100f).toInt().coerceIn(0, 200)
-        volumePreference.summary = when {
+        volumePreference.setSummarySafe(when {
             pct == 0 || volume <= 0 -> "0% (-∞ dB)"
             pct == 100 -> "100% (0.0 dB)"
             else -> {
                 val db = 20.0 * kotlin.math.log10(volume / 256.0)
                 String.format(java.util.Locale.US, "%d%% (%+.1f dB)", pct, db)
             }
-        }
+        })
     }
 
     private fun requestMicrophonePermission(overrideRationaleRequest: Boolean) {

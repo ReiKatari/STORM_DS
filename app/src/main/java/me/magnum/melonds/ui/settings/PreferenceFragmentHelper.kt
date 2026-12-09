@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.content.Context
 import android.net.Uri
 import androidx.activity.result.ActivityResultCallback
@@ -67,34 +69,34 @@ class PreferenceFragmentHelper(
                         preference.entries?.getOrNull(index) ?: preference.context.getString(R.string.not_set)
                     else
                         preference.context.getString(R.string.not_set)
-                    preference.summaryProvider = Preference.SummaryProvider<ListPreference> { summary }
+                    preference.setSummarySafe(summary)
                 }
                 is StoragePickerPreference -> {
                     if (value == null || value !is Set<*> || value.isEmpty())
-                        preference.summary = preference.getContext().getString(R.string.not_set)
+                        preference.setSummarySafe(preference.getContext().getString(R.string.not_set))
                     else {
                         val uris = value.mapNotNull {
                             val uri = (it as String).toUri()
                             val rawPath = FileUtils.getAbsolutePathFromSAFUri(preference.context, uri) ?: uri.path ?: it
                             android.net.Uri.decode(rawPath)
                         }
-                        preference.summary = uris.joinToString("\n").ifBlank { preference.context.getString(R.string.not_set) }
+                        preference.setSummarySafe(uris.joinToString("\n").ifBlank { preference.context.getString(R.string.not_set) })
                     }
                 }
                 is FirmwareBirthdayPreference -> {
                     val birthdayString = (value as String?) ?: "01/01"
-                    preference.summary = birthdayString
+                    preference.setSummarySafe(birthdayString)
                 }
                 is MasterSwitchPreference -> {
                     val isOn = (value as Boolean)
-                    preference.summary = if (isOn) preference.context.getString(R.string.on) else preference.context.getString(R.string.off)
+                    preference.setSummarySafe(if (isOn) preference.context.getString(R.string.on) else preference.context.getString(R.string.off))
                 }
                 is MacAddressPreference -> {
                     val addressString = value as String?
-                    preference.summary = addressString ?: preference.context.getString(R.string.not_set)
+                    preference.setSummarySafe(addressString ?: preference.context.getString(R.string.not_set))
                 }
                 else -> {
-                    preference.summary = value?.toString() ?: preference.context.getString(R.string.not_set)
+                    preference.setSummarySafe(value?.toString() ?: preference.context.getString(R.string.not_set))
                 }
             }
             true
@@ -105,9 +107,7 @@ class PreferenceFragmentHelper(
         if (preference == null)
             return
 
-        if (preference !is ListPreference) {
-            preference.summaryProvider = null
-        }
+        preference.summaryProvider = null
         preference.addOnPreferenceChangeListener(sBindPreferenceSummaryToValueListener)
 
         val initialValue: Any? = when (preference) {

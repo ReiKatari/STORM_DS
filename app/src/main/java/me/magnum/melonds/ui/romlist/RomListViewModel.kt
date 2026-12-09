@@ -705,7 +705,8 @@ class RomListViewModel @Inject constructor(
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.DS_ONLY -> !isDsiLibraryRom(rom)
+            RomFilter.DS_ONLY -> !isDsiLibraryRom(rom) && !rom.isDsiEnhanced
+            RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced && !isDsiLibraryRom(rom)
             RomFilter.DSI -> isDsiLibraryRom(rom)
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotEmpty()
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null

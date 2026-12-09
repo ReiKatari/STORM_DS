@@ -187,11 +187,14 @@ class LayoutEditorActivity : AppCompatActivity() {
         setContentView(container)
         setupFullscreen()
         ViewCompat.setOnApplyWindowInsetsListener(container) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val safeInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.systemBars()
+            )
+            val systemBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             val uiInsets = if (viewModel.shouldIgnoreDisplayCutoutInLayouts()) {
-                Insets.Zero
+                Insets(systemBarInsets.left, systemBarInsets.top, systemBarInsets.right, systemBarInsets.bottom)
             } else {
-                Insets(insets.left, insets.top, insets.right, insets.bottom)
+                Insets(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
             }
             storeLayoutChanges()
             viewModel.setUiInsets(uiInsets)

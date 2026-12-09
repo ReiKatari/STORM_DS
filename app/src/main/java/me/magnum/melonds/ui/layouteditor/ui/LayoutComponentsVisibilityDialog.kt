@@ -69,6 +69,7 @@ private val COMPONENT_GROUPS = listOf(
             LayoutComponent.BUTTON_REWIND,
             LayoutComponent.BUTTON_QUICK_SAVE,
             LayoutComponent.BUTTON_QUICK_LOAD,
+            LayoutComponent.BUTTON_SCREENSHOT,
             LayoutComponent.BUTTON_RESET,
         ),
     ),
@@ -236,6 +237,7 @@ fun LayoutComponentsVisibilityDialog(
                                     LayoutComponent.BUTTON_QUICK_SAVE -> stringResource(R.string.v870_comp_desc_qsave)
                                     LayoutComponent.BUTTON_QUICK_LOAD -> stringResource(R.string.v870_comp_desc_qload)
                                     LayoutComponent.BUTTON_REWIND -> stringResource(R.string.v870_comp_desc_rewind)
+                                    LayoutComponent.BUTTON_SCREENSHOT -> stringResource(R.string.v870_comp_desc_screenshot)
                                     LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> stringResource(R.string.v870_comp_desc_mic)
                                     LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> stringResource(R.string.v870_comp_desc_extra)
                                     LayoutComponent.BUTTON_LOCK_ROTATION -> stringResource(R.string.v870_comp_desc_lock_rot)
@@ -289,6 +291,7 @@ fun LayoutComponentsVisibilityDialog(
                                                 LayoutComponent.BUTTON_QUICK_SAVE -> Icons.Filled.Save
                                                 LayoutComponent.BUTTON_QUICK_LOAD -> Icons.Filled.Restore
                                                 LayoutComponent.BUTTON_REWIND -> Icons.Filled.FastRewind
+                                                LayoutComponent.BUTTON_SCREENSHOT -> Icons.Filled.CameraAlt
                                                 LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> Icons.Filled.Mic
                                                 LayoutComponent.BUTTON_TRANSLATE -> Icons.Filled.Translate
                                                 LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> Icons.Filled.MoreHoriz

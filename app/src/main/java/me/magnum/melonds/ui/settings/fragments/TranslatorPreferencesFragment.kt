@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.preference.EditTextPreference
@@ -64,10 +66,10 @@ class TranslatorPreferencesFragment : BasePreferenceFragment(), PreferenceFragme
         // 1. Live % summaries (all 10 locales, zero em-dashes)
         floatingOpacityPref?.apply {
             val baseSummary = getString(R.string.translator_floating_button_opacity_summary)
-            summary = "${value}% - $baseSummary"
+            setSummarySafe("${value}% - $baseSummary")
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 35
-                summary = "${intVal}% - $baseSummary"
+                setSummarySafe("${intVal}% - $baseSummary")
                 true
             }
         }
@@ -75,46 +77,46 @@ class TranslatorPreferencesFragment : BasePreferenceFragment(), PreferenceFragme
         voicePitchPref?.apply {
             val baseSummary = getString(R.string.translator_voice_pitch_summary)
             fun formatPitch(v: Int): String = "${if (v >= 0) "+" else ""}${v}% - $baseSummary"
-            summary = formatPitch(value)
+            setSummarySafe(formatPitch(value))
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 0
-                summary = formatPitch(intVal)
+                setSummarySafe(formatPitch(intVal))
                 true
             }
         }
 
         pitchVariancePref?.apply {
-            summary = getString(R.string.translator_pitch_variance_summary, value)
+            setSummarySafe(getString(R.string.translator_pitch_variance_summary, value))
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 65
-                summary = getString(R.string.translator_pitch_variance_summary, intVal)
+                setSummarySafe(getString(R.string.translator_pitch_variance_summary, intVal))
                 true
             }
         }
 
         ttsSpeedPref?.apply {
-            summary = getString(R.string.translator_tts_speed_summary, value)
+            setSummarySafe(getString(R.string.translator_tts_speed_summary, value))
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 100
-                summary = getString(R.string.translator_tts_speed_summary, intVal)
+                setSummarySafe(getString(R.string.translator_tts_speed_summary, intVal))
                 true
             }
         }
 
         bubbleOpacityPref?.apply {
-            summary = getString(R.string.translator_bubble_opacity_summary, value)
+            setSummarySafe(getString(R.string.translator_bubble_opacity_summary, value))
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 90
-                summary = getString(R.string.translator_bubble_opacity_summary, intVal)
+                setSummarySafe(getString(R.string.translator_bubble_opacity_summary, intVal))
                 true
             }
         }
 
         fontSizeScalePref?.apply {
-            summary = getString(R.string.translator_font_scale_summary, value)
+            setSummarySafe(getString(R.string.translator_font_scale_summary, value))
             setOnPreferenceChangeListener { _, newValue ->
                 val intVal = (newValue as? Int) ?: 100
-                summary = getString(R.string.translator_font_scale_summary, intVal)
+                setSummarySafe(getString(R.string.translator_font_scale_summary, intVal))
                 true
             }
         }
@@ -225,7 +227,7 @@ class TranslatorPreferencesFragment : BasePreferenceFragment(), PreferenceFragme
         findPreference<Preference>("pref_translator_regions")?.apply {
             isVisible = true
             title = getString(R.string.translator_regions_reset_title)
-            summary = getString(R.string.translator_regions_reset_summary)
+            setSummarySafe(getString(R.string.translator_regions_reset_summary))
             setOnPreferenceClickListener {
                 val prefs = preferenceManager.sharedPreferences
                 if (prefs != null) {
@@ -246,7 +248,7 @@ class TranslatorPreferencesFragment : BasePreferenceFragment(), PreferenceFragme
         findPreference<Preference>("pref_translator_clear_cache")?.apply {
             isVisible = true
             title = getString(R.string.translator_clear_cache_title)
-            summary = getString(R.string.translator_clear_cache_summary)
+            setSummarySafe(getString(R.string.translator_clear_cache_summary))
             setOnPreferenceClickListener {
                 TranslationCache(requireContext()).clear()
                 preferenceManager.sharedPreferences?.edit()
@@ -350,11 +352,11 @@ class TranslatorPreferencesFragment : BasePreferenceFragment(), PreferenceFragme
             val count = runCatching { fetchDownloadedMlKitPackCount() }.getOrNull()
             if (!isAdded || context == null) return@launch
             if (count != null) {
-                pref.summary = getString(
+                pref.setSummarySafe(getString(
                     R.string.translator_mlkit_models_summary,
                     count,
                     MLKIT_MANAGED_MODELS.size,
-                )
+                ))
             }
         }
     }

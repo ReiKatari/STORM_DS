@@ -36,11 +36,12 @@ class SgwCatalogRepository @Inject constructor(
             val hasCachedCatalog = current.allCatalogGames.isNotEmpty() ||
                 current.ndsGames.isNotEmpty() ||
                 current.dsiGames.isNotEmpty() ||
+                current.dsiEnhancedGames.isNotEmpty() ||
                 current.translations.isNotEmpty()
             if (!forceRefresh && current.fetchedAtEpochMs > 0L && hasCachedCatalog && now - current.fetchedAtEpochMs < 15 * 60_000L) {
                 val installedMeta = installedMetaStore.getAll()
                 val mainEntries = current.allCatalogGames.ifEmpty {
-                    (current.ndsGames + current.dsiGames).distinctBy { it.platform to it.id }
+                    (current.ndsGames + current.dsiGames + current.dsiEnhancedGames).distinctBy { it.platform to it.id }
                 }
                 val updates = withContext(Dispatchers.Default) {
                     SgwVersionMatcher.findUpdates(
@@ -100,6 +101,7 @@ class SgwCatalogRepository @Inject constructor(
 
                         val nds = allCatalog.filter { it.platform == SgwPlatform.NDS }
                         val dsi = allCatalog.filter { it.platform == SgwPlatform.DSI }
+                        val dsiEnhanced = allCatalog.filter { it.platform == SgwPlatform.DSI_ENHANCED || it.isDsiEnhanced }
 
                         val errors = (mainResults + transResults).mapNotNull { it.exceptionOrNull()?.message }
                         val err = errors.takeIf { allCatalog.isEmpty() && translations.isEmpty() }?.firstOrNull()
@@ -116,6 +118,7 @@ class SgwCatalogRepository @Inject constructor(
                         SgwCatalogSnapshot(
                             ndsGames = nds,
                             dsiGames = dsi,
+                            dsiEnhancedGames = dsiEnhanced,
                             allCatalogGames = allCatalog,
                             translations = translations,
                             updates = updates,
@@ -137,13 +140,14 @@ class SgwCatalogRepository @Inject constructor(
         val hasAny = current.allCatalogGames.isNotEmpty() ||
             current.ndsGames.isNotEmpty() ||
             current.dsiGames.isNotEmpty() ||
+            current.dsiEnhancedGames.isNotEmpty() ||
             current.translations.isNotEmpty()
         if (!hasAny) {
             return
         }
         val installedMeta = installedMetaStore.getAll()
         val mainEntries = current.allCatalogGames.ifEmpty {
-            (current.ndsGames + current.dsiGames).distinctBy { it.platform to it.id }
+            (current.ndsGames + current.dsiGames + current.dsiEnhancedGames).distinctBy { it.platform to it.id }
         }
         val updates = withContext(Dispatchers.Default) {
             SgwVersionMatcher.findUpdates(

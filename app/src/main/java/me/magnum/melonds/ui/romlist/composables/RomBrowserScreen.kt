@@ -1470,6 +1470,7 @@ private fun EmptyState(
                     RomFilter.ALL -> stringResource(R.string.no_roms_found)
                     RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
                     RomFilter.DS_ONLY -> stringResource(R.string.rom_filter_ds_empty)
+                    RomFilter.DSI_ENHANCED_ONLY -> stringResource(R.string.rom_filter_dsi_enhanced_empty)
                     RomFilter.DSI -> stringResource(R.string.rom_filter_dsi_empty)
                     RomFilter.WITH_RETRO_ACHIEVEMENTS -> stringResource(R.string.rom_filter_retro_achievements_empty)
                     RomFilter.RECENTLY_PLAYED,

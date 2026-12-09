@@ -11,14 +11,15 @@ class RomInfoParcelable(
     private val gameTitle: String,
     private val gameName: String,
     private val isDsiWareTitle: Boolean = false,
+    private val isDsiEnhanced: Boolean = false,
 ) : Parcelable {
     companion object {
         fun fromRomInfo(romInfo: RomInfo): RomInfoParcelable {
-            return RomInfoParcelable(romInfo.gameCode, romInfo.headerChecksum.toInt(), romInfo.gameTitle, romInfo.gameName, romInfo.isDsiWareTitle)
+            return RomInfoParcelable(romInfo.gameCode, romInfo.headerChecksum.toInt(), romInfo.gameTitle, romInfo.gameName, romInfo.isDsiWareTitle, romInfo.isDsiEnhanced)
         }
     }
 
     fun toRomInfo(): RomInfo {
-        return RomInfo(gameCode, headerChecksum.toUInt(), gameTitle, gameName, isDsiWareTitle)
+        return RomInfo(gameCode, headerChecksum.toUInt(), gameTitle, gameName, isDsiWareTitle, isDsiEnhanced)
     }
 }

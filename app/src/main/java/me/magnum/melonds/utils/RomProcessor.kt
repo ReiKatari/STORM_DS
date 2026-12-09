@@ -24,7 +24,7 @@ object RomProcessor {
 		return runCatching {
 			val headerBuffer = ByteBuffer.allocate(0x280)
 			channel.position(0)
-			channel.read(headerBuffer)
+			while (headerBuffer.hasRemaining()) { if (channel.read(headerBuffer) <= 0) break }
 			val header = headerBuffer.array()
 			val gameCode = String(header, 0x0C, 4)
 
@@ -298,13 +298,15 @@ object RomProcessor {
 		return runCatching {
 			val headerBuffer = ByteBuffer.allocate(0x200)
 			channel.position(0)
-			channel.read(headerBuffer)
+			while (headerBuffer.hasRemaining()) { if (channel.read(headerBuffer) <= 0) break }
 			val romHeader = headerBuffer.array()
 
 			val gameTitle = romHeader.decodeToString(endIndex = 12)
 			val gameCode = romHeader.decodeToString(startIndex = 12, endIndex = 12 + 4)
 			val headerChecksum = Crc32.compute(romHeader)
-			RomInfo(gameCode, headerChecksum, gameTitle, rom.name, rom.isDsiWareTitle)
+			val unitCode = romHeader[0x12].toInt() and 0xFF
+			val isDsiEnhanced = !rom.isDsiWareTitle && (rom.isDsiEnhanced || (unitCode and 0x02 != 0))
+			RomInfo(gameCode, headerChecksum, gameTitle, rom.name, rom.isDsiWareTitle, isDsiEnhanced)
 		}.getOrNull()
 	}
 
@@ -324,7 +326,9 @@ object RomProcessor {
 			val gameTitle = romHeader.decodeToString(endIndex = 12)
 			val gameCode = romHeader.decodeToString(startIndex = 12, endIndex = 12 + 4)
 			val headerChecksum = Crc32.compute(romHeader)
-			RomInfo(gameCode, headerChecksum, gameTitle, rom.name, rom.isDsiWareTitle)
+			val unitCode = romHeader[0x12].toInt() and 0xFF
+			val isDsiEnhanced = !rom.isDsiWareTitle && (rom.isDsiEnhanced || (unitCode and 0x02 != 0))
+			RomInfo(gameCode, headerChecksum, gameTitle, rom.name, rom.isDsiWareTitle, isDsiEnhanced)
 		}.getOrNull()
 	}
 

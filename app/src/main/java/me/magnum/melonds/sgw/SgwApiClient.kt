@@ -30,7 +30,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.4.4 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.4.7 (Android)"
 
         private val REGION_TAG_REGEX = Regex(
             """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
@@ -354,7 +354,7 @@ class SgwApiClient @Inject constructor() {
 
             val hasEnhancedTag = hints.any { DSI_ENHANCED_REGEX.containsMatchIn(it) } ||
                 (sourcePlatform == SgwPlatform.NDS && TWL_ENHANCED_CODE_REGEX.matches(cleanCode))
-            val isDsiEnhanced = hasEnhancedTag
+            val isDsiEnhanced = sourcePlatform == SgwPlatform.DSI_ENHANCED || hasEnhancedTag
 
             val hasDsiWareHint = hints.any { DSI_WARE_REGEX.containsMatchIn(it) } ||
                 cleanFile.endsWith(".dsi") ||
@@ -367,7 +367,7 @@ class SgwApiClient @Inject constructor() {
                 (sourcePlatform == SgwPlatform.DSI && !isDsiEnhanced && !isDsiExclusiveCartridge)
 
             val resolvedPlatform = when {
-                isDsiEnhanced -> SgwPlatform.NDS
+                isDsiEnhanced -> SgwPlatform.DSI_ENHANCED
                 isDsiWare || sourcePlatform == SgwPlatform.DSI -> SgwPlatform.DSI
                 else -> sourcePlatform
             }

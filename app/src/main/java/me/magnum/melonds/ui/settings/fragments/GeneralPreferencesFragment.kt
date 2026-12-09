@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -374,7 +376,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         val hiddenCount = store.getHiddenItems().size
         val hasCustom = store.getCustomOrder().isNotEmpty()
         val orderStr = getString(if (hasCustom) R.string.v793_general_order_custom else R.string.v793_general_order_default)
-        pref.summary = getString(R.string.v793_general_pause_summary_fmt, hiddenCount, orderStr)
+        pref.setSummarySafe(getString(R.string.v793_general_pause_summary_fmt, hiddenCount, orderStr))
     }
 
     private fun showSnapshotsDialog() {
@@ -507,7 +509,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         val liteActive = settingsRepository.isLiteModeActive()
         if (liteActive) {
             pref.isEnabled = false
-            pref.summary = "${getString(R.string.v820_rewind_summary_disabled)} - ${getString(R.string.performance_mode_locked_by_lite)}"
+            pref.setSummarySafe("${getString(R.string.v820_rewind_summary_disabled)} - ${getString(R.string.performance_mode_locked_by_lite)}")
             return
         }
         pref.isEnabled = true
@@ -515,13 +517,13 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         val isEnabled = sp.getBoolean("enable_rewind", false)
         val period = sp.getInt("rewind_period", 10)
         val window = sp.getInt("rewind_window", 6) * 10
-        pref.summary = if (isEnabled) {
+        pref.setSummarySafe(if (isEnabled) {
             val periodStr = getString(R.string.seconds_short, period)
             val windowStr = getString(R.string.seconds_short, window)
             getString(R.string.v820_rewind_summary_enabled_fmt, periodStr, windowStr)
         } else {
             getString(R.string.v820_rewind_summary_disabled)
-        }
+        })
     }
 
     override fun onDestroy() {
@@ -775,6 +777,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
             editor.putLong("last_version", androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pkgInfo))
         }
         editor.putBoolean("enable_storm_compiler", true)
+        editor.putString("storm_compiler_profile", "auto")
         editor.apply()
         settingsRepository.syncLiteModePreferencesIfNeeded()
         me.magnum.melonds.common.AppLocaleSync.syncFromPreferences(requireContext())

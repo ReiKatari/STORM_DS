@@ -1,35 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="console_skin_entries_v792">
-        <item>STORM AURORA FLUID (Adattivo al tema)</item>
+        <item>STORM AURORA FLUID (Adaptive theme)</item>
         <item>STORM AURORA FLUID (Midnight Cyan-Violet)</item>
         <item>STORM AURORA FLUID (Cyber Neon)</item>
         <item>STORM AURORA FLUID (Imperial Gold)</item>
-        <item>Nintendo Switch (Neon Blue e Neon Red)</item>
+        <item>Nintendo Switch (Neon Blue and Neon Red)</item>
         <item>Nintendo Switch OLED (Pure White)</item>
         <item>Nintendo Switch (Pro Gray)</item>
         <item>Nintendo Switch Lite (Turquoise)</item>
+        <item>Nintendo Switch OLED (Tears of the Kingdom)</item>
         <item>Nintendo DS Lite (Onyx Black)</item>
         <item>Nintendo DS Lite (Polar White)</item>
+        <item>Nintendo DS Lite (Metallic Silver)</item>
         <item>Nintendo DS Lite (Ice Blue)</item>
         <item>Nintendo DS Lite (Coral Pink)</item>
         <item>Nintendo DS Lite (Crimson Red)</item>
+        <item>Nintendo DS Lite (Cobalt Blue)</item>
+        <item>Nintendo DS Lite (Triforce Gold)</item>
+        <item>Nintendo DS Phat (Platinum Silver)</item>
+        <item>Nintendo DS Phat (Electric Blue)</item>
         <item>Nintendo DSi XL (Matte Black)</item>
+        <item>Nintendo DSi (Matte White)</item>
         <item>Nintendo DSi XL (Burgundy Wine)</item>
         <item>Nintendo DSi XL (Midnight Blue)</item>
+        <item>Nintendo DSi (Matte Black)</item>
+        <item>Nintendo DSi (Metallic Blue)</item>
+        <item>Nintendo DSi (Lime Green)</item>
+        <item>Nintendo DSi (Sakura Pink)</item>
+        <item>Nintendo DSi XL (Dark Bronze)</item>
+        <item>Nintendo DSi XL (Super Mario 25th Red)</item>
+        <item>STORM STYLE DSi (Aurora Prism)</item>
+        <item>STORM STYLE DSi (Obsidian Cyan)</item>
+        <item>Nintendo DSi Enhanced (TWL Obsidian)</item>
+        <item>Nintendo DSi Enhanced (TWL Pearl)</item>
+        <item>Nintendo DSi Enhanced (Reshiram White)</item>
+        <item>Nintendo DSi Enhanced (Zekrom Black)</item>
+        <item>Nintendo DSi Enhanced (Forgotten Sands Gold)</item>
+        <item>STORM STYLE DSi+ (Aurora Quantum)</item>
+        <item>STORM STYLE DSi+ (Cyberpunk Pulse)</item>
+        <item>STORM STYLE DSi+ (Imperial Amber)</item>
         <item>New Nintendo 3DS XL (Metallic Black)</item>
         <item>New Nintendo 3DS XL (Galaxy Purple)</item>
         <item>New Nintendo 3DS XL (SNES Retro)</item>
         <item>New Nintendo 3DS XL (Hyrule Gold)</item>
+        <item>New Nintendo 3DS XL (Majora\'s Mask Gold)</item>
+        <item>New Nintendo 3DS XL (Pikachu Yellow)</item>
         <item>Nintendo 3DS (Aqua Blue)</item>
-            <item>Nintendo DSi (Bianco Opaco)</item>
-        <item>Nintendo DS Lite (Argento Metallizzato)</item>
-        <item>New Nintendo 3DS XL (Majora\'s Mask Oro)</item>
-        <item>New Nintendo 3DS XL (Pikachu Giallo)</item>
-        <item>Nintendo Switch OLED (Tears of the Kingdom)</item>
-        <item>Nintendo Pokewalker (NTR-032 Classico)</item>
-        <item>Nintendo Pokewalker (Edizione HeartGold)</item>
-        <item>Nintendo Pokewalker (Edizione SoulSilver)</item>
+        <item>Nintendo Pokewalker (NTR-032 Classic)</item>
+        <item>Nintendo Pokewalker (HeartGold Edition)</item>
+        <item>Nintendo Pokewalker (SoulSilver Edition)</item>
+        <item>Nintendo Pokewalker (Pikachu Yellow)</item>
+        <item>Nintendo Pokewalker (Rayquaza Emerald)</item>
+        <item>Nintendo Pokewalker (Suicune Crystal)</item>
+        <item>Nintendo Pokewalker (Ho-Oh Crimson)</item>
+        <item>Nintendo Pokewalker (Lugia Pearl)</item>
+        <item>STORM STYLE Pokewalker (Cyber IR)</item>
+        <item>STORM STYLE Pokewalker (Midnight Violet)</item>
+        <item>STORM STYLE Pokewalker (Imperial Gold)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -40,26 +68,54 @@
         <item>switch_oled_white</item>
         <item>switch_pro_gray</item>
         <item>switch_lite_turquoise</item>
+        <item>switch_totk_oled</item>
         <item>ds_lite_black</item>
         <item>ds_lite_white</item>
+        <item>ds_lite_silver</item>
         <item>ds_lite_ice_blue</item>
         <item>ds_lite_coral_pink</item>
         <item>crimson_red</item>
+        <item>ds_lite_cobalt_blue</item>
+        <item>ds_lite_triforce_gold</item>
+        <item>ds_phat_platinum</item>
+        <item>ds_phat_electric_blue</item>
         <item>dsi_xl_black</item>
+        <item>dsi_white</item>
         <item>dsi_xl_burgundy</item>
         <item>dsi_xl_blue</item>
+        <item>dsi_matte_black</item>
+        <item>dsi_metallic_blue</item>
+        <item>dsi_lime_green</item>
+        <item>dsi_sakura_pink</item>
+        <item>dsi_xl_bronze</item>
+        <item>dsi_xl_mario_25th</item>
+        <item>dsi_storm_aurora</item>
+        <item>dsi_storm_obsidian</item>
+        <item>dsi_enhanced_twl_black</item>
+        <item>dsi_enhanced_twl_white</item>
+        <item>dsi_enhanced_reshiram_white</item>
+        <item>dsi_enhanced_zekrom_black</item>
+        <item>dsi_enhanced_sands_gold</item>
+        <item>dsi_enhanced_storm_aurora</item>
+        <item>dsi_enhanced_storm_cyber</item>
+        <item>dsi_enhanced_storm_imperial</item>
         <item>n3ds_black</item>
         <item>n3ds_galaxy</item>
         <item>n3ds_snes</item>
         <item>n3ds_hyrule</item>
-        <item>n3ds_aqua</item>
-            <item>dsi_white</item>
-        <item>ds_lite_silver</item>
         <item>n3ds_majoras_mask</item>
         <item>n3ds_pikachu</item>
-        <item>switch_totk_oled</item>
+        <item>n3ds_aqua</item>
         <item>pokewalker_classic</item>
         <item>pokewalker_heartgold</item>
         <item>pokewalker_soulsilver</item>
+        <item>pokewalker_pikachu_yellow</item>
+        <item>pokewalker_rayquaza_emerald</item>
+        <item>pokewalker_suicune_crystal</item>
+        <item>pokewalker_hooh_crimson</item>
+        <item>pokewalker_lugia_pearl</item>
+        <item>pokewalker_storm_cyber</item>
+        <item>pokewalker_storm_midnight</item>
+        <item>pokewalker_storm_imperial</item>
     </string-array>
 </resources>

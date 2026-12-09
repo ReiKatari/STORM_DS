@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
@@ -456,8 +458,8 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
             }
             if (!isAdded) return@launch
             val inGameSuffix = if (isLaunchedInGame()) " (${getString(R.string.video_setting_cannot_change_ingame)})" else ""
-            if (dsPref != null && dsSummary.isNotEmpty()) dsPref.summary = dsSummary + inGameSuffix
-            if (dsiPref != null && dsiSummary.isNotEmpty()) dsiPref.summary = dsiSummary + inGameSuffix
+            if (dsPref != null && dsSummary.isNotEmpty()) dsPref.setSummarySafe(dsSummary + inGameSuffix)
+            if (dsiPref != null && dsiSummary.isNotEmpty()) dsiPref.setSummarySafe(dsiSummary + inGameSuffix)
         }
     }
 

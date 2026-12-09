@@ -235,6 +235,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             getLayoutComponentView(LayoutComponent.BUTTON_QUICK_SAVE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_SAVE, enableHapticFeedback, touchVibrator, onLongPress = quickSlotLongPress))
             getLayoutComponentView(LayoutComponent.BUTTON_QUICK_LOAD)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_LOAD, enableHapticFeedback, touchVibrator, onLongPress = quickSlotLongPress))
             getLayoutComponentView(LayoutComponent.BUTTON_REWIND)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.BUTTON_SCREENSHOT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TAKE_SCREENSHOT, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TRANSLATE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TRANSLATE, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_LOCK_ROTATION)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.LOCK_ROTATION, enableHapticFeedback, touchVibrator))
@@ -373,6 +374,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                         c == LayoutComponent.BUTTON_X || c == LayoutComponent.BUTTON_Y ||
                         c == LayoutComponent.BUTTON_L || c == LayoutComponent.BUTTON_R ||
                         c == LayoutComponent.BUTTON_START || c == LayoutComponent.BUTTON_SELECT ||
+                        c == LayoutComponent.BUTTON_PAUSE ||
+                        c == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ||
+                        c == LayoutComponent.BUTTON_SWAP_SCREENS ||
                         c == LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS ||
                         c.isScreen()
                 if (!isCore && c !in hiddenComponents) {
@@ -396,11 +400,6 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             } else {
                 LayoutComponent.entries.filter { it != LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT }.toMutableList()
             }
-        }
-
-        // Audit [7.13]: centrally keep BUTTON_TRANSLATE hidden here rather than overriding visibility elsewhere
-        if (LayoutComponent.BUTTON_TRANSLATE !in hiddenComponents) {
-            hiddenComponents.add(LayoutComponent.BUTTON_TRANSLATE)
         }
 
         val visibleComponents = LayoutComponent.entries.filter { !hiddenComponents.contains(it) }

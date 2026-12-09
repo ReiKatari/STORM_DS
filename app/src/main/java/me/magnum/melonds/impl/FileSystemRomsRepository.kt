@@ -84,6 +84,7 @@ class FileSystemRomsRepository(
         internal enum class PlatformFolderKind {
             DS,
             DSI,
+            DSI_ENHANCED,
         }
 
         internal data class PlatformFolderSpec(
@@ -102,6 +103,11 @@ class FileSystemRomsRepository(
                 relativePath = "GAMES/HANDHELDS/Nintendo DSi",
                 treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi",
                 kind = PlatformFolderKind.DSI,
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo DSi Enhanced",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi%20Enhanced",
+                kind = PlatformFolderKind.DSI_ENHANCED,
             ),
         )
 
@@ -168,6 +174,7 @@ class FileSystemRomsRepository(
                     .filter { it.isNotEmpty() }
                 for (segment in segments.asReversed()) {
                     when (segment) {
+                        "nintendo dsi enhanced" -> return PlatformFolderKind.DSI_ENHANCED
                         "nintendo dsi" -> return PlatformFolderKind.DSI
                         "nintendo ds" -> return PlatformFolderKind.DS
                     }
@@ -204,6 +211,15 @@ class FileSystemRomsRepository(
                     } else {
                         targetDsiWare = true
                         targetDsiEnhanced = false
+                    }
+                }
+                PlatformFolderKind.DSI_ENHANCED -> {
+                    if (rom.isDsiWareTitle || hasDsiFileHint) {
+                        targetDsiWare = true
+                        targetDsiEnhanced = false
+                    } else {
+                        targetDsiWare = false
+                        targetDsiEnhanced = true
                     }
                 }
                 PlatformFolderKind.DS, null -> {
@@ -1425,7 +1441,7 @@ class FileSystemRomsRepository(
 
     private fun computeDirectoryHash(fileStates: List<DirectoryFileState>): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        digest.update("rom-directory-cache-v7".toByteArray())
+        digest.update("rom-directory-cache-v8".toByteArray())
         fileStates.sortedBy { it.uri.toString() }.forEach { state ->
             val entry = "${state.uri}|${state.lastModified}|${state.size}"
             digest.update(entry.toByteArray())

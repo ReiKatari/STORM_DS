@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.os.Bundle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -35,7 +37,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
             val defaultMac = me.magnum.melonds.domain.model.MacAddress.randomDsAddress().toString()
             prefs?.edit()?.putString("internal_mac_address", defaultMac)?.apply()
         }
-        macPref?.summary = prefs?.getString("internal_mac_address", null) ?: getString(R.string.not_set)
+        macPref?.setSummarySafe(prefs?.getString("internal_mac_address", null) ?: getString(R.string.not_set))
 
         macPref?.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
             val macStr = (newValue as? String)?.trim() ?: return@OnPreferenceChangeListener false
@@ -45,7 +47,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
             } else {
                 val formatted = formatMacAddress(macStr)
                 preferenceManager.sharedPreferences?.edit()?.putString("internal_mac_address", formatted)?.apply()
-                macPref.summary = formatted
+                macPref.setSummarySafe(formatted)
                 false
             }
         }
@@ -53,7 +55,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
         findPreference<Preference>("internal_randomize_mac")?.setOnPreferenceClickListener {
             val randomMac = me.magnum.melonds.domain.model.MacAddress.randomDsAddress().toString()
             preferenceManager.sharedPreferences?.edit()?.putString("internal_mac_address", randomMac)?.apply()
-            macPref?.summary = randomMac
+            macPref?.setSummarySafe(randomMac)
             android.widget.Toast.makeText(requireContext(), getString(R.string.v780_mac_generated, randomMac), android.widget.Toast.LENGTH_SHORT).show()
             true
         }

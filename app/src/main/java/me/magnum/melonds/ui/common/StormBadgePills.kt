@@ -137,8 +137,13 @@ fun StormCoverPlatformPill(
     text: String,
     isDsi: Boolean,
     modifier: Modifier = Modifier,
+    isDsiEnhanced: Boolean = false,
 ) {
-    val bgColor = if (isDsi) Color(0xD97C3AED) else Color(0xD90284C7)
+    val bgColor = when {
+        isDsiEnhanced -> Color(0xD9D97706)
+        isDsi -> Color(0xD97C3AED)
+        else -> Color(0xD90284C7)
+    }
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(5.dp))

@@ -398,6 +398,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
             when (component) {
                 LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> drawFastForwardIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_REWIND -> drawRewindIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_SCREENSHOT -> drawScreenshotIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> drawMicrophoneIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_PAUSE -> drawPauseIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_RESET -> drawResetIcon(canvas, cx, cy, iconSize)
@@ -917,14 +918,25 @@ class ModernSingleButtonView @JvmOverloads constructor(
     }
 
     private fun drawTranslateIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
-        val trPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = iconPaint.color
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            textSize = size * 0.48f
+        me.magnum.melonds.ui.common.TranslateGlyphDrawer.draw(canvas, cx, cy, size * 0.88f, iconPaint.color)
+    }
+
+    private fun drawScreenshotIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val stroke = Paint(iconPaint).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.8f
         }
-        val y = cy - (trPaint.descent() + trPaint.ascent()) / 2f
-        canvas.drawText("TR", cx, y, trPaint)
+        val w = size * 0.78f
+        val h = size * 0.56f
+        val body = RectF(cx - w / 2f, cy - h * 0.38f, cx + w / 2f, cy + h * 0.62f)
+        canvas.drawRoundRect(body, 5f, 5f, stroke)
+
+        val bumpW = w * 0.36f
+        val bumpH = h * 0.24f
+        val bump = RectF(cx - bumpW / 2f, body.top - bumpH, cx + bumpW / 2f, body.top)
+        canvas.drawRoundRect(bump, 3f, 3f, stroke)
+
+        canvas.drawCircle(cx, body.centerY(), size * 0.16f, stroke)
     }
 
     private fun drawToggleExtraIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {

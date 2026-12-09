@@ -41,6 +41,7 @@ import javax.inject.Inject
 enum class SgwStoreTab {
     NDS,
     DSI,
+    DSI_ENHANCED,
     TRANSLATIONS,
     UPDATES,
 }

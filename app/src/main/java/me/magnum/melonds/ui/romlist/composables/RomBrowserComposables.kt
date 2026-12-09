@@ -390,6 +390,7 @@ fun FilterChipsRow(
         RomFilter.UNPLAYED to R.string.rom_filter_unplayed,
         RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
         RomFilter.DS_ONLY to R.string.rom_filter_ds,
+        RomFilter.DSI_ENHANCED_ONLY to R.string.rom_filter_dsi_enhanced,
         RomFilter.DSI to R.string.rom_filter_dsi,
         RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
     )
@@ -408,6 +409,7 @@ fun FilterChipsRow(
                 RomFilter.UNPLAYED -> "✨ $titleText"
                 RomFilter.HAS_SAVES -> "💾 $titleText"
                 RomFilter.DS_ONLY -> "🎮 Nintendo DS"
+                RomFilter.DSI_ENHANCED_ONLY -> "⚡ Nintendo DSi Enhanced"
                 RomFilter.DSI -> "🕹️ Nintendo DSi"
                 RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
             }

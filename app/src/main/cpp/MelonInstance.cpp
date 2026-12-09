@@ -7485,10 +7485,34 @@ void MelonInstance::updateConfiguration(std::shared_ptr<EmulatorConfiguration> n
     if (nds)
     {
         nds->SetARM9OverclockMultiplier(hardcoreActive ? 1 : std::max(1, newConfiguration->arm9OverclockMultiplier));
+#ifdef JIT_ENABLED
+        if (newConfiguration->useJit)
+        {
+            unsigned blockSize = std::clamp<unsigned>(
+                static_cast<unsigned>(newConfiguration->stormCompilerBlockSize > 0 ? newConfiguration->stormCompilerBlockSize : 64),
+                melonDS::STORM_COMPILER_MIN_BLOCK_SIZE,
+                melonDS::STORM_COMPILER_MAX_BLOCK_SIZE
+            );
+            nds->SetJITArgs(melonDS::JITArgs{
+                .MaxBlockSize = blockSize,
+                .LiteralOptimizations = newConfiguration->compilerLiteralOptimizations,
+                .BranchOptimizations = newConfiguration->compilerBranchOptimizations,
+                .FastMemory = newConfiguration->compilerFastMemory,
+                .HgEngineFix = newConfiguration->hgEngineFixEnabled,
+            });
+        }
+        else
+        {
+            nds->SetJITArgs(std::nullopt);
+        }
+#endif
     }
     if (nds)
     {
-        nds->SPU.SetInterpolation(static_cast<AudioInterpolation>(newConfiguration->audioSettings.audioInterpolation));
+        int effectiveInterp = newConfiguration->audioSettings.audioInterpolation;
+        if (newConfiguration->compilerTurboAudioVideo && effectiveInterp > 1)
+            effectiveInterp = 1;
+        nds->SPU.SetInterpolation(static_cast<AudioInterpolation>(effectiveInterp));
         nds->SPU.SetDegrade10Bit(static_cast<AudioBitDepth>(newConfiguration->audioSettings.audioBitrate));
     }
 

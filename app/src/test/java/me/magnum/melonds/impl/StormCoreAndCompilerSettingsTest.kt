@@ -1,6 +1,10 @@
 package me.magnum.melonds.impl
 
+import me.magnum.melonds.domain.model.DevicePerformanceProfile
 import me.magnum.melonds.domain.model.EmulatorConfiguration
+import me.magnum.melonds.domain.model.LiteRecommendationReason
+import me.magnum.melonds.domain.model.StormCompilerProfile
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -64,8 +68,8 @@ class StormCoreAndCompilerSettingsTest {
 
         val prefSystem = File(xmlDir, "pref_system.xml").readText()
         assertTrue(prefSystem.contains("android:key=\"enable_storm_compiler\""))
-        assertTrue(prefSystem.contains("android:key=\"storm_compiler_block_size\""))
-        assertTrue(prefSystem.contains("android:defaultValue=\"64\""))
+        assertTrue(prefSystem.contains("android:key=\"storm_compiler_profile\""))
+        assertTrue(prefSystem.contains("android:defaultValue=\"auto\""))
         assertTrue(prefSystem.contains("android:key=\"frameskip_mode\""))
         assertTrue(prefSystem.contains("android:key=\"system_app_log_file_enabled\""))
         assertFalse(prefSystem.contains("android:key=\"app_language\""))
@@ -142,5 +146,38 @@ class StormCoreAndCompilerSettingsTest {
 
         val prefInput = File(root, "app/src/main/res/xml/pref_input.xml").readText()
         assertTrue(prefInput.contains("android:key=\"input_keep_hotkeys_on_gamepad\""))
+    }
+
+    @Test
+    fun stormCompilerProfiles_mapAndMigrateLegacyKeysCleanly() {
+        assertEquals(5, StormCompilerProfile.entries.size)
+        assertEquals(StormCompilerProfile.COMPATIBILITY, StormCompilerProfile.fromPrefValue("32"))
+        assertEquals(StormCompilerProfile.BALANCED, StormCompilerProfile.fromPrefValue("64"))
+        assertEquals(StormCompilerProfile.ULTRA, StormCompilerProfile.fromPrefValue("128"))
+        assertEquals(StormCompilerProfile.PERFORMANCE, StormCompilerProfile.fromPrefValue("performance"))
+        assertEquals(StormCompilerProfile.AUTO, StormCompilerProfile.fromPrefValue("auto"))
+
+        assertFalse(StormCompilerProfile.COMPATIBILITY.fastMemory)
+        assertFalse(StormCompilerProfile.COMPATIBILITY.literalOptimizations)
+        assertFalse(StormCompilerProfile.COMPATIBILITY.branchOptimizations)
+        assertTrue(StormCompilerProfile.BALANCED.fastMemory)
+        assertTrue(StormCompilerProfile.PERFORMANCE.turboAudioVideo)
+        assertTrue(StormCompilerProfile.ULTRA.turboAudioVideo)
+        assertEquals(128, StormCompilerProfile.ULTRA.blockSize)
+
+        val flagship = DevicePerformanceProfile(
+            recommendsLiteMode = false,
+            reasonCode = LiteRecommendationReason.NONE,
+            cpuSummary = "8x ARM64",
+            gpuSummary = "Adreno",
+            is64Bit = true,
+            totalRamMb = 8192L,
+            glEsVersionMajor = 3,
+            glEsVersionMinor = 2,
+            cpuCoreCount = 8,
+            recommendedSoftThreaded = true,
+        )
+        assertEquals(StormCompilerProfile.PERFORMANCE, StormCompilerProfile.AUTO.resolveEffective(flagship, liteModeActive = false))
+        assertEquals(StormCompilerProfile.COMPATIBILITY, StormCompilerProfile.AUTO.resolveEffective(flagship, liteModeActive = true))
     }
 }

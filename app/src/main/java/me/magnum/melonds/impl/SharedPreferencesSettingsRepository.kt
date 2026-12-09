@@ -64,6 +64,7 @@ import me.magnum.melonds.domain.model.ScreenAlignment
 import me.magnum.melonds.domain.model.SizeUnit
 import me.magnum.melonds.domain.model.SortingMode
 import me.magnum.melonds.domain.model.SortingOrder
+import me.magnum.melonds.domain.model.StormCompilerProfile
 import me.magnum.melonds.domain.model.VideoFiltering
 import me.magnum.melonds.domain.model.VideoRenderer
 import me.magnum.melonds.domain.model.VulkanPipelineProfile
@@ -345,6 +346,11 @@ class SharedPreferencesSettingsRepository(
             val oldJit = preferences.getBoolean("enable_jit", true)
             preferences.edit().putBoolean("enable_storm_compiler", oldJit).apply()
         }
+        if (!preferences.contains("storm_compiler_profile") && preferences.contains("storm_compiler_block_size")) {
+            val legacyBlock = preferences.getString("storm_compiler_block_size", null)
+            val migrated = StormCompilerProfile.migrateLegacyBlockSize(legacyBlock) ?: StormCompilerProfile.AUTO
+            preferences.edit().putString("storm_compiler_profile", migrated.prefValue).apply()
+        }
 
         val coreRenderInputsFlow = combine(
             combine(
@@ -587,6 +593,8 @@ class SharedPreferencesSettingsRepository(
 
         applyActiveRomVulkanRuntimeControls()
 
+        val selectedCompilerProfile = getStormCompilerProfile()
+        val effectiveCompilerProfile = getEffectiveStormCompilerProfile()
         val baseConfiguration = EmulatorConfiguration(
             useCustomBios = useCustomBios(),
             showBootScreen = showBootScreen(),
@@ -607,7 +615,7 @@ class SharedPreferencesSettingsRepository(
             rewindPeriodSeconds = getRewindPeriod(),
             rewindWindowSeconds = getRewindWindow(),
             useJit = isJitEnabled(),
-            stormCompilerBlockSize = getStormCompilerBlockSize(),
+            stormCompilerBlockSize = effectiveCompilerProfile.blockSize,
             hgEngineFixEnabled = false,
             consoleType = consoleType,
             soundEnabled = isSoundEnabled(),
@@ -638,6 +646,11 @@ class SharedPreferencesSettingsRepository(
             wfcDnsServerIp = getWfcDnsServerIp(),
             lowLatencyEnabled = preferences.getBoolean("video_low_latency", false),
             liteModeEnabled = false,
+            stormCompilerProfile = selectedCompilerProfile.prefValue,
+            compilerLiteralOptimizations = effectiveCompilerProfile.literalOptimizations,
+            compilerBranchOptimizations = effectiveCompilerProfile.branchOptimizations,
+            compilerFastMemory = effectiveCompilerProfile.fastMemory,
+            compilerTurboAudioVideo = effectiveCompilerProfile.turboAudioVideo,
         )
         return applyLiteOverlayIfNeeded(baseConfiguration)
     }
@@ -1133,9 +1146,31 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("enable_storm_compiler", true)
     }
 
+    override fun getStormCompilerProfile(): StormCompilerProfile {
+        val explicit = preferences.getString("storm_compiler_profile", null)
+        if (!explicit.isNullOrBlank()) {
+            return StormCompilerProfile.fromPrefValue(explicit)
+        }
+        val legacyBlock = preferences.getString("storm_compiler_block_size", null)
+        return StormCompilerProfile.migrateLegacyBlockSize(legacyBlock) ?: StormCompilerProfile.AUTO
+    }
+
+    override fun setStormCompilerProfile(profile: StormCompilerProfile) {
+        preferences.edit {
+            putString("storm_compiler_profile", profile.prefValue)
+            putString("storm_compiler_block_size", profile.blockSize.toString())
+        }
+    }
+
+    override fun getEffectiveStormCompilerProfile(): StormCompilerProfile {
+        return getStormCompilerProfile().resolveEffective(
+            deviceProfile = getDevicePerformanceProfile(),
+            liteModeActive = isLiteModeActive(),
+        )
+    }
+
     override fun getStormCompilerBlockSize(): Int {
-        val raw = preferences.getString("storm_compiler_block_size", "64") ?: "64"
-        return (raw.toIntOrNull() ?: 64).coerceIn(1, 128)
+        return getEffectiveStormCompilerProfile().blockSize.coerceIn(1, 128)
     }
 
     override fun getCurrentVideoRenderer(): VideoRenderer {
@@ -3330,6 +3365,8 @@ class SharedPreferencesSettingsRepository(
     override fun setBezelType(type: String) {
         preferences.edit { putString("video_bezel_type", type) }
     }
+
+    override fun isTranslatorFloatingButtonShown(): Boolean = preferences.getBoolean("translator_show_floating_button", false)
 
     override fun getBezelOpacity(): Int {
         return preferences.getInt("video_bezel_opacity", 94).coerceIn(25, 100)

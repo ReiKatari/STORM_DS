@@ -373,14 +373,17 @@ class BoxArtRepository @Inject constructor(
 
         val entries = indexEntries ?: loadIndex() ?: return@withContext BoxArtResult.IndexPending
 
+        val fileBase = rom.fileName.substringBeforeLast('.').replace('_', ' ')
+            .replace(Regex("""^\d{3,5}\s*-\s*"""), "")
         val candidates = buildList {
-            if (rom.name.isNotBlank()) add(rom.name)
-            val fileBase = rom.fileName.substringBeforeLast('.')
-            if (fileBase.isNotBlank() && fileBase != rom.name) add(fileBase)
             rom.config.customName?.let { if (it.isNotBlank()) add(it) }
+            if (fileBase.isNotBlank()) add(fileBase)
+            if (rom.name.isNotBlank() && rom.name != fileBase) add(rom.name)
         }.filter { it.isNotBlank() }
+        val wantDsi = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
+        val preferredRegions = inferPreferredLibretroRegions(rom)
 
-        val match = findBestMatch(candidates, entries)
+        val match = findBestMatch(candidates, entries, wantDsi = wantDsi, preferredRegions = preferredRegions)
         if (entries.size < 500) {
             return@withContext if (match != null) BoxArtResult.Found(match.fullUrl) else BoxArtResult.IndexPending
         }
@@ -889,7 +892,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.4.4")
+                .header("User-Agent", "STORM-DS/9.4.7")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -912,7 +915,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/json")
-                .header("User-Agent", "STORM-DS/9.4.4")
+                .header("User-Agent", "STORM-DS/9.4.7")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -939,21 +942,57 @@ class BoxArtRepository @Inject constructor(
         out.add("$prefix\t$folder\t$encoded")
     }
 
-    private fun findBestMatch(candidates: List<String>, entries: List<IndexEntry>): IndexEntry? {
-        // Pass 1: Instant O(1) exact map lookup
-        for (candidate in candidates) {
-            val fullNormalized = normalize(candidate.substringBefore(" (").ifBlank { candidate })
-            if (fullNormalized.isBlank()) continue
+    private fun inferPreferredLibretroRegions(rom: Rom): List<String> {
+        val raw = "${rom.fileName} ${rom.name}".uppercase()
+        val out = LinkedHashSet<String>()
+        if (raw.contains("(USA") || raw.contains("[USA") || raw.contains(" (U)")) out.add("USA")
+        if (raw.contains("(EUR") || raw.contains("[EUR") || raw.contains(" (E)") || raw.contains("PAL")) out.add("EUROPE")
+        if (raw.contains("(JAP") || raw.contains("(JPN") || raw.contains(" (J)")) out.add("JAPAN")
+        if (raw.contains("(WORLD") || raw.contains("(WW")) out.add("WORLD")
+        val fourth = rom.gameCode.getOrNull(3)?.uppercaseChar()
+        when (fourth) {
+            'E' -> out.add("USA")
+            'J' -> out.add("JAPAN")
+            'P', 'X', 'Y', 'D', 'F', 'I', 'S', 'U' -> out.add("EUROPE")
+        }
+        if (out.isEmpty()) {
+            out.add("USA")
+            out.add("EUROPE")
+            out.add("WORLD")
+        }
+        return out.toList()
+    }
 
-            synchronized(indexLock) { exactIndexMap[fullNormalized] }?.let { return it }
-            entries.firstOrNull { it.normalized == fullNormalized }?.let { return it }
+    private fun findBestMatch(
+        candidates: List<String>,
+        entries: List<IndexEntry>,
+        wantDsi: Boolean = false,
+        preferredRegions: List<String> = emptyList(),
+    ): IndexEntry? {
+        // Order candidates so more specific (longer token) titles like "Prince of Persia - The Forgotten Sands"
+        // are evaluated before short internal banners like "Prince of Persia".
+        val orderedCandidates = candidates.sortedByDescending {
+            normalizeSgwCoverTitle(it).split(' ').count { t -> t.isNotEmpty() }
+        }
+        // Pass 1: Instant O(1) exact map lookup with platform & region preference
+        for (candidate in orderedCandidates) {
+            val stripped = candidate.substringBefore(" (").substringBefore(" [").ifBlank { candidate }
+            val norms = listOf(normalize(stripped), normalizeSgwCoverTitle(stripped)).distinct().filter { it.isNotBlank() }
+            for (norm in norms) {
+                val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
+                if (!bucket.isNullOrEmpty()) {
+                    pickBestSgwEntry(bucket, wantDsi, preferredRegions)?.let { return it }
+                }
+                synchronized(indexLock) { exactIndexMap[norm] }?.let { return it }
+                entries.firstOrNull { it.normalized == norm }?.let { return it }
+            }
         }
 
         // Pass 2: Token similarity
         var best: IndexEntry? = null
         var bestScore = 0.0
-        for (candidate in candidates) {
-            val tokens = normalize(candidate).split(' ').filter { it.isNotEmpty() }.toSet()
+        for (candidate in orderedCandidates) {
+            val tokens = normalizeSgwCoverTitle(candidate).split(' ').filter { it.isNotEmpty() }.toSet()
             if (tokens.isEmpty()) continue
             for (entry in entries) {
                 if (entry.tokens.isEmpty()) continue
@@ -961,11 +1000,13 @@ class BoxArtRepository @Inject constructor(
                 if (intersectionCount == 0) continue
                 val intersection = intersectionCount.toDouble()
                 val union = (tokens.size + entry.tokens.size - intersectionCount).toDouble()
-                val score = intersection / union
+                var score = intersection / union
+                if (entry.isDsi == wantDsi) score += 0.02
+                if (regionMatchRank(entry, preferredRegions) > 0) score += 0.02
                 if (score > bestScore) {
                     bestScore = score
                     best = entry
-                    if (score >= 0.95) return best
+                    if (score >= 0.98) return best
                 }
             }
         }

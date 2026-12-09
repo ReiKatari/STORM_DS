@@ -182,6 +182,7 @@ private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette
     return when (platform) {
         SgwPlatform.NDS -> pills.cyanBg to pills.cyanText
         SgwPlatform.DSI -> pills.purpleBg to pills.purpleText
+        SgwPlatform.DSI_ENHANCED -> pills.amberBg to pills.amberText
     }
 }
 
@@ -250,7 +251,7 @@ fun StormGamesWorldScreen(
     val totalCatalogCount = if (snapshot.allCatalogGames.isNotEmpty()) {
         snapshot.allCatalogGames.size
     } else {
-        (snapshot.ndsGames + snapshot.dsiGames)
+        (snapshot.ndsGames + snapshot.dsiGames + snapshot.dsiEnhancedGames)
             .distinctBy { it.platform to it.id }
             .size
     }
@@ -277,6 +278,7 @@ fun StormGamesWorldScreen(
                 val raw = when (selectedTab) {
                     SgwStoreTab.NDS -> snapshot.ndsGames
                     SgwStoreTab.DSI -> snapshot.dsiGames
+                    SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames
                     SgwStoreTab.TRANSLATIONS -> snapshot.translations
                     SgwStoreTab.UPDATES -> emptyList()
                 }
@@ -399,6 +401,7 @@ fun StormGamesWorldScreen(
     val rawTotalForTab = when (selectedTab) {
         SgwStoreTab.NDS -> snapshot.ndsGames.size
         SgwStoreTab.DSI -> snapshot.dsiGames.size
+        SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.size
         SgwStoreTab.TRANSLATIONS -> snapshot.translations.size
         SgwStoreTab.UPDATES -> snapshot.updates.size
     }
@@ -506,7 +509,7 @@ fun StormGamesWorldScreen(
                         }
                         totalCatalogCount > 0 -> {
                             val uniqueCatalog = snapshot.allCatalogGames.ifEmpty {
-                                (snapshot.ndsGames + snapshot.dsiGames)
+                                (snapshot.ndsGames + snapshot.dsiGames + snapshot.dsiEnhancedGames)
                                     .distinctBy { it.platform to it.id }
                             }
                             val countsByPlatform = uniqueCatalog.groupingBy { it.platform }.eachCount()
@@ -614,6 +617,7 @@ fun StormGamesWorldScreen(
             val tabs = listOf(
                 SgwStoreTab.NDS to "Nintendo DS (${snapshot.ndsGames.size})",
                 SgwStoreTab.DSI to "Nintendo DSi (${snapshot.dsiGames.size})",
+                SgwStoreTab.DSI_ENHANCED to "Nintendo DSi Enhanced (${snapshot.dsiEnhancedGames.size})",
                 SgwStoreTab.TRANSLATIONS to "${stringResource(R.string.sgw_tab_translations)} (${snapshot.translations.size})",
                 SgwStoreTab.UPDATES to stringResource(R.string.sgw_tab_updates, snapshot.updates.size),
             )
@@ -627,16 +631,19 @@ fun StormGamesWorldScreen(
                     val selected = selectedTab == tab
                     val activeBorder = when {
                         selected && tab == SgwStoreTab.DSI -> pills.purpleText
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberText
                         selected -> colors.green
                         else -> colors.line
                     }
                     val activeBg = when {
                         selected && tab == SgwStoreTab.DSI -> pills.purpleBg
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberBg
                         selected -> colors.red
                         else -> colors.surface
                     }
                     val activeTextColor = when {
                         selected && tab == SgwStoreTab.DSI -> pills.purpleText
+                        selected && tab == SgwStoreTab.DSI_ENHANCED -> pills.amberText
                         selected -> Color.White
                         else -> colors.text2
                     }
@@ -1058,6 +1065,7 @@ private fun SgwListPane(
         snapshot.allCatalogGames.isEmpty() &&
         snapshot.ndsGames.isEmpty() &&
         snapshot.dsiGames.isEmpty() &&
+        snapshot.dsiEnhancedGames.isEmpty() &&
         snapshot.translations.isEmpty()
 
     when {
@@ -1130,6 +1138,7 @@ private fun SgwListPane(
                 val rawListEmpty = when (selectedTab) {
                     SgwStoreTab.NDS -> snapshot.ndsGames.isEmpty()
                     SgwStoreTab.DSI -> snapshot.dsiGames.isEmpty()
+                    SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.isEmpty()
                     SgwStoreTab.TRANSLATIONS -> snapshot.translations.isEmpty()
                     SgwStoreTab.UPDATES -> true
                 }

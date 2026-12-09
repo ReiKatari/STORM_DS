@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
@@ -86,7 +88,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 pref.summaryProvider = Preference.SummaryProvider<ListPreference> { lockedSummary }
             } else {
                 pref.summaryProvider = null
-                pref.summary = lockedSummary
+                pref.setSummarySafe(lockedSummary)
             }
         } else {
             val hadSavedState = liteSavedSummaryProviders.containsKey(key) || liteSavedSummaries.containsKey(key)
@@ -100,7 +102,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                     pref.summaryProvider = Preference.SummaryProvider<ListPreference> { safeSaved }
                 } else {
                     pref.summaryProvider = null
-                    pref.summary = savedSummary
+                    pref.setSummarySafe(savedSummary)
                 }
             }
             pref.isEnabled = restoreEnabled
@@ -125,7 +127,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             pref.summaryProvider = Preference.SummaryProvider<ListPreference> { lockedSummary }
         } else {
             pref.summaryProvider = null
-            pref.summary = lockedSummary
+            pref.setSummarySafe(lockedSummary)
         }
     }
 

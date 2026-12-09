@@ -30,6 +30,9 @@ object NdsHeaderParser {
                     gc0 == 'H' ||
                     gc0 == '4'
             }
+
+        val isDsiEnhanced: Boolean
+            get() = !isDsiWare && (unitCode and 0x02 != 0)
     }
 
     fun readHeader(

@@ -25,3 +25,10 @@ fun Preference.removeOnPreferenceChangeListener(listener: Preference.OnPreferenc
         onPreferenceChangeListener = null
     }
 }
+
+fun Preference.setSummarySafe(text: CharSequence?) {
+    if (summaryProvider != null) {
+        summaryProvider = null
+    }
+    summary = text
+}

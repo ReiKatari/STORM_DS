@@ -35,82 +35,96 @@ import me.magnum.melonds.domain.model.Rect
 import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.ui.theme.WatermelonColors
 
-enum class ConsoleSkinTheme {
-    // Flagship STORM AURORA FLUID Series
-    AURORA_AUTO_THEME,
-    AURORA_MIDNIGHT,
-    AURORA_CYBERPUNK,
-    AURORA_IMPERIAL_GOLD,
+enum class ConsoleSkinPlatform(val label: String) {
+    NINTENDO_DS("Nintendo DS"),
+    NINTENDO_DSI("Nintendo DSi"),
+    NINTENDO_DSI_ENHANCED("Nintendo DSi Enhanced"),
+    NINTENDO_POKEWALKER("Nintendo Pokewalker"),
+}
 
-    // Flagship Nintendo Switch Series
-    SWITCH_NEON,
-    SWITCH_OLED_WHITE,
-    SWITCH_PRO_GRAY,
-    SWITCH_LITE_TURQUOISE,
-    SWITCH_TOTK_OLED,
+enum class ConsoleSkinTheme(
+    val key: String,
+    val displayName: String,
+    val platform: ConsoleSkinPlatform,
+    val isStormStyle: Boolean = false,
+) {
+    // Flagship STORM AURORA FLUID Series (Nintendo DS / Adaptive)
+    AURORA_AUTO_THEME("aurora_auto_theme", "STORM AURORA FLUID (Adaptive theme)", ConsoleSkinPlatform.NINTENDO_DS, true),
+    AURORA_MIDNIGHT("aurora_midnight", "STORM AURORA FLUID (Midnight Cyan-Violet)", ConsoleSkinPlatform.NINTENDO_DS, true),
+    AURORA_CYBERPUNK("aurora_cyberpunk", "STORM AURORA FLUID (Cyber Neon)", ConsoleSkinPlatform.NINTENDO_DS, true),
+    AURORA_IMPERIAL_GOLD("aurora_imperial_gold", "STORM AURORA FLUID (Imperial Gold)", ConsoleSkinPlatform.NINTENDO_DS, true),
 
-    // Upgraded Nintendo DS Lite Series
-    DS_LITE_BLACK,
-    DS_LITE_WHITE,
-    DS_LITE_SILVER,
-    DS_LITE_ICE_BLUE,
-    DS_LITE_CORAL_PINK,
-    CRIMSON_RED,
+    // Flagship Nintendo Switch Series (Nintendo DS)
+    SWITCH_NEON("switch_neon", "Nintendo Switch (Neon Blue and Neon Red)", ConsoleSkinPlatform.NINTENDO_DS),
+    SWITCH_OLED_WHITE("switch_oled_white", "Nintendo Switch OLED (Pure White)", ConsoleSkinPlatform.NINTENDO_DS),
+    SWITCH_PRO_GRAY("switch_pro_gray", "Nintendo Switch (Pro Gray)", ConsoleSkinPlatform.NINTENDO_DS),
+    SWITCH_LITE_TURQUOISE("switch_lite_turquoise", "Nintendo Switch Lite (Turquoise)", ConsoleSkinPlatform.NINTENDO_DS),
+    SWITCH_TOTK_OLED("switch_totk_oled", "Nintendo Switch OLED (Tears of the Kingdom)", ConsoleSkinPlatform.NINTENDO_DS),
 
-    // Upgraded Nintendo DSi XL Series
-    DSI_XL_BLACK,
-    DSI_WHITE,
-    DSI_XL_BURGUNDY,
-    DSI_XL_BLUE,
+    // Nintendo DS Lite & DS Phat Series (Nintendo DS)
+    DS_LITE_BLACK("ds_lite_black", "Nintendo DS Lite (Onyx Black)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_WHITE("ds_lite_white", "Nintendo DS Lite (Polar White)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_SILVER("ds_lite_silver", "Nintendo DS Lite (Metallic Silver)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_ICE_BLUE("ds_lite_ice_blue", "Nintendo DS Lite (Ice Blue)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_CORAL_PINK("ds_lite_coral_pink", "Nintendo DS Lite (Coral Pink)", ConsoleSkinPlatform.NINTENDO_DS),
+    CRIMSON_RED("crimson_red", "Nintendo DS Lite (Crimson Red)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_COBALT_BLUE("ds_lite_cobalt_blue", "Nintendo DS Lite (Cobalt Blue)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_LITE_TRIFORCE_GOLD("ds_lite_triforce_gold", "Nintendo DS Lite (Triforce Gold)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_PHAT_PLATINUM("ds_phat_platinum", "Nintendo DS Phat (Platinum Silver)", ConsoleSkinPlatform.NINTENDO_DS),
+    DS_PHAT_ELECTRIC_BLUE("ds_phat_electric_blue", "Nintendo DS Phat (Electric Blue)", ConsoleSkinPlatform.NINTENDO_DS),
 
-    // Upgraded New Nintendo 3DS XL Series
-    N3DS_BLACK,
-    N3DS_GALAXY,
-    N3DS_SNES,
-    N3DS_HYRULE,
-    N3DS_MAJORAS_MASK,
-    N3DS_PIKACHU,
-    N3DS_AQUA,
+    // Nintendo DSi & DSi XL Series (Nintendo DSi - 12 skins)
+    DSI_XL_BLACK("dsi_xl_black", "Nintendo DSi XL (Matte Black)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_WHITE("dsi_white", "Nintendo DSi (Matte White)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_XL_BURGUNDY("dsi_xl_burgundy", "Nintendo DSi XL (Burgundy Wine)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_XL_BLUE("dsi_xl_blue", "Nintendo DSi XL (Midnight Blue)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_MATTE_BLACK("dsi_matte_black", "Nintendo DSi (Matte Black)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_METALLIC_BLUE("dsi_metallic_blue", "Nintendo DSi (Metallic Blue)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_LIME_GREEN("dsi_lime_green", "Nintendo DSi (Lime Green)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_SAKURA_PINK("dsi_sakura_pink", "Nintendo DSi (Sakura Pink)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_XL_BRONZE("dsi_xl_bronze", "Nintendo DSi XL (Dark Bronze)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_XL_MARIO_25TH("dsi_xl_mario_25th", "Nintendo DSi XL (Super Mario 25th Red)", ConsoleSkinPlatform.NINTENDO_DSI),
+    DSI_STORM_AURORA("dsi_storm_aurora", "STORM STYLE DSi (Aurora Prism)", ConsoleSkinPlatform.NINTENDO_DSI, true),
+    DSI_STORM_OBSIDIAN("dsi_storm_obsidian", "STORM STYLE DSi (Obsidian Cyan)", ConsoleSkinPlatform.NINTENDO_DSI, true),
 
-    // Official Nintendo Pokewalker (WEARABLES / NTR-032) Series
-    POKEWALKER_CLASSIC,
-    POKEWALKER_HEARTGOLD,
-    POKEWALKER_SOULSILVER;
+    // Nintendo DSi Enhanced & 3DS XL Series (Nintendo DSi Enhanced - 15 skins)
+    DSI_ENHANCED_TWL_BLACK("dsi_enhanced_twl_black", "Nintendo DSi Enhanced (TWL Obsidian)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    DSI_ENHANCED_TWL_WHITE("dsi_enhanced_twl_white", "Nintendo DSi Enhanced (TWL Pearl)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    DSI_ENHANCED_RESHIRAM_WHITE("dsi_enhanced_reshiram_white", "Nintendo DSi Enhanced (Reshiram White)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    DSI_ENHANCED_ZEKROM_BLACK("dsi_enhanced_zekrom_black", "Nintendo DSi Enhanced (Zekrom Black)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    DSI_ENHANCED_SANDS_GOLD("dsi_enhanced_sands_gold", "Nintendo DSi Enhanced (Forgotten Sands Gold)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    DSI_ENHANCED_STORM_AURORA("dsi_enhanced_storm_aurora", "STORM STYLE DSi+ (Aurora Quantum)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED, true),
+    DSI_ENHANCED_STORM_CYBER("dsi_enhanced_storm_cyber", "STORM STYLE DSi+ (Cyberpunk Pulse)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED, true),
+    DSI_ENHANCED_STORM_IMPERIAL("dsi_enhanced_storm_imperial", "STORM STYLE DSi+ (Imperial Amber)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED, true),
+    N3DS_BLACK("n3ds_black", "New Nintendo 3DS XL (Metallic Black)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_GALAXY("n3ds_galaxy", "New Nintendo 3DS XL (Galaxy Purple)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_SNES("n3ds_snes", "New Nintendo 3DS XL (SNES Retro)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_HYRULE("n3ds_hyrule", "New Nintendo 3DS XL (Hyrule Gold)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_MAJORAS_MASK("n3ds_majoras_mask", "New Nintendo 3DS XL (Majora's Mask Gold)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_PIKACHU("n3ds_pikachu", "New Nintendo 3DS XL (Pikachu Yellow)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+    N3DS_AQUA("n3ds_aqua", "Nintendo 3DS (Aqua Blue)", ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED),
+
+    // Official Nintendo Pokewalker (WEARABLES / NTR-032) & STORM STYLE Series (11 skins)
+    POKEWALKER_CLASSIC("pokewalker_classic", "Nintendo Pokewalker (NTR-032 Classic)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_HEARTGOLD("pokewalker_heartgold", "Nintendo Pokewalker (HeartGold Edition)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_SOULSILVER("pokewalker_soulsilver", "Nintendo Pokewalker (SoulSilver Edition)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_PIKACHU_YELLOW("pokewalker_pikachu_yellow", "Nintendo Pokewalker (Pikachu Yellow)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_RAYQUAZA_EMERALD("pokewalker_rayquaza_emerald", "Nintendo Pokewalker (Rayquaza Emerald)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_SUICUNE_CRYSTAL("pokewalker_suicune_crystal", "Nintendo Pokewalker (Suicune Crystal)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_HOOH_CRIMSON("pokewalker_hooh_crimson", "Nintendo Pokewalker (Ho-Oh Crimson)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_LUGIA_PEARL("pokewalker_lugia_pearl", "Nintendo Pokewalker (Lugia Pearl)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
+    POKEWALKER_STORM_CYBER("pokewalker_storm_cyber", "STORM STYLE Pokewalker (Cyber IR)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true),
+    POKEWALKER_STORM_MIDNIGHT("pokewalker_storm_midnight", "STORM STYLE Pokewalker (Midnight Violet)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true),
+    POKEWALKER_STORM_IMPERIAL("pokewalker_storm_imperial", "STORM STYLE Pokewalker (Imperial Gold)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true);
 
     companion object {
         fun fromKey(key: String?): ConsoleSkinTheme {
-            return when (key?.lowercase()?.trim()) {
-                "aurora_auto_theme" -> AURORA_AUTO_THEME
-                "aurora_midnight" -> AURORA_MIDNIGHT
-                "aurora_cyberpunk" -> AURORA_CYBERPUNK
-                "aurora_imperial_gold" -> AURORA_IMPERIAL_GOLD
-                "switch_neon" -> SWITCH_NEON
-                "switch_oled_white" -> SWITCH_OLED_WHITE
-                "switch_pro_gray" -> SWITCH_PRO_GRAY
-                "switch_lite_turquoise" -> SWITCH_LITE_TURQUOISE
-                "switch_totk_oled" -> SWITCH_TOTK_OLED
-                "ds_lite_white" -> DS_LITE_WHITE
-                "ds_lite_silver" -> DS_LITE_SILVER
-                "ds_lite_ice_blue" -> DS_LITE_ICE_BLUE
-                "ds_lite_coral_pink" -> DS_LITE_CORAL_PINK
-                "crimson_red" -> CRIMSON_RED
-                "dsi_xl_black" -> DSI_XL_BLACK
-                "dsi_white" -> DSI_WHITE
-                "dsi_xl_burgundy" -> DSI_XL_BURGUNDY
-                "dsi_xl_blue" -> DSI_XL_BLUE
-                "n3ds_galaxy" -> N3DS_GALAXY
-                "n3ds_snes" -> N3DS_SNES
-                "n3ds_hyrule" -> N3DS_HYRULE
-                "n3ds_majoras_mask" -> N3DS_MAJORAS_MASK
-                "n3ds_pikachu" -> N3DS_PIKACHU
-                "n3ds_aqua" -> N3DS_AQUA
-                "n3ds_black" -> N3DS_BLACK
-                "ds_lite_black" -> DS_LITE_BLACK
-                "pokewalker_classic" -> POKEWALKER_CLASSIC
-                "pokewalker_heartgold" -> POKEWALKER_HEARTGOLD
-                "pokewalker_soulsilver" -> POKEWALKER_SOULSILVER
-                else -> AURORA_AUTO_THEME
-            }
+            val clean = key?.lowercase()?.trim() ?: return AURORA_AUTO_THEME
+            return entries.firstOrNull { it.key == clean } ?: AURORA_AUTO_THEME
+        }
+
+        fun skinsForPlatform(platform: ConsoleSkinPlatform): List<ConsoleSkinTheme> {
+            return entries.filter { it.platform == platform }
         }
     }
 }
@@ -302,6 +316,26 @@ private fun resolveSkinPalette(
             screenRimColor = Color(0xFF111318),
             controlsColor = Color(0xFFF8FAFC)
         )
+        ConsoleSkinTheme.SWITCH_TOTK_OLED -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF1B2326),
+            secondaryBody = Color(0xFF283539),
+            bezelAccent = Color(0xFFD4AF37),
+            innerBevelDark = Color(0xCC070B0D),
+            innerBevelLight = Color(0xAAFDE68A),
+            brandTitle = "Switch OLED - TotK",
+            family = ConsoleSkinFamily.SWITCH,
+            leftBody = Color(0xFFE5C14A),
+            leftBodyShade = Color(0xFFB3891B),
+            rightBody = Color(0xFFD9B23B),
+            rightBodyShade = Color(0xFF9E7714),
+            accentGlow = Color(0xFF2DD4BF),
+            brandTextColor = Color(0xFFFEF3C7),
+            railAccentLeft = Color(0xFF2DD4BF),
+            railAccentRight = Color(0xFF2DD4BF),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF0B1113),
+            controlsColor = Color(0xFF1F2937)
+        )
         ConsoleSkinTheme.DS_LITE_BLACK -> ConsoleSkinPalette(
             primaryBody = Color(0xFF1F222A),
             secondaryBody = Color(0xFF2E333E),
@@ -324,6 +358,20 @@ private fun resolveSkinPalette(
             hingeShadow = Color(0x4464748B),
             screenRimColor = Color(0xFF94A3B8),
             controlsColor = Color(0xFFE2E8F0)
+        )
+        ConsoleSkinTheme.DS_LITE_SILVER -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFC8CDD4),
+            secondaryBody = Color(0xFF9DA5B1),
+            bezelAccent = Color(0xFFE2E8F0),
+            innerBevelDark = Color(0x77334155),
+            innerBevelLight = Color(0xDDF8FAFC),
+            brandTitle = "Nintendo DS Lite",
+            family = ConsoleSkinFamily.DS_LITE,
+            isLightSkin = true,
+            accentGlow = Color(0xFF94A3B8),
+            brandTextColor = Color(0xFF1E293B),
+            screenRimColor = Color(0xFF475569),
+            controlsColor = Color(0xFF94A3B8)
         )
         ConsoleSkinTheme.DS_LITE_ICE_BLUE -> ConsoleSkinPalette(
             primaryBody = Color(0xFFC2E9FB),
@@ -363,6 +411,50 @@ private fun resolveSkinPalette(
             family = ConsoleSkinFamily.DS_LITE,
             brandTextColor = Color(0xFFFEE2E2)
         )
+        ConsoleSkinTheme.DS_LITE_COBALT_BLUE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0F2557),
+            secondaryBody = Color(0xFF1D4ED8),
+            bezelAccent = Color(0xFF3B82F6),
+            innerBevelDark = Color(0xCC06112B),
+            innerBevelLight = Color(0x6693C5FD),
+            brandTitle = "Nintendo DS Lite",
+            family = ConsoleSkinFamily.DS_LITE,
+            brandTextColor = Color(0xFFDBEAFE)
+        )
+        ConsoleSkinTheme.DS_LITE_TRIFORCE_GOLD -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFB48811),
+            secondaryBody = Color(0xFFD4AF37),
+            bezelAccent = Color(0xFFFDE047),
+            innerBevelDark = Color(0xAA422006),
+            innerBevelLight = Color(0xAAFEF08A),
+            brandTitle = "Nintendo DS Lite",
+            family = ConsoleSkinFamily.DS_LITE,
+            accentGlow = Color(0xFFFACC15),
+            brandTextColor = Color(0xFFFEF9C3)
+        )
+        ConsoleSkinTheme.DS_PHAT_PLATINUM -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFBFC5CE),
+            secondaryBody = Color(0xFF8E96A3),
+            bezelAccent = Color(0xFF334155),
+            innerBevelDark = Color(0x991E293B),
+            innerBevelLight = Color(0xCCF8FAFC),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            isLightSkin = true,
+            brandTextColor = Color(0xFF0F172A),
+            screenRimColor = Color(0xFF1E293B),
+            controlsColor = Color(0xFF475569)
+        )
+        ConsoleSkinTheme.DS_PHAT_ELECTRIC_BLUE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0284C7),
+            secondaryBody = Color(0xFF0369A1),
+            bezelAccent = Color(0xFF38BDF8),
+            innerBevelDark = Color(0xAA082F49),
+            innerBevelLight = Color(0x88BAE6FD),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            brandTextColor = Color(0xFFE0F2FE)
+        )
         ConsoleSkinTheme.DSI_XL_BLACK -> ConsoleSkinPalette(
             primaryBody = Color(0xFF21252E),
             secondaryBody = Color(0xFF333947),
@@ -371,6 +463,19 @@ private fun resolveSkinPalette(
             innerBevelLight = Color(0x66A1A8B8),
             brandTitle = "Nintendo DSi XL",
             family = ConsoleSkinFamily.DSI_XL
+        )
+        ConsoleSkinTheme.DSI_WHITE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF3F5F8),
+            secondaryBody = Color(0xFFE2E6EC),
+            bezelAccent = Color(0xFFCBD5E1),
+            innerBevelDark = Color(0x4464748B),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo DSi",
+            family = ConsoleSkinFamily.DSI_XL,
+            isLightSkin = true,
+            brandTextColor = Color(0xFF334155),
+            screenRimColor = Color(0xFF94A3B8),
+            controlsColor = Color(0xFFCBD5E1)
         )
         ConsoleSkinTheme.DSI_XL_BURGUNDY -> ConsoleSkinPalette(
             primaryBody = Color(0xFF561B27),
@@ -391,6 +496,194 @@ private fun resolveSkinPalette(
             brandTitle = "Nintendo DSi XL",
             family = ConsoleSkinFamily.DSI_XL,
             brandTextColor = Color(0xFFDBEAFE)
+        )
+        ConsoleSkinTheme.DSI_MATTE_BLACK -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF15181E),
+            secondaryBody = Color(0xFF232833),
+            bezelAccent = Color(0xFF0EA5E9),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x5538BDF8),
+            brandTitle = "Nintendo DSi",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFF38BDF8)
+        )
+        ConsoleSkinTheme.DSI_METALLIC_BLUE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0C4A6E),
+            secondaryBody = Color(0xFF0284C7),
+            bezelAccent = Color(0xFF7DD3FC),
+            innerBevelDark = Color(0xAA082F49),
+            innerBevelLight = Color(0x77BAE6FD),
+            brandTitle = "Nintendo DSi",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFFE0F2FE)
+        )
+        ConsoleSkinTheme.DSI_LIME_GREEN -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF65A30D),
+            secondaryBody = Color(0xFF4D7C0F),
+            bezelAccent = Color(0xFFBEF264),
+            innerBevelDark = Color(0x881A2E05),
+            innerBevelLight = Color(0x99ECFCCB),
+            brandTitle = "Nintendo DSi",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFFA3E635),
+            brandTextColor = Color(0xFFECFCCB)
+        )
+        ConsoleSkinTheme.DSI_SAKURA_PINK -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFFCE7F3),
+            secondaryBody = Color(0xFFF9A8D4),
+            bezelAccent = Color(0xFFDB2777),
+            innerBevelDark = Color(0x44831843),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo DSi",
+            family = ConsoleSkinFamily.DSI_XL,
+            isLightSkin = true,
+            brandTextColor = Color(0xFF831843),
+            screenRimColor = Color(0xFFBE185D),
+            controlsColor = Color(0xFFFDF2F8)
+        )
+        ConsoleSkinTheme.DSI_XL_BRONZE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF452A18),
+            secondaryBody = Color(0xFF6D4226),
+            bezelAccent = Color(0xFFD97706),
+            innerBevelDark = Color(0xBB1F1209),
+            innerBevelLight = Color(0x66FCD34D),
+            brandTitle = "Nintendo DSi XL",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFEF3C7)
+        )
+        ConsoleSkinTheme.DSI_XL_MARIO_25TH -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFB91C1C),
+            secondaryBody = Color(0xFF991B1B),
+            bezelAccent = Color(0xFFFCA5A5),
+            innerBevelDark = Color(0xBB450A0A),
+            innerBevelLight = Color(0x88FEE2E2),
+            brandTitle = "Nintendo DSi XL 25th",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFFF87171),
+            brandTextColor = Color(0xFFFEF2F2)
+        )
+        ConsoleSkinTheme.DSI_STORM_AURORA -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0B1426),
+            secondaryBody = Color(0xFF152544),
+            bezelAccent = Color(0xFF00E5FF),
+            innerBevelDark = Color(0xDD020617),
+            innerBevelLight = Color(0x8800E5FF),
+            brandTitle = "STORM STYLE DSi",
+            family = ConsoleSkinFamily.AURORA,
+            accentGlow = Color(0xFF00E5FF),
+            brandTextColor = Color(0xFFE0F2FE),
+            controlsColor = Color(0xFF1E293B)
+        )
+        ConsoleSkinTheme.DSI_STORM_OBSIDIAN -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0E1117),
+            secondaryBody = Color(0xFF1A2230),
+            bezelAccent = Color(0xFF10B981),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x8834D399),
+            brandTitle = "STORM STYLE DSi",
+            family = ConsoleSkinFamily.AURORA,
+            accentGlow = Color(0xFF10B981),
+            brandTextColor = Color(0xFFD1FAE5),
+            controlsColor = Color(0xFF1F2937)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_TWL_BLACK -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF141824),
+            secondaryBody = Color(0xFF232B3D),
+            bezelAccent = Color(0xFFF59E0B),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x66FBBF24),
+            brandTitle = "Nintendo DSi Enhanced",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFEF3C7)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_TWL_WHITE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF8FAFC),
+            secondaryBody = Color(0xFFE2E8F0),
+            bezelAccent = Color(0xFFF59E0B),
+            innerBevelDark = Color(0x44475569),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo DSi Enhanced",
+            family = ConsoleSkinFamily.DSI_XL,
+            isLightSkin = true,
+            accentGlow = Color(0xFFD97706),
+            brandTextColor = Color(0xFF1E293B),
+            screenRimColor = Color(0xFF475569),
+            controlsColor = Color(0xFFCBD5E1)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_RESHIRAM_WHITE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF4F6FA),
+            secondaryBody = Color(0xFFCFD8E6),
+            bezelAccent = Color(0xFF38BDF8),
+            innerBevelDark = Color(0x55334155),
+            innerBevelLight = Color(0xFFFFFFFF),
+            brandTitle = "DSi+ Reshiram",
+            family = ConsoleSkinFamily.DSI_XL,
+            isLightSkin = true,
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFF0F172A),
+            screenRimColor = Color(0xFF334155),
+            controlsColor = Color(0xFFE2E8F0)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_ZEKROM_BLACK -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0E1016),
+            secondaryBody = Color(0xFF1F2433),
+            bezelAccent = Color(0xFF38BDF8),
+            innerBevelDark = Color(0xEE000000),
+            innerBevelLight = Color(0x8838BDF8),
+            brandTitle = "DSi+ Zekrom",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFF0EA5E9),
+            brandTextColor = Color(0xFFE0F2FE)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_SANDS_GOLD -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF3D2712),
+            secondaryBody = Color(0xFF6B441C),
+            bezelAccent = Color(0xFFF59E0B),
+            innerBevelDark = Color(0xCC1C1006),
+            innerBevelLight = Color(0x88FDE68A),
+            brandTitle = "DSi+ Sands Gold",
+            family = ConsoleSkinFamily.DSI_XL,
+            accentGlow = Color(0xFFFBBF24),
+            brandTextColor = Color(0xFFFEF3C7)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_STORM_AURORA -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF120E24),
+            secondaryBody = Color(0xFF211742),
+            bezelAccent = Color(0xFFF59E0B),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FBBF24),
+            brandTitle = "STORM STYLE DSi+",
+            family = ConsoleSkinFamily.AURORA,
+            accentGlow = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFEF3C7),
+            controlsColor = Color(0xFF281D4F)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_STORM_CYBER -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF09131F),
+            secondaryBody = Color(0xFF12263F),
+            bezelAccent = Color(0xFF00E5FF),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x8800E5FF),
+            brandTitle = "STORM STYLE DSi+",
+            family = ConsoleSkinFamily.AURORA,
+            accentGlow = Color(0xFF00E5FF),
+            brandTextColor = Color(0xFFE0F2FE),
+            controlsColor = Color(0xFF16314D)
+        )
+        ConsoleSkinTheme.DSI_ENHANCED_STORM_IMPERIAL -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF1A140B),
+            secondaryBody = Color(0xFF2E2212),
+            bezelAccent = Color(0xFFD97706),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88F59E0B),
+            brandTitle = "STORM STYLE DSi+",
+            family = ConsoleSkinFamily.AURORA,
+            accentGlow = Color(0xFFFBBF24),
+            brandTextColor = Color(0xFFFEF3C7),
+            controlsColor = Color(0xFF332615)
         )
         ConsoleSkinTheme.N3DS_BLACK -> ConsoleSkinPalette(
             primaryBody = Color(0xFF20242E),
@@ -445,33 +738,6 @@ private fun resolveSkinPalette(
             family = ConsoleSkinFamily.N3DS,
             brandTextColor = Color(0xFFE0F2FE)
         )
-        ConsoleSkinTheme.DSI_WHITE -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF3F5F8),
-            secondaryBody = Color(0xFFE2E6EC),
-            bezelAccent = Color(0xFFCBD5E1),
-            innerBevelDark = Color(0x4464748B),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "Nintendo DSi",
-            family = ConsoleSkinFamily.DSI_XL,
-            isLightSkin = true,
-            brandTextColor = Color(0xFF334155),
-            screenRimColor = Color(0xFF94A3B8),
-            controlsColor = Color(0xFFCBD5E1)
-        )
-        ConsoleSkinTheme.DS_LITE_SILVER -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFC8CDD4),
-            secondaryBody = Color(0xFF9DA5B1),
-            bezelAccent = Color(0xFFE2E8F0),
-            innerBevelDark = Color(0x77334155),
-            innerBevelLight = Color(0xDDF8FAFC),
-            brandTitle = "Nintendo DS Lite",
-            family = ConsoleSkinFamily.DS_LITE,
-            isLightSkin = true,
-            accentGlow = Color(0xFF94A3B8),
-            brandTextColor = Color(0xFF1E293B),
-            screenRimColor = Color(0xFF475569),
-            controlsColor = Color(0xFF94A3B8)
-        )
         ConsoleSkinTheme.N3DS_MAJORAS_MASK -> ConsoleSkinPalette(
             primaryBody = Color(0xFF9A6B0E),
             secondaryBody = Color(0xFFC9931B),
@@ -499,35 +765,14 @@ private fun resolveSkinPalette(
             screenRimColor = Color(0xFF1F2937),
             controlsColor = Color(0xFF3F3F46)
         )
-        ConsoleSkinTheme.SWITCH_TOTK_OLED -> ConsoleSkinPalette(
-            primaryBody = Color(0xFF1B2326),
-            secondaryBody = Color(0xFF283539),
-            bezelAccent = Color(0xFFD4AF37),
-            innerBevelDark = Color(0xCC070B0D),
-            innerBevelLight = Color(0xAAFDE68A),
-            brandTitle = "Switch OLED · TotK",
-            family = ConsoleSkinFamily.SWITCH,
-            leftBody = Color(0xFFE5C14A),
-            leftBodyShade = Color(0xFFB3891B),
-            rightBody = Color(0xFFD9B23B),
-            rightBodyShade = Color(0xFF9E7714),
-            accentGlow = Color(0xFF2DD4BF),
-            brandTextColor = Color(0xFFFEF3C7),
-            railAccentLeft = Color(0xFF2DD4BF),
-            railAccentRight = Color(0xFF2DD4BF),
-            hasPortraitSideRail = true,
-            screenRimColor = Color(0xFF0B1113),
-            controlsColor = Color(0xFF1F2937)
-        )
         ConsoleSkinTheme.POKEWALKER_CLASSIC -> ConsoleSkinPalette(
             primaryBody = Color(0xFFD92B2B),
             secondaryBody = Color(0xFFB71C1C),
             bezelAccent = Color(0xFF1C2028),
             innerBevelDark = Color(0xCC0D1015),
             innerBevelLight = Color(0xBBFFFFFF),
-            brandTitle = "POKEWALKER · NTR-032",
+            brandTitle = "POKEWALKER - NTR-032",
             family = ConsoleSkinFamily.POKEWALKER,
-            isLightSkin = false,
             leftBody = Color(0xFFD92B2B),
             leftBodyShade = Color(0xFFA61717),
             rightBody = Color(0xFFF2F4F8),
@@ -547,9 +792,8 @@ private fun resolveSkinPalette(
             bezelAccent = Color(0xFF1A1815),
             innerBevelDark = Color(0xCC0B0A08),
             innerBevelLight = Color(0xCCFDF2C6),
-            brandTitle = "POKEWALKER · HEARTGOLD",
+            brandTitle = "POKEWALKER - HEARTGOLD",
             family = ConsoleSkinFamily.POKEWALKER,
-            isLightSkin = false,
             leftBody = Color(0xFFD4A017),
             leftBodyShade = Color(0xFF9E7006),
             rightBody = Color(0xFFF7F1E1),
@@ -569,9 +813,8 @@ private fun resolveSkinPalette(
             bezelAccent = Color(0xFF182235),
             innerBevelDark = Color(0xCC080E1A),
             innerBevelLight = Color(0xCCF1F5F9),
-            brandTitle = "POKEWALKER · SOULSILVER",
+            brandTitle = "POKEWALKER - SOULSILVER",
             family = ConsoleSkinFamily.POKEWALKER,
-            isLightSkin = false,
             leftBody = Color(0xFF9BA8B8),
             leftBodyShade = Color(0xFF6B7B90),
             rightBody = Color(0xFFEEF3F9),
@@ -584,6 +827,167 @@ private fun resolveSkinPalette(
             hasPortraitSideRail = true,
             screenRimColor = Color(0xFF9DB08E),
             controlsColor = Color(0xFFEEF3F9)
+        )
+        ConsoleSkinTheme.POKEWALKER_PIKACHU_YELLOW -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFEAB308),
+            secondaryBody = Color(0xFFCA8A04),
+            bezelAccent = Color(0xFFDC2626),
+            innerBevelDark = Color(0xCC422006),
+            innerBevelLight = Color(0xCCFEF9C3),
+            brandTitle = "POKEWALKER - PIKACHU",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFFFACC15),
+            leftBodyShade = Color(0xFFCA8A04),
+            rightBody = Color(0xFFFEF9C3),
+            rightBodyShade = Color(0xFFFDE047),
+            accentGlow = Color(0xFFEF4444),
+            brandTextColor = Color(0xFF422006),
+            railAccentLeft = Color(0xFFEF4444),
+            railAccentRight = Color(0xFF422006),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFFA7B892),
+            controlsColor = Color(0xFFFEF9C3)
+        )
+        ConsoleSkinTheme.POKEWALKER_RAYQUAZA_EMERALD -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF059669),
+            secondaryBody = Color(0xFF065F46),
+            bezelAccent = Color(0xFFFACC15),
+            innerBevelDark = Color(0xCC022C22),
+            innerBevelLight = Color(0x99A7F3D0),
+            brandTitle = "POKEWALKER - RAYQUAZA",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFF10B981),
+            leftBodyShade = Color(0xFF047857),
+            rightBody = Color(0xFF0F172A),
+            rightBodyShade = Color(0xFF1E293B),
+            accentGlow = Color(0xFFFACC15),
+            brandTextColor = Color(0xFFD1FAE5),
+            railAccentLeft = Color(0xFFFACC15),
+            railAccentRight = Color(0xFF10B981),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9DB08E),
+            controlsColor = Color(0xFF1E293B)
+        )
+        ConsoleSkinTheme.POKEWALKER_SUICUNE_CRYSTAL -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0284C7),
+            secondaryBody = Color(0xFF0369A1),
+            bezelAccent = Color(0xFFA855F7),
+            innerBevelDark = Color(0xCC082F49),
+            innerBevelLight = Color(0xAABAE6FD),
+            brandTitle = "POKEWALKER - SUICUNE",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFF38BDF8),
+            leftBodyShade = Color(0xFF0284C7),
+            rightBody = Color(0xFFE0F2FE),
+            rightBodyShade = Color(0xFFBAE6FD),
+            accentGlow = Color(0xFFC084FC),
+            brandTextColor = Color(0xFFF0F9FF),
+            railAccentLeft = Color(0xFFC084FC),
+            railAccentRight = Color(0xFF0284C7),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9DB08E),
+            controlsColor = Color(0xFFE0F2FE)
+        )
+        ConsoleSkinTheme.POKEWALKER_HOOH_CRIMSON -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFB91C1C),
+            secondaryBody = Color(0xFF7F1D1D),
+            bezelAccent = Color(0xFFF59E0B),
+            innerBevelDark = Color(0xCC450A0A),
+            innerBevelLight = Color(0xAAFDE68A),
+            brandTitle = "POKEWALKER - HO-OH",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFFDC2626),
+            leftBodyShade = Color(0xFF991B1B),
+            rightBody = Color(0xFFFEF3C7),
+            rightBodyShade = Color(0xFFFDE68A),
+            accentGlow = Color(0xFFFBBF24),
+            brandTextColor = Color(0xFFFEF2F2),
+            railAccentLeft = Color(0xFFFBBF24),
+            railAccentRight = Color(0xFF7F1D1D),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFFA7B892),
+            controlsColor = Color(0xFFFEF3C7)
+        )
+        ConsoleSkinTheme.POKEWALKER_LUGIA_PEARL -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFE2E8F0),
+            secondaryBody = Color(0xFF94A3B8),
+            bezelAccent = Color(0xFF1D4ED8),
+            innerBevelDark = Color(0xAA1E293B),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "POKEWALKER - LUGIA",
+            family = ConsoleSkinFamily.POKEWALKER,
+            isLightSkin = true,
+            leftBody = Color(0xFFF8FAFC),
+            leftBodyShade = Color(0xFFCBD5E1),
+            rightBody = Color(0xFF1E3A8A),
+            rightBodyShade = Color(0xFF172554),
+            accentGlow = Color(0xFF60A5FA),
+            brandTextColor = Color(0xFF0F172A),
+            railAccentLeft = Color(0xFF3B82F6),
+            railAccentRight = Color(0xFF1E3A8A),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9DB08E),
+            controlsColor = Color(0xFFF1F5F9)
+        )
+        ConsoleSkinTheme.POKEWALKER_STORM_CYBER -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0B1220),
+            secondaryBody = Color(0xFF162238),
+            bezelAccent = Color(0xFF00E5FF),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x9900E5FF),
+            brandTitle = "STORM POKEWALKER CYBER",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFF0F172A),
+            leftBodyShade = Color(0xFF1E293B),
+            rightBody = Color(0xFF111827),
+            rightBodyShade = Color(0xFF1F2937),
+            accentGlow = Color(0xFF00E5FF),
+            brandTextColor = Color(0xFFE0F2FE),
+            railAccentLeft = Color(0xFF00E5FF),
+            railAccentRight = Color(0xFFFF2A8A),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF00E5FF),
+            controlsColor = Color(0xFF1E293B)
+        )
+        ConsoleSkinTheme.POKEWALKER_STORM_MIDNIGHT -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF120B24),
+            secondaryBody = Color(0xFF211442),
+            bezelAccent = Color(0xFFA855F7),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88C084FC),
+            brandTitle = "STORM POKEWALKER MIDNIGHT",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFF1B1035),
+            leftBodyShade = Color(0xFF2B1954),
+            rightBody = Color(0xFF140D26),
+            rightBodyShade = Color(0xFF221640),
+            accentGlow = Color(0xFFA855F7),
+            brandTextColor = Color(0xFFF3E8FF),
+            railAccentLeft = Color(0xFFA855F7),
+            railAccentRight = Color(0xFF38BDF8),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFF9333EA),
+            controlsColor = Color(0xFF241645)
+        )
+        ConsoleSkinTheme.POKEWALKER_STORM_IMPERIAL -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF15120D),
+            secondaryBody = Color(0xFF262015),
+            bezelAccent = Color(0xFFD4AF37),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x99FDE68A),
+            brandTitle = "STORM POKEWALKER GOLD",
+            family = ConsoleSkinFamily.POKEWALKER,
+            leftBody = Color(0xFF1F1A11),
+            leftBodyShade = Color(0xFF332A19),
+            rightBody = Color(0xFF18140E),
+            rightBodyShade = Color(0xFF2B2316),
+            accentGlow = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFEF3C7),
+            railAccentLeft = Color(0xFFF59E0B),
+            railAccentRight = Color(0xFFD4AF37),
+            hasPortraitSideRail = true,
+            screenRimColor = Color(0xFFD4AF37),
+            controlsColor = Color(0xFF2B2418)
         )
     }
 }

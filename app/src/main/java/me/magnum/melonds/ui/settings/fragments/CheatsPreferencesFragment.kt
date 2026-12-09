@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.Manifest
 import android.app.Dialog
 import android.os.Build
@@ -79,9 +81,9 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.isDownloadingOnline.collect { downloading ->
                     downloadCheatsPreference?.isEnabled = !downloading
-                    downloadCheatsPreference?.summary = getString(
+                    downloadCheatsPreference?.setSummarySafe(getString(
                         if (downloading) R.string.cheats_downloading_progress else R.string.cheats_download_online_summary
-                    )
+                    ))
                 }
             }
         }
@@ -205,7 +207,7 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             val (games, cheats) = viewModel.getDatabaseStats()
             val lastUpdatedMs = viewModel.getDatabaseLastUpdatedMs()
             if (!isAdded) return@launch
-            cheatsEnabledPref.summary = if (games > 0 && cheats > 0) {
+            cheatsEnabledPref.setSummarySafe(if (games > 0 && cheats > 0) {
                 if (lastUpdatedMs > 0L) {
                     val formattedDate = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
                         .format(Date(lastUpdatedMs))
@@ -215,7 +217,7 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                 }
             } else {
                 getString(R.string.cheats_db_status_empty)
-            }
+            })
         }
     }
 

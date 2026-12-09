@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
@@ -103,11 +105,11 @@ class SaveFilesPreferencesFragment : BasePreferenceFragment(), PreferenceFragmen
         val baseSummary = getString(R.string.auto_load_state_on_launch_summary)
         val hardcoreEnabled = PreferenceManager.getDefaultSharedPreferences(ctx)
             .getBoolean("ra_hardcore_enabled", false)
-        pref.summary = if (hardcoreEnabled) {
+        pref.setSummarySafe(if (hardcoreEnabled) {
             "$baseSummary\n${getString(R.string.v820_auto_load_ra_hardcore_notice)}"
         } else {
             baseSummary
-        }
+        })
     }
 
     private fun handleSettingsMirror(uri: Uri, persistDirectory: () -> Unit) {

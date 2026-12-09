@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.app.ActivityManager
 import android.net.Uri
 import android.os.Build
@@ -202,9 +204,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             val entry = if (index >= 0 && index < listPref.entries.size) listPref.entries[index] else (newValue?.toString() ?: "")
             val mult = (newValue as? String)?.toIntOrNull() ?: 1
             if (mult >= 8) {
-                listPref.summary = getString(R.string.v780_internal_resolution_warning_summary, entry)
+                listPref.setSummarySafe(getString(R.string.v780_internal_resolution_warning_summary, entry))
             } else {
-                listPref.summary = entry
+                listPref.setSummarySafe(entry)
             }
             true
         }
@@ -213,7 +215,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<Preference>("video_quick_profile")?.apply {
             isEnabled = !launchedInGame
             if (launchedInGame) {
-                summary = "${getString(R.string.v794_video_quick_profile_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})"
+                setSummarySafe("${getString(R.string.v794_video_quick_profile_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})")
             }
             setOnPreferenceClickListener {
                 if (launchedInGame) {
@@ -228,7 +230,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<Preference>("video_reset_enhancements")?.apply {
             isEnabled = !launchedInGame
             if (launchedInGame) {
-                summary = "${getString(R.string.v780_video_reset_enhancements_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})"
+                setSummarySafe("${getString(R.string.v780_video_reset_enhancements_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})")
             }
             setOnPreferenceClickListener {
                 if (launchedInGame) {
@@ -604,10 +606,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
         findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")?.let { sharpPref ->
-            sharpPref.summary = getString(R.string.video_fsr_sharpness_summary, sharpPref.value)
+            sharpPref.setSummarySafe(getString(R.string.video_fsr_sharpness_summary, sharpPref.value))
             sharpPref.setOnPreferenceChangeListener { pref, newValue ->
                 val pct = (newValue as? Int)?.coerceIn(0, 100) ?: 50
-                pref.summary = getString(R.string.video_fsr_sharpness_summary, pct)
+                pref.setSummarySafe(getString(R.string.video_fsr_sharpness_summary, pct))
                 true
             }
         }
@@ -678,10 +680,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
             val skinBrightnessPref = findPreference<androidx.preference.SeekBarPreference>("video_console_skin_brightness")
             if (skinBrightnessPref != null) {
-                skinBrightnessPref.summary = getString(R.string.video_console_skin_brightness_summary, skinBrightnessPref.value)
+                skinBrightnessPref.setSummarySafe(getString(R.string.video_console_skin_brightness_summary, skinBrightnessPref.value))
                 skinBrightnessPref.setOnPreferenceChangeListener { pref, newValue ->
                     val pct = (newValue as? Int)?.coerceIn(30, 100) ?: 100
-                    pref.summary = getString(R.string.video_console_skin_brightness_summary, pct)
+                    pref.setSummarySafe(getString(R.string.video_console_skin_brightness_summary, pct))
                     true
                 }
             }
@@ -850,12 +852,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val supportStatus = me.magnum.melonds.impl.AdrenoVulkanDriverSupport.getSupportStatus(requireContext())
         if (supportStatus != me.magnum.melonds.impl.AdrenoVulkanDriverSupport.SupportStatus.SUPPORTED) {
             val blockedSummary = getVulkanBlockedSummary()
-            category.summary = blockedSummary
+            category.setSummarySafe(blockedSummary)
             managerPreference?.isEnabled = false
-            managerPreference?.summary = blockedSummary
+            managerPreference?.setSummarySafe(blockedSummary)
             modePreference.isEnabled = false
             modePreference.value = VULKAN_SYSTEM_DRIVER_VALUE
-            modePreference.summary = blockedSummary
+            modePreference.setSummarySafe(blockedSummary)
             importPreference.isEnabled = false
             removePreference.isEnabled = false
             removePreference.isVisible = false
@@ -865,7 +867,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         findPreference<Preference>(FREEDRENO_SETTINGS_KEY)?.isVisible =
             me.magnum.melonds.impl.AdrenoVulkanDriverSupport.supportsFreedreno(requireContext())
-        category.summary = null
+        category.setSummarySafe(null)
         managerPreference?.isEnabled = true
         modePreference.isEnabled = true
         importPreference.isEnabled = true
@@ -914,11 +916,11 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val hasCustomActive = settingsRepository.getVulkanDriverMode() == VulkanDriverMode.CUSTOM &&
             !settingsRepository.getCustomVulkanDriverDisplayName().isNullOrBlank()
 
-        managerPreference?.summary = when {
+        managerPreference?.setSummarySafe(when {
             hasCustomActive -> getString(R.string.video_vulkan_driver_manager_summary)
             recommendedLabel != null -> getString(R.string.video_prefs_recommended_driver_available, recommendedLabel)
             else -> getString(R.string.video_prefs_recommended_system_driver)
-        }
+        })
     }
 
     private fun showVulkanDriverSelectionDialog(
@@ -1001,14 +1003,14 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         modePreference.entries = arrayOf(getString(R.string.video_vulkan_driver_mode_system)) +
             installedDrivers.map { it.displayName }.toTypedArray()
         modePreference.value = if (useCustomDriver) selectedDriverId else VULKAN_SYSTEM_DRIVER_VALUE
-        modePreference.summary = if (useCustomDriver) {
+        modePreference.setSummarySafe(if (useCustomDriver) {
             getString(
                 R.string.video_vulkan_driver_active_custom,
                 installedDrivers.first { it.id == selectedDriverId }.displayName,
             )
         } else {
             getString(R.string.video_vulkan_driver_active_system)
-        }
+        })
         removePreference.isVisible = installedDrivers.isNotEmpty()
         updateVulkanManagerSummary(managerPreference)
     }
@@ -1084,7 +1086,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val selectedPreset = preference.value
         preference.entries = selectedPreset?.let { arrayOf(it) } ?: emptyArray()
         preference.entryValues = selectedPreset?.let { arrayOf(it) } ?: emptyArray()
-        preference.summary = selectedPreset ?: getString(R.string.video_retroarch_shader_preset_summary)
+        preference.setSummarySafe(selectedPreset ?: getString(R.string.video_retroarch_shader_preset_summary))
     }
 
     private data class ShaderBrowserEntry(val name: String, val isDirectory: Boolean)
@@ -1150,7 +1152,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     private fun showRetroArchPresetBrowserDialog(preference: ListPreference) {
         val lister = resolveShaderDirectoryLister()
         if (lister == null) {
-            preference.summary = getString(R.string.video_retroarch_shader_preset_summary)
+            preference.setSummarySafe(getString(R.string.video_retroarch_shader_preset_summary))
             Toast.makeText(requireContext(), R.string.retroarch_shader_root_not_valid, Toast.LENGTH_LONG).show()
             return
         }
@@ -1551,14 +1553,14 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             videoFilteringPreference.value = VideoFiltering.NONE.name.lowercase()
         }
         if (videoFilteringPreference.summaryProvider == null) {
-            videoFilteringPreference.summary = "%s"
+            videoFilteringPreference.setSummarySafe("%s")
         }
 
         // Lock / Unlock 3D Internal Resolution on Software renderer
         findPreference<ListPreference>("video_internal_resolution")?.let { internalResPref ->
             if (isSoftware) {
                 internalResPref.isEnabled = false
-                internalResPref.summary = getString(R.string.video_prefs_internal_resolution_software_only)
+                internalResPref.setSummarySafe(getString(R.string.video_prefs_internal_resolution_software_only))
             } else {
                 internalResPref.isEnabled = true
                 updateInternalResolutionSummary(internalResPref)
@@ -1567,7 +1569,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         findPreference<androidx.preference.TwoStatePreference>("video_ai_upscale_enabled")?.let { aiSwitch ->
             aiSwitch.isEnabled = true
-            aiSwitch.summary = getString(R.string.video_ai_upscale_summary)
+            aiSwitch.setSummarySafe(getString(R.string.video_ai_upscale_summary))
         }
 
         updateShaderPickerPreferences(
@@ -1646,11 +1648,11 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         if (::shaderSourcePreference.isInitialized) {
             shaderSourcePreference.isVisible = retroArchEnabled
-            shaderSourcePreference.summary = when (source) {
+            shaderSourcePreference.setSummarySafe(when (source) {
                 RetroArchShaderSource.INTERNAL -> getString(R.string.video_retroarch_shader_source_internal)
                 RetroArchShaderSource.FOLDER -> getString(R.string.video_retroarch_shader_source_folder)
                 null -> getString(R.string.not_set)
-            }
+            })
         }
         if (::shaderManagePreference.isInitialized) {
             shaderManagePreference.isVisible = retroArchEnabled && isInternalSource
@@ -1706,7 +1708,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val date = java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).format(Date(manifest.installedAtMillis))
         val size = Formatter.formatShortFileSize(requireContext(), shaderLibraryManager.installedSizeBytes())
         shaderManagePreference.setTitle(R.string.video_retroarch_shader_installed_title)
-        shaderManagePreference.summary = getString(R.string.video_retroarch_shader_installed_summary, date, size)
+        shaderManagePreference.setSummarySafe(getString(R.string.video_retroarch_shader_installed_summary, date, size))
     }
 
     private fun refreshShaderPreferenceVisibility() {
@@ -2476,17 +2478,17 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
             fsrSharpnessPref?.let {
                 if (it.summaryProvider == null) {
-                    it.summary = getString(R.string.video_fsr_sharpness_summary, it.value)
+                    it.setSummarySafe(getString(R.string.video_fsr_sharpness_summary, it.value))
                 }
             }
             if (launchedInGame) {
                 findPreference<Preference>("video_quick_profile")?.apply {
                     isEnabled = false
-                    summary = "${getString(R.string.v794_video_quick_profile_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})"
+                    setSummarySafe("${getString(R.string.v794_video_quick_profile_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})")
                 }
                 findPreference<Preference>("video_reset_enhancements")?.apply {
                     isEnabled = false
-                    summary = "${getString(R.string.v780_video_reset_enhancements_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})"
+                    setSummarySafe("${getString(R.string.v780_video_reset_enhancements_summary)} (${getString(R.string.video_setting_cannot_change_ingame)})")
                 }
             }
             findPreference<Preference>("video_dslite_preset")?.isEnabled = !lockVideoFiltering
@@ -2516,7 +2518,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             DualScreenPreset.INTERNAL_BOTTOM_EXTERNAL_TOP -> R.string.dual_screen_preset_internal_bottom_external_top
         }
 
-        dualScreenPresetsPreference.summary = getString(
+        dualScreenPresetsPreference.setSummarySafe(getString(
             R.string.dual_screen_presets_summary,
             getString(presetTextRes),
             if (preset != DualScreenPreset.OFF && keepAspect) getString(R.string.on) else getString(R.string.off),
@@ -2525,7 +2527,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             if (internalFillWidth) getString(R.string.on) else getString(R.string.off),
             if (externalFillHeight) getString(R.string.on) else getString(R.string.off),
             if (externalFillWidth) getString(R.string.on) else getString(R.string.off),
-        )
+        ))
     }
 
     private fun showDualScreenPresetsDialog() {
@@ -2855,9 +2857,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val entry = pref.entry ?: pref.value ?: ""
         val mult = pref.value?.toIntOrNull() ?: 1
         if (mult >= 8) {
-            pref.summary = getString(R.string.v780_internal_resolution_warning_summary, entry)
+            pref.setSummarySafe(getString(R.string.v780_internal_resolution_warning_summary, entry))
         } else {
-            pref.summary = entry
+            pref.setSummarySafe(entry)
         }
     }
 
@@ -2865,13 +2867,13 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         if (pref.onPreferenceChangeListener == null && pref.summaryProvider == null) {
             pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
         } else if (pref.summaryProvider == null) {
-            pref.summary = pref.entry ?: pref.value
+            pref.setSummarySafe(pref.entry ?: pref.value)
         }
     }
 
     private fun updateAiUpscaleSummary() {
         val aiPref = findPreference<SwitchPreference>("video_ai_upscale_enabled") ?: return
-        aiPref.summary = getString(R.string.video_ai_upscale_summary)
+        aiPref.setSummarySafe(getString(R.string.video_ai_upscale_summary))
     }
 
     private fun resetVideoEnhancements() {
@@ -2924,7 +2926,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         findPreference<ListPreference>("video_retroarch_shader_preset")?.let {
             it.value = null
-            it.summary = getString(R.string.video_retroarch_shader_preset_summary)
+            it.setSummarySafe(getString(R.string.video_retroarch_shader_preset_summary))
         }
         findPreference<EditTextPreference>("video_retroarch_shader_parameters")?.text = null
         findPreference<androidx.preference.TwoStatePreference>("video_retroarch_shader_clear_history")?.isChecked = false
@@ -2968,7 +2970,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")?.let {
             it.value = 50
-            it.summary = getString(R.string.video_fsr_sharpness_summary, 50)
+            it.setSummarySafe(getString(R.string.video_fsr_sharpness_summary, 50))
         }
         findPreference<androidx.preference.TwoStatePreference>("video_frame_gen_enabled")?.isChecked = false
         findPreference<InGameLockedSwitchPreference>("video_vulkan_fastpath_enabled")?.isChecked = false

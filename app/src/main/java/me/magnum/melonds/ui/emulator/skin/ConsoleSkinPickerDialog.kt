@@ -6,10 +6,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -18,7 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +31,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +43,11 @@ import me.magnum.melonds.ui.settings.dialogs.showSettingsComposeDialog
 import me.magnum.melonds.ui.theme.LocalWatermelonColors
 import me.magnum.melonds.ui.theme.SpaceGrotesk
 
+private data class SkinPickerEntry(
+    val theme: ConsoleSkinTheme,
+    val title: String,
+)
+
 fun showConsoleSkinPickerDialog(
     context: Context,
     selectedValue: String?,
@@ -47,8 +56,14 @@ fun showConsoleSkinPickerDialog(
 ): Dialog {
     val entries = context.resources.getStringArray(R.array.console_skin_entries_v792)
     val values = context.resources.getStringArray(R.array.console_skin_values_v792)
-    val pairs = values.indices.map { i ->
-        values[i] to entries.getOrElse(i) { values[i] }
+    val localizedMap = values.indices.associate { i ->
+        values[i].lowercase() to entries.getOrElse(i) { values[i] }
+    }
+    val allEntries = ConsoleSkinTheme.entries.map { theme ->
+        SkinPickerEntry(
+            theme = theme,
+            title = localizedMap[theme.key] ?: theme.displayName,
+        )
     }
     val title = context.getString(R.string.video_console_skin_type_title)
     val subtitle = context.getString(R.string.video_console_skin_summary)
@@ -57,7 +72,7 @@ fun showConsoleSkinPickerDialog(
         ConsoleSkinPickerDialogContent(
             title = title,
             subtitle = subtitle,
-            skins = pairs,
+            skins = allEntries,
             selectedValue = selectedValue ?: "aurora_auto_theme",
             brightnessPercent = brightnessPercent.coerceIn(30, 100),
             onSelect = { key ->
@@ -73,13 +88,18 @@ fun showConsoleSkinPickerDialog(
 private fun ConsoleSkinPickerDialogContent(
     title: String,
     subtitle: String,
-    skins: List<Pair<String, String>>,
+    skins: List<SkinPickerEntry>,
     selectedValue: String,
     brightnessPercent: Int,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = LocalWatermelonColors.current
+    var selectedPlatform by remember { mutableStateOf<ConsoleSkinPlatform?>(null) }
+
+    val filteredSkins = remember(skins, selectedPlatform) {
+        if (selectedPlatform == null) skins else skins.filter { it.theme.platform == selectedPlatform }
+    }
 
     SettingsDialogScaffold(
         title = title,
@@ -87,84 +107,171 @@ private fun ConsoleSkinPickerDialogContent(
         icon = Icons.Filled.Devices,
         onDismiss = onDismiss,
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 560.dp),
-            contentPadding = PaddingValues(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            itemsIndexed(skins, key = { _, pair -> pair.first }) { _, (skinKey, skinTitle) ->
-                val isSelected = skinKey.equals(selectedValue, ignoreCase = true)
-                val theme = remember(skinKey) { ConsoleSkinTheme.fromKey(skinKey) }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (isSelected) colors.green.copy(alpha = 0.14f) else colors.surface2)
-                        .border(
-                            width = if (isSelected) 2.dp else 1.dp,
-                            color = if (isSelected) colors.green else colors.line,
-                            shape = RoundedCornerShape(14.dp),
-                        )
-                        .clickable { onSelect(skinKey) }
-                        .padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(0.82f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(0.8.dp, colors.line.copy(alpha = 0.7f), RoundedCornerShape(10.dp)),
-                    ) {
-                        SkinMiniPreviewCanvas(
-                            theme = theme,
-                            brightnessPercent = brightnessPercent,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-
-                        if (isSelected) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(6.dp)
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.green),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = null,
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(6.dp))
-
-                    Text(
-                        text = skinTitle,
-                        color = if (isSelected) colors.green else colors.text,
-                        fontFamily = SpaceGrotesk,
-                        fontSize = 11.5.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        minLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        lineHeight = 14.sp,
-                        modifier = Modifier.fillMaxWidth(),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Platform filter chips row (All + 4 supported platforms, >= 10 skins per platform)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SkinPlatformChip(
+                    label = "All (${skins.size})",
+                    selected = selectedPlatform == null,
+                    accentColor = colors.green,
+                    surfaceColor = colors.surface2,
+                    borderColor = colors.line,
+                    textColor = colors.text,
+                    onClick = { selectedPlatform = null },
+                )
+                ConsoleSkinPlatform.entries.forEach { platform ->
+                    val count = remember(skins, platform) { skins.count { it.theme.platform == platform } }
+                    SkinPlatformChip(
+                        label = "${platform.label} ($count)",
+                        selected = selectedPlatform == platform,
+                        accentColor = colors.green,
+                        surfaceColor = colors.surface2,
+                        borderColor = colors.line,
+                        textColor = colors.text,
+                        onClick = { selectedPlatform = platform },
                     )
                 }
             }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp),
+                contentPadding = PaddingValues(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                itemsIndexed(filteredSkins, key = { _, entry -> entry.theme.key }) { _, entry ->
+                    val skinKey = entry.theme.key
+                    val skinTitle = entry.title
+                    val isSelected = skinKey.equals(selectedValue, ignoreCase = true)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isSelected) colors.green.copy(alpha = 0.14f) else colors.surface2)
+                            .border(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) colors.green else colors.line,
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                            .clickable { onSelect(skinKey) }
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(0.82f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(0.8.dp, colors.line.copy(alpha = 0.7f), RoundedCornerShape(10.dp)),
+                        ) {
+                            SkinMiniPreviewCanvas(
+                                theme = entry.theme,
+                                brightnessPercent = brightnessPercent,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+
+                            val tagText = when (entry.theme.platform) {
+                                ConsoleSkinPlatform.NINTENDO_DS -> if (entry.theme.isStormStyle) "STORM" else "DS"
+                                ConsoleSkinPlatform.NINTENDO_DSI -> if (entry.theme.isStormStyle) "STORM DSi" else "DSi"
+                                ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED -> if (entry.theme.isStormStyle) "STORM DSi+" else "DSi+"
+                                ConsoleSkinPlatform.NINTENDO_POKEWALKER -> if (entry.theme.isStormStyle) "STORM PW" else "Pokewalker"
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(6.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color(0xCC0F172A))
+                                    .padding(horizontal = 5.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = tagText,
+                                    color = if (entry.theme.isStormStyle) Color(0xFF00E5FF) else Color(0xFFE2E8F0),
+                                    fontSize = 8.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+
+                            if (isSelected) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(6.dp)
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.green),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(6.dp))
+
+                        Text(
+                            text = skinTitle,
+                            color = if (isSelected) colors.green else colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 11.5.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            minLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            lineHeight = 14.sp,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun SkinPlatformChip(
+    label: String,
+    selected: Boolean,
+    accentColor: Color,
+    surfaceColor: Color,
+    borderColor: Color,
+    textColor: Color,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier = Modifier
+            .clip(shape)
+            .background(if (selected) accentColor.copy(alpha = 0.22f) else surfaceColor)
+            .border(1.dp, if (selected) accentColor else borderColor, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (selected) accentColor else textColor,
+            fontFamily = SpaceGrotesk,
+            fontSize = 11.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 

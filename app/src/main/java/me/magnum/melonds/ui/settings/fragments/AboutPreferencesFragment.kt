@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -25,7 +27,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val vName = (runCatching { requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName }.getOrNull() ?: "9.3.0")
             .removePrefix("v")
             .removePrefix("V")
-        findPreference<Preference>("about_version")?.summary = vName
+        findPreference<Preference>("about_version")?.setSummarySafe(vName)
         hideDependentsWhenInactive("github_check_for_updates", "github_update_channel")
 
         findPreference<Preference>("manual_check_updates")?.setOnPreferenceClickListener {
@@ -181,7 +183,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.about_credits_libraries_title)
                 .setMessage(
-                    "• melonDS Engine (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
+                    "• Open-Source NDS/DSi Core Authors (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
                     "• FreeBIOS (DraStic Open-Source Replacement BIOS)\n" +
                     "• Dolphin Emulator Team (ARM64 & x64 JIT Emitters / ARMJIT)\n" +
                     "• Teakra (Nintendo DSi DSP Engine)\n" +

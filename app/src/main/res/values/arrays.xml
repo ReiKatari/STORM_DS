@@ -674,14 +674,18 @@
         <item>portrait</item>
         <item>landscape</item>
     </string-array>
-    <string-array name="storm_compiler_block_size_options">
-        <item>32 instructions - Compatibility</item>
-        <item>64 instructions - Balanced (STORM CORE)</item>
-        <item>128 instructions - Maximum speed</item>
+    <string-array name="storm_compiler_profile_options">
+        <item>@string/storm_compiler_profile_auto</item>
+        <item>@string/storm_compiler_profile_compatibility</item>
+        <item>@string/storm_compiler_profile_balanced</item>
+        <item>@string/storm_compiler_profile_performance</item>
+        <item>@string/storm_compiler_profile_ultra</item>
     </string-array>
-    <string-array name="storm_compiler_block_size_values">
-        <item>32</item>
-        <item>64</item>
-        <item>128</item>
+    <string-array name="storm_compiler_profile_values">
+        <item>auto</item>
+        <item>compatibility</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>ultra</item>
     </string-array>
 </resources>

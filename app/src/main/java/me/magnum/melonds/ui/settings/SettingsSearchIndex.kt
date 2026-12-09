@@ -73,7 +73,7 @@ class SettingsSearchIndex(private val context: Context) {
         }
         if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) {
             excluded.add("enable_storm_compiler")
-            excluded.add("storm_compiler_block_size")
+            excluded.add("storm_compiler_profile")
         }
         if (!AdrenoVulkanDriverSupport.isSupported(context)) {
             excluded.add("video_vulkan_driver_manager")
@@ -465,7 +465,7 @@ class SettingsSearchIndex(private val context: Context) {
             hidden.add("rom_gametdb_3d_covers_enabled")
         }
         if (!prefs.getBoolean("enable_storm_compiler", true)) {
-            hidden.add("storm_compiler_block_size")
+            hidden.add("storm_compiler_profile")
         }
         return hidden
     }

@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.setSummarySafe
+
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -40,7 +42,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         setPreferencesFromResource(R.xml.pref_system, rootKey)
         val jitPreference = findPreference<SwitchPreference>("enable_jit")
         val stormCompilerPreference = findPreference<SwitchPreference>("enable_storm_compiler")
-        val blockSizePreference = findPreference<ListPreference>("storm_compiler_block_size")
+        val compilerProfilePreference = findPreference<ListPreference>("storm_compiler_profile")
         val mirrorPreference = findPreference<SwitchPreference>("save_internal_config_as_file")
         val sharedPrefs = preferenceManager.sharedPreferences
 
@@ -62,12 +64,20 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             jitPreference?.isChecked = false
             stormCompilerPreference?.isChecked = false
             stormCompilerPreference?.isVisible = false
-            blockSizePreference?.isVisible = false
+            compilerProfilePreference?.isVisible = false
             sharedPrefs?.edit()?.putBoolean("enable_jit", false)?.apply()
         } else {
-            blockSizePreference?.summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
-                val entryLabel = pref.entry?.toString()?.takeIf { it.isNotBlank() } ?: pref.value.orEmpty()
-                pref.context.getString(R.string.storm_compiler_block_size_summary, entryLabel)
+            compilerProfilePreference?.let { pref ->
+                val currentProfile = settingsRepository.getStormCompilerProfile()
+                pref.value = currentProfile.prefValue
+                updateCompilerProfileSummary(currentProfile.prefValue)
+                pref.setOnPreferenceChangeListener { _, newValue ->
+                    val nextProfile = me.magnum.melonds.domain.model.StormCompilerProfile.fromPrefValue(newValue as? String)
+                    settingsRepository.setStormCompilerProfile(nextProfile)
+                    pref.value = nextProfile.prefValue
+                    updateCompilerProfileSummary(nextProfile.prefValue)
+                    false
+                }
             }
             val legacyJitEnabled = jitPreference?.isChecked == true || sharedPrefs?.getBoolean("enable_jit", false) == true
             if (legacyJitEnabled && stormCompilerPreference?.isChecked == false) {
@@ -228,7 +238,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                 return@setOnPreferenceClickListener true
             }
             wfcTestPref.isEnabled = false
-            wfcTestPref.summary = getString(R.string.wfc_test_running, targetIp)
+            wfcTestPref.setSummarySafe(getString(R.string.wfc_test_running, targetIp))
             lifecycleScope.launch(Dispatchers.IO) {
                 val testResult = testWfcDnsServer(targetIp)
                 withContext(Dispatchers.Main) {
@@ -239,7 +249,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                     } else {
                         getString(R.string.wfc_test_failed, targetIp, testResult.third ?: "Timeout")
                     }
-                    wfcTestPref.summary = msg
+                    wfcTestPref.setSummarySafe(msg)
                     Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                 }
             }
@@ -258,7 +268,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
 
         if (isLaunchedInGame()) {
             lockPreferenceInGame("enable_storm_compiler")
-            lockPreferenceInGame("storm_compiler_block_size")
+            lockPreferenceInGame("storm_compiler_profile")
             lockPreferenceInGame("arm9_overclock")
             lockPreferenceInGame("system_wfc_server")
             lockPreferenceInGame("system_wfc_custom_dns")
@@ -425,6 +435,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
 
     private fun refreshPerformanceModeDependentControls(selectedPrefValue: String? = null) {
         updatePerformanceModeSummary(selectedPrefValue)
+        updateCompilerProfileSummary()
         syncListPreferenceFromPrefs("performance_mode", me.magnum.melonds.domain.model.PerformanceMode.AUTO.prefValue)
         val arm9Pref = syncListPreferenceFromPrefs("arm9_overclock", "1")
         syncListPreferenceFromPrefs("frameskip_mode", "off")
@@ -476,7 +487,48 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             if (activeLite) R.string.performance_mode_active_lite else R.string.performance_mode_active_standard,
         )
         val baseDesc = getString(R.string.performance_mode_summary)
-        perfPref.summary = "$selectedLabel - $activeLabel\n$baseDesc"
+        perfPref.setSummarySafe("$selectedLabel - $activeLabel\n$baseDesc")
+    }
+
+    private fun compilerProfileLabel(profile: me.magnum.melonds.domain.model.StormCompilerProfile): String {
+        return when (profile) {
+            me.magnum.melonds.domain.model.StormCompilerProfile.AUTO -> getString(R.string.storm_compiler_profile_auto)
+            me.magnum.melonds.domain.model.StormCompilerProfile.COMPATIBILITY -> getString(R.string.storm_compiler_profile_compatibility)
+            me.magnum.melonds.domain.model.StormCompilerProfile.BALANCED -> getString(R.string.storm_compiler_profile_balanced)
+            me.magnum.melonds.domain.model.StormCompilerProfile.PERFORMANCE -> getString(R.string.storm_compiler_profile_performance)
+            me.magnum.melonds.domain.model.StormCompilerProfile.ULTRA -> getString(R.string.storm_compiler_profile_ultra)
+        }
+    }
+
+    private fun compilerProfileDescription(profile: me.magnum.melonds.domain.model.StormCompilerProfile): String {
+        return when (profile) {
+            me.magnum.melonds.domain.model.StormCompilerProfile.AUTO -> getString(R.string.storm_compiler_profile_auto_desc)
+            me.magnum.melonds.domain.model.StormCompilerProfile.COMPATIBILITY -> getString(R.string.storm_compiler_profile_compatibility_desc)
+            me.magnum.melonds.domain.model.StormCompilerProfile.BALANCED -> getString(R.string.storm_compiler_profile_balanced_desc)
+            me.magnum.melonds.domain.model.StormCompilerProfile.PERFORMANCE -> getString(R.string.storm_compiler_profile_performance_desc)
+            me.magnum.melonds.domain.model.StormCompilerProfile.ULTRA -> getString(R.string.storm_compiler_profile_ultra_desc)
+        }
+    }
+
+    private fun updateCompilerProfileSummary(selectedPrefValue: String? = null) {
+        val pref = findPreference<ListPreference>("storm_compiler_profile") ?: return
+        val selected = if (selectedPrefValue != null) {
+            me.magnum.melonds.domain.model.StormCompilerProfile.fromPrefValue(selectedPrefValue)
+        } else {
+            settingsRepository.getStormCompilerProfile()
+        }
+        val effective = selected.resolveEffective(
+            deviceProfile = settingsRepository.getDevicePerformanceProfile(),
+            liteModeActive = settingsRepository.isLiteModeActive(),
+        )
+        val label = compilerProfileLabel(selected)
+        val desc = compilerProfileDescription(selected)
+        val header = if (selected == me.magnum.melonds.domain.model.StormCompilerProfile.AUTO) {
+            "$label -> ${compilerProfileLabel(effective)} (${effective.blockSize})"
+        } else {
+            "$label (${effective.blockSize})"
+        }
+        pref.setSummarySafe("$header\n$desc")
     }
 
     private fun updateFrameskipDrsExclusion() {
@@ -485,7 +537,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         val drsActive = settingsRepository.isVulkanDrsActive()
         modePreference.isEnabled = !drsActive
         if (drsActive) {
-            modePreference.summary = getString(R.string.frameskip_mode_disabled_by_drs)
+            modePreference.setSummarySafe(getString(R.string.frameskip_mode_disabled_by_drs))
             manualPreference.isVisible = false
         } else {
             modePreference.setSummary(R.string.frameskip_mode_summary)
@@ -508,7 +560,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                 val (dsReady, dsiReady) = statusPair
                 val dsStatusStr = if (dsReady) getString(R.string.v780_bios_status_ready) else getString(R.string.v780_bios_status_not_ready)
                 val dsiStatusStr = if (dsiReady) getString(R.string.v780_bios_status_ready) else getString(R.string.v780_bios_status_not_ready)
-                findPreference<Preference>("custom_bios_firmware")?.summary = getString(R.string.v780_bios_ready_status, dsStatusStr, dsiStatusStr)
+                findPreference<Preference>("custom_bios_firmware")?.setSummarySafe(getString(R.string.v780_bios_ready_status, dsStatusStr, dsiStatusStr))
             }
         }
     }

@@ -21,8 +21,9 @@ class PokewalkerModelTest {
         assertFalse(PokewalkerIrSupport.isHgssIrCart("AWRP"))
         assertFalse(PokewalkerIrSupport.isHgssIrCart(null))
         assertTrue(RomFilter.entries.contains(RomFilter.DS_ONLY))
+        assertTrue(RomFilter.entries.contains(RomFilter.DSI_ENHANCED_ONLY))
         assertTrue(RomFilter.entries.contains(RomFilter.DSI))
-        assertEquals(2, RomFilter.entries.count { it == RomFilter.DS_ONLY || it == RomFilter.DSI })
+        assertFalse(RomFilter.entries.any { it.name == "POKEWALKER" || it.name == "DSIWARE_ONLY" })
     }
 
     @Test

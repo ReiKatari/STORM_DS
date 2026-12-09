@@ -9,11 +9,11 @@ import kotlin.io.path.createTempDirectory
 class PlatformFolderDiscoveryAndSgwRefreshTest {
 
     @Test
-    fun findMissingReadablePlatformUriStrings_mergesOnlyDsAndDsiFoldersWhenUserDirsNonEmpty() {
+    fun findMissingReadablePlatformUriStrings_mergesDsDsiAndDsiEnhancedFoldersWhenUserDirsNonEmpty() {
         val tempRoot = createTempDirectory("storm_ds_platforms").toFile()
         try {
             val specs = FileSystemRomsRepository.PLATFORM_FOLDER_SPECS
-            assertEquals(2, specs.size)
+            assertEquals(3, specs.size)
             specs.forEach { spec ->
                 File(tempRoot, spec.relativePath).mkdirs()
             }
@@ -32,6 +32,7 @@ class PlatformFolderDiscoveryAndSgwRefreshTest {
             assertEquals(
                 listOf(
                     "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi",
+                    "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi%20Enhanced",
                 ),
                 missing,
             )
@@ -41,7 +42,7 @@ class PlatformFolderDiscoveryAndSgwRefreshTest {
     }
 
     @Test
-    fun detectPlatformFolderKind_classifiesDsAndDsiOnly() {
+    fun detectPlatformFolderKind_classifiesDsDsiAndDsiEnhancedOnly() {
         assertEquals(
             FileSystemRomsRepository.Companion.PlatformFolderKind.DS,
             FileSystemRomsRepository.detectPlatformFolderKind(
@@ -54,7 +55,8 @@ class PlatformFolderDiscoveryAndSgwRefreshTest {
                 "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi",
             ),
         )
-        assertNull(
+        assertEquals(
+            FileSystemRomsRepository.Companion.PlatformFolderKind.DSI_ENHANCED,
             FileSystemRomsRepository.detectPlatformFolderKind(
                 "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%20DSi%20Enhanced",
             ),

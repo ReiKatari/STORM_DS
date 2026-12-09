@@ -210,8 +210,8 @@ class SgwCatalogDeduplicationAndParsingTest {
             codeName = null,
             adminComment = null,
         )
-        assertEquals(SgwPlatform.NDS, dsiEnhanced.platform)
-        assertEquals("Nintendo DS", dsiEnhanced.platform.label)
+        assertEquals(SgwPlatform.DSI_ENHANCED, dsiEnhanced.platform)
+        assertEquals("Nintendo DSi Enhanced", dsiEnhanced.platform.label)
         assertTrue(dsiEnhanced.isDsiEnhanced)
         assertEquals(32L * 1024L * 1024L, SgwApiClient.parseHumanSizeBytes("32,00 МБ"))
 
@@ -255,12 +255,12 @@ class SgwCatalogDeduplicationAndParsingTest {
     }
 
     @Test
-    fun platformFromPlatformIdOrName_resolvesCanonicalDsAndDsiOnly() {
-        assertEquals(2, SgwPlatform.entries.size)
+    fun platformFromPlatformIdOrName_resolvesDsDsiAndDsiEnhancedOnly() {
+        assertEquals(3, SgwPlatform.entries.size)
         assertEquals(SgwPlatform.NDS, SgwPlatform.fromPlatformIdOrName(184, "Nintendo DS"))
         assertEquals(SgwPlatform.DSI, SgwPlatform.fromPlatformIdOrName(185, "Nintendo DSi"))
-        assertEquals(SgwPlatform.NDS, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSi Enhanced"))
-        assertEquals(SgwPlatform.NDS, SgwPlatform.fromPlatformIdOrName(0, "DSi Enchanced"))
+        assertEquals(SgwPlatform.DSI_ENHANCED, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSi Enhanced"))
+        assertEquals(SgwPlatform.DSI_ENHANCED, SgwPlatform.fromPlatformIdOrName(0, "DSi Enchanced"))
         assertEquals(SgwPlatform.DSI, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSiWare"))
         assertNull(SgwPlatform.fromPlatformIdOrName(815, "Nintendo Pokewalker"))
         assertNull(SgwPlatform.fromPlatformIdOrName(0, "Nintendo Pokéwalker"))

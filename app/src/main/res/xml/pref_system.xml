@@ -24,14 +24,14 @@
                 android:defaultValue="true" />
 
         <ListPreference
-                android:key="storm_compiler_block_size"
-                android:title="@string/storm_compiler_block_size_title"
-                android:summary="@string/storm_compiler_block_size_summary"
+                android:key="storm_compiler_profile"
+                android:title="@string/storm_compiler_profile_title"
+                android:summary="@string/storm_compiler_profile_summary"
                 android:dependency="enable_storm_compiler"
                 app:iconSpaceReserved="false"
-                android:defaultValue="64"
-                android:entries="@array/storm_compiler_block_size_options"
-                android:entryValues="@array/storm_compiler_block_size_values" />
+                android:defaultValue="auto"
+                android:entries="@array/storm_compiler_profile_options"
+                android:entryValues="@array/storm_compiler_profile_values" />
 
         <ListPreference
                 android:key="arm9_overclock"

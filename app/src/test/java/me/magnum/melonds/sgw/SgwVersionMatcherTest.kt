@@ -168,8 +168,8 @@ class SgwVersionMatcherTest {
 
         val dsiWareDesc = fakeDesc("18th Gate", "18th Gate.dsi", platform = SgwPlatform.DSI)
         val dsiWareRemote = fakeEntry(1240, "18th Gate", "1.2", SgwSourceKind.MAIN_CATALOG, platform = SgwPlatform.DSI)
-        val dsiEnhancedDesc = fakeDesc("Prince of Persia", "Prince of Persia.nds", platform = SgwPlatform.NDS)
-        val dsiEnhancedRemote = fakeEntry(1222, "Prince of Persia", "1.1", SgwSourceKind.MAIN_CATALOG, platform = SgwPlatform.NDS)
+        val dsiEnhancedDesc = fakeDesc("Prince of Persia", "Prince of Persia.nds", platform = SgwPlatform.DSI_ENHANCED)
+        val dsiEnhancedRemote = fakeEntry(1222, "Prince of Persia", "1.1", SgwSourceKind.MAIN_CATALOG, platform = SgwPlatform.DSI_ENHANCED)
 
         val dsiWareMatch = SgwVersionMatcher.findUpdatesForDescriptors(listOf(dsiWareDesc), listOf(dsiWareRemote, ndsEntry), emptyList())
         assertEquals(1, dsiWareMatch.size)
@@ -177,7 +177,7 @@ class SgwVersionMatcherTest {
 
         val enhMatch = SgwVersionMatcher.findUpdatesForDescriptors(listOf(dsiEnhancedDesc), listOf(dsiEnhancedRemote, dsiEntry), emptyList())
         assertEquals(1, enhMatch.size)
-        assertEquals(SgwPlatform.NDS, enhMatch.first().remoteEntry.platform)
+        assertEquals(SgwPlatform.DSI_ENHANCED, enhMatch.first().remoteEntry.platform)
     }
 
     @Test

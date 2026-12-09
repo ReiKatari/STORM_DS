@@ -201,7 +201,8 @@ fun RomGridCard(
             )
         }
 
-        val isDsiPlatform = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
+        val isDsiOnly = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
+        val isDsiEnhancedOnly = rom.isDsiEnhanced && !isDsiOnly
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -261,7 +262,8 @@ fun RomGridCard(
                 ) {
                     StormCoverPlatformPill(
                         text = romPlatformLabel(rom),
-                        isDsi = isDsiPlatform,
+                        isDsi = isDsiOnly,
+                        isDsiEnhanced = isDsiEnhancedOnly,
                     )
                     val regionBadge = resolveRomRegionBadge(rom)
                     if (regionBadge != null) {

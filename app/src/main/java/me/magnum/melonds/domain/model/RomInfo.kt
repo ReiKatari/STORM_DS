@@ -11,6 +11,7 @@ data class RomInfo(
     val gameTitle: String,
     val gameName: String,
     val isDsiWareTitle: Boolean = false,
+    val isDsiEnhanced: Boolean = false,
 ) {
     val cheatGameCode: String
         get() = if (isDsiWareTitle) "${gameCode}_${headerChecksumString()}" else gameCode
