@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 object SgwSmartDns : Dns {
     private const val SGW_HOST = "stormgamesworld.ru"
     private const val SGW_FALLBACK_IP = "87.255.6.63"
-    private const val DNS_TIMEOUT_MS = 1500L
+    private const val DNS_TIMEOUT_MS = 4500L
     private const val DNS_CACHE_TTL_MS = 5 * 60_000L
 
     private data class CachedDnsEntry(
@@ -96,7 +96,9 @@ object SgwSmartDns : Dns {
         if (isSgwHost(hostname)) {
             return listOf(InetAddress.getByName(SGW_FALLBACK_IP))
         }
-        throw UnknownHostException("Unable to resolve host: $hostname")
+        return runCatching { InetAddress.getAllByName(hostname).toList() }
+            .getOrDefault(emptyList())
+            .ifEmpty { throw UnknownHostException("Unable to resolve host: $hostname") }
     }
 
     fun createFastHttpClient(

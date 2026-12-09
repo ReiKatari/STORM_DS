@@ -63,8 +63,8 @@ class DefaultLayoutProvider(
         val bottomAnchor = height - safeBottom
         val centerX = safeLeft + safeWidth / 2
 
-        val compactHeight = safeHeight < dp(350f)
-        val dpadSize = dp(if (compactHeight) 114f else 126f)
+        val compactHeight = safeHeight < dp(320f)
+        val dpadSize = dp(if (compactHeight) 120f else 132f)
         val faceButtonsSize = dpadSize
         val lrWidth = dp(56f)
         val lrHeight = dp(38f)
@@ -594,10 +594,10 @@ class DefaultLayoutProvider(
             val spacing4dp = dpFn(4f)
             val lrWidth = dpFn(56f)
             val lrHeight = dpFn(44f)
-            val selectStartWidth = dpFn(52f)
+            val selectStartWidth = dpFn(48f)
             val selectStartHeight = dpFn(32f)
-            val maxDpadByWidth = ((safeWidth - selectStartWidth * 2 - spacing4dp - dpFn(12f)) / 2).coerceAtLeast(dpFn(88f))
-            val dpadSize = dpFn(120f).coerceAtMost(maxDpadByWidth)
+            val maxDpadByWidth = ((safeWidth - selectStartWidth * 2 - spacing4dp - dpFn(12f)) / 2).coerceAtLeast(dpFn(96f))
+            val dpadSize = dpFn(124f).coerceAtMost(maxDpadByWidth)
 
             val portraitCenterX = safeLeft + safeWidth / 2
             val portraitBetweenLR = (safeWidth - 2 * (lrWidth + dpFn(6f))).coerceAtLeast(dpFn(120f))

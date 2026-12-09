@@ -109,17 +109,18 @@ VkSurfaceTransformFlagBitsKHR chooseSurfaceTransform(const VkSurfaceCapabilities
 
 VkExtent2D chooseLogicalExtent(const VkSurfaceCapabilitiesKHR& capabilities, ANativeWindow* window, u32 width, u32 height)
 {
+    if (window != nullptr) {
+        const int win_w = ANativeWindow_getWidth(window);
+        const int win_h = ANativeWindow_getHeight(window);
+        if (width == 0 && win_w > 0) width = static_cast<u32>(win_w);
+        if (height == 0 && win_h > 0) height = static_cast<u32>(win_h);
+    }
     if ((width == 0 || height == 0) && capabilities.currentExtent.width != UINT32_MAX)
         return capabilities.currentExtent;
 
-    if (width == 0)
-        width = static_cast<u32>(std::max(1, ANativeWindow_getWidth(window)));
-    if (height == 0)
-        height = static_cast<u32>(std::max(1, ANativeWindow_getHeight(window)));
-
     return {
-        std::clamp(width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width),
-        std::clamp(height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height)
+        std::clamp(std::max(1u, width), capabilities.minImageExtent.width, std::max(capabilities.minImageExtent.width, capabilities.maxImageExtent.width)),
+        std::clamp(std::max(1u, height), capabilities.minImageExtent.height, std::max(capabilities.minImageExtent.height, capabilities.maxImageExtent.height))
     };
 }
 

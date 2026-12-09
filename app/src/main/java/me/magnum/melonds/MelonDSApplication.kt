@@ -219,7 +219,6 @@ class MelonDSApplication : Application(), Configuration.Provider {
                         File(context.filesDir, "dldi"),
                         File(context.filesDir, "saves"),
                         File(context.filesDir, "dsi_sd"),
-                        File(context.filesDir, "boxart"),
                         File(context.filesDir, "logs"),
                         File(context.filesDir, "cache"),
                         File(context.cacheDir, "installed_dsiware"),

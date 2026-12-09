@@ -70,7 +70,7 @@ class BoxArtRepository @Inject constructor(
         private val CODE4_IN_LONG_REGEX = Regex("""(?:NTR|TWL|USG)-([A-Z0-9]{4})(?:-|$)""", RegexOption.IGNORE_CASE)
         private val CODE4_PLAIN_REGEX = Regex("""^[A-Z0-9]{4}$""", RegexOption.IGNORE_CASE)
         private const val MAX_FAILED_COVER_URLS = 2000
-        private const val FAILED_URL_TTL_MS = 24L * 60 * 60 * 1000
+        private const val FAILED_URL_TTL_MS = 90L * 1000
 
         private fun folderRankFor(folder: String): Int = when (folder) {
             FOLDER_BOXARTS -> 0
@@ -892,7 +892,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.4.7")
+                .header("User-Agent", "STORM-DS/9.4.9")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -915,7 +915,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/json")
-                .header("User-Agent", "STORM-DS/9.4.7")
+                .header("User-Agent", "STORM-DS/9.4.9")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body

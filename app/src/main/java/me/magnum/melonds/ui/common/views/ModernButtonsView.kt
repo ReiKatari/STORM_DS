@@ -149,12 +149,12 @@ class ModernButtonsView @JvmOverloads constructor(
         val cx = w / 2f
         val cy = h / 2f
 
-        val maxExtent = (0.285f * buttonSpread + 0.175f * buttonInnerScale) * 1.08f
-        val autoScale = if (maxExtent > 0.46f) (0.46f / maxExtent) else 1.0f
+        val maxExtent = 0.290f * buttonSpread + 0.188f * buttonInnerScale
+        val autoScale = if (maxExtent > 0.485f) (0.485f / maxExtent) else 1.0f
         val effectiveSize = size * autoScale
 
-        val buttonRadius = effectiveSize * 0.175f * buttonInnerScale
-        val offset = effectiveSize * 0.285f * buttonSpread
+        val buttonRadius = effectiveSize * 0.188f * buttonInnerScale
+        val offset = effectiveSize * 0.290f * buttonSpread
 
         val style = ButtonThemeManager.currentStyle
 

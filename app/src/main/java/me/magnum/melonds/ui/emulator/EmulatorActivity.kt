@@ -7399,6 +7399,17 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         if (targetW > 0 && targetH > 0) {
             viewModel.setUiSize(targetW, targetH)
         }
+        var settleListener: android.view.View.OnLayoutChangeListener? = null
+        settleListener = android.view.View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            v.removeOnLayoutChangeListener(settleListener)
+            if (!isDestroyed && !isClosingEmulator) {
+                viewModel.setUiSize(v.width, v.height)
+                updateDisplays()
+                updateRendererScreenAreas()
+                presentation?.updateRendererScreenAreas()
+            }
+        }
+        binding.viewLayoutControls.addOnLayoutChangeListener(settleListener)
         binding.viewLayoutControls.post {
             if (isDestroyed || isClosingEmulator) {
                 return@post

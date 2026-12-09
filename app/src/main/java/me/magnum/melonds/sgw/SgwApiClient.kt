@@ -30,7 +30,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.4.7 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.4.9 (Android)"
 
         private val REGION_TAG_REGEX = Regex(
             """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
@@ -1169,7 +1169,7 @@ class SgwApiClient @Inject constructor() {
     }
 
     private fun resolveUrl(raw: String): String {
-        val trimmed = raw.trim()
+        val trimmed = raw.trim().replace(" ", "%20")
         return if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
             trimmed
         } else {

@@ -206,6 +206,7 @@ class SgwCatalogRepository @Inject constructor(
         return main.copy(
             version = preservedGameVersion ?: main.version,
             gameVersion = preservedGameVersion,
+            coverUrl = main.coverUrl?.takeIf { it.isNotBlank() } ?: trans.coverUrl?.takeIf { it.isNotBlank() },
             downloadUrl = primaryUrl,
             fallbackDownloadUrl = fallbacks.firstOrNull(),
             fallbackDownloadUrls = fallbacks,
@@ -251,6 +252,7 @@ class SgwCatalogRepository @Inject constructor(
             ?: trans.version
         val resolvedPlatform = main.platform
         return trans.copy(
+            coverUrl = trans.coverUrl?.takeIf { it.isNotBlank() } ?: main.coverUrl?.takeIf { it.isNotBlank() },
             platform = resolvedPlatform,
             codeName = trans.codeName ?: main.codeName,
             serialId = trans.serialId ?: main.serialId,

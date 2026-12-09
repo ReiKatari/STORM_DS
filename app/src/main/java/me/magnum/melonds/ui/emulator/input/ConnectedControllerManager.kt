@@ -155,7 +155,14 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
         val hasGamepadSource = (sources and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0 ||
             device.supportsSource(InputDevice.SOURCE_GAMEPAD) ||
             device.supportsSource(InputDevice.SOURCE_JOYSTICK)
-        val hasFaceButtons = device.hasKeys(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B)[0]
+        val hasFaceButtons = device.hasKeys(
+            KeyEvent.KEYCODE_BUTTON_A,
+            KeyEvent.KEYCODE_BUTTON_B,
+            KeyEvent.KEYCODE_BUTTON_X,
+            KeyEvent.KEYCODE_BUTTON_Y,
+            KeyEvent.KEYCODE_BUTTON_START,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        ).any { it } || (sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
         return isEnabled && !device.isVirtual && hasGamepadSource && hasFaceButtons
     }
 
