@@ -524,7 +524,12 @@ bool createVulkanInstance(VkInstance* instance)
     createInfo.enabledExtensionCount = sizeof(kRequiredInstanceExtensions) / sizeof(kRequiredInstanceExtensions[0]);
     createInfo.ppEnabledExtensionNames = kRequiredInstanceExtensions;
 
-    const VkResult createResult = vkCreateInstance(&createInfo, nullptr, instance);
+    VkResult createResult = vkCreateInstance(&createInfo, nullptr, instance);
+    if (createResult != VK_SUCCESS)
+    {
+        appInfo.apiVersion = VK_API_VERSION_1_0;
+        createResult = vkCreateInstance(&createInfo, nullptr, instance);
+    }
     if (createResult != VK_SUCCESS)
     {
         melonDS::Platform::Log(

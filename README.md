@@ -7,9 +7,9 @@
 <p align="center">Высокопроизводительный эмулятор двухэкранных портативных игровых консолей <b>Nintendo DS</b> и <b>Nintendo DSi</b> для <b>Android</b> и <b>Windows</b> с аппаратным 3D-рендерером <b>Vulkan</b> и <b>OpenGL ES 3.0+</b>, движком реальной 3D-глубины, объёмными 3D-скинами корпусов, шейдерным конвейером <b>librashader (Slang)</b>, встроенным экранным AI-переводчиком с многоголосой озвучкой и поддержкой <b>RetroAchievements</b>.</p>
 
 <p align="center">
-  <strong>Версия <code>9.5.1</code></strong> -
+  <strong>Версия <code>9.6.0</code></strong> -
   <a href="https://github.com/ReiKatari/STORM_DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.5.1">Релиз STORM DS 9.5.1</a> -
+  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.6.0">Релиз STORM DS 9.6.0</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_DS">Страница на STORM GAMES WORLD</a> -
   <a href="PRIVACY.md">Политика конфиденциальности</a> -
   <a href="LICENSES.md">Лицензии</a>

@@ -17,7 +17,7 @@
     <RootNamespace>StormDs.Installer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>9.5.1</Version>
+    <Version>9.6.0</Version>
     <AssemblyVersion>9.5.1.0</AssemblyVersion>
     <FileVersion>9.5.1.0</FileVersion>
     <Product>STORM DS</Product>

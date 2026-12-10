@@ -1797,8 +1797,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val dsLitePreset = DSLITE_PRESETS.firstOrNull {
             retroArchEnabled && isInternalSource && it.second == retroArchShaderPresetPreference.value
         }
-        findPreference<Preference>("video_dslite_preset")?.setSummary(
-            dsLitePreset?.first ?: R.string.video_dslite_preset_summary,
+        findPreference<Preference>("video_dslite_preset")?.setSummarySafe(
+            getString(dsLitePreset?.first ?: R.string.video_dslite_preset_summary),
         )
 
         if (::shaderSourcePreference.isInitialized) {
@@ -1856,7 +1856,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val manifest = shaderLibraryManager.readManifest()
         if (manifest == null || !shaderLibraryManager.isInstalled()) {
             shaderManagePreference.setTitle(R.string.video_retroarch_shader_install_title)
-            shaderManagePreference.setSummary(R.string.video_retroarch_shader_install_summary)
+            shaderManagePreference.setSummarySafe(getString(R.string.video_retroarch_shader_install_summary))
             return
         }
 

@@ -801,8 +801,8 @@
   <string name="rom_ra_cover_enabled_summary">Использовать значки игр RetroAchievements в качестве обложек</string>
   <string name="rom_filter_all">Все игры</string>
   <string name="rom_filter_favorites">Избранные</string>
-  <string name="rom_filter_ds">Игры Nintendo DS</string>
-  <string name="rom_filter_dsi">Игры Nintendo DSi</string>
+  <string name="rom_filter_ds">Nintendo DS</string>
+  <string name="rom_filter_dsi">Nintendo DSi</string>
   <string name="rom_filter_retro_achievements">С достижениями</string>
   <string name="rom_filter_ds_empty">Игры Nintendo DS не найдены</string>
   <string name="rom_filter_dsi_empty">Игры Nintendo DSi не найдены</string>
@@ -1851,7 +1851,7 @@
     <string name="sgw_meta_notes_hide">Скрыть примечания к переводу</string>
     <string name="storm_compiler_block_size_title">Размер блока STORM COMPILER</string>
     <string name="storm_compiler_block_size_summary">Максимальная длина компилируемого блока (%s)</string>
-  <string name="rom_filter_dsi_enhanced">Игры Nintendo DSi Enhanced</string>
+  <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
   <string name="rom_filter_dsi_enhanced_empty">Игры Nintendo DSi Enhanced не найдены</string>
   <string name="v870_comp_desc_screenshot">Сделать чистый скриншот экрана без кнопок управления</string>
   <string name="storm_compiler_profile_title">Профиль STORM COMPILER</string>

@@ -97,9 +97,6 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 val savedSummary = liteSavedSummaries.remove(key)
                 if (savedProvider != null) {
                     pref.summaryProvider = savedProvider
-                } else if (pref is ListPreference) {
-                    val safeSaved = savedSummary ?: ""
-                    pref.summaryProvider = Preference.SummaryProvider<ListPreference> { safeSaved }
                 } else {
                     pref.summaryProvider = null
                     pref.setSummarySafe(savedSummary)

@@ -540,7 +540,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             modePreference.setSummarySafe(getString(R.string.frameskip_mode_disabled_by_drs))
             manualPreference.isVisible = false
         } else {
-            modePreference.setSummary(R.string.frameskip_mode_summary)
+            modePreference.setSummarySafe(getString(R.string.frameskip_mode_summary))
             manualPreference.isVisible = modePreference.value == "manual"
         }
     }

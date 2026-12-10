@@ -659,6 +659,25 @@ class OnlineVulkanDriverRepository @Inject constructor(
                     isFromOfflineFallback = true,
                 )
             )
+            "malisx2" -> listOf(
+                VulkanDriverRelease(
+                    id = "offline:malisx2:v0.7.0",
+                    repoId = spec.id,
+                    repoDisplayName = spec.displayName,
+                    title = "malisx2 0.7.0 (Arm Mali PanVK)",
+                    tagName = "v0.7.0",
+                    publishedAt = "2026-04-06",
+                    releaseNotes = "Open-source Mesa PanVK Vulkan driver for Arm Mali Bifrost v7, Valhall v9-v11, and 5th-Gen v12/v13 GPUs (bmdhacks/malisx2).",
+                    assets = listOf(
+                        VulkanDriverAsset(
+                            name = "malisx2-0.7.0-7ff78affed.zip",
+                            downloadUrl = "https://github.com/bmdhacks/malisx2/releases/download/v0.7.0/malisx2-0.7.0-7ff78affed.zip",
+                            sizeBytes = 4249412L,
+                        )
+                    ),
+                    isFromOfflineFallback = true,
+                )
+            )
             else -> emptyList()
         }
     }
