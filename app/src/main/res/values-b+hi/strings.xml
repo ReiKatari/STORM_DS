@@ -248,10 +248,12 @@
         <item>4 (1 दिखाएँ, 4 छोड़ें)</item>
     </string-array>
     <string-array name="video_fsr_quality_mode_options">
-        <item>अल्ट्रा गुणवत्ता (3.0x)</item>
-        <item>गुणवत्ता (2.5x)</item>
-        <item>संतुलित (2.0x)</item>
-        <item>प्रदर्शन (1.5x)</item>
+        <item>नेटिव AA (100%)</item>
+        <item>सुपर गुणवत्ता (80%)</item>
+        <item>गुणवत्ता (67%)</item>
+        <item>संतुलित (59%)</item>
+        <item>प्रदर्शन (50%)</item>
+        <item>अल्ट्रा प्रदर्शन (33%)</item>
     </string-array>
     <string name="app_name">STORM DS</string>
     <string name="ok">ठीक है</string>
@@ -575,9 +577,9 @@
     <string name="rom_view_mode_list">सूची</string>
     <string name="rom_filter_all">सभी</string>
     <string name="rom_filter_favorites">पसंदीदा</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">कोई DS गेम नहीं मिला</string>
     <string name="rom_filter_dsi_empty">कोई Nintendo DSi गेम नहीं मिला</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements वाला कोई गेम नहीं मिला</string>
@@ -1822,7 +1824,7 @@
     <string name="v870_cheats_update_db_btn">चीट डेटाबेस अपडेट करें</string>
     <string name="v870_update_available_title">STORM DS अपडेट उपलब्ध है</string>
     <string name="v870_update_whats_new">नया क्या है:</string>
-    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
     <string name="rom_filter_dsi_enhanced_empty">कोई DSi Enhanced गेम नहीं मिला</string>
     <string name="input_take_screenshot">स्क्रीनशॉट लें</string>
     <string name="v870_comp_desc_screenshot">टच बटन के बिना साफ़ स्क्रीनशॉट लें</string>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">インターネット経由ローカル通信</string>
+    <string name="mp_local_over_internet_desc">SGWリレー経由でDSローカルワイヤレス通信をインターネット越しにプレイ</string>
+    <string name="mp_local_over_internet_host_btn">トンネル作成</string>
+    <string name="mp_local_over_internet_join_btn">コード参加</string>
+    <string name="mp_local_over_internet_code_hint">ルームコード</string>
+    <string name="mp_local_over_internet_rooms_empty">公開トンネルルームが見つかりません。更新または作成してください。</string>
+    <string name="mp_local_over_internet_refresh">更新</string>
+    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">インターネット経由ローカル</string>
+</resources>

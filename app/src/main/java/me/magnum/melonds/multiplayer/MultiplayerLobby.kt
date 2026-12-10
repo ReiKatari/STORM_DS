@@ -238,7 +238,17 @@ fun MultiplayerLobby(
                     stringResource(R.string.mp_room_of, hostName),
                     onBack = null,
                     tags = {
-                        Tag(stringResource(if (info?.direct == true || MultiplayerDirectNetwork.current != null) R.string.mp_tag_direct else R.string.mp_tag_wifi), TagKind.GOOD)
+                        val isInternetTunnel = info?.network == StormLocalOverInternetBridge.MODE_LOCAL_OVER_INTERNET || StormLocalOverInternetBridge.active
+                        Tag(
+                            stringResource(
+                                when {
+                                    isInternetTunnel -> R.string.mp_tag_internet_tunnel
+                                    info?.direct == true || MultiplayerDirectNetwork.current != null -> R.string.mp_tag_direct
+                                    else -> R.string.mp_tag_wifi
+                                }
+                            ),
+                            TagKind.GOOD,
+                        )
                         if (!host) AppBadge(info?.app ?: joiningApp)
                         if (inGame) Tag(stringResource(R.string.mp_tag_in_game), TagKind.HOST)
                     },

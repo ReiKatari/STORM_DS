@@ -753,9 +753,9 @@
     <string name="rom_view_mode_list">Daftar</string>
     <string name="rom_filter_all">Semua</string>
     <string name="rom_filter_favorites">Favorit</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Tidak ada game DS yang ditemukan</string>
     <string name="rom_filter_dsi_empty">Tidak ada game Nintendo DSi yang ditemukan</string>
     <string name="rom_filter_retro_achievements_empty">Tidak ada game dengan RetroAchievements yang ditemukan</string>
@@ -1707,10 +1707,12 @@ Impor ke STORM DS?</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Sumber unduhan</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>Kualitas ultra (3.0x)</item>
-        <item>Kualitas (2.5x)</item>
-        <item>Seimbang (2.0x)</item>
-        <item>Performa (1.5x)</item>
+        <item>AA Asli (100%)</item>
+        <item>Kualitas Super (80%)</item>
+        <item>Kualitas (67%)</item>
+        <item>Seimbang (59%)</item>
+        <item>Performa (50%)</item>
+        <item>Performa Ultra (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">Preset kualitas FSR</string>
     <string name="video_fsr_sharpness_title">Ketajaman FSR RCAS</string>
@@ -1753,7 +1755,7 @@ Impor ke STORM DS?</string>
     <string name="sgw_meta_notes_hide">Sembunyikan catatan terjemahan</string>
     <string name="storm_compiler_block_size_title">Ukuran blok STORM COMPILER</string>
     <string name="storm_compiler_block_size_summary">Mengatur panjang maksimum blok kompilasi (%s)</string>
-    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
     <string name="rom_filter_dsi_enhanced_empty">Tidak ada game DSi Enhanced yang ditemukan</string>
     <string name="v870_comp_desc_screenshot">Ambil tangkapan layar bersih tanpa tombol sentuh</string>
     <string name="storm_compiler_profile_title">Profil STORM COMPILER</string>

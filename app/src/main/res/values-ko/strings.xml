@@ -248,10 +248,12 @@
         <item>4 (1 표시, 4 건너뜀)</item>
     </string-array>
     <string-array name="video_fsr_quality_mode_options">
-        <item>울트라 품질 (3.0x)</item>
-        <item>품질 (2.5x)</item>
-        <item>균형 (2.0x)</item>
-        <item>성능 (1.5x)</item>
+        <item>네이티브 AA (100%)</item>
+        <item>슈퍼 품질 (80%)</item>
+        <item>품질 (67%)</item>
+        <item>균형 (59%)</item>
+        <item>성능 (50%)</item>
+        <item>울트라 성능 (33%)</item>
     </string-array>
     <string name="app_name">STORM DS</string>
     <string name="ok">확인</string>
@@ -575,9 +577,9 @@
     <string name="rom_view_mode_list">목록</string>
     <string name="rom_filter_all">전체</string>
     <string name="rom_filter_favorites">즐겨찾기</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">DS 게임을 찾을 수 없습니다</string>
     <string name="rom_filter_dsi_empty">Nintendo DSi 게임을 찾을 수 없습니다</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements 지원 게임을 찾을 수 없습니다</string>
@@ -1822,7 +1824,7 @@
     <string name="v870_cheats_update_db_btn">치트 데이터베이스 업데이트</string>
     <string name="v870_update_available_title">STORM DS 업데이트 사용 가능</string>
     <string name="v870_update_whats_new">새로운 기능:</string>
-    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
     <string name="rom_filter_dsi_enhanced_empty">DSi Enhanced 게임을 찾을 수 없습니다</string>
     <string name="input_take_screenshot">스크린샷 찍기</string>
     <string name="v870_comp_desc_screenshot">터치 버튼 없이 깔끔한 스크린샷 촬영</string>

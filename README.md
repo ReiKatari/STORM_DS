@@ -9,7 +9,7 @@
 <p align="center">
   <strong>Версия <code>9.3.0</code></strong> -
   <a href="https://github.com/ReiKatari/STORM_DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.3.0">Релиз STORM DS 9.3.0</a> -
+  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.5.0">Релиз STORM DS 9.3.0</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_DS">Страница на STORM GAMES WORLD</a> -
   <a href="PRIVACY.md">Политика конфиденциальности</a> -
   <a href="LICENSES.md">Лицензии</a>

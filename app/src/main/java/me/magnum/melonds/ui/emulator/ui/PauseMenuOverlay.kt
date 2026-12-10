@@ -764,7 +764,11 @@ fun PauseMenuOverlay(
                         .bouncingClickable {
                             if (!isBezelEnabled) {
                                 isBezelEnabled = true
-                                defaultPrefs.edit().putBoolean("video_bezel_enabled", true).apply()
+                                defaultPrefs.edit()
+                                    .putBoolean("video_bezel_enabled", true)
+                                    .putBoolean("video_console_skin_enabled", false)
+                                    .putBoolean("video_oled_battery_saver", false)
+                                    .apply()
                             } else {
                                 val nextIdx = (bezelFamilies.indexOf(activeBezelFamily) + 1)
                                 if (nextIdx >= bezelFamilies.size) {

@@ -361,10 +361,10 @@
     <string name="rom_view_mode_list">List</string>
     <string name="rom_filter_all">All</string>
     <string name="rom_filter_favorites">Favorites</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
-    <string name="rom_filter_ds_empty">No DS games found</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
+    <string name="rom_filter_ds_empty">No Nintendo DS games found</string>
     <string name="rom_filter_dsi_empty">No Nintendo DSi games found</string>
     <string name="rom_filter_retro_achievements_empty">No games with RetroAchievements found</string>
     <string name="rom_continue_playing">Continue playing</string>
@@ -1877,10 +1877,12 @@
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Download source</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>Ultra Quality (3.0x)</item>
-        <item>Quality (2.5x)</item>
-        <item>Balanced (2.0x)</item>
-        <item>Performance (1.5x)</item>
+        <item>Native AA (100%)</item>
+        <item>Super Quality (80%)</item>
+        <item>Quality (67%)</item>
+        <item>Balanced (59%)</item>
+        <item>Performance (50%)</item>
+        <item>Ultra Performance (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">FSR quality preset</string>
     <string name="video_fsr_sharpness_title">FSR RCAS sharpness</string>
@@ -1923,8 +1925,8 @@
     <string name="sgw_meta_notes_hide">Hide translation notes</string>
     <string name="storm_compiler_block_size_title">STORM COMPILER block size</string>
     <string name="storm_compiler_block_size_summary">Controls recompiler instruction block length (%s)</string>
-    <string name="rom_filter_dsi_enhanced">DSi Enhanced</string>
-    <string name="rom_filter_dsi_enhanced_empty">No DSi Enhanced games found</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced_empty">No Nintendo DSi Enhanced games found</string>
     <string name="v870_comp_desc_screenshot">Capture a clean screenshot without touch overlay</string>
     <string name="storm_compiler_profile_title">STORM COMPILER profile</string>
     <string name="storm_compiler_profile_summary">Selects ARMJIT block size, FastMem, literal/branch folding and audio-video optimization profile (%s)</string>

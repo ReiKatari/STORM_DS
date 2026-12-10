@@ -325,15 +325,15 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    const float lum_add = 0.25;  // effects smoothing\n" +
                     "" +
                     "void main() {\n" +
-                    "    vec3 c00 = texture2D(tex, uv[1].xy).xyz; \n" +
-                    "    vec3 c10 = texture2D(tex, uv[1].zw).xyz; \n" +
-                    "    vec3 c20 = texture2D(tex, uv[2].xy).xyz; \n" +
-                    "    vec3 c01 = texture2D(tex, uv[4].zw).xyz; \n" +
-                    "    vec3 c11 = texture2D(tex, uv[0].xy).xyz; \n" +
-                    "    vec3 c21 = texture2D(tex, uv[2].zw).xyz; \n" +
-                    "    vec3 c02 = texture2D(tex, uv[4].xy).xyz; \n" +
-                    "    vec3 c12 = texture2D(tex, uv[3].zw).xyz; \n" +
-                    "    vec3 c22 = texture2D(tex, uv[3].xy).xyz; \n" +
+                    "    vec3 c00 = texture2D(tex, uv[1].xy).bgr;\n" +
+                    "    vec3 c10 = texture2D(tex, uv[1].zw).bgr;\n" +
+                    "    vec3 c20 = texture2D(tex, uv[2].xy).bgr;\n" +
+                    "    vec3 c01 = texture2D(tex, uv[4].zw).bgr;\n" +
+                    "    vec3 c11 = texture2D(tex, uv[0].xy).bgr;\n" +
+                    "    vec3 c21 = texture2D(tex, uv[2].zw).bgr;\n" +
+                    "    vec3 c02 = texture2D(tex, uv[4].xy).bgr;\n" +
+                    "    vec3 c12 = texture2D(tex, uv[3].zw).bgr;\n" +
+                    "    vec3 c22 = texture2D(tex, uv[3].xy).bgr;\n" +
                     "    vec3 dt = vec3(1.0, 1.0, 1.0);\n" +
                     "" +
                     "    float md1 = dot(abs(c00 - c22), dt);\n" +
@@ -358,7 +358,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    w3 = clamp(lc1 * dot(abs(c11 - c12), dt) + mx, min_w, max_w);\n" +
                     "    w4 = clamp(lc2 * dot(abs(c11 - c01), dt) + mx, min_w, max_w);\n" +
                     "" +
-                    "    gl_FragColor.bgr = w1 * c10 + w2 * c21 + w3 * c12 + w4 * c01 + (1.0 - w1 - w2 - w3 - w4) * c11;\n" +
+                    "    gl_FragColor.rgb = w1 * c10 + w2 * c21 + w3 * c12 + w4 * c01 + (1.0 - w1 - w2 - w3 - w4) * c11;\n" +
                     "    gl_FragColor.a = alpha;\n" +
                     "}"
         )
@@ -620,7 +620,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "}"
         )
 
-        // AMD FSR 3 (Catmull-Rom 5-Tap + RCAS Crisp Upscaling) OpenGL ES fallback
+        // AMD FSR 3.1 (Reactive Mask + Catmull-Rom Reconstruction + Neutral RCAS) OpenGL ES shader
         val Fsr3QualityShader = ShaderProgramSource(
             TextureFiltering.LINEAR,
             DEFAULT_VERT_SHADER,
@@ -632,6 +632,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "uniform sampler2D tex;\n" +
                     "varying float alpha;\n" +
                     "varying vec2 uv;\n" +
+                    "float fsr31Luma(vec3 c) { return 0.5 * c.g + 0.25 * (c.r + c.b); }\n" +
                     "void main() {\n" +
                     "    vec2 texSize = vec2(float($TEXTURE_WIDTH), float($TEXTURE_HEIGHT));\n" +
                     "    vec2 invSize = 1.0 / texSize;\n" +
@@ -654,18 +655,31 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    vec2 tc12 = clamp(base + (w2 / max(abs(w12), vec2(1e-5))) * invSize, clampMin, clampMax);\n" +
                     "    vec2 tc0 = clamp(base - invSize, clampMin, clampMax);\n" +
                     "    vec2 tc3 = clamp(base + 2.0 * invSize, clampMin, clampMax);\n" +
-                    "    vec3 cr = texture2D(tex, vec2(tc12.x, tc12.y)).bgr * (w12.x * w12.y)\n" +
-                    "            + texture2D(tex, vec2(tc0.x,  tc12.y)).bgr * (w0.x  * w12.y)\n" +
-                    "            + texture2D(tex, vec2(tc3.x,  tc12.y)).bgr * (w3.x  * w12.y)\n" +
-                    "            + texture2D(tex, vec2(tc12.x, tc0.y )).bgr * (w12.x * w0.y)\n" +
-                    "            + texture2D(tex, vec2(tc12.x, tc3.y )).bgr * (w12.x * w3.y);\n" +
+                    "    vec3 c12 = texture2D(tex, vec2(tc12.x, tc12.y)).bgr;\n" +
+                    "    vec3 cW  = texture2D(tex, vec2(tc0.x,  tc12.y)).bgr;\n" +
+                    "    vec3 cE  = texture2D(tex, vec2(tc3.x,  tc12.y)).bgr;\n" +
+                    "    vec3 cN  = texture2D(tex, vec2(tc12.x, tc0.y )).bgr;\n" +
+                    "    vec3 cS  = texture2D(tex, vec2(tc12.x, tc3.y )).bgr;\n" +
+                    "    float wtSum = max((w12.x * w12.y) + (w0.x * w12.y) + (w3.x * w12.y) + (w12.x * w0.y) + (w12.x * w3.y), 1e-4);\n" +
+                    "    vec3 cr = (c12 * (w12.x * w12.y) + cW * (w0.x * w12.y) + cE * (w3.x * w12.y) + cN * (w12.x * w0.y) + cS * (w12.x * w3.y)) / wtSum;\n" +
+                    "    vec3 c = texture2D(tex, cUv).bgr;\n" +
                     "    vec3 n = texture2D(tex, clamp(cUv - vec2(0.0, invSize.y), clampMin, clampMax)).bgr;\n" +
                     "    vec3 s = texture2D(tex, clamp(cUv + vec2(0.0, invSize.y), clampMin, clampMax)).bgr;\n" +
                     "    vec3 w = texture2D(tex, clamp(cUv - vec2(invSize.x, 0.0), clampMin, clampMax)).bgr;\n" +
                     "    vec3 e = texture2D(tex, clamp(cUv + vec2(invSize.x, 0.0), clampMin, clampMax)).bgr;\n" +
-                    "    vec3 mn = min(cr, min(min(n, s), min(w, e)));\n" +
-                    "    vec3 mx = max(cr, max(max(n, s), max(w, e)));\n" +
-                    "    vec3 rcas = clamp(cr + (cr - 0.25 * (n + s + w + e)) * 0.55, mn, mx);\n" +
+                    "    vec3 mn = min(c, min(min(n, s), min(w, e)));\n" +
+                    "    vec3 mx = max(c, max(max(n, s), max(w, e)));\n" +
+                    "    // Reactive Mask: contrast + delta protection prevents ringing/blur on crisp HUD/UI/sprite edges\n" +
+                    "    float localContrast = max(mx.r - mn.r, max(mx.g - mn.g, mx.b - mn.b));\n" +
+                    "    float edgeDelta = length(cr - c);\n" +
+                    "    float reactiveMask = clamp((edgeDelta * 2.4 + localContrast * 0.30) * 0.85, 0.0, 0.92);\n" +
+                    "    vec3 recon = mix(clamp(cr, mn, mx), c, reactiveMask * 0.45);\n" +
+                    "    // Neutral RCAS with anti-noise gating\n" +
+                    "    float lN = fsr31Luma(n); float lS = fsr31Luma(s); float lW = fsr31Luma(w); float lE = fsr31Luma(e); float lR = fsr31Luma(recon);\n" +
+                    "    float nz = abs(0.25 * (lN + lS + lW + lE) - lR) / max(max(max(lN, lS), max(lW, lE)) - min(min(lN, lS), min(lW, lE)), 1e-4);\n" +
+                    "    float antiNoise = clamp(-0.5 * clamp(nz, 0.0, 1.0) + 1.0, 0.0, 1.0);\n" +
+                    "    float sharp = mix(0.55, 0.25, reactiveMask) * antiNoise;\n" +
+                    "    vec3 rcas = clamp(recon + (recon - 0.25 * (n + s + w + e)) * sharp, mn, mx);\n" +
                     "    gl_FragColor = vec4(clamp(rcas, 0.0, 1.0), alpha);\n" +
                     "}"
         )

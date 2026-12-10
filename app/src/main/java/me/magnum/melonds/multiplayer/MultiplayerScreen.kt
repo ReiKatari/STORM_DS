@@ -135,6 +135,7 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
     }
     var page by rememberSaveable { mutableStateOf(initial) }
     var previous by rememberSaveable { mutableStateOf(MultiplayerPage.HUB) }
+    var createInternetTunnel by rememberSaveable { mutableStateOf(false) }
     fun go(next: MultiplayerPage) {
         previous = page
         page = next
@@ -210,7 +211,20 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
                 MultiplayerPage.HUB -> MultiplayerHub(
                     viewModel = viewModel,
                     pad = pad,
-                    onCreate = { go(MultiplayerPage.CREATE) },
+                    onCreate = {
+                        createInternetTunnel = false
+                        go(MultiplayerPage.CREATE)
+                    },
+                    onCreateInternetTunnel = {
+                        createInternetTunnel = true
+                        go(MultiplayerPage.CREATE)
+                    },
+                    onJoinInternetTunnel = { code, hostPeer ->
+                        go(MultiplayerPage.CONNECTING)
+                        viewModel.joinLocalOverInternet(code, hostPeer) { ok ->
+                            page = if (ok) MultiplayerPage.LOBBY else MultiplayerPage.HUB
+                        }
+                    },
                     onCode = { go(MultiplayerPage.JOIN) },
                     onProfile = { go(MultiplayerPage.PROFILE) },
                     onOpenBios = actions.openBiosSettings,
@@ -222,6 +236,7 @@ fun MultiplayerScreen(viewModel: MultiplayerViewModel, pad: SharedFlow<Int>, act
                     wide = wide,
                     pad = pad,
                     editing = page == MultiplayerPage.EDIT,
+                    initialInternetTunnel = if (page == MultiplayerPage.EDIT) false else createInternetTunnel,
                     onBios = actions.openBiosSettings,
                     requestPermission = actions.requestPermission,
                     onDone = { go(MultiplayerPage.LOBBY) },
@@ -397,6 +412,8 @@ fun MultiplayerHub(
     viewModel: MultiplayerViewModel,
     pad: SharedFlow<Int>,
     onCreate: () -> Unit,
+    onCreateInternetTunnel: () -> Unit,
+    onJoinInternetTunnel: (String, String) -> Unit,
     onCode: () -> Unit,
     onProfile: () -> Unit,
     onOpenBios: () -> Unit,
@@ -408,10 +425,16 @@ fun MultiplayerHub(
     val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context.applicationContext) }
     val profile by viewModel.profile.collectAsState()
     val nearby by viewModel.nearby.collectAsState()
+    val internetRooms by viewModel.internetRooms.collectAsState()
     val failure by viewModel.failure.collectAsState()
     val library by viewModel.roms.collectAsState()
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    var internetCodeDraft by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshInternetRooms()
+    }
 
     var wfcServer by remember { mutableStateOf(prefs.getString("system_wfc_server", "none") ?: "none") }
     var customDns by remember { mutableStateOf(prefs.getString("system_wfc_custom_dns", "178.62.43.212") ?: "178.62.43.212") }
@@ -610,6 +633,151 @@ fun MultiplayerHub(
                             items(nearby, key = { it.key }) { room ->
                                 RoomCard(room, matchRom(library.asSequence(), room.game), onJoin) {
                                     viewModel.focus.value = MultiplayerFocus.Room(room)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Local over Internet (SGW Relay Tunnel)
+                Column(
+                    modifier = Modifier.fillMaxWidth().panel(colors, 16.dp).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.Filled.Wifi, contentDescription = null, tint = colors.green, modifier = Modifier.size(19.dp))
+                        Text(
+                            text = stringResource(R.string.mp_local_over_internet_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 17.sp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Tag(stringResource(R.string.mp_tag_internet_tunnel), TagKind.GOOD)
+                    }
+                    Text(
+                        text = stringResource(R.string.mp_local_over_internet_desc),
+                        color = colors.text2,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Pressable(
+                            onClick = onCreateInternetTunnel,
+                            shape = RoundedCornerShape(10.dp),
+                            background = colors.green,
+                            border = null,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.mp_local_over_internet_host_btn),
+                                color = MaterialTheme.colors.onPrimary,
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                            )
+                        }
+                        Pressable(
+                            onClick = { viewModel.refreshInternetRooms() },
+                            shape = RoundedCornerShape(10.dp),
+                            background = colors.surface2,
+                            border = colors.line,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.mp_local_over_internet_refresh),
+                                color = colors.text,
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WatermelonField(
+                            value = internetCodeDraft,
+                            onChange = { internetCodeDraft = it.uppercase().take(8) },
+                            modifier = Modifier.weight(1f),
+                            type = KeyboardType.Ascii,
+                            fontSize = 15,
+                            onDone = {
+                                if (internetCodeDraft.trim().length >= 4) {
+                                    onJoinInternetTunnel(internetCodeDraft.trim(), "")
+                                }
+                            },
+                        )
+                        Pressable(
+                            onClick = { onJoinInternetTunnel(internetCodeDraft.trim(), "") },
+                            enabled = internetCodeDraft.trim().length >= 4,
+                            shape = RoundedCornerShape(12.dp),
+                            background = if (internetCodeDraft.trim().length >= 4) colors.green else colors.surface2,
+                            border = if (internetCodeDraft.trim().length >= 4) null else colors.line,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.mp_local_over_internet_join_btn),
+                                color = if (internetCodeDraft.trim().length >= 4) MaterialTheme.colors.onPrimary else colors.text3,
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+                            )
+                        }
+                    }
+                    if (internetRooms.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.mp_local_over_internet_rooms_empty),
+                            color = colors.text2,
+                            fontSize = 13.sp,
+                        )
+                    } else {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
+                            items(internetRooms, key = { it.roomCode }) { iRoom ->
+                                Pressable(
+                                    onClick = { onJoinInternetTunnel(iRoom.roomCode, iRoom.hostPeerId) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    background = colors.surface2,
+                                    border = colors.line,
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Text(
+                                            text = iRoom.roomCode,
+                                            color = colors.green,
+                                            fontFamily = WatermelonMono,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp,
+                                        )
+                                        Text(
+                                            text = iRoom.gameTitle.ifBlank { "Nintendo DS" },
+                                            color = colors.text,
+                                            fontFamily = SpaceGrotesk,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 13.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Mono(
+                                            "${iRoom.playerCount}/${iRoom.maxPlayers} · SGW",
+                                            color = colors.text2,
+                                            size = 10.sp,
+                                            lines = 1,
+                                        )
+                                    }
                                 }
                             }
                         }

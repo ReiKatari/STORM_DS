@@ -215,6 +215,40 @@ object SgwVersionMatcher {
             !entry.translatorTeam.isNullOrBlank()
     }
 
+    private data class RemoteTargetKey(
+        val platformFamily: SgwPlatformFamily,
+        val targetIdKey: String,
+        val isTranslated: Boolean,
+        val translationReleaseId: Int,
+    )
+
+    private data class UpdateObservation(
+        val descriptor: LocalRomDescriptor,
+        val remoteEntry: SgwGameEntry,
+        val localVersion: String?,
+        val isAlreadyUpToDate: Boolean,
+        val candidate: DescriptorUpdateMatch?,
+    )
+
+    private fun remoteTargetKey(entry: SgwGameEntry): RemoteTargetKey {
+        val translated = isTranslatedCatalogEntry(entry)
+        val targetIdKey = if (entry.id > 0) {
+            "id:${entry.id}"
+        } else {
+            "title:${entry.normalizedTitle.ifBlank { normalizeTitle(entry.title) }}"
+        }
+        return RemoteTargetKey(
+            platformFamily = entry.platform.matchFamily,
+            targetIdKey = targetIdKey,
+            isTranslated = translated,
+            translationReleaseId = if (translated) (entry.translationReleaseId ?: 0) else 0,
+        )
+    }
+
+    private fun fileBaseName(fileName: String): String {
+        return fileName.substringAfterLast('/').substringAfterLast('\\')
+    }
+
     fun findUpdatesForDescriptors(
         descriptors: List<LocalRomDescriptor>,
         mainEntries: List<SgwGameEntry>,
@@ -226,27 +260,28 @@ object SgwVersionMatcher {
         val transByPlatformTitle = translationEntries.groupBy { it.platform.matchFamily to it.normalizedTitle }
         val mainByPlatformId = mainEntries.groupBy { it.platform.matchFamily to it.id }
         val transByPlatformId = translationEntries.groupBy { it.platform.matchFamily to it.id }
-        val updates = ArrayList<DescriptorUpdateMatch>()
+        val observationsByTarget = LinkedHashMap<RemoteTargetKey, MutableList<UpdateObservation>>()
 
         for (desc in descriptors) {
             if (desc.isShortcut) continue
+            val baseFileName = fileBaseName(desc.fileName)
             val localDisplay = desc.customName?.takeIf { it.isNotBlank() } ?: desc.name
-            val key = normalizeTitle(desc.fileName).ifBlank { normalizeTitle(localDisplay) }
+            val key = normalizeTitle(baseFileName).ifBlank { normalizeTitle(localDisplay) }
             val meta = desc.installedMeta
             if (key.length < 2 && (meta == null || meta.gameId <= 0)) continue
 
             val localTranslated = (meta?.isTranslated == true) ||
-                hasTranslationMarker(desc.fileName) ||
+                hasTranslationMarker(baseFileName) ||
                 hasTranslationMarker(desc.name)
 
             val localVer = if (localTranslated) {
                 meta?.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
                     ?: meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: extractVersion(desc.fileName)
+                    ?: extractVersion(baseFileName)
                     ?: extractVersion(desc.name)
             } else {
                 meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: extractVersion(desc.fileName)
+                    ?: extractVersion(baseFileName)
                     ?: extractVersion(desc.name)
             }
 
@@ -272,12 +307,92 @@ object SgwVersionMatcher {
             val transMatch = pickBestMatchingEntry(transCandidates, desc)
             val mainMatch = pickBestMatchingEntry(mainCandidates, desc)
 
-            val candidate = selectBestCandidate(desc, localVer, localTranslated, mainMatch, transMatch)
-            if (candidate != null) {
-                updates.add(candidate)
+            val observation = evaluateDescriptorObservation(desc, localVer, localTranslated, mainMatch, transMatch)
+            if (observation != null) {
+                val targetKey = remoteTargetKey(observation.remoteEntry)
+                observationsByTarget.getOrPut(targetKey) { ArrayList(2) }.add(observation)
             }
         }
+
+        val updates = ArrayList<DescriptorUpdateMatch>(observationsByTarget.size)
+        for (group in observationsByTarget.values) {
+            if (group.any { it.isAlreadyUpToDate }) continue
+            pickBestUpdateObservation(group)?.let(updates::add)
+        }
         return updates
+    }
+
+    private fun evaluateDescriptorObservation(
+        desc: LocalRomDescriptor,
+        localVer: String?,
+        localTranslated: Boolean,
+        mainMatch: SgwGameEntry?,
+        transMatch: SgwGameEntry?,
+    ): UpdateObservation? {
+        if (localTranslated) {
+            if (transMatch != null) {
+                val upToDate = matchesLocalHashOrMeta(desc, transMatch) ||
+                    !isRemoteNewer(localVer, effectiveVersion(transMatch))
+                val cand = if (!upToDate) {
+                    DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+                } else {
+                    null
+                }
+                return UpdateObservation(desc, transMatch, localVer, upToDate, cand)
+            }
+            if (mainMatch != null) {
+                if (matchesLocalHashOrMeta(desc, mainMatch)) {
+                    return UpdateObservation(desc, mainMatch, localVer, isAlreadyUpToDate = true, candidate = null)
+                }
+                val remoteTransVer = effectiveVersion(mainMatch)
+                if (isRemoteNewer(localVer, remoteTransVer)) {
+                    val cand = DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+                    return UpdateObservation(desc, mainMatch, localVer, isAlreadyUpToDate = false, candidate = cand)
+                }
+                val remoteBaseVer = baseGameVersion(mainMatch)
+                if (isRemoteNewer(localVer, remoteBaseVer)) {
+                    val cand = DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
+                    return UpdateObservation(desc, mainMatch, localVer, isAlreadyUpToDate = false, candidate = cand)
+                }
+                return UpdateObservation(desc, mainMatch, localVer, isAlreadyUpToDate = true, candidate = null)
+            }
+            return null
+        }
+
+        // Untranslated ROMs must only receive base game version updates (never 1.0 -> 1.0 translated 1.4).
+        if (mainMatch != null) {
+            val remoteBaseVer = baseGameVersion(mainMatch)
+            val upToDate = matchesLocalHashOrMeta(desc, mainMatch) || !isRemoteNewer(localVer, remoteBaseVer)
+            val cand = if (!upToDate) {
+                DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
+            } else {
+                null
+            }
+            return UpdateObservation(desc, mainMatch, localVer, upToDate, cand)
+        }
+        return null
+    }
+
+    private fun pickBestUpdateObservation(observations: List<UpdateObservation>): DescriptorUpdateMatch? {
+        val candidates = observations.mapNotNull { obs -> obs.candidate?.let { obs to it } }
+        if (candidates.isEmpty()) return null
+        if (candidates.size == 1) return candidates[0].second
+        return candidates.maxWithOrNull { (obsA, candA), (obsB, candB) ->
+            val metaIdA = if (obsA.descriptor.installedMeta?.gameId == candA.remoteEntry.id && candA.remoteEntry.id > 0) 1 else 0
+            val metaIdB = if (obsB.descriptor.installedMeta?.gameId == candB.remoteEntry.id && candB.remoteEntry.id > 0) 1 else 0
+            if (metaIdA != metaIdB) return@maxWithOrNull metaIdA.compareTo(metaIdB)
+
+            val platA = if (obsA.descriptor.platform == candA.remoteEntry.platform) 1 else 0
+            val platB = if (obsB.descriptor.platform == candB.remoteEntry.platform) 1 else 0
+            if (platA != platB) return@maxWithOrNull platA.compareTo(platB)
+
+            val verCmp = compareVersions(obsA.localVersion ?: "1.0", obsB.localVersion ?: "1.0")
+            if (verCmp != 0) return@maxWithOrNull verCmp
+
+            val hasMetaA = if (obsA.descriptor.installedMeta != null) 1 else 0
+            val hasMetaB = if (obsB.descriptor.installedMeta != null) 1 else 0
+            hasMetaA.compareTo(hasMetaB)
+        }?.second
     }
 
     private fun pickBestMatchingEntry(
@@ -290,9 +405,10 @@ object SgwVersionMatcher {
         val metaGameId = desc.installedMeta?.gameId ?: 0
         val localHash = desc.hash.trim()
         val localCode = desc.gameCode.trim().uppercase(Locale.ROOT)
+        val baseFileName = fileBaseName(desc.fileName)
         val localDisplay = desc.customName?.takeIf { it.isNotBlank() } ?: desc.name
         val localRegions = (desc.installedMeta?.regions?.mapNotNull(::normalizeRegionTag)?.toSet().orEmpty())
-            .ifEmpty { extractRegionsFromRom(desc.gameCode, desc.fileName, localDisplay) }
+            .ifEmpty { extractRegionsFromRom(desc.gameCode, baseFileName, localDisplay) }
 
         return candidates.maxWithOrNull { a, b ->
             val aMeta = if (metaGameId > 0 && a.id == metaGameId) 1 else 0
@@ -347,43 +463,6 @@ object SgwVersionMatcher {
             }
         }
         return false
-    }
-
-    private fun selectBestCandidate(
-        desc: LocalRomDescriptor,
-        localVer: String?,
-        localTranslated: Boolean,
-        mainMatch: SgwGameEntry?,
-        transMatch: SgwGameEntry?,
-    ): DescriptorUpdateMatch? {
-        if (localTranslated) {
-            if (transMatch != null && !matchesLocalHashOrMeta(desc, transMatch)) {
-                val remoteTransVer = effectiveVersion(transMatch)
-                if (isRemoteNewer(localVer, remoteTransVer)) {
-                    return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
-                }
-            }
-            if (mainMatch != null && !matchesLocalHashOrMeta(desc, mainMatch)) {
-                val remoteTransVer = effectiveVersion(mainMatch)
-                if (isRemoteNewer(localVer, remoteTransVer)) {
-                    return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
-                }
-                val remoteBaseVer = baseGameVersion(mainMatch)
-                if (isRemoteNewer(localVer, remoteBaseVer)) {
-                    return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
-                }
-            }
-            return null
-        }
-
-        // Untranslated ROMs must only receive base game version updates (never 1.0 -> 1.0 translated 1.4).
-        if (mainMatch != null && !matchesLocalHashOrMeta(desc, mainMatch)) {
-            val remoteBaseVer = baseGameVersion(mainMatch)
-            if (isRemoteNewer(localVer, remoteBaseVer)) {
-                return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
-            }
-        }
-        return null
     }
 
     fun evaluateEntryStatus(
@@ -471,20 +550,21 @@ object SgwVersionMatcher {
             }
 
             // Check C: exact normalizedTitle / codeName + translation + region + version
+            val baseFileName = fileBaseName(desc.fileName)
             val localDisplay = desc.customName?.takeIf { it.isNotBlank() } ?: desc.name
-            val localNorm = normalizeTitle(desc.fileName).ifBlank { normalizeTitle(localDisplay) }
+            val localNorm = normalizeTitle(baseFileName).ifBlank { normalizeTitle(localDisplay) }
             val titleMatch = localNorm == entry.normalizedTitle ||
                 (desc.gameCode.trim().length >= 3 && entry.codeName?.contains(desc.gameCode.trim(), ignoreCase = true) == true)
             if (!titleMatch) continue
 
             val localTranslated = (meta?.isTranslated == true) ||
-                hasTranslationMarker(desc.fileName) ||
+                hasTranslationMarker(baseFileName) ||
                 hasTranslationMarker(desc.name)
             // Untranslated original ROMs and translated mods are distinct files and must never cross-match.
             if (isTranslatedEntry != localTranslated) continue
 
             val localRegions = (meta?.regions?.mapNotNull(::normalizeRegionTag)?.toSet().orEmpty())
-                .ifEmpty { extractRegionsFromRom(desc.gameCode, desc.fileName, localDisplay) }
+                .ifEmpty { extractRegionsFromRom(desc.gameCode, baseFileName, localDisplay) }
             if (localRegions.isNotEmpty() && entryRegions.isNotEmpty() && localRegions.none { it in entryRegions }) {
                 continue
             }
@@ -492,11 +572,11 @@ object SgwVersionMatcher {
             val localVer = if (isTranslatedEntry) {
                 meta?.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
                     ?: meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: extractVersion(desc.fileName)
+                    ?: extractVersion(baseFileName)
                     ?: extractVersion(desc.name)
             } else {
                 meta?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
-                    ?: extractVersion(desc.fileName)
+                    ?: extractVersion(baseFileName)
                     ?: extractVersion(desc.name)
             }
 

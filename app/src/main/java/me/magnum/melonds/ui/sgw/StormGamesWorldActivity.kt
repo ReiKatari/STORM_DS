@@ -85,6 +85,7 @@ class StormGamesWorldActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         window.applyImmersiveFullscreen()
+        viewModel.onResume()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -228,6 +228,7 @@ private:
         VkImage image = VK_NULL_HANDLE;
         VkDeviceMemory memory = VK_NULL_HANDLE;
         VkImageView imageView = VK_NULL_HANDLE;
+        VkFramebuffer framebuffer = VK_NULL_HANDLE;
         VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
         u32 width = 0;
         u32 height = 0;
@@ -244,6 +245,8 @@ private:
         VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
         VkFence fence = VK_NULL_HANDLE;
         VkSemaphore filterFinishedSemaphore = VK_NULL_HANDLE;
+        VkDescriptorPool swapDescriptorPool = VK_NULL_HANDLE;
+        VkDescriptorSet swapDescriptorSet = VK_NULL_HANDLE;
         bool filterSignalPending = false;
         VulkanRetroArchFilterChain topChain;
         VulkanRetroArchFilterChain bottomChain;
@@ -524,7 +527,8 @@ private:
     bool createRetroArchImage(
         RetroArchImageResource& resource,
         u32 width,
-        u32 height);
+        u32 height,
+        bool withFramebuffer = false);
     void destroyRetroArchImage(RetroArchImageResource& resource);
     RetroArchSizing calculateRetroArchSizing(const SurfaceState& surfaceState, u32 atlasWidth, u32 atlasHeight) const;
     void logRetroArchSizingIfNeeded(SurfaceState& surfaceState, const RetroArchSizing& sizing, u32 atlasWidth, u32 atlasHeight);

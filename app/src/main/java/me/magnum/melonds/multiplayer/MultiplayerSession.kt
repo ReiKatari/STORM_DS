@@ -66,6 +66,21 @@ object MultiplayerSession {
         }
     }
 
+    suspend fun startLoopback(context: Context, name: String, maximum: Int = 16, isHost: Boolean): Int =
+        withContext(Dispatchers.IO) {
+            operations.withLock {
+                val player = name.trim().toByteArray(Charsets.UTF_8)
+                require(player.isNotEmpty() && player.size <= 31)
+                val stopped = MultiplayerNative.stop()
+                if (stopped != 0) return@withLock stopped
+                MultiplayerDirectNetwork.stop()
+                val loopback = byteArrayOf(127, 0, 0, 1)
+                val mode = if (isHost) 1 else 2
+                val hostBytes = if (isHost) byteArrayOf() else "127.0.0.1".toByteArray(Charsets.UTF_8)
+                MultiplayerNative.start(mode, player, hostBytes, mac(context.applicationContext), maximum, loopback, 0)
+            }
+        }
+
     suspend fun stop(): Int = withContext(Dispatchers.IO) {
         operations.withLock {
             val result = MultiplayerNative.stop()

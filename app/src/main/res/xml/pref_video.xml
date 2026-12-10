@@ -51,11 +51,11 @@
         <ListPreference
                 android:key="video_fsr_quality_mode"
                 android:title="@string/video_fsr_quality_mode_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_fsr_quality_mode_options"
                 android:entryValues="@array/video_fsr_quality_mode_values"
-                android:defaultValue="ultra_quality" />
+                android:defaultValue="super_quality" />
 
         <androidx.preference.SeekBarPreference
                 android:key="video_fsr_sharpness"

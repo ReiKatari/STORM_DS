@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">Локалка через интернет</string>
+    <string name="mp_local_over_internet_desc">Играйте по локальной беспроводной сети DS через интернет-релей SGW</string>
+    <string name="mp_local_over_internet_host_btn">Создать туннель</string>
+    <string name="mp_local_over_internet_join_btn">Войти по коду</string>
+    <string name="mp_local_over_internet_code_hint">Код комнаты</string>
+    <string name="mp_local_over_internet_rooms_empty">Интернет-комнаты пока не найдены. Нажмите Обновить или создайте свою.</string>
+    <string name="mp_local_over_internet_refresh">Обновить</string>
+    <string name="mp_tag_internet_tunnel">ИНТЕРНЕТ</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">Локалка через интернет</string>
+</resources>

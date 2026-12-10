@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">互联网本地联机隧道</string>
+    <string name="mp_local_over_internet_desc">通过 SGW 中继在互联网上运行 DS 本地无线联机</string>
+    <string name="mp_local_over_internet_host_btn">创建隧道</string>
+    <string name="mp_local_over_internet_join_btn">输入代码加入</string>
+    <string name="mp_local_over_internet_code_hint">房间代码</string>
+    <string name="mp_local_over_internet_rooms_empty">暂未发现联机隧道房间，请刷新或创建房间。</string>
+    <string name="mp_local_over_internet_refresh">刷新</string>
+    <string name="mp_tag_internet_tunnel">互联网</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / 局域网</string>
+    <string name="mp_transport_internet">互联网本地联机</string>
+</resources>

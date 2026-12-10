@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">인터넷 경유 로컬 연결</string>
+    <string name="mp_local_over_internet_desc">SGW 릴레이를 통해 인터넷으로 DS 로컬 무선 멀티플레이 실행</string>
+    <string name="mp_local_over_internet_host_btn">터널 만들기</string>
+    <string name="mp_local_over_internet_join_btn">코드 참가</string>
+    <string name="mp_local_over_internet_code_hint">방 코드</string>
+    <string name="mp_local_over_internet_rooms_empty">인터넷 터널 방이 없습니다. 새로고침하거나 방을 만드세요.</string>
+    <string name="mp_local_over_internet_refresh">새로고침</string>
+    <string name="mp_tag_internet_tunnel">인터넷</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">인터넷 경유 로컬</string>
+</resources>

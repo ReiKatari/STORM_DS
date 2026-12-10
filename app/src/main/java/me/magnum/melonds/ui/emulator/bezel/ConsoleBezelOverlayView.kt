@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -124,6 +125,35 @@ fun ConsoleBezelOverlayView(
     showVirtualControls: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val studioDsBezelBmp = remember(family) {
+        val styleKey = when (family) {
+            ConsoleBezelFamily.NINTENDO_DS -> "classic_cartridge"
+            ConsoleBezelFamily.DSI -> "super_border"
+            ConsoleBezelFamily.DSI_XL -> "retro_magazine"
+            ConsoleBezelFamily.POKEWALKER -> "cyber_arcade"
+            else -> "hardware_art"
+        }
+        runCatching {
+            ctx.assets.open("bezels/${styleKey}.webp").use {
+                android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
+            }
+        }.getOrNull()
+    }
+    val studioDsPortBmp = remember(family) {
+        val styleKey = when (family) {
+            ConsoleBezelFamily.NINTENDO_DS -> "classic_cartridge"
+            ConsoleBezelFamily.DSI -> "super_border"
+            ConsoleBezelFamily.DSI_XL -> "retro_magazine"
+            ConsoleBezelFamily.POKEWALKER -> "cyber_arcade"
+            else -> "hardware_art"
+        }
+        runCatching {
+            ctx.assets.open("bezels/${styleKey}_portrait.webp").use {
+                android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
+            }
+        }.getOrNull()
+    }
     val rawPalette = remember(family) { resolveBezelPalette(family) }
     val outerBase by animateColorAsState(rawPalette.outerBase, tween(250), label = "bezelOuter")
     val outerShade by animateColorAsState(rawPalette.outerShade, tween(250), label = "bezelShade")
@@ -194,16 +224,26 @@ fun ConsoleBezelOverlayView(
         }
 
         clipPath(cutoutPath, clipOp = ClipOp.Difference) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        outerBase.copy(alpha = alpha),
-                        outerShade.copy(alpha = alpha),
+            val chosenStudio = if (h > w) (studioDsPortBmp ?: studioDsBezelBmp) else studioDsBezelBmp
+            if (chosenStudio != null) {
+                drawImage(
+                    image = chosenStudio,
+                    dstOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+                    alpha = alpha * 0.92f,
+                )
+            } else {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            outerBase.copy(alpha = alpha),
+                            outerShade.copy(alpha = alpha),
+                        ),
                     ),
-                ),
-                topLeft = Offset.Zero,
-                size = Size(w, h),
-            )
+                    topLeft = Offset.Zero,
+                    size = Size(w, h),
+                )
+            }
 
             // Outer rim highlights for tactile molded bezel depth
             val inset = 2f * density

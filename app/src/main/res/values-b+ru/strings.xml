@@ -1803,10 +1803,12 @@
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Источник скачивания</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>Ультра качество (3.0x)</item>
-        <item>Качество (2.5x)</item>
-        <item>Баланс (2.0x)</item>
-        <item>Производительность (1.5x)</item>
+        <item>Нативный AA (100%)</item>
+        <item>Супер качество (80%)</item>
+        <item>Качество (67%)</item>
+        <item>Баланс (59%)</item>
+        <item>Производительность (50%)</item>
+        <item>Ультра производительность (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">Пресет качества FSR</string>
     <string name="video_fsr_sharpness_title">Резкость FSR RCAS</string>

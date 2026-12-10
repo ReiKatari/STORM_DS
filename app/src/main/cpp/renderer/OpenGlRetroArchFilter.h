@@ -73,6 +73,13 @@ private:
     bool ensureResources(const Sizing& sizing);
     void logSizingIfNeeded(const Sizing& sizing, melonDS::u32 atlasWidth, melonDS::u32 atlasHeight);
     bool ensureImage(ImageResource& image, melonDS::u32 width, melonDS::u32 height, bool swapRedAndBlue);
+    bool drawChannelSwapRegion(
+        GLuint sourceTexture,
+        melonDS::u32 srcX0, melonDS::u32 srcY0, melonDS::u32 srcX1, melonDS::u32 srcY1,
+        melonDS::u32 sourceWidth, melonDS::u32 sourceHeight,
+        GLuint destinationTexture,
+        melonDS::u32 dstX0, melonDS::u32 dstY0, melonDS::u32 dstX1, melonDS::u32 dstY1,
+        bool linear);
     bool drawScreenInput(
         GLuint sourceTexture,
         melonDS::u32 srcX0, melonDS::u32 srcY0, melonDS::u32 srcX1, melonDS::u32 srcY1,

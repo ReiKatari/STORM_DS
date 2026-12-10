@@ -196,6 +196,118 @@ object MultiplayerRoom {
             }
         }
 
+    suspend fun hostLocalOverInternet(
+        context: Context,
+        profile: MultiplayerProfile,
+        play: Play,
+        game: Game?,
+        maximum: Int,
+    ): Int = operations.withLock {
+        closeChannel()
+        mutableState.value = null
+        val code = StormLocalOverInternetBridge.newRoomCode()
+        val maxPlayers = maximum.coerceIn(2, 16)
+        val result = MultiplayerSession.startLoopback(context, profile.nickname, maxPlayers, isHost = true)
+        if (result != 0) return@withLock result
+        localProfile = profile
+        val info = Info(
+            code = code,
+            host = profile,
+            play = play,
+            game = game,
+            maximum = maxPlayers,
+            direct = false,
+            network = StormLocalOverInternetBridge.MODE_LOCAL_OVER_INTERNET,
+            password = "",
+            address = "127.0.0.1",
+            port = StormLocalOverInternetBridge.DS_LAN_PORT,
+            members = listOf(Member(HOST_KEY, profile, game != null)),
+            generation = 0,
+        )
+        val ok = withContext(Dispatchers.IO) {
+            StormLocalOverInternetBridge.createAndStartHost(
+                roomCode = code,
+                gameTitle = game?.title?.ifBlank { "Nintendo DS" } ?: "PictoChat",
+                maxPlayers = maxPlayers,
+            ) { senderPeerId, line ->
+                val message = runCatching { JSONObject(line) }.getOrNull() ?: return@createAndStartHost
+                if (message.optString("t") == "hello") {
+                    val member = Member(
+                        key = "p_$senderPeerId",
+                        profile = MultiplayerProfile.fromJson(message),
+                        hasGame = message.optBoolean("has_game"),
+                        address = senderPeerId,
+                    )
+                    mutableState.update { current ->
+                        val curInfo = current?.info ?: return@update current
+                        current.copy(info = curInfo.copy(members = curInfo.members.filter { it.key != member.key } + member))
+                    }
+                    mutableState.value?.info?.let { updated ->
+                        StormLocalOverInternetBridge.sendControlMessage(
+                            JSONObject().put("t", "room").put("room", updated.toJson()).toString()
+                        )
+                    }
+                }
+            }
+        }
+        if (!ok) {
+            withContext(NonCancellable) {
+                StormLocalOverInternetBridge.stop()
+                MultiplayerSession.stop()
+            }
+            return@withLock -3
+        }
+        mutableState.value = State(Role.HOST, info, true, false)
+        0
+    }
+
+    suspend fun joinLocalOverInternet(
+        context: Context,
+        profile: MultiplayerProfile,
+        roomCode: String,
+        knownHostPeerId: String = "",
+        hasGame: Boolean = false,
+    ): Int = operations.withLock {
+        closeChannel()
+        mutableState.value = null
+        localProfile = profile
+        localHasGame = hasGame
+        val cleanCode = roomCode.trim().uppercase()
+        val joinedRelay = withContext(Dispatchers.IO) {
+            StormLocalOverInternetBridge.prepareGuestSocketAndJoin(cleanCode, knownHostPeerId) { _, line ->
+                val message = runCatching { JSONObject(line) }.getOrNull() ?: return@prepareGuestSocketAndJoin
+                when (message.optString("t")) {
+                    "room" -> {
+                        val info = Info.fromJson(message.getJSONObject("room"))
+                        mutableState.update { it?.copy(info = info) }
+                    }
+                    "start" -> {
+                        val info = Info.fromJson(message.getJSONObject("room"))
+                        mutableState.update { it?.copy(info = info) }
+                        mutableStarts.tryEmit(info)
+                    }
+                    "close" -> {
+                        mutableState.update { it?.copy(closed = true) }
+                    }
+                }
+            }
+        }
+        if (!joinedRelay) return@withLock -3
+        val result = try {
+            MultiplayerSession.startLoopback(context, profile.nickname, isHost = false)
+        } catch (error: Throwable) {
+            withContext(NonCancellable) { StormLocalOverInternetBridge.stop() }
+            throw error
+        }
+        if (result != 0) {
+            withContext(NonCancellable) { StormLocalOverInternetBridge.stop() }
+            return@withLock result
+        }
+        mutableState.value = State(Role.GUEST, null, true, false)
+        StormLocalOverInternetBridge.sendControlMessage(hello().toString())
+        0
+    }
+
     private fun bindInterface(fd: ParcelFileDescriptor, route: MultiplayerDirectNetwork.Route) {
         check(MultiplayerNative.bindInterface(fd.fd, route.interfaceIndex)) { "Wi-Fi Direct interface unavailable" }
     }
@@ -263,7 +375,13 @@ object MultiplayerRoom {
                     advertise()
                 }
             }
-            Role.GUEST -> scope.launch { runCatching { guest?.let { send(it.getOutputStream(), hello()) } } }
+            Role.GUEST -> scope.launch {
+                if (StormLocalOverInternetBridge.active) {
+                    StormLocalOverInternetBridge.sendControlMessage(hello().toString())
+                } else {
+                    runCatching { guest?.let { send(it.getOutputStream(), hello()) } }
+                }
+            }
         }
     }
 
@@ -276,7 +394,11 @@ object MultiplayerRoom {
         scope.launch {
             broadcast()
             val line = JSONObject().put("t", "start").put("room", next.toJson()).toString()
-            clients.values.filter { it.member != null }.forEach { write(it, line) }
+            if (StormLocalOverInternetBridge.active) {
+                StormLocalOverInternetBridge.sendControlMessage(line)
+            } else {
+                clients.values.filter { it.member != null }.forEach { write(it, line) }
+            }
         }
     }
 
@@ -413,7 +535,11 @@ object MultiplayerRoom {
     private fun broadcast() {
         val info = mutableState.value?.takeIf { it.role == Role.HOST }?.info ?: return
         val line = JSONObject().put("t", "room").put("room", info.toJson()).toString()
-        clients.values.filter { it.member != null }.forEach { write(it, line) }
+        if (StormLocalOverInternetBridge.active) {
+            StormLocalOverInternetBridge.sendControlMessage(line)
+        } else {
+            clients.values.filter { it.member != null }.forEach { write(it, line) }
+        }
     }
 
     private fun write(peer: Peer, line: String) {
@@ -482,6 +608,12 @@ object MultiplayerRoom {
     }
 
     private suspend fun closeChannel() = withContext(Dispatchers.IO) {
+        if (StormLocalOverInternetBridge.active) {
+            if (mutableState.value?.role == Role.HOST) {
+                StormLocalOverInternetBridge.sendControlMessage(JSONObject().put("t", "close").toString())
+            }
+            StormLocalOverInternetBridge.stop()
+        }
         val listener = server
         server = null
         listener?.let { runCatching { closeSocket(it) } }

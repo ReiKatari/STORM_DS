@@ -577,4 +577,124 @@ class SgwVersionMatcherTest {
         assertEquals("NTR-YQUJ-USA", code)
         assertEquals("5951554A", serial)
     }
+
+    @Test
+    fun findUpdates_deduplicatesTwoLocalCopiesMatchingSameRemoteAlphaBounceEntry() {
+        val dsCopy = fakeDesc(
+            name = "AlphaBounce",
+            fileName = "Nintendo DS/AlphaBounce (USA) (v1.2).dsi",
+            platform = SgwPlatform.DSI,
+        ).copy(
+            id = "ds_copy",
+            uriString = "file:///GAMES/HANDHELDS/Nintendo%20DS/AlphaBounce.dsi",
+        )
+        val dsiCopy = fakeDesc(
+            name = "AlphaBounce",
+            fileName = "Nintendo DSi/AlphaBounce (USA) (v1.2).dsi",
+            platform = SgwPlatform.DSI,
+        ).copy(
+            id = "dsi_copy",
+            uriString = "file:///GAMES/HANDHELDS/Nintendo%20DSi/AlphaBounce.dsi",
+        )
+        val remoteAlphaBounce = fakeEntry(
+            id = 5120,
+            title = "AlphaBounce",
+            version = "1.3",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            platform = SgwPlatform.DSI,
+            regions = listOf("US"),
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(dsCopy, dsiCopy),
+            mainEntries = listOf(remoteAlphaBounce),
+            translationEntries = emptyList(),
+        )
+        assertEquals(1, updates.size)
+        assertEquals(5120, updates.first().remoteEntry.id)
+        assertEquals(SgwUpdateReason.NEWER_VERSION, updates.first().reason)
+        assertEquals(
+            SgwEntryInstallStatus.UPDATE_AVAILABLE,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(remoteAlphaBounce, listOf(dsCopy, dsiCopy), updates).first,
+        )
+    }
+
+    @Test
+    fun findUpdates_suppressesUpdateWhenOneLocalCopyIsAlreadyUpToDate() {
+        val outdatedCopy = fakeDesc(
+            name = "AlphaBounce",
+            fileName = "Nintendo DS/AlphaBounce (USA) (v1.2).dsi",
+            platform = SgwPlatform.DSI,
+        ).copy(
+            id = "ds_old",
+            uriString = "file:///GAMES/HANDHELDS/Nintendo%20DS/AlphaBounce_v1.2.dsi",
+        )
+        val currentCopy = fakeDesc(
+            name = "AlphaBounce",
+            fileName = "Nintendo DSi/AlphaBounce (USA) (v1.3).dsi",
+            platform = SgwPlatform.DSI,
+        ).copy(
+            id = "dsi_new",
+            uriString = "file:///GAMES/HANDHELDS/Nintendo%20DSi/AlphaBounce_v1.3.dsi",
+        )
+        val remoteAlphaBounce = fakeEntry(
+            id = 5120,
+            title = "AlphaBounce",
+            version = "1.3",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            platform = SgwPlatform.DSI,
+            regions = listOf("US"),
+        )
+
+        val updates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(outdatedCopy, currentCopy),
+            mainEntries = listOf(remoteAlphaBounce),
+            translationEntries = emptyList(),
+        )
+        assertTrue(updates.isEmpty())
+        assertEquals(
+            SgwEntryInstallStatus.INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(remoteAlphaBounce, listOf(outdatedCopy, currentCopy), updates).first,
+        )
+    }
+
+    @Test
+    fun evaluateEntryStatus_transitionsToNotInstalledWhenLocalDescriptorRemoved() {
+        val localCopy = fakeDesc(
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.3).dsi",
+            platform = SgwPlatform.DSI,
+        )
+        val remoteAlphaBounce = fakeEntry(
+            id = 5120,
+            title = "AlphaBounce",
+            version = "1.3",
+            kind = SgwSourceKind.MAIN_CATALOG,
+            platform = SgwPlatform.DSI,
+            regions = listOf("US"),
+        )
+
+        val initialUpdates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = listOf(localCopy),
+            mainEntries = listOf(remoteAlphaBounce),
+            translationEntries = emptyList(),
+        )
+        assertTrue(initialUpdates.isEmpty())
+        assertEquals(
+            SgwEntryInstallStatus.INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(remoteAlphaBounce, listOf(localCopy), initialUpdates).first,
+        )
+
+        val afterDeleteDescriptors = emptyList<SgwVersionMatcher.LocalRomDescriptor>()
+        val afterDeleteUpdates = SgwVersionMatcher.findUpdatesForDescriptors(
+            descriptors = afterDeleteDescriptors,
+            mainEntries = listOf(remoteAlphaBounce),
+            translationEntries = emptyList(),
+        )
+        assertTrue(afterDeleteUpdates.isEmpty())
+        assertEquals(
+            SgwEntryInstallStatus.NOT_INSTALLED,
+            SgwVersionMatcher.evaluateEntryStatusForDescriptors(remoteAlphaBounce, afterDeleteDescriptors, afterDeleteUpdates).first,
+        )
+    }
 }

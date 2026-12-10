@@ -246,9 +246,11 @@
         <item>Pokewalker (HeartGold und SoulSilver)</item>
     </string-array>
     <string-array name="video_fsr_quality_mode_options" tools:ignore="InconsistentArrays">
-        <item>Ultra-Qualität (3.0x)</item>
-        <item>Qualität (2.5x)</item>
-        <item>Ausgewogen (2.0x)</item>
-        <item>Leistung (1.5x)</item>
+        <item>Natives AA (100%)</item>
+        <item>Super-Qualität (80%)</item>
+        <item>Qualität (67%)</item>
+        <item>Ausgewogen (59%)</item>
+        <item>Leistung (50%)</item>
+        <item>Ultra-Leistung (33%)</item>
     </string-array>
 </resources>

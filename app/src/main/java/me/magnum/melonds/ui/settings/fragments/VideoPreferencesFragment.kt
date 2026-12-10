@@ -601,8 +601,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         updateAiUpscaleSummary()
 
         findPreference<ListPreference>("video_fsr_quality_mode")?.let { fsrQualPref ->
-            if (fsrQualPref.value.isNullOrBlank()) {
-                fsrQualPref.value = "ultra_quality"
+            if (fsrQualPref.value.isNullOrBlank() || fsrQualPref.value == "ultra_quality") {
+                fsrQualPref.value = "super_quality"
             }
         }
         findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")?.let { sharpPref ->
@@ -688,26 +688,110 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 }
             }
             hideDependentsWhenInactive("video_console_skin_enabled", "video_console_skin_type", "video_console_skin_brightness")
+
+            val bezelTypePref = findPreference<ListPreference>("video_bezel_type")
+            if (bezelTypePref != null) {
+                val validBezelValues = resources.getStringArray(R.array.console_bezel_values)
+                if (bezelTypePref.value == null || !validBezelValues.contains(bezelTypePref.value)) {
+                    bezelTypePref.value = "ds_lite"
+                }
+                helper.bindPreferenceSummaryToValue(bezelTypePref)
+            }
+            val bezelOpacityPref = findPreference<androidx.preference.SeekBarPreference>("video_bezel_opacity")
+            if (bezelOpacityPref != null) {
+                bezelOpacityPref.setSummarySafe(getString(R.string.video_bezel_opacity_summary, bezelOpacityPref.value))
+                bezelOpacityPref.setOnPreferenceChangeListener { pref, newValue ->
+                    val pct = (newValue as? Int)?.coerceIn(25, 100) ?: 94
+                    pref.setSummarySafe(getString(R.string.video_bezel_opacity_summary, pct))
+                    true
+                }
+            }
+            hideDependentsWhenInactive("video_bezel_enabled", "video_bezel_type", "video_bezel_opacity")
+
             val skinSwitch = findPreference<SwitchPreference>("video_console_skin_enabled")
+            val bezelSwitch = findPreference<SwitchPreference>("video_bezel_enabled")
             val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
-            if (skinSwitch != null && oledSwitch != null) {
+            if (skinSwitch?.isChecked == true && bezelSwitch?.isChecked == true) {
+                bezelSwitch.isChecked = false
+                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+            }
+            if (oledSwitch?.isChecked == true && (skinSwitch?.isChecked == true || bezelSwitch?.isChecked == true)) {
+                oledSwitch.isChecked = false
+                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+            }
+            syncDisplayFrameInterlockState()
+
+            if (skinSwitch != null) {
                 val existingSkinListener = skinSwitch.onPreferenceChangeListener
                 skinSwitch.setOnPreferenceChangeListener { pref, newValue ->
                     val ok = existingSkinListener?.onPreferenceChange(pref, newValue) ?: true
-                    if (ok && (newValue as? Boolean) == true && oledSwitch.isChecked) {
-                        oledSwitch.isChecked = false
-                        preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                    if (ok && (newValue as? Boolean) != null) {
+                        val enabling = newValue
+                        if (enabling) {
+                            if (oledSwitch?.isChecked == true) {
+                                oledSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                            }
+                            if (bezelSwitch?.isChecked == true) {
+                                bezelSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+                            }
+                        }
+                        syncDisplayFrameInterlockState(
+                            skinOverride = enabling,
+                            bezelOverride = if (enabling) false else bezelSwitch?.isChecked,
+                            oledOverride = if (enabling) false else oledSwitch?.isChecked,
+                        )
                     }
                     ok
                 }
+            }
+            if (bezelSwitch != null) {
+                val existingBezelListener = bezelSwitch.onPreferenceChangeListener
+                bezelSwitch.setOnPreferenceChangeListener { pref, newValue ->
+                    val ok = existingBezelListener?.onPreferenceChange(pref, newValue) ?: true
+                    if (ok && (newValue as? Boolean) != null) {
+                        val enabling = newValue
+                        if (enabling) {
+                            if (oledSwitch?.isChecked == true) {
+                                oledSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                            }
+                            if (skinSwitch?.isChecked == true) {
+                                skinSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
+                            }
+                        }
+                        syncDisplayFrameInterlockState(
+                            skinOverride = if (enabling) false else skinSwitch?.isChecked,
+                            bezelOverride = enabling,
+                            oledOverride = if (enabling) false else oledSwitch?.isChecked,
+                        )
+                    }
+                    ok
+                }
+            }
+            if (oledSwitch != null) {
                 val existingOledListener = oledSwitch.onPreferenceChangeListener
                 oledSwitch.setOnPreferenceChangeListener { pref, newValue ->
                     val ok = existingOledListener?.onPreferenceChange(pref, newValue) ?: true
-                    if (ok && (newValue as? Boolean) == true && skinSwitch.isChecked) {
-                        skinSwitch.isChecked = false
-                        preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
-                        findPreference<Preference>("video_console_skin_type")?.isVisible = false
-                        findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                    if (ok && (newValue as? Boolean) != null) {
+                        val enabling = newValue
+                        if (enabling) {
+                            if (skinSwitch?.isChecked == true) {
+                                skinSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
+                            }
+                            if (bezelSwitch?.isChecked == true) {
+                                bezelSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+                            }
+                        }
+                        syncDisplayFrameInterlockState(
+                            skinOverride = if (enabling) false else skinSwitch?.isChecked,
+                            bezelOverride = if (enabling) false else bezelSwitch?.isChecked,
+                            oledOverride = enabling,
+                        )
                     }
                     ok
                 }
@@ -740,6 +824,68 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
         applyLiteModeVideoState()
+        syncDisplayFrameInterlockState(fromPrefs = true)
+    }
+
+    private fun syncDisplayFrameInterlockState(
+        fromPrefs: Boolean = false,
+        skinOverride: Boolean? = null,
+        bezelOverride: Boolean? = null,
+        oledOverride: Boolean? = null,
+    ) {
+        val prefs = preferenceManager.sharedPreferences
+        val skinSwitch = findPreference<SwitchPreference>("video_console_skin_enabled")
+        val bezelSwitch = findPreference<SwitchPreference>("video_bezel_enabled")
+        val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
+
+        var skinActive = skinOverride ?: if (fromPrefs && prefs != null) {
+            prefs.getBoolean("video_console_skin_enabled", false)
+        } else {
+            skinSwitch?.isChecked == true
+        }
+        var bezelActive = bezelOverride ?: if (fromPrefs && prefs != null) {
+            prefs.getBoolean("video_bezel_enabled", false)
+        } else {
+            bezelSwitch?.isChecked == true
+        }
+        var oledActive = oledOverride ?: if (fromPrefs && prefs != null) {
+            prefs.getBoolean("video_oled_battery_saver", false)
+        } else {
+            oledSwitch?.isChecked == true
+        }
+
+        if (skinActive && bezelActive) {
+            bezelActive = false
+            prefs?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+        }
+        if (oledActive && (skinActive || bezelActive)) {
+            oledActive = false
+            prefs?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+        }
+
+        skinSwitch?.isChecked = skinActive
+        bezelSwitch?.isChecked = bezelActive
+        oledSwitch?.isChecked = oledActive
+
+        findPreference<Preference>("video_console_skin_type")?.isVisible = skinActive
+        findPreference<Preference>("video_console_skin_brightness")?.isVisible = skinActive
+        findPreference<Preference>("video_bezel_type")?.isVisible = bezelActive
+        findPreference<Preference>("video_bezel_opacity")?.isVisible = bezelActive
+
+        skinSwitch?.setSummarySafe(
+            when {
+                bezelActive -> getString(R.string.video_console_skin_locked_by_bezel_summary)
+                oledActive -> getString(R.string.video_console_skin_locked_by_oled_summary)
+                else -> getString(R.string.video_console_skin_summary)
+            },
+        )
+        bezelSwitch?.setSummarySafe(
+            when {
+                skinActive -> getString(R.string.video_bezel_locked_by_skin_summary)
+                oledActive -> getString(R.string.video_bezel_locked_by_oled_summary)
+                else -> getString(R.string.video_bezel_summary)
+            },
+        )
     }
 
     private fun getVulkanBlockedSummary(): String {
@@ -1065,6 +1211,15 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 if (preference.callChangeListener(selectedKey)) {
                     preference.value = selectedKey
                     updateListPreferenceSummary(preference)
+                    preferenceManager.sharedPreferences?.edit()
+                        ?.putBoolean("video_console_skin_enabled", true)
+                        ?.putBoolean("video_bezel_enabled", false)
+                        ?.putBoolean("video_oled_battery_saver", false)
+                        ?.apply()
+                    findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = true
+                    findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = false
+                    findPreference<SwitchPreference>("video_oled_battery_saver")?.isChecked = false
+                    syncDisplayFrameInterlockState(skinOverride = true, bezelOverride = false, oledOverride = false)
                 }
             }
             return
@@ -1670,7 +1825,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         val isVulkan = renderer == VideoRenderer.VULKAN
         val isFsr = filtering == VideoFiltering.FSR1 || filtering == VideoFiltering.FSR3
-        findPreference<Preference>("video_fsr_quality_mode")?.isVisible = isVulkan && isFsr
+        findPreference<Preference>("video_fsr_quality_mode")?.isVisible = isFsr
         findPreference<Preference>("video_fsr_sharpness")?.isVisible = isVulkan && isFsr
         findPreference<Preference>("video_frame_gen_enabled")?.isVisible = isVulkan
     }
@@ -2340,6 +2495,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             )
         }
         applyLiteModeVideoState()
+        syncDisplayFrameInterlockState(fromPrefs = true)
     }
 
     private fun applyLiteModeVideoState() {
@@ -2371,7 +2527,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         syncSwitchPreferenceFromPrefs("video_widescreen_3d", false)
         syncSwitchPreferenceFromPrefs("video_60fps_patch", false)
         syncSwitchPreferenceFromPrefs("video_conservative_coverage_enabled", false)
-        syncListPreferenceFromPrefs("video_fsr_quality_mode", "ultra_quality")
+        syncListPreferenceFromPrefs("video_fsr_quality_mode", "super_quality")
         val fsrSharpnessPref = syncSeekBarPreferenceFromPrefs("video_fsr_sharpness", 50)
         syncSwitchPreferenceFromPrefs("video_frame_gen_enabled", false)
 
@@ -2900,7 +3056,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             putString("video_ds_color_profile", "standard")
             putString("video_ds_lcd_grid", "off")
             putString("video_ds_hinge_gap", "0")
-            putString("video_fsr_quality_mode", "ultra_quality")
+            putString("video_fsr_quality_mode", "super_quality")
             putInt("video_fsr_sharpness", 50)
             putBoolean("video_frame_gen_enabled", false)
             putBoolean("video_vulkan_fastpath_enabled", false)
@@ -2965,7 +3121,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             updateListPreferenceSummary(it)
         }
         findPreference<ListPreference>("video_fsr_quality_mode")?.let {
-            it.value = "ultra_quality"
+            it.value = "super_quality"
             updateListPreferenceSummary(it)
         }
         findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")?.let {

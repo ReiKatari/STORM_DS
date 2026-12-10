@@ -392,6 +392,7 @@ fun FilterChipsRow(
         RomFilter.DS_ONLY to R.string.rom_filter_ds,
         RomFilter.DSI_ENHANCED_ONLY to R.string.rom_filter_dsi_enhanced,
         RomFilter.DSI to R.string.rom_filter_dsi,
+        RomFilter.DSIWARE to null,
         RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
     )
     val accentColor = Color(me.magnum.melonds.ui.theme.AppThemeManager.getAccentColor())
@@ -401,17 +402,18 @@ fun FilterChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items) { (filter, label) ->
-            val titleText = stringResource(label)
+            val titleText = if (label != null) stringResource(label) else "Nintendo DSiWare"
             val displayText = when (filter) {
                 RomFilter.ALL -> "🎮 $titleText"
                 RomFilter.FAVORITES -> "★ $titleText"
                 RomFilter.RECENTLY_PLAYED -> "🕒 $titleText"
                 RomFilter.UNPLAYED -> "✨ $titleText"
                 RomFilter.HAS_SAVES -> "💾 $titleText"
-                RomFilter.DS_ONLY -> "🎮 Nintendo DS"
-                RomFilter.DSI_ENHANCED_ONLY -> "⚡ Nintendo DSi Enhanced"
-                RomFilter.DSI -> "🕹️ Nintendo DSi"
-                RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
+                RomFilter.DS_ONLY -> "🎮 $titleText"
+                RomFilter.DSI_ENHANCED_ONLY -> "⚡ $titleText"
+                RomFilter.DSI -> "🕹️ $titleText"
+                RomFilter.DSIWARE -> "📦 Nintendo DSiWare"
+                RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 $titleText"
             }
             val isSelected = if (filter == RomFilter.ALL) {
                 selected == RomFilter.ALL && !hasActiveModFilter

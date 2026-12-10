@@ -256,7 +256,8 @@ class SgwCatalogDeduplicationAndParsingTest {
 
     @Test
     fun platformFromPlatformIdOrName_resolvesDsDsiAndDsiEnhancedOnly() {
-        assertEquals(3, SgwPlatform.entries.size)
+        assertEquals(4, SgwPlatform.entries.size)
+        assertTrue(SgwPlatform.DSIWARE.matchesFilter(SgwPlatform.DSI))
         assertEquals(SgwPlatform.NDS, SgwPlatform.fromPlatformIdOrName(184, "Nintendo DS"))
         assertEquals(SgwPlatform.DSI, SgwPlatform.fromPlatformIdOrName(185, "Nintendo DSi"))
         assertEquals(SgwPlatform.DSI_ENHANCED, SgwPlatform.fromPlatformIdOrName(0, "Nintendo DSi Enhanced"))

@@ -325,9 +325,9 @@
     <string name="rom_view_mode_list">Liste</string>
     <string name="rom_filter_all">Alle</string>
     <string name="rom_filter_favorites">Favoriten</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Keine DS-Spiele gefunden</string>
     <string name="rom_filter_dsi_empty">Keine Nintendo DSi-Spiele gefunden</string>
     <string name="rom_filter_retro_achievements_empty">Keine Spiele mit RetroAchievements gefunden</string>

@@ -563,9 +563,9 @@
     <string name="rom_view_mode_list">Lista</string>
     <string name="rom_filter_all">Todos</string>
     <string name="rom_filter_favorites">Favoritos</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Nenhum jogo de DS encontrado</string>
     <string name="rom_filter_dsi_empty">Nenhum jogo de Nintendo DSi encontrado</string>
     <string name="rom_filter_retro_achievements_empty">Nenhum jogo com RetroAchievements encontrado</string>
@@ -1670,10 +1670,12 @@ Importá-los para o STORM DS?</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Fonte de download</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>Qualidade ultra (3.0x)</item>
-        <item>Qualidade (2.5x)</item>
-        <item>Equilibrado (2.0x)</item>
-        <item>Desempenho (1.5x)</item>
+        <item>AA nativo (100%)</item>
+        <item>Super qualidade (80%)</item>
+        <item>Qualidade (67%)</item>
+        <item>Equilibrado (59%)</item>
+        <item>Desempenho (50%)</item>
+        <item>Desempenho ultra (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">Predefinição de qualidade FSR</string>
     <string name="video_fsr_sharpness_title">Nitidez FSR RCAS</string>

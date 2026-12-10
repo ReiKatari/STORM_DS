@@ -106,6 +106,20 @@ public:
         VkImageView& outImageView,
         float blendFactor = 0.5f);
 
+    VkRenderPass getOffscreenRenderPass() const noexcept { return offscreenRenderPass; }
+    VkDescriptorSetLayout getSingleInputSetLayout() const noexcept { return singleInputSetLayout; }
+    void updateRetroSwapDescriptor(VkDescriptorSet descSet, VkImageView srcView, bool linear) const;
+    bool recordBgrSwap(
+        VkCommandBuffer cmd,
+        VkFramebuffer dstFb,
+        u32 dstW,
+        u32 dstH,
+        float u0,
+        float v0,
+        float du,
+        float dv,
+        VkDescriptorSet descSet) const;
+
 private:
     void recreateSignaledFence(SurfaceResources& res);
     struct PushConstantsData
@@ -154,11 +168,13 @@ private:
     VkShaderModule temporalFragModule = VK_NULL_HANDLE;
     VkShaderModule rcasFragModule = VK_NULL_HANDLE;
     VkShaderModule frameGenFragModule = VK_NULL_HANDLE;
+    VkShaderModule bgrSwapFragModule = VK_NULL_HANDLE;
 
     VkPipeline easuPipeline = VK_NULL_HANDLE;
     VkPipeline temporalPipeline = VK_NULL_HANDLE;
     VkPipeline rcasPipeline = VK_NULL_HANDLE;
     VkPipeline frameGenPipeline = VK_NULL_HANDLE;
+    VkPipeline bgrSwapPipeline = VK_NULL_HANDLE;
 
     VkSampler nearestSampler = VK_NULL_HANDLE;
     VkSampler linearSampler = VK_NULL_HANDLE;

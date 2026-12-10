@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">Lokal lewat Internet</string>
+    <string name="mp_local_over_internet_desc">Mainkan wireless lokal DS lewat Internet melalui SGW Relay</string>
+    <string name="mp_local_over_internet_host_btn">Buat Terowongan</string>
+    <string name="mp_local_over_internet_join_btn">Gabung</string>
+    <string name="mp_local_over_internet_code_hint">Kode ruang</string>
+    <string name="mp_local_over_internet_rooms_empty">Belum ada ruang terowongan ditemukan. Segarkan atau buat baru.</string>
+    <string name="mp_local_over_internet_refresh">Segarkan</string>
+    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">Lokal lewat Internet</string>
+</resources>

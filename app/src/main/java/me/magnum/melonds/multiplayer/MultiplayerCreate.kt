@@ -117,6 +117,7 @@ fun MultiplayerCreate(
     wide: Boolean,
     pad: SharedFlow<Int>,
     editing: Boolean,
+    initialInternetTunnel: Boolean = false,
     onBios: () -> Unit,
     requestPermission: (() -> Unit) -> Unit,
     onDone: () -> Unit,
@@ -129,6 +130,7 @@ fun MultiplayerCreate(
     val failure by viewModel.failure.collectAsState()
     val current = viewModel.room.collectAsState().value?.info
     var play by rememberSaveable { mutableStateOf(current?.play ?: MultiplayerRoom.Play.ROM) }
+    var useInternetTunnel by rememberSaveable(initialInternetTunnel) { mutableStateOf(initialInternetTunnel) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var showAll by rememberSaveable(play) { mutableStateOf(false) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -171,8 +173,8 @@ fun MultiplayerCreate(
             return
         }
         val maximum = if (play == MultiplayerRoom.Play.CHAT) 16 else 8
-        val open = { viewModel.host(play, rom, maximum, showAll) { ok -> if (ok) onDone() } }
-        if (viewModel.directSupported && !viewModel.directPermitted()) {
+        val open = { viewModel.host(play, rom, maximum, showAll, localOverInternet = useInternetTunnel) { ok -> if (ok) onDone() } }
+        if (!useInternetTunnel && viewModel.directSupported && !viewModel.directPermitted()) {
             requestPermission { if (viewModel.directPermitted()) open() else viewModel.permissionDenied() }
         } else open()
     }
@@ -226,7 +228,15 @@ fun MultiplayerCreate(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
             when (step) {
-                0 -> ModeStep(play, bios, onBios, { mode, locked -> viewModel.focus.value = MultiplayerFocus.Mode(mode, locked) }) {
+                0 -> ModeStep(
+                    play = play,
+                    bios = bios,
+                    editing = editing,
+                    useInternetTunnel = useInternetTunnel,
+                    onToggleInternetTunnel = { useInternetTunnel = it },
+                    onBios = onBios,
+                    onFocusMode = { mode, locked -> viewModel.focus.value = MultiplayerFocus.Mode(mode, locked) },
+                ) {
                     if (it == play) next() else play = it
                 }
                 else -> GameStep(
@@ -334,6 +344,9 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, total: Int, fo
 private fun ModeStep(
     play: MultiplayerRoom.Play,
     bios: Boolean,
+    editing: Boolean,
+    useInternetTunnel: Boolean,
+    onToggleInternetTunnel: (Boolean) -> Unit,
     onBios: () -> Unit,
     onFocusMode: (MultiplayerRoom.Play, Boolean) -> Unit,
     onPick: (MultiplayerRoom.Play) -> Unit,
@@ -346,6 +359,12 @@ private fun ModeStep(
 
     val modeSelector: @Composable (Modifier) -> Unit = { mod ->
         Column(mod, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!editing) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(stringResource(R.string.mp_transport_direct), !useInternetTunnel) { onToggleInternetTunnel(false) }
+                    FilterChip(stringResource(R.string.mp_transport_internet), useInternetTunnel) { onToggleInternetTunnel(true) }
+                }
+            }
             Mono(stringResource(R.string.mp_how_play).trimEnd('?', '¿').trimStart('¿').uppercase(), Modifier.padding(start = 2.dp, bottom = 2.dp))
             listOf(
                 Triple(MultiplayerRoom.Play.ROM, Icons.Filled.SportsEsports, R.string.mp_play_rom),

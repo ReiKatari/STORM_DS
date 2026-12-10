@@ -35,10 +35,12 @@ Java_me_magnum_melonds_multiplayer_MultiplayerNative_start(JNIEnv* env, jobject,
         std::string player, host;
         if (!Text(env, name, 31, player) || !Text(env, address, 253, host)
             || !mac || env->GetArrayLength(mac) != 6) return -1;
-        if ((mode != 1 && mode != 2) || interfaceIndex <= 0 || !localAddress || env->GetArrayLength(localAddress) != 4) return -1;
+        if ((mode != 1 && mode != 2) || interfaceIndex < 0 || !localAddress || env->GetArrayLength(localAddress) != 4) return -1;
         uint32_t bindAddress = 0;
         env->GetByteArrayRegion(localAddress, 0, sizeof(bindAddress), reinterpret_cast<jbyte*>(&bindAddress));
         if (env->ExceptionCheck() || !bindAddress) return -1;
+        const bool isLoopback = bindAddress == htonl(INADDR_LOOPBACK);
+        if (interfaceIndex == 0 && !isLoopback) return -1;
         std::array<uint8_t, 6> identity{};
         env->GetByteArrayRegion(mac, 0, identity.size(), reinterpret_cast<jbyte*>(identity.data()));
         if (env->ExceptionCheck()) return -1;

@@ -327,7 +327,7 @@ fun RomGridCard(
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
-                                text = "RA",
+                                text = "RetroAchievements",
                                 style = androidx.compose.ui.text.TextStyle(
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.ExtraBold,

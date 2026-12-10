@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">Locale via Internet</string>
+    <string name="mp_local_over_internet_desc">Gioca in wireless locale DS su Internet tramite SGW Relay</string>
+    <string name="mp_local_over_internet_host_btn">Crea tunnel</string>
+    <string name="mp_local_over_internet_join_btn">Unisciti</string>
+    <string name="mp_local_over_internet_code_hint">Codice stanza</string>
+    <string name="mp_local_over_internet_rooms_empty">Nessuna stanza tunnel trovata. Aggiorna o creane una.</string>
+    <string name="mp_local_over_internet_refresh">Aggiorna</string>
+    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">Locale via Internet</string>
+</resources>

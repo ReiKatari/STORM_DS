@@ -71,7 +71,7 @@ inline std::atomic<int> gLcdGridMode{static_cast<int>(LcdGridMode::Off)};
 inline std::atomic<int> gHingeGapPixels{0};
 inline std::atomic<int> gGyroTiltXQuantized{0};
 inline std::atomic<int> gGyroTiltYQuantized{0};
-inline std::atomic<int> gFsrQualityMode{0};
+inline std::atomic<int> gFsrQualityMode{1};
 inline std::atomic<int> gFsrRcasSharpness{50};
 inline std::atomic<bool> gFrameGenEnabled{false};
 
@@ -288,12 +288,12 @@ inline uint32_t AddIrPedometerSteps(uint32_t delta) noexcept
 
 inline int GetFsrQualityMode() noexcept
 {
-    return std::clamp(gFsrQualityMode.load(std::memory_order_relaxed), 0, 3);
+    return std::clamp(gFsrQualityMode.load(std::memory_order_relaxed), 0, 5);
 }
 
 inline void SetFsrQualityMode(int mode) noexcept
 {
-    gFsrQualityMode.store(std::clamp(mode, 0, 3), std::memory_order_relaxed);
+    gFsrQualityMode.store(std::clamp(mode, 0, 5), std::memory_order_relaxed);
 }
 
 inline int GetFsrRcasSharpness() noexcept

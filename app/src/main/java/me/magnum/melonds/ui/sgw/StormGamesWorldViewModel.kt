@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.rom.Rom
@@ -183,8 +185,25 @@ class StormGamesWorldViewModel @Inject constructor(
         _lastReplaceResult.value = null
     }
 
-    fun refreshCatalog(force: Boolean = true) {
+    fun onResume() {
+        romsRepository.scanForChanges()
         viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                installedMetaStore.pruneMissingEntries()
+            }
+            val localRoms = romsRepository.getRoms().firstOrNull().orEmpty()
+            sgwCatalogRepository.recomputeUpdates(localRoms)
+        }
+    }
+
+    fun refreshCatalog(force: Boolean = true) {
+        if (force) {
+            romsRepository.scanForChanges()
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                installedMetaStore.pruneMissingEntries()
+            }
             val localRoms = romsRepository.getRoms().firstOrNull().orEmpty()
             sgwCatalogRepository.refreshCatalog(localRoms, forceRefresh = force)
         }

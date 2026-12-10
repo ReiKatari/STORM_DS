@@ -202,15 +202,31 @@ GLuint OpenGlRetroArchFilter::runFilter(GLuint sourceTexture, melonDS::u32 atlas
         return 0;
     }
 
-    blitRegion(
-        topOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
-        atlasOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
-        false);
-    blitRegion(
-        bottomOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
-        atlasOutput.texture,
-        0, sizing.outputBottomOffsetY, sizing.outputScreenWidth, sizing.outputBottomOffsetY + sizing.outputScreenHeight,
-        false);
+    if (!drawChannelSwapRegion(
+            topOutput.texture,
+            0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            sizing.outputScreenWidth, sizing.outputScreenHeight,
+            atlasOutput.texture,
+            0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            false)
+        || !drawChannelSwapRegion(
+            bottomOutput.texture,
+            0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            sizing.outputScreenWidth, sizing.outputScreenHeight,
+            atlasOutput.texture,
+            0, sizing.outputBottomOffsetY, sizing.outputScreenWidth, sizing.outputBottomOffsetY + sizing.outputScreenHeight,
+            false))
+    {
+        blitRegion(
+            topOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            atlasOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            false);
+        blitRegion(
+            bottomOutput.texture, 0, 0, sizing.outputScreenWidth, sizing.outputScreenHeight,
+            atlasOutput.texture,
+            0, sizing.outputBottomOffsetY, sizing.outputScreenWidth, sizing.outputBottomOffsetY + sizing.outputScreenHeight,
+            false);
+    }
 
     return atlasOutput.texture;
 }
@@ -326,7 +342,7 @@ bool OpenGlRetroArchFilter::ensureResources(const Sizing& sizing)
         && ensureImage(topOutput, sizing.outputScreenWidth, sizing.outputScreenHeight, false)
         && ensureImage(bottomInput, sizing.sourceScreenWidth, sizing.sourceScreenHeight, false)
         && ensureImage(bottomOutput, sizing.outputScreenWidth, sizing.outputScreenHeight, false)
-        && ensureImage(atlasOutput, sizing.outputAtlasWidth, sizing.outputAtlasHeight, true);
+        && ensureImage(atlasOutput, sizing.outputAtlasWidth, sizing.outputAtlasHeight, false);
 }
 
 bool OpenGlRetroArchFilter::ensureImage(ImageResource& image, melonDS::u32 width, melonDS::u32 height, bool swapRedAndBlue)
@@ -474,20 +490,21 @@ bool OpenGlRetroArchFilter::ensureChannelSwapProgram()
     return true;
 }
 
-bool OpenGlRetroArchFilter::drawScreenInput(
+bool OpenGlRetroArchFilter::drawChannelSwapRegion(
     GLuint sourceTexture,
     melonDS::u32 srcX0, melonDS::u32 srcY0, melonDS::u32 srcX1, melonDS::u32 srcY1,
     melonDS::u32 sourceWidth, melonDS::u32 sourceHeight,
-    const ImageResource& destination,
+    GLuint destinationTexture,
+    melonDS::u32 dstX0, melonDS::u32 dstY0, melonDS::u32 dstX1, melonDS::u32 dstY1,
     bool linear)
 {
-    if (channelSwapProgram == 0 || destination.texture == 0 || sourceWidth == 0 || sourceHeight == 0)
+    if (channelSwapProgram == 0 || sourceTexture == 0 || destinationTexture == 0 || sourceWidth == 0 || sourceHeight == 0)
     {
         return false;
     }
 
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawFbo);
-    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, destination.texture, 0);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, destinationTexture, 0);
     const GLenum drawBuffers[] = { GL_COLOR_ATTACHMENT0 };
     glDrawBuffers(1, drawBuffers);
 
@@ -495,7 +512,11 @@ bool OpenGlRetroArchFilter::drawScreenInput(
     glDisable(GL_BLEND);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
-    glViewport(0, 0, static_cast<GLsizei>(destination.width), static_cast<GLsizei>(destination.height));
+    glViewport(
+        static_cast<GLint>(dstX0),
+        static_cast<GLint>(dstY0),
+        static_cast<GLsizei>(dstX1 - dstX0),
+        static_cast<GLsizei>(dstY1 - dstY0));
 
     glUseProgram(channelSwapProgram);
     glUniform4f(
@@ -518,6 +539,22 @@ bool OpenGlRetroArchFilter::drawScreenInput(
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
     glUseProgram(0);
     return true;
+}
+
+bool OpenGlRetroArchFilter::drawScreenInput(
+    GLuint sourceTexture,
+    melonDS::u32 srcX0, melonDS::u32 srcY0, melonDS::u32 srcX1, melonDS::u32 srcY1,
+    melonDS::u32 sourceWidth, melonDS::u32 sourceHeight,
+    const ImageResource& destination,
+    bool linear)
+{
+    return drawChannelSwapRegion(
+        sourceTexture,
+        srcX0, srcY0, srcX1, srcY1,
+        sourceWidth, sourceHeight,
+        destination.texture,
+        0, 0, destination.width, destination.height,
+        linear);
 }
 
 void OpenGlRetroArchFilter::blitRegion(

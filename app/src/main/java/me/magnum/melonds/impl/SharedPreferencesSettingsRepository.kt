@@ -3126,23 +3126,30 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun getVulkanFsrQualityMode(): Int {
-        return when (preferences.getString("video_fsr_quality_mode", "ultra_quality")?.lowercase()) {
-            "quality" -> 1
-            "balanced" -> 2
-            "performance" -> 3
-            else -> 0
+        return when (preferences.getString("video_fsr_quality_mode", "super_quality")?.lowercase()) {
+            "native_aa" -> 0
+            "super_quality", "ultra_quality" -> 1
+            "quality" -> 2
+            "balanced" -> 3
+            "performance" -> 4
+            "ultra_performance" -> 5
+            else -> 1
         }
     }
 
     override fun setVulkanFsrQualityMode(mode: Int) {
-        val str = when (mode.coerceIn(0, 3)) {
-            1 -> "quality"
-            2 -> "balanced"
-            3 -> "performance"
-            else -> "ultra_quality"
+        val clamped = mode.coerceIn(0, 5)
+        val str = when (clamped) {
+            0 -> "native_aa"
+            1 -> "super_quality"
+            2 -> "quality"
+            3 -> "balanced"
+            4 -> "performance"
+            5 -> "ultra_performance"
+            else -> "super_quality"
         }
         preferences.edit { putString("video_fsr_quality_mode", str) }
-        runCatching { MelonEmulator.setVulkanFsrConfig(mode.coerceIn(0, 3), getVulkanFsrSharpness()) }
+        runCatching { MelonEmulator.setVulkanFsrConfig(clamped, getVulkanFsrSharpness()) }
     }
 
     override fun getVulkanFsrSharpness(): Int {

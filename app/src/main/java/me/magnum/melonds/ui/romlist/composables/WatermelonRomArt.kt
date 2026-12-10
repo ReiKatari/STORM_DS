@@ -84,10 +84,10 @@ fun romGradient(title: String): Brush {
 
 fun romPlatformLabel(rom: Rom): String = when {
     rom.isDsiWareTitle ||
-        rom.isInstalledDsiWareShortcut ||
-        rom.fileName.endsWith(".dsi", ignoreCase = true) -> "DSi"
-    rom.isDsiEnhanced -> "DSi+"
-    else -> "DS"
+        rom.isInstalledDsiWareShortcut -> "Nintendo DSiWare"
+    rom.fileName.endsWith(".dsi", ignoreCase = true) -> "Nintendo DSi"
+    rom.isDsiEnhanced -> "Nintendo DSi Enhanced"
+    else -> "Nintendo DS"
 }
 
 fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
@@ -202,9 +202,9 @@ fun PlatformBadge(
     fontSize: TextUnit = 8.sp,
 ) {
     val (bgColor, fgColor) = when (text) {
-        "DSiWare" -> Color(0xFF6200EA).copy(alpha = 0.70f) to Color(0xFFE1BEE7)
-        "DSi+" -> Color(0xFFD97706).copy(alpha = 0.80f) to Color(0xFFFEF3C7)
-        "DSi" -> Color(0xFF00695C).copy(alpha = 0.75f) to Color(0xFF80E27E)
+        "Nintendo DSiWare", "DSiWare" -> Color(0xFF6200EA).copy(alpha = 0.70f) to Color(0xFFE1BEE7)
+        "Nintendo DSi Enhanced", "DSi+" -> Color(0xFFD97706).copy(alpha = 0.80f) to Color(0xFFFEF3C7)
+        "Nintendo DSi", "DSi" -> Color(0xFF00695C).copy(alpha = 0.75f) to Color(0xFF80E27E)
         else -> Color.Black.copy(alpha = 0.55f) to Color.White
     }
     Box(

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">Local over Internet</string>
+    <string name="mp_local_over_internet_desc">Play DS Local Wireless and Download Play over the Internet via SGW Relay</string>
+    <string name="mp_local_over_internet_host_btn">Host Tunnel</string>
+    <string name="mp_local_over_internet_join_btn">Join Code</string>
+    <string name="mp_local_over_internet_code_hint">Room code</string>
+    <string name="mp_local_over_internet_rooms_empty">No internet tunnel rooms found yet. Tap Refresh or host one.</string>
+    <string name="mp_local_over_internet_refresh">Refresh</string>
+    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">Local over Internet</string>
+</resources>

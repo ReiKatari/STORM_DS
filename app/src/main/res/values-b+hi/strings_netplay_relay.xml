@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">इंटरनेट पर लोकल लिंक</string>
+    <string name="mp_local_over_internet_desc">SGW रिले के माध्यम से इंटरनेट पर DS लोकल वायरलेस खेलें</string>
+    <string name="mp_local_over_internet_host_btn">टनल बनाएं</string>
+    <string name="mp_local_over_internet_join_btn">कोड से जुड़ें</string>
+    <string name="mp_local_over_internet_code_hint">रूम कोड</string>
+    <string name="mp_local_over_internet_rooms_empty">अभी कोई इंटरनेट टनल रूम नहीं मिला। रिफ्रेश करें या नया बनाएं।</string>
+    <string name="mp_local_over_internet_refresh">रिफ्रेश</string>
+    <string name="mp_tag_internet_tunnel">इंटरनेट</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">इंटरनेट पर लोकल लिंक</string>
+</resources>

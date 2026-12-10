@@ -145,8 +145,15 @@ void main()
     vec3 reprojected_hist_ycocg = RGBToYCoCg(reprojected_hist_rgb);
     vec3 clamped_hist_ycocg = clamp(reprojected_hist_ycocg, box_min, box_max);
 
+    // FSR 3.1 Reactive Mask: contrast + frame-delta protection prevents smearing on crisp HUD/UI/sprite edges
+    vec3 min3 = YCoCgToRGB(box_min);
+    vec3 max3 = YCoCgToRGB(box_max);
+    float local_contrast = max(max3.r - min3.r, max(max3.g - min3.g, max3.b - min3.b));
+    float chroma_delta = length(curr_rgb - hist_raw_rgb);
+    float reactive_mask = clamp((chroma_delta * 2.4 + local_contrast * 0.30) * 0.85, 0.0, 0.92);
+
     float disocclusion = clamp(luma_diff * 8.0, 0.0, 1.0);
-    float blend_weight = mix(base_alpha, 0.0, disocclusion);
+    float blend_weight = mix(base_alpha, 0.0, disocclusion) * (1.0 - reactive_mask);
 
     vec3 accumulated_ycocg = mix(curr_ycocg, clamped_hist_ycocg, blend_weight);
     vec3 result_rgb = clamp(YCoCgToRGB(accumulated_ycocg), 0.0, 1.0);

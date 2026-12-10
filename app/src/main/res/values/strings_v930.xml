@@ -10,6 +10,11 @@
     <string name="video_bezel_short">Bezel</string>
     <string name="video_bezel_type_title">Bezel Style</string>
     <string name="video_bezel_opacity_title">Bezel Opacity</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
     <string name="video_shader_catalog_title">Shader Catalog (6 Categories)</string>
     <string name="video_shader_catalog_summary">Browse bundled handheld, CRT, pixel, upscale, and analog shaders</string>
     <string name="shader_cat_featured">Featured Shaders</string>

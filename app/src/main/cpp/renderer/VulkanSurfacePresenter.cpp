@@ -4281,7 +4281,8 @@ void VulkanSurfacePresenter::destroyBackgroundTexture(SurfaceState& surfaceState
 bool VulkanSurfacePresenter::createRetroArchImage(
     RetroArchImageResource& resource,
     u32 width,
-    u32 height)
+    u32 height,
+    bool withFramebuffer)
 {
     destroyRetroArchImage(resource);
     if (width == 0 || height == 0)
@@ -4333,6 +4334,23 @@ bool VulkanSurfacePresenter::createRetroArchImage(
         return false;
     }
 
+    if (withFramebuffer && fsrPipeline.getOffscreenRenderPass() != VK_NULL_HANDLE)
+    {
+        VkFramebufferCreateInfo fbInfo{};
+        fbInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+        fbInfo.renderPass = fsrPipeline.getOffscreenRenderPass();
+        fbInfo.attachmentCount = 1;
+        fbInfo.pAttachments = &resource.imageView;
+        fbInfo.width = width;
+        fbInfo.height = height;
+        fbInfo.layers = 1;
+        if (vkCreateFramebuffer(device, &fbInfo, nullptr, &resource.framebuffer) != VK_SUCCESS)
+        {
+            destroyRetroArchImage(resource);
+            return false;
+        }
+    }
+
     resource.width = width;
     resource.height = height;
     resource.layout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -4341,6 +4359,8 @@ bool VulkanSurfacePresenter::createRetroArchImage(
 
 void VulkanSurfacePresenter::destroyRetroArchImage(RetroArchImageResource& resource)
 {
+    if (resource.framebuffer != VK_NULL_HANDLE)
+        vkDestroyFramebuffer(device, resource.framebuffer, nullptr);
     if (resource.imageView != VK_NULL_HANDLE)
         vkDestroyImageView(device, resource.imageView, nullptr);
     if (resource.image != VK_NULL_HANDLE)
@@ -4509,14 +4529,39 @@ bool VulkanSurfacePresenter::ensureRetroArchResources(
     if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &retro.filterFinishedSemaphore) != VK_SUCCESS)
         return false;
 
-    if (!createRetroArchImage(retro.topInput, sourceScreenWidth, sourceScreenHeight)
-        || !createRetroArchImage(retro.bottomInput, sourceScreenWidth, sourceScreenHeight)
+    if (!createRetroArchImage(retro.topInput, sourceScreenWidth, sourceScreenHeight, true)
+        || !createRetroArchImage(retro.bottomInput, sourceScreenWidth, sourceScreenHeight, true)
         || !createRetroArchImage(retro.topOutput, outputScreenWidth, outputScreenHeight)
         || !createRetroArchImage(retro.bottomOutput, outputScreenWidth, outputScreenHeight)
         || !createRetroArchImage(retro.atlasOutput, outputAtlasWidth, outputAtlasHeight))
     {
         destroyRetroArchResources(surfaceState);
         return false;
+    }
+
+    if (fsrPipeline.getSingleInputSetLayout() != VK_NULL_HANDLE)
+    {
+        VkDescriptorPoolSize poolSize{};
+        poolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        poolSize.descriptorCount = 1;
+        VkDescriptorPoolCreateInfo dpInfo{};
+        dpInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        dpInfo.maxSets = 1;
+        dpInfo.poolSizeCount = 1;
+        dpInfo.pPoolSizes = &poolSize;
+        if (vkCreateDescriptorPool(device, &dpInfo, nullptr, &retro.swapDescriptorPool) == VK_SUCCESS)
+        {
+            VkDescriptorSetLayout dsl = fsrPipeline.getSingleInputSetLayout();
+            VkDescriptorSetAllocateInfo allocInfo{};
+            allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+            allocInfo.descriptorPool = retro.swapDescriptorPool;
+            allocInfo.descriptorSetCount = 1;
+            allocInfo.pSetLayouts = &dsl;
+            if (vkAllocateDescriptorSets(device, &allocInfo, &retro.swapDescriptorSet) != VK_SUCCESS)
+            {
+                retro.swapDescriptorSet = VK_NULL_HANDLE;
+            }
+        }
     }
 
     retro.initialized = true;
@@ -4537,6 +4582,8 @@ void VulkanSurfacePresenter::destroyRetroArchResources(SurfaceState& surfaceStat
     destroyRetroArchImage(retro.bottomOutput);
     destroyRetroArchImage(retro.atlasOutput);
 
+    if (retro.swapDescriptorPool != VK_NULL_HANDLE)
+        vkDestroyDescriptorPool(device, retro.swapDescriptorPool, nullptr);
     if (retro.commandBuffer != VK_NULL_HANDLE && retro.commandPool != VK_NULL_HANDLE)
         vkFreeCommandBuffers(device, retro.commandPool, 1, &retro.commandBuffer);
     if (retro.filterFinishedSemaphore != VK_NULL_HANDLE)
@@ -4811,26 +4858,71 @@ bool VulkanSurfacePresenter::runRetroArchFilter(
     if (!begin())
         return false;
 
-    sourceAtlasBarrier(
-        VK_IMAGE_LAYOUT_GENERAL,
-        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-        VK_ACCESS_MEMORY_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT,
-        VK_ACCESS_TRANSFER_READ_BIT,
-        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT);
+    const bool downsampling = sizing.sourceScreenWidth < sizing.inputScreenWidth;
+    const bool useBgrSwapPass =
+        sourceAtlasImageView != VK_NULL_HANDLE
+        && retro.swapDescriptorSet != VK_NULL_HANDLE
+        && retro.topInput.framebuffer != VK_NULL_HANDLE
+        && retro.bottomInput.framebuffer != VK_NULL_HANDLE;
 
-    imageBarrier(retro.topInput, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
-    imageBarrier(retro.bottomInput, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
-    copyScreenInput(retro.topInput, 0);
-    copyScreenInput(retro.bottomInput, sizing.inputBottomOffsetY);
+    if (useBgrSwapPass)
+    {
+        fsrPipeline.updateRetroSwapDescriptor(retro.swapDescriptorSet, sourceAtlasImageView, downsampling);
+        sourceAtlasBarrier(
+            VK_IMAGE_LAYOUT_GENERAL,
+            VK_IMAGE_LAYOUT_GENERAL,
+            VK_ACCESS_MEMORY_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+            VK_ACCESS_SHADER_READ_BIT,
+            VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+            VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
 
-    sourceAtlasBarrier(
-        VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-        VK_IMAGE_LAYOUT_GENERAL,
-        VK_ACCESS_TRANSFER_READ_BIT,
-        VK_ACCESS_MEMORY_READ_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
+        const float uScale = static_cast<float>(sizing.inputScreenWidth) / static_cast<float>(atlasWidth);
+        const float vScale = static_cast<float>(sizing.inputScreenHeight) / static_cast<float>(atlasHeight);
+        const float vBottomOffset = static_cast<float>(sizing.inputBottomOffsetY) / static_cast<float>(atlasHeight);
+
+        if (!fsrPipeline.recordBgrSwap(
+                retro.commandBuffer,
+                retro.topInput.framebuffer,
+                sizing.sourceScreenWidth,
+                sizing.sourceScreenHeight,
+                0.0f, 0.0f, uScale, vScale,
+                retro.swapDescriptorSet)
+            || !fsrPipeline.recordBgrSwap(
+                retro.commandBuffer,
+                retro.bottomInput.framebuffer,
+                sizing.sourceScreenWidth,
+                sizing.sourceScreenHeight,
+                0.0f, vBottomOffset, uScale, vScale,
+                retro.swapDescriptorSet))
+        {
+            return false;
+        }
+        retro.topInput.layout = VK_IMAGE_LAYOUT_GENERAL;
+        retro.bottomInput.layout = VK_IMAGE_LAYOUT_GENERAL;
+    }
+    else
+    {
+        sourceAtlasBarrier(
+            VK_IMAGE_LAYOUT_GENERAL,
+            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_ACCESS_MEMORY_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+            VK_ACCESS_TRANSFER_READ_BIT,
+            VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT);
+
+        imageBarrier(retro.topInput, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+        imageBarrier(retro.bottomInput, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+        copyScreenInput(retro.topInput, 0);
+        copyScreenInput(retro.bottomInput, sizing.inputBottomOffsetY);
+
+        sourceAtlasBarrier(
+            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_IMAGE_LAYOUT_GENERAL,
+            VK_ACCESS_TRANSFER_READ_BIT,
+            VK_ACCESS_MEMORY_READ_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
+    }
 
     imageBarrier(retro.topInput, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
     imageBarrier(retro.bottomInput, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_SHADER_READ_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);

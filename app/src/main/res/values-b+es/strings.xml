@@ -567,9 +567,9 @@
     <string name="rom_view_mode_list">Lista</string>
     <string name="rom_filter_all">Todos</string>
     <string name="rom_filter_favorites">Favoritos</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_continue_playing">Seguir jugando</string>
     <string name="rom_no_results_filter">Ninguna ROM coincide con este filtro</string>
     <string name="rom_no_favorites">Aún no hay favoritos: mantén pulsada una ROM para marcarla</string>
@@ -1688,10 +1688,12 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Fuente de descarga</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>Calidad ultra (3.0x)</item>
-        <item>Calidad (2.5x)</item>
-        <item>Equilibrado (2.0x)</item>
-        <item>Rendimiento (1.5x)</item>
+        <item>AA nativo (100%)</item>
+        <item>Supercalidad (80%)</item>
+        <item>Calidad (67%)</item>
+        <item>Equilibrado (59%)</item>
+        <item>Rendimiento (50%)</item>
+        <item>Rendimiento ultra (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">Preajuste de calidad FSR</string>
     <string name="video_fsr_sharpness_title">Nitidez FSR RCAS</string>

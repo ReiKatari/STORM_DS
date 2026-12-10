@@ -12,6 +12,7 @@
 #include "renderer/VulkanFsr3TemporalFragmentShaderData.h"
 #include "renderer/VulkanFsrRcasFragmentShaderData.h"
 #include "renderer/VulkanFrameGenInterpFragmentShaderData.h"
+#include "renderer/VulkanBgrSwapFragmentShaderData.h"
 
 namespace MelonDSAndroid
 {
@@ -168,7 +169,8 @@ bool VulkanFsrPipeline::init(
         || !createShaderModule(melonDS_android_vulkan_fsr1_easu_frag_spv, melonDS_android_vulkan_fsr1_easu_frag_spv_len, &easuFragModule)
         || !createShaderModule(melonDS_android_vulkan_fsr3_temporal_frag_spv, melonDS_android_vulkan_fsr3_temporal_frag_spv_len, &temporalFragModule)
         || !createShaderModule(melonDS_android_vulkan_fsr_rcas_frag_spv, melonDS_android_vulkan_fsr_rcas_frag_spv_len, &rcasFragModule)
-        || !createShaderModule(melonDS_android_vulkan_frame_gen_interp_frag_spv, melonDS_android_vulkan_frame_gen_interp_frag_spv_len, &frameGenFragModule))
+        || !createShaderModule(melonDS_android_vulkan_frame_gen_interp_frag_spv, melonDS_android_vulkan_frame_gen_interp_frag_spv_len, &frameGenFragModule)
+        || !createShaderModule(melonDS_android_vulkan_bgr_swap_frag_spv, melonDS_android_vulkan_bgr_swap_frag_spv_len, &bgrSwapFragModule))
     {
         destroy();
         return false;
@@ -177,7 +179,8 @@ bool VulkanFsrPipeline::init(
     if (!createGraphicsPipeline(easuFragModule, singleInputPipelineLayout, &easuPipeline)
         || !createGraphicsPipeline(temporalFragModule, dualInputPipelineLayout, &temporalPipeline)
         || !createGraphicsPipeline(rcasFragModule, singleInputPipelineLayout, &rcasPipeline)
-        || !createGraphicsPipeline(frameGenFragModule, dualInputPipelineLayout, &frameGenPipeline))
+        || !createGraphicsPipeline(frameGenFragModule, dualInputPipelineLayout, &frameGenPipeline)
+        || !createGraphicsPipeline(bgrSwapFragModule, singleInputPipelineLayout, &bgrSwapPipeline))
     {
         destroy();
         return false;
@@ -209,11 +212,13 @@ void VulkanFsrPipeline::destroy()
         destroyPipelineSafe(temporalPipeline);
         destroyPipelineSafe(rcasPipeline);
         destroyPipelineSafe(frameGenPipeline);
+        destroyPipelineSafe(bgrSwapPipeline);
         destroyModuleSafe(quadVertModule);
         destroyModuleSafe(easuFragModule);
         destroyModuleSafe(temporalFragModule);
         destroyModuleSafe(rcasFragModule);
         destroyModuleSafe(frameGenFragModule);
+        destroyModuleSafe(bgrSwapFragModule);
 
         if (singleInputPipelineLayout != VK_NULL_HANDLE)
         {
@@ -618,31 +623,41 @@ bool VulkanFsrPipeline::createGraphicsPipeline(VkShaderModule fragModule, VkPipe
 
 void VulkanFsrPipeline::computeTargetSize(u32 srcW, u32 srcH, int qualityMode, u32& dstW, u32& dstH) const
 {
-    float scale = 2.0f;
-    u32 maxW = 1536u;
-    u32 maxH = 2304u;
-    switch (std::clamp(qualityMode, 0, 3))
+    float scale = 3.2f;
+    u32 maxW = 1638u;
+    u32 maxH = 2458u;
+    switch (std::clamp(qualityMode, 0, 5))
     {
-        case 0: // Ultra Quality
-            scale = 3.0f;
-            maxW = 1536u;
-            maxH = 2304u;
+        case 0: // Native AA (100% / 1.00x)
+            scale = 4.0f;
+            maxW = 2048u;
+            maxH = 3072u;
             break;
-        case 1: // Quality
-            scale = 2.5f;
-            maxW = 1280u;
-            maxH = 1920u;
+        case 1: // Super Quality (80% / 1.25x) - default
+        default:
+            scale = 3.2f;
+            maxW = 1638u;
+            maxH = 2458u;
             break;
-        case 2: // Balanced
+        case 2: // Quality (67% / 1.50x)
+            scale = 2.67f;
+            maxW = 1368u;
+            maxH = 2052u;
+            break;
+        case 3: // Balanced (59% / 1.70x)
+            scale = 2.36f;
+            maxW = 1208u;
+            maxH = 1812u;
+            break;
+        case 4: // Performance (50% / 2.00x)
             scale = 2.0f;
             maxW = 1024u;
             maxH = 1536u;
             break;
-        case 3: // Performance
-        default:
-            scale = 1.5f;
-            maxW = 768u;
-            maxH = 1152u;
+        case 5: // Ultra Performance (33% / 3.00x)
+            scale = 1.33f;
+            maxW = 684u;
+            maxH = 1026u;
             break;
     }
 
@@ -883,8 +898,8 @@ bool VulkanFsrPipeline::runFsr(
     {
         const u32 phase = res.fsr3JitterPhase % 16u;
         const float jitterScale = 0.35f;
-        const float alphaByPreset[4] = {0.90f, 0.88f, 0.85f, 0.80f};
-        const float alpha = res.fsr3HistoryValid ? alphaByPreset[std::clamp(qualityMode, 0, 3)] : 0.0f;
+        const float alphaByPreset[6] = {0.92f, 0.90f, 0.88f, 0.85f, 0.82f, 0.78f};
+        const float alpha = res.fsr3HistoryValid ? alphaByPreset[std::clamp(qualityMode, 0, 5)] : 0.0f;
         push1.vec2[0] = (kHaltonX[phase] * jitterScale) / static_cast<float>(sourceWidth);
         push1.vec2[1] = (kHaltonY[phase] * jitterScale) / static_cast<float>(sourceHeight);
         push1.vec2[2] = alpha;
@@ -1240,6 +1255,75 @@ bool VulkanFsrPipeline::runFrameGen(
 
     outImage = res.frameGenOutput.image;
     outImageView = res.frameGenOutput.imageView;
+    return true;
+}
+
+void VulkanFsrPipeline::updateRetroSwapDescriptor(VkDescriptorSet descSet, VkImageView srcView, bool linear) const
+{
+    if (device == VK_NULL_HANDLE || descSet == VK_NULL_HANDLE || srcView == VK_NULL_HANDLE)
+        return;
+
+    VkDescriptorImageInfo imgInfo{};
+    imgInfo.sampler = linear ? linearSampler : nearestSampler;
+    imgInfo.imageView = srcView;
+    imgInfo.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+
+    VkWriteDescriptorSet write{};
+    write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    write.dstSet = descSet;
+    write.dstBinding = 0;
+    write.descriptorCount = 1;
+    write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    write.pImageInfo = &imgInfo;
+    vkUpdateDescriptorSets(device, 1, &write, 0, nullptr);
+}
+
+bool VulkanFsrPipeline::recordBgrSwap(
+    VkCommandBuffer cmd,
+    VkFramebuffer dstFb,
+    u32 dstW,
+    u32 dstH,
+    float u0,
+    float v0,
+    float du,
+    float dv,
+    VkDescriptorSet descSet) const
+{
+    if (!initialized
+        || bgrSwapPipeline == VK_NULL_HANDLE
+        || offscreenRenderPass == VK_NULL_HANDLE
+        || cmd == VK_NULL_HANDLE
+        || dstFb == VK_NULL_HANDLE
+        || descSet == VK_NULL_HANDLE
+        || dstW == 0
+        || dstH == 0)
+    {
+        return false;
+    }
+
+    const VkViewport viewport{0.0f, 0.0f, static_cast<float>(dstW), static_cast<float>(dstH), 0.0f, 1.0f};
+    const VkRect2D scissor{{0, 0}, {dstW, dstH}};
+
+    VkRenderPassBeginInfo rpInfo{};
+    rpInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    rpInfo.renderPass = offscreenRenderPass;
+    rpInfo.framebuffer = dstFb;
+    rpInfo.renderArea = scissor;
+
+    PushConstantsData push{};
+    push.vec0[0] = u0;
+    push.vec0[1] = v0;
+    push.vec0[2] = du;
+    push.vec0[3] = dv;
+
+    vkCmdBeginRenderPass(cmd, &rpInfo, VK_SUBPASS_CONTENTS_INLINE);
+    vkCmdSetViewport(cmd, 0, 1, &viewport);
+    vkCmdSetScissor(cmd, 0, 1, &scissor);
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, bgrSwapPipeline);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, singleInputPipelineLayout, 0, 1, &descSet, 0, nullptr);
+    vkCmdPushConstants(cmd, singleInputPipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(push), &push);
+    vkCmdDraw(cmd, 3, 1, 0, 0);
+    vkCmdEndRenderPass(cmd);
     return true;
 }
 

@@ -86,6 +86,7 @@ class MultiplayerViewModel @Inject constructor(
     val status: StateFlow<JSONObject> = mutableStatus.asStateFlow()
     val bios: StateFlow<Boolean> = mutableBios.asStateFlow()
     val nearby: StateFlow<List<Nearby>> = MultiplayerNearby.rooms
+    val internetRooms: StateFlow<List<StormLocalOverInternetBridge.InternetRoom>> = StormLocalOverInternetBridge.internetRooms
     val busy: StateFlow<Boolean> = mutableBusy.asStateFlow()
     val failure: StateFlow<Failure?> = mutableFailure.asStateFlow()
     val joining: StateFlow<Nearby?> = mutableJoining.asStateFlow()
@@ -153,7 +154,11 @@ class MultiplayerViewModel @Inject constructor(
 
     internal suspend fun gameCatalog(): MultiplayerCatalog = withContext(Dispatchers.IO) { catalog }
 
-    fun host(play: MultiplayerRoom.Play, rom: Rom?, maximum: Int, showAll: Boolean, done: (Boolean) -> Unit) {
+    fun refreshInternetRooms() {
+        StormLocalOverInternetBridge.refreshRoomsAsync()
+    }
+
+    fun host(play: MultiplayerRoom.Play, rom: Rom?, maximum: Int, showAll: Boolean, localOverInternet: Boolean = false, done: (Boolean) -> Unit) {
         if (mutableBusy.value) return
         mutableBusy.value = true
         mutableFailure.value = null
@@ -164,7 +169,11 @@ class MultiplayerViewModel @Inject constructor(
                 if (play != MultiplayerRoom.Play.CHAT && game == null) {
                     false
                 } else {
-                    val result = MultiplayerRoom.host(context, profile.value, play, game, maximum)
+                    val result = if (localOverInternet) {
+                        MultiplayerRoom.hostLocalOverInternet(context, profile.value, play, game, maximum)
+                    } else {
+                        MultiplayerRoom.host(context, profile.value, play, game, maximum)
+                    }
                     if (result != 0) mutableFailure.value = Failure.Message(code(result))
                     result == 0
                 }
@@ -172,6 +181,31 @@ class MultiplayerViewModel @Inject constructor(
                 if (error is CancellationException && error !is TimeoutCancellationException) throw error
                 android.util.Log.e("Multiplayer", "Could not open the room", error)
                 mutableFailure.value = Failure.Message(R.string.multiplayer_direct_failed)
+                false
+            } finally {
+                mutableBusy.value = false
+            }
+            poll()
+            done(ok)
+        }
+    }
+
+    fun joinLocalOverInternet(roomCode: String, knownHostPeerId: String = "", done: (Boolean) -> Unit) {
+        if (mutableBusy.value) return
+        val cleanCode = roomCode.trim().uppercase()
+        if (cleanCode.isBlank()) return done(false)
+        mutableBusy.value = true
+        mutableFailure.value = null
+        joinJob = viewModelScope.launch {
+            val ok = try {
+                MultiplayerNearby.pause()
+                val result = MultiplayerRoom.joinLocalOverInternet(context, profile.value, cleanCode, knownHostPeerId, false)
+                if (result != 0) mutableFailure.value = Failure.Message(code(result))
+                result == 0
+            } catch (error: Exception) {
+                if (error is CancellationException && error !is TimeoutCancellationException) throw error
+                android.util.Log.e("Multiplayer", "Could not join internet tunnel room", error)
+                mutableFailure.value = Failure.Message(R.string.multiplayer_connection_failed)
                 false
             } finally {
                 mutableBusy.value = false

@@ -181,7 +181,7 @@ private fun entryStableKey(entry: SgwGameEntry): String {
 private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette): Pair<Color, Color> {
     return when (platform) {
         SgwPlatform.NDS -> pills.cyanBg to pills.cyanText
-        SgwPlatform.DSI -> pills.purpleBg to pills.purpleText
+        SgwPlatform.DSI, SgwPlatform.DSIWARE -> pills.purpleBg to pills.purpleText
         SgwPlatform.DSI_ENHANCED -> pills.amberBg to pills.amberText
     }
 }
@@ -282,7 +282,9 @@ fun StormGamesWorldScreen(
                     SgwStoreTab.TRANSLATIONS -> snapshot.translations
                     SgwStoreTab.UPDATES -> emptyList()
                 }
-                val mapped = raw.mapNotNull { entry ->
+                val mapped = raw
+                    .distinctBy { entryStableKey(it) }
+                    .mapNotNull { entry ->
                     if (q.isNotBlank() && !entry.matchesQuery(q)) return@mapNotNull null
                     if (!entry.matchesRegionFilter(regionFilter)) return@mapNotNull null
                     val (status, updCandidate) = SgwVersionMatcher.evaluateEntryStatus(
@@ -378,12 +380,20 @@ fun StormGamesWorldScreen(
                 SgwStatusFilter.STORM_TEAM -> cand.remoteEntry.isStormTeam
                 SgwStatusFilter.TRANSLATIONS -> cand.remoteEntry.hasTranslation
             }
-        }.map { cand ->
-            SgwSelectedItem.Update(
-                key = "upd_${cand.localRom.uri}",
-                candidate = cand,
-            )
         }
+            .distinctBy { cand ->
+                val remote = cand.remoteEntry
+                val translated = SgwVersionMatcher.isTranslatedCatalogEntry(remote)
+                val targetIdKey = if (remote.id > 0) "id:${remote.id}" else "title:${remote.normalizedTitle}"
+                "${remote.platform.matchFamily.name}|$targetIdKey|$translated|${if (translated) remote.translationReleaseId ?: 0 else 0}"
+            }
+            .map { cand ->
+                val remote = cand.remoteEntry
+                SgwSelectedItem.Update(
+                    key = "upd_${remote.platform.name}_${remote.id}_${remote.translationReleaseId ?: 0}",
+                    candidate = cand,
+                )
+            }
         when (sortMode) {
             SgwSortMode.TITLE_DESC -> list.sortedByDescending { it.entry.title.lowercase(Locale.ROOT) }
             SgwSortMode.SIZE_DESC -> list.sortedByDescending { it.entry.fileSizeBytes }

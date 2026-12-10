@@ -4625,6 +4625,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         val chosenKey = skinValues.getOrElse(which - 1) { "aurora_auto_theme" }
                         prefs.edit()
                             .putBoolean("video_console_skin_enabled", true)
+                            .putBoolean("video_bezel_enabled", false)
                             .putBoolean("video_oled_battery_saver", false)
                             .putString("video_console_skin_type", chosenKey)
                             .apply()
@@ -4673,6 +4674,8 @@ open class EmulatorActivity : AppCompatActivity() {
                         val chosenKey = bezelValues.getOrElse(which - 1) { "ds_lite" }
                         prefs.edit()
                             .putBoolean("video_bezel_enabled", true)
+                            .putBoolean("video_console_skin_enabled", false)
+                            .putBoolean("video_oled_battery_saver", false)
                             .putString("video_bezel_type", chosenKey)
                             .apply()
                     }
@@ -4793,7 +4796,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         consoleSkinEnabledState.value = skinEnabled
         binding.layoutConsoleSkin.visibility = if (skinEnabled) View.VISIBLE else View.GONE
 
-        val bezelEnabled = prefs.getBoolean("video_bezel_enabled", false)
+        val bezelEnabled = !skinEnabled && prefs.getBoolean("video_bezel_enabled", false)
         val bezelType = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
         val bezelOpacity = (prefs.getInt("video_bezel_opacity", 94).coerceIn(25, 100) / 100f)
         consoleBezelEnabledState.value = bezelEnabled

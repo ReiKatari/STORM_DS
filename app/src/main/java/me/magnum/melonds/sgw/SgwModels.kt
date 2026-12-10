@@ -12,13 +12,19 @@ enum class SgwPlatform(
     val platformId: Int,
     val label: String,
     val matchFamily: SgwPlatformFamily,
+    val linkedGroup: String = "",
+    val queryApi: Boolean = true,
 ) {
-    NDS(184, "Nintendo DS", SgwPlatformFamily.NDS),
-    DSI(185, "Nintendo DSi", SgwPlatformFamily.DSI),
-    DSI_ENHANCED(0, "Nintendo DSi Enhanced", SgwPlatformFamily.NDS);
+    NDS(184, "Nintendo DS", SgwPlatformFamily.NDS, "nds_family", true),
+    DSI(185, "Nintendo DSi", SgwPlatformFamily.DSI, "dsi_family", true),
+    DSIWARE(185, "Nintendo DSiWare", SgwPlatformFamily.DSI, "dsi_family", false),
+    DSI_ENHANCED(0, "Nintendo DSi Enhanced", SgwPlatformFamily.NDS, "dsi_enhanced", true);
 
     val isDsiFamily: Boolean
         get() = matchFamily == SgwPlatformFamily.DSI
+
+    fun matchesFilter(filterPlatform: SgwPlatform): Boolean =
+        this == filterPlatform || (linkedGroup.isNotEmpty() && linkedGroup == filterPlatform.linkedGroup)
 
     companion object {
         fun fromPlatformId(id: Int): SgwPlatform = when (id) {

@@ -1,26 +1,29 @@
 package me.magnum.melonds.sgw
 
 import android.content.Context
+import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import me.magnum.melonds.utils.FileUtils
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class SgwInstalledMetaStore @Inject constructor(
-    @param:ApplicationContext context: Context,
+    @param:ApplicationContext private val appContext: Context,
 ) {
     companion object {
         private const val PREFS_NAME = "sgw_installed_meta"
         private const val KEY_META_MAP = "meta_by_uri_json"
     }
 
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val lock = Any()
     private val byUri = LinkedHashMap<String, SgwInstalledMeta>()
     private val byFileName = HashMap<String, SgwInstalledMeta>()
@@ -81,6 +84,49 @@ class SgwInstalledMetaStore @Inject constructor(
                 _metaFlow.value = byUri.toMap()
             }
         }
+    }
+
+    fun pruneMissingEntries() {
+        val uris = synchronized(lock) {
+            ensureLoadedLocked()
+            byUri.keys.toList()
+        }
+        if (uris.isEmpty()) return
+        val missing = uris.filterNot(::doesUriExist)
+        if (missing.isEmpty()) return
+        synchronized(lock) {
+            ensureLoadedLocked()
+            var changed = false
+            for (uri in missing) {
+                if (!doesUriExist(uri) && byUri.remove(uri) != null) {
+                    changed = true
+                }
+            }
+            if (changed) {
+                rebuildFileNameIndexLocked()
+                persistLocked()
+                _metaFlow.value = byUri.toMap()
+            }
+        }
+    }
+
+    private fun doesUriExist(uriStr: String): Boolean {
+        if (uriStr.isBlank()) return false
+        val uri = runCatching { Uri.parse(uriStr) }.getOrNull() ?: return false
+        val scheme = uri.scheme
+        if (scheme == "file" || scheme == null) {
+            val path = uri.path ?: return false
+            val f = File(path)
+            return f.exists() && f.isFile && f.length() > 0L
+        }
+        val existsViaSaf = try {
+            appContext.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize > 0L } ?: false
+        } catch (_: Throwable) {
+            false
+        }
+        if (existsViaSaf) return true
+        val direct = runCatching { FileUtils.resolveDirectFileFromExternalStorageUri(uri) }.getOrNull()
+        return direct != null && direct.exists() && direct.isFile && direct.length() > 0L
     }
 
     fun migrateUri(oldUri: String, newUri: String, updatedMeta: SgwInstalledMeta) {

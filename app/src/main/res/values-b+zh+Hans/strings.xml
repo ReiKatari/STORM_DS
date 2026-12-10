@@ -207,9 +207,9 @@
     <string name="rom_view_mode_list">列表</string>
     <string name="rom_filter_all">全部</string>
     <string name="rom_filter_favorites">收藏</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_continue_playing">继续游玩</string>
     <string name="rom_no_results_filter">没有符合此筛选条件的 ROM</string>
     <string name="rom_no_favorites">还没有收藏，长按 ROM 可标记收藏</string>
@@ -1724,10 +1724,12 @@
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">下载源</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>超级画质 (3.0x)</item>
-        <item>质量 (2.5x)</item>
-        <item>平衡 (2.0x)</item>
-        <item>性能 (1.5x)</item>
+        <item>原生抗锯齿 (100%)</item>
+        <item>超级画质 (80%)</item>
+        <item>质量 (67%)</item>
+        <item>平衡 (59%)</item>
+        <item>性能 (50%)</item>
+        <item>极致性能 (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">FSR 画质预设</string>
     <string name="video_fsr_sharpness_title">FSR RCAS 锐度</string>

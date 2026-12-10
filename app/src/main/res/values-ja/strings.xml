@@ -324,9 +324,9 @@
     <string name="rom_view_mode_list">リスト</string>
     <string name="rom_filter_all">すべて</string>
     <string name="rom_filter_favorites">お気に入り</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">DSゲームが見つかりません</string>
     <string name="rom_filter_dsi_empty">Nintendo DSiゲームが見つかりません</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements対応ゲームが見つかりません</string>
@@ -1799,10 +1799,12 @@
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">ダウンロード元</string>
     <string-array name="video_fsr_quality_mode_options">
-        <item>ウルトラ品質 (3.0x)</item>
-        <item>品質 (2.5x)</item>
-        <item>バランス (2.0x)</item>
-        <item>パフォーマンス (1.5x)</item>
+        <item>ネイティブAA (100%)</item>
+        <item>スーパー品質 (80%)</item>
+        <item>品質 (67%)</item>
+        <item>バランス (59%)</item>
+        <item>パフォーマンス (50%)</item>
+        <item>ウルトラパフォーマンス (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">FSR 品質プリセット</string>
     <string name="video_fsr_sharpness_title">FSR RCAS シャープネス</string>

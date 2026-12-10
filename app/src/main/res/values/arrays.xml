@@ -181,10 +181,12 @@
     </string-array>
 
     <string-array name="video_fsr_quality_mode_values">
-        <item>ultra_quality</item>
+        <item>native_aa</item>
+        <item>super_quality</item>
         <item>quality</item>
         <item>balanced</item>
         <item>performance</item>
+        <item>ultra_performance</item>
     </string-array>
 
     <string-array name="video_vulkan_driver_mode_values">

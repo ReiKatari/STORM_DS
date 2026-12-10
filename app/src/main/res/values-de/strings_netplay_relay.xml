@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_local_over_internet_title">Lokal ueber Internet</string>
+    <string name="mp_local_over_internet_desc">Spiele DS Local Wireless ueber das Internet per SGW Relay</string>
+    <string name="mp_local_over_internet_host_btn">Tunnel erstellen</string>
+    <string name="mp_local_over_internet_join_btn">Beitreten</string>
+    <string name="mp_local_over_internet_code_hint">Raumcode</string>
+    <string name="mp_local_over_internet_rooms_empty">Noch keine Internet-Tunnel gefunden. Aktualisieren oder erstellen.</string>
+    <string name="mp_local_over_internet_refresh">Aktualisieren</string>
+    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_internet">Lokal ueber Internet</string>
+</resources>

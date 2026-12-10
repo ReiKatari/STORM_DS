@@ -641,60 +641,6 @@ constexpr GraphicsRasterDispatchPolicy kGraphicsRasterDispatchPolicy{
 
 }
 
-std::unique_ptr<VulkanRenderer3D> VulkanRenderer3D::New(
-    ThreadLifecycleScope::Callback workerLifecycle,
-    ThreadLifecycleScope::Callback workerCreationLifecycle) noexcept
-{
-    return std::make_unique<VulkanRenderer3D>(workerLifecycle, workerCreationLifecycle);
-}
-
-VulkanRenderer3D::VulkanRenderer3D(
-    ThreadLifecycleScope::Callback workerLifecycle,
-    ThreadLifecycleScope::Callback workerCreationLifecycle) noexcept
-    : Renderer3D(true)
-    , Texcache(TexcacheVulkanLoader())
-    , WorkerLifecycle(workerLifecycle)
-    , WorkerCreationLifecycle(workerCreationLifecycle)
-{
-    beginRenderProductEpoch();
-    clearLineCache();
-}
-
-void VulkanRenderer3D::beginRenderProductEpoch() noexcept
-{
-    LiveRenderProductEpoch = AllocateRenderProductEpoch();
-    PublishedGlobalLiveRenderIdentity = {};
-    PublishedGlobalRenderFence = VK_NULL_HANDLE;
-    CurrentFrameLiveRenderIdentity = {};
-    FaithfulNativeProjectionSourceGpu = nullptr;
-    FaithfulNativeProjectionSourceIdentity = {};
-}
-
-bool VulkanRenderer3D::isRenderContextRetained(
-    const RenderContext& context) const noexcept
-{
-    return context.PresentationRetainCount != 0u;
-}
-
-bool VulkanRenderer3D::isRenderContextReusable(
-    const RenderContext& context) const noexcept
-{
-
-    return !isRenderContextRetained(context)
-        && PendingCaptureLineContext != &context
-        && DeferredRenderContext != &context;
-}
-
-bool VulkanRenderer3D::hasRetainedRenderProducts() const noexcept
-{
-    for (const RenderContext& context : activeRenderContexts())
-    {
-        if (isRenderContextRetained(context))
-            return true;
-    }
-    return false;
-}
-
 struct VulkanRenderer3D::FramePreparation
 {
     struct Inputs
@@ -831,6 +777,60 @@ struct VulkanRenderer3D::FramePreparation
         WorkAvailable.notify_one();
     }
 };
+
+std::unique_ptr<VulkanRenderer3D> VulkanRenderer3D::New(
+    ThreadLifecycleScope::Callback workerLifecycle,
+    ThreadLifecycleScope::Callback workerCreationLifecycle) noexcept
+{
+    return std::make_unique<VulkanRenderer3D>(workerLifecycle, workerCreationLifecycle);
+}
+
+VulkanRenderer3D::VulkanRenderer3D(
+    ThreadLifecycleScope::Callback workerLifecycle,
+    ThreadLifecycleScope::Callback workerCreationLifecycle) noexcept
+    : Renderer3D(true)
+    , Texcache(TexcacheVulkanLoader())
+    , WorkerLifecycle(workerLifecycle)
+    , WorkerCreationLifecycle(workerCreationLifecycle)
+{
+    beginRenderProductEpoch();
+    clearLineCache();
+}
+
+void VulkanRenderer3D::beginRenderProductEpoch() noexcept
+{
+    LiveRenderProductEpoch = AllocateRenderProductEpoch();
+    PublishedGlobalLiveRenderIdentity = {};
+    PublishedGlobalRenderFence = VK_NULL_HANDLE;
+    CurrentFrameLiveRenderIdentity = {};
+    FaithfulNativeProjectionSourceGpu = nullptr;
+    FaithfulNativeProjectionSourceIdentity = {};
+}
+
+bool VulkanRenderer3D::isRenderContextRetained(
+    const RenderContext& context) const noexcept
+{
+    return context.PresentationRetainCount != 0u;
+}
+
+bool VulkanRenderer3D::isRenderContextReusable(
+    const RenderContext& context) const noexcept
+{
+
+    return !isRenderContextRetained(context)
+        && PendingCaptureLineContext != &context
+        && DeferredRenderContext != &context;
+}
+
+bool VulkanRenderer3D::hasRetainedRenderProducts() const noexcept
+{
+    for (const RenderContext& context : activeRenderContexts())
+    {
+        if (isRenderContextRetained(context))
+            return true;
+    }
+    return false;
+}
 
 void VulkanRenderer3D::SetFramePreparationDeferred(bool enabled) noexcept
 {
