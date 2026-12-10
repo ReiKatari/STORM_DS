@@ -334,6 +334,7 @@ class RomFileReplacementManager @Inject constructor(
             isTranslated = entry.hasTranslation,
             md5 = entry.md5,
             crc = entry.crc,
+            coverUrl = entry.coverUrl?.trim()?.takeIf { it.isNotBlank() },
         )
     }
 

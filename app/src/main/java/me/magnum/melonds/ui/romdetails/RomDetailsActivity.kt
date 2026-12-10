@@ -90,7 +90,7 @@ class RomDetailsActivity : AppCompatActivity() {
                         value = withContext(Dispatchers.IO) {
                             runCatching {
                                 boxArtRepository.getCustomCoverFile(rom)?.let { "file://${it.absolutePath}?t=${it.lastModified()}" }
-                                    ?: if (settingsRepository.isRaCoverEnabled()) boxArtRepository.getBoxArtUrl(rom) else null
+                                    ?: if (settingsRepository.isRaCoverEnabled() || settingsRepository.isGameTdbCoversEnabled()) boxArtRepository.getBoxArtUrl(rom) else boxArtRepository.resolveSgwFallbackCoverUrl(rom)
                             }.getOrNull()
                         }
                         boxArtRepository.coverUpdates.collect { (uri, newUrl) ->
@@ -158,7 +158,7 @@ class RomDetailsActivity : AppCompatActivity() {
                 value = withContext(Dispatchers.IO) {
                     runCatching {
                         boxArtRepository.getCustomCoverFile(rom)?.let { "file://${it.absolutePath}?t=${it.lastModified()}" }
-                            ?: if (settingsRepository.isRaCoverEnabled()) boxArtRepository.getBoxArtUrl(rom) else null
+                            ?: if (settingsRepository.isRaCoverEnabled() || settingsRepository.isGameTdbCoversEnabled()) boxArtRepository.getBoxArtUrl(rom) else boxArtRepository.resolveSgwFallbackCoverUrl(rom)
                     }.getOrNull()
                 }
                 boxArtRepository.coverUpdates.collect { (uri, newUrl) ->

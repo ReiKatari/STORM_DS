@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.common.network.SharedOkHttpClient
 import me.magnum.melonds.domain.model.rom.Rom
+import me.magnum.melonds.sgw.SgwInstalledMetaStore
 import me.magnum.melonds.sgw.SgwPlatform
 import me.magnum.melonds.sgw.SgwSmartDns
 import okhttp3.Request
@@ -47,13 +48,16 @@ import javax.inject.Singleton
 @Singleton
 class BoxArtRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
+    private val sgwInstalledMetaStore: SgwInstalledMetaStore,
 ) {
     companion object {
         private const val TAG = "BoxArtRepository"
         private const val REPO_DS = "Nintendo_-_Nintendo_DS"
         private const val REPO_DSI = "Nintendo_-_Nintendo_DSi"
+        private const val REPO_DSIWARE = "Nintendo_-_Nintendo_DSiWare"
         private const val LIBRETRO_NAME_DS = "Nintendo%20-%20Nintendo%20DS"
         private const val LIBRETRO_NAME_DSI = "Nintendo%20-%20Nintendo%20DSi"
+        private const val LIBRETRO_NAME_DSIWARE = "Nintendo%20-%20Nintendo%20DSiWare"
         private const val FOLDER_BOXARTS = "Named_Boxarts"
         private const val FOLDER_TITLES = "Named_Titles"
         private const val FOLDER_SNAPS = "Named_Snaps"
@@ -69,6 +73,7 @@ class BoxArtRepository @Inject constructor(
         private const val INDEX_RETRY_BACKOFF_MS = 10L * 60 * 1000
         private val CODE4_IN_LONG_REGEX = Regex("""(?:NTR|TWL|USG)-([A-Z0-9]{4})(?:-|$)""", RegexOption.IGNORE_CASE)
         private val CODE4_PLAIN_REGEX = Regex("""^[A-Z0-9]{4}$""", RegexOption.IGNORE_CASE)
+        private val LIBRETRO_FORBIDDEN_CHARS_REGEX = Regex("""[&*/:?<>|]""")
         private const val MAX_FAILED_COVER_URLS = 2000
         private const val FAILED_URL_TTL_MS = 90L * 1000
 
@@ -79,6 +84,30 @@ class BoxArtRepository @Inject constructor(
             else -> 3
         }
 
+        fun sanitizeLibretroFileName(rawTitle: String): String {
+            return LIBRETRO_FORBIDDEN_CHARS_REGEX.replace(rawTitle, "_").trim()
+        }
+
+        fun mapPlatformToLibretroRepo(platformName: String): String {
+            val norm = platformName.trim().lowercase()
+            return when {
+                norm == "nintendo dsiware" || norm == "dsiware" -> REPO_DSI
+                norm == "nintendo dsi" || norm == "dsi" -> REPO_DSI
+                else -> REPO_DS
+            }
+        }
+
+        private fun libretroNamesForPlatform(isDsi: Boolean, isDsiWare: Boolean = false): List<Pair<String, String>> {
+            return when {
+                isDsiWare -> listOf(
+                    REPO_DSI to LIBRETRO_NAME_DSI,
+                    REPO_DSI to LIBRETRO_NAME_DSIWARE,
+                )
+                isDsi -> listOf(REPO_DSI to LIBRETRO_NAME_DSI)
+                else -> listOf(REPO_DS to LIBRETRO_NAME_DS)
+            }
+        }
+
         private fun buildLibretroCdnUrls(
             isDsi: Boolean,
             folder: String,
@@ -87,10 +116,10 @@ class BoxArtRepository @Inject constructor(
             val repo = if (isDsi) REPO_DSI else REPO_DS
             val libretroName = if (isDsi) LIBRETRO_NAME_DSI else LIBRETRO_NAME_DS
             return listOf(
+                "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$folder/$encodedFileName",
+                "https://thumbnails.libretro.com/$libretroName/$folder/$encodedFileName",
                 "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encodedFileName",
                 "https://fastly.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$folder/$encodedFileName",
-                "https://thumbnails.libretro.com/$libretroName/$folder/$encodedFileName",
-                "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$folder/$encodedFileName",
             )
         }
     }
@@ -341,13 +370,23 @@ class BoxArtRepository @Inject constructor(
         }
     }
 
-    suspend fun getBoxArtUrl(rom: Rom): String? = when (val result = resolveBoxArt(rom)) {
+    fun resolveSgwFallbackCoverUrl(rom: Rom, explicitSgwCoverUrl: String? = null): String? {
+        val explicit = explicitSgwCoverUrl?.trim()?.takeIf { it.isNotBlank() }
+        if (explicit != null) return explicit
+        val key = rom.uri.toString()
+        sgwInstalledMetaStore.findByUri(key)?.coverUrl?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        sgwInstalledMetaStore.findByFileName(rom.fileName)?.coverUrl?.trim()?.takeIf { it.isNotBlank() }?.let { return it }
+        return null
+    }
+
+    suspend fun getBoxArtUrl(rom: Rom, sgwCoverUrl: String? = null): String? = when (val result = resolveBoxArt(rom, sgwCoverUrl)) {
         is BoxArtResult.Found -> result.url
         BoxArtResult.NotFound, BoxArtResult.IndexPending -> null
     }
 
-    suspend fun resolveBoxArt(rom: Rom): BoxArtResult = withContext(Dispatchers.IO) {
+    suspend fun resolveBoxArt(rom: Rom, sgwCoverUrl: String? = null): BoxArtResult = withContext(Dispatchers.IO) {
         val key = rom.uri.toString()
+        val effectiveSgwCover = resolveSgwFallbackCoverUrl(rom, sgwCoverUrl)
 
         // 1. Check for local user custom cover first
         val customCover = getCustomCoverFile(rom)
@@ -360,18 +399,37 @@ class BoxArtRepository @Inject constructor(
         // 2. Instant in-memory check without lock
         val cached = memoryCache[key]
         if (cached != null) {
-            return@withContext if (cached == NO_MATCH) BoxArtResult.NotFound else BoxArtResult.Found(cached)
+            if (cached != NO_MATCH) {
+                return@withContext BoxArtResult.Found(cached)
+            }
+            if (effectiveSgwCover != null) {
+                return@withContext BoxArtResult.Found(effectiveSgwCover)
+            }
+            return@withContext BoxArtResult.NotFound
         }
 
         if (!isMatchesLoaded) {
             loadMatches()
             val stored = memoryCache[key]
             if (stored != null) {
-                return@withContext if (stored == NO_MATCH) BoxArtResult.NotFound else BoxArtResult.Found(stored)
+                if (stored != NO_MATCH) {
+                    return@withContext BoxArtResult.Found(stored)
+                }
+                if (effectiveSgwCover != null) {
+                    return@withContext BoxArtResult.Found(effectiveSgwCover)
+                }
+                return@withContext BoxArtResult.NotFound
             }
         }
 
-        val entries = indexEntries ?: loadIndex() ?: return@withContext BoxArtResult.IndexPending
+        val entries = indexEntries ?: loadIndex()
+        if (entries == null) {
+            return@withContext if (effectiveSgwCover != null) {
+                BoxArtResult.Found(effectiveSgwCover)
+            } else {
+                BoxArtResult.IndexPending
+            }
+        }
 
         val fileBase = rom.fileName.substringBeforeLast('.').replace('_', ' ')
             .replace(Regex("""^\d{3,5}\s*-\s*"""), "")
@@ -385,13 +443,24 @@ class BoxArtRepository @Inject constructor(
 
         val match = findBestMatch(candidates, entries, wantDsi = wantDsi, preferredRegions = preferredRegions)
         if (entries.size < 500) {
-            return@withContext if (match != null) BoxArtResult.Found(match.fullUrl) else BoxArtResult.IndexPending
+            return@withContext when {
+                match != null -> BoxArtResult.Found(match.fullUrl)
+                effectiveSgwCover != null -> BoxArtResult.Found(effectiveSgwCover)
+                else -> BoxArtResult.IndexPending
+            }
         }
-        val matchValue = match?.fullUrl ?: NO_MATCH
-        memoryCache[key] = matchValue
+        if (match != null) {
+            memoryCache[key] = match.fullUrl
+            schedulePersistMatches()
+            return@withContext BoxArtResult.Found(match.fullUrl)
+        }
+        if (effectiveSgwCover != null) {
+            return@withContext BoxArtResult.Found(effectiveSgwCover)
+        }
+        memoryCache[key] = NO_MATCH
         schedulePersistMatches()
 
-        if (matchValue == NO_MATCH) BoxArtResult.NotFound else BoxArtResult.Found(matchValue)
+        BoxArtResult.NotFound
     }
 
     suspend fun getAllCachedMatches(): Map<String, String> = withContext(Dispatchers.IO) {
@@ -545,7 +614,7 @@ class BoxArtRepository @Inject constructor(
                     parts.size == 2 -> Triple(parts[0], FOLDER_BOXARTS, parts[1])
                     else -> Triple("DS", FOLDER_BOXARTS, line)
                 }
-                val isDsi = prefix == "DSI"
+                val isDsi = prefix == "DSI" || prefix == "DSIWARE"
                 val decoded = runCatching { URLDecoder.decode(encoded, "UTF-8") }.getOrDefault(encoded)
                 val regionScore = when {
                     decoded.contains("(USA, Europe", ignoreCase = true) -> 5
@@ -892,7 +961,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "STORM-DS/9.4.9")
+                .header("User-Agent", "STORM-DS/9.5.1")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -915,7 +984,7 @@ class BoxArtRepository @Inject constructor(
             val request = Request.Builder()
                 .url(treeApiUrl)
                 .header("Accept", "application/json")
-                .header("User-Agent", "STORM-DS/9.4.9")
+                .header("User-Agent", "STORM-DS/9.5.1")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
@@ -940,6 +1009,45 @@ class BoxArtRepository @Inject constructor(
         if (fileName.isBlank() || fileName.contains('/')) return
         val encoded = Uri.encode(fileName)
         out.add("$prefix\t$folder\t$encoded")
+    }
+
+    private fun buildDirectLibretroFallbackUrls(
+        title: String,
+        wantDsi: Boolean,
+        isDsiWare: Boolean,
+        preferredRegions: List<String>,
+    ): List<String> {
+        val baseClean = sanitizeLibretroFileName(
+            title.replace(Regex("""\[[^]]*]|\([^)]*\)"""), " ")
+                .replace(Regex("""\s+"""), " ")
+                .trim(),
+        )
+        if (baseClean.isBlank()) return emptyList()
+        val regionSuffixes = buildList {
+            for (r in preferredRegions) {
+                when (r.uppercase()) {
+                    "USA" -> add("(USA)")
+                    "EUROPE" -> add("(Europe)")
+                    "JAPAN" -> add("(Japan)")
+                    "WORLD" -> add("(World)")
+                }
+            }
+            add("(USA)")
+            add("(Europe)")
+            add("(USA, Europe)")
+            add("(World)")
+            add("(Japan)")
+        }.distinct()
+        val repos = libretroNamesForPlatform(isDsi = wantDsi, isDsiWare = isDsiWare)
+        val urls = LinkedHashSet<String>()
+        for ((repo, libretroName) in repos) {
+            for (suffix in regionSuffixes.take(3)) {
+                val encoded = Uri.encode("$baseClean $suffix.png")
+                urls.add("https://cdn.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$FOLDER_BOXARTS/$encoded")
+                urls.add("https://thumbnails.libretro.com/$libretroName/$FOLDER_BOXARTS/$encoded")
+            }
+        }
+        return urls.toList()
     }
 
     private fun inferPreferredLibretroRegions(rom: Rom): List<String> {
@@ -1031,7 +1139,14 @@ class BoxArtRepository @Inject constructor(
     ): List<String> {
         if (title.isBlank()) return emptyList()
         val entries = indexEntries
-        if (entries.isNullOrEmpty()) return emptyList()
+        if (entries.isNullOrEmpty()) {
+            return buildDirectLibretroFallbackUrls(
+                title = title,
+                wantDsi = platform.isDsiFamily,
+                isDsiWare = platform == SgwPlatform.DSIWARE,
+                preferredRegions = mapSgwRegionsToLibretro(regions),
+            )
+        }
 
         val preferredRegions = mapSgwRegionsToLibretro(regions)
         val baseNorm = normalizeSgwCoverTitle(title)
@@ -1107,8 +1222,16 @@ class BoxArtRepository @Inject constructor(
             sgwCoverCache[cacheKey]?.let { cached ->
                 return@withPermit cached
             }
-            val entries = indexEntries ?: loadIndex() ?: return@withPermit emptyList()
             val wantDsi = platform.isDsiFamily
+            val entries = indexEntries ?: loadIndex()
+            if (entries == null) {
+                return@withPermit buildDirectLibretroFallbackUrls(
+                    title = title,
+                    wantDsi = wantDsi,
+                    isDsiWare = platform == SgwPlatform.DSIWARE,
+                    preferredRegions = preferredRegions,
+                )
+            }
 
             val titleVariants = buildSgwTitleVariants(title)
             val exactMatches = findExactSgwEntries(titleVariants, wantDsi, preferredRegions)
@@ -1118,8 +1241,15 @@ class BoxArtRepository @Inject constructor(
             } else {
                 listOfNotNull(findBestSgwFuzzyMatch(titleVariants, entries, wantDsi, preferredRegions))
             }
-            val urls = expandEntriesToCdnCandidates(resolvedEntries)
-            if (entries.size >= 500) {
+            val urls = expandEntriesToCdnCandidates(resolvedEntries).ifEmpty {
+                buildDirectLibretroFallbackUrls(
+                    title = title,
+                    wantDsi = wantDsi,
+                    isDsiWare = platform == SgwPlatform.DSIWARE,
+                    preferredRegions = preferredRegions,
+                )
+            }
+            if (entries.size >= 500 && resolvedEntries.isNotEmpty()) {
                 sgwCoverCache[cacheKey] = urls
             }
             urls

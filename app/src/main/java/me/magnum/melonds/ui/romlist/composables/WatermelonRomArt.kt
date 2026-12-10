@@ -252,8 +252,8 @@ private fun markFailedCoverUrl(url: String) {
 }
 
 internal data class CoverPrefsSnapshot(
-    val isScraperEnabled: Boolean = false,
-    val isGameTdb2dEnabled: Boolean = false,
+    val isScraperEnabled: Boolean = true,
+    val isGameTdb2dEnabled: Boolean = true,
     val isGameTdb3dEnabled: Boolean = false,
     val isRaCoversEnabled: Boolean = false,
 )
@@ -267,8 +267,8 @@ internal object CoverPrefsObserver {
         if (initialized.compareAndSet(false, true)) {
             val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             fun readSnapshot(sp: android.content.SharedPreferences) = CoverPrefsSnapshot(
-                isScraperEnabled = sp.getBoolean("rom_gametdb_covers_enabled", false),
-                isGameTdb2dEnabled = sp.getBoolean("rom_gametdb_2d_covers_enabled", false),
+                isScraperEnabled = sp.getBoolean("rom_gametdb_covers_enabled", true),
+                isGameTdb2dEnabled = sp.getBoolean("rom_gametdb_2d_covers_enabled", true),
                 isGameTdb3dEnabled = sp.getBoolean("rom_gametdb_3d_covers_enabled", false),
                 isRaCoversEnabled = sp.getBoolean("rom_ra_covers_enabled", false),
             )
@@ -347,6 +347,7 @@ fun WatermelonRomArt(
     boxArtUrl: String?,
     raCoverUrl: String?,
     modifier: Modifier = Modifier,
+    sgwCoverUrl: String? = null,
     initialsFontSize: TextUnit = 44.sp,
     contentScale: ContentScale = ContentScale.Crop,
     boxArtLoading: Boolean = false,
@@ -368,7 +369,8 @@ fun WatermelonRomArt(
     var gameTdb2dFailed by remember(rom.uri) { mutableStateOf(gameTdb2dUrl == null || isFailedCoverUrl(gameTdb2dUrl)) }
     var boxArtFailed by remember(rom.uri, boxArtUrl, coverUpdateVersion) { mutableStateOf(boxArtUrl == null || isFailedCoverUrl(boxArtUrl)) }
     var raFailed by remember(rom.uri, raCoverUrl) { mutableStateOf(raCoverUrl == null || isFailedCoverUrl(raCoverUrl)) }
-    var artLoaded by remember(rom.uri, boxArtUrl, raCoverUrl, customCover, coverUpdateVersion) { mutableStateOf(false) }
+    var sgwCoverFailed by remember(rom.uri, sgwCoverUrl) { mutableStateOf(sgwCoverUrl == null || isFailedCoverUrl(sgwCoverUrl)) }
+    var artLoaded by remember(rom.uri, boxArtUrl, raCoverUrl, sgwCoverUrl, customCover, coverUpdateVersion) { mutableStateOf(false) }
 
     LaunchedEffect(boxArtRepository, rom.uri) {
         val targetUri = rom.uri.toString()
@@ -392,13 +394,16 @@ fun WatermelonRomArt(
         raCoverUrl.endsWith("000000.png")
     )
     val isLocalFileBoxArt = boxArtUrl?.startsWith("file://", ignoreCase = true) == true
+    val isSgwBoxArtUrl = boxArtUrl?.contains("stormgamesworld.ru", ignoreCase = true) == true ||
+        boxArtUrl?.contains("storm-games.world", ignoreCase = true) == true
     val activeModel: Any? = when {
         customCover != null -> customCover
         isLocalFileBoxArt && !boxArtFailed -> boxArtUrl
         isRaCoversEnabled && raCoverUrl != null && !isRaPlaceholder && !raFailed && !isFailedCoverUrl(raCoverUrl) -> raCoverUrl
         isGameTdb3dEnabled && gameTdbUrl != null && !gameTdbFailed && !isFailedCoverUrl(gameTdbUrl) -> gameTdbUrl
         isGameTdb2dEnabled && gameTdb2dUrl != null && !gameTdb2dFailed && !isFailedCoverUrl(gameTdb2dUrl) -> gameTdb2dUrl
-        isScraperEnabled && boxArtUrl != null && !boxArtFailed && !isFailedCoverUrl(boxArtUrl) -> boxArtUrl
+        (isScraperEnabled || isSgwBoxArtUrl) && boxArtUrl != null && !boxArtFailed && !isFailedCoverUrl(boxArtUrl) -> boxArtUrl
+        sgwCoverUrl != null && !sgwCoverFailed && !isFailedCoverUrl(sgwCoverUrl) -> sgwCoverUrl
         else -> null
     }
 
@@ -457,6 +462,11 @@ fun WatermelonRomArt(
                                 gameTdb2dFailed = true
                             } else if (activeModel == boxArtUrl) {
                                 boxArtFailed = true
+                                if (sgwCoverUrl == boxArtUrl) {
+                                    sgwCoverFailed = true
+                                }
+                            } else if (activeModel == sgwCoverUrl) {
+                                sgwCoverFailed = true
                             } else if (activeModel == raCoverUrl) {
                                 raFailed = true
                             }

@@ -75,6 +75,49 @@ class RomListViewModel @Inject constructor(
             .map { snap -> snap.updates.associateBy { it.localRom.uri.toString() } }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
 
+    private fun buildSgwCatalogCoverIndex(snapshot: me.magnum.melonds.sgw.SgwCatalogSnapshot): Map<String, String> {
+        val entries = snapshot.allCatalogGames + snapshot.translations
+        if (entries.isEmpty()) return emptyMap()
+        val byKey = HashMap<String, String>()
+        for (entry in entries) {
+            val cover = entry.coverUrl?.trim()?.takeIf { it.isNotBlank() } ?: continue
+            if (entry.id > 0) byKey.putIfAbsent("id:${entry.id}", cover)
+            entry.codeName?.trim()?.uppercase()?.takeIf { it.isNotBlank() }?.let { byKey.putIfAbsent("code:$it", cover) }
+            entry.serialId?.trim()?.uppercase()?.takeIf { it.isNotBlank() }?.let { byKey.putIfAbsent("serial:$it", cover) }
+            if (entry.normalizedTitle.isNotBlank()) byKey.putIfAbsent("title:${entry.normalizedTitle}", cover)
+        }
+        return byKey
+    }
+
+    val sgwCoverByUri: StateFlow<Map<String, String>> = combine(
+        romsRepository.getRoms(),
+        sgwInstalledMetaStore.metaFlow,
+        sgwCatalogRepository.snapshot,
+    ) { romList, installedMeta, snapshot ->
+        withContext(Dispatchers.Default) {
+            val catalogIndex = buildSgwCatalogCoverIndex(snapshot)
+            val result = HashMap<String, String>()
+            for (rom in romList) {
+                val uriStr = rom.uri.toString()
+                val meta = installedMeta[uriStr] ?: sgwInstalledMetaStore.findByFileName(rom.fileName)
+                val cover = meta?.coverUrl?.trim()?.takeIf { it.isNotBlank() }
+                    ?: meta?.gameId?.takeIf { it > 0 }?.let { catalogIndex["id:$it"] }
+                    ?: rom.gameCode.trim().uppercase().takeIf { it.isNotBlank() }?.let { gc ->
+                        catalogIndex["code:$gc"] ?: catalogIndex["serial:$gc"]
+                    }
+                    ?: run {
+                        val normFile = me.magnum.melonds.sgw.SgwVersionMatcher.normalizeTitle(rom.fileName)
+                        val normName = me.magnum.melonds.sgw.SgwVersionMatcher.normalizeTitle(rom.name)
+                        catalogIndex["title:$normFile"] ?: catalogIndex["title:$normName"]
+                    }
+                if (!cover.isNullOrBlank()) {
+                    result[uriStr] = cover
+                }
+            }
+            result
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyMap())
+
     fun setShortcutPickerMode(enabled: Boolean) {
         _isShortcutPickerMode.value = enabled
     }
@@ -159,6 +202,7 @@ class RomListViewModel @Inject constructor(
 
         if (isScraperEnabled) {
             val key = rom.uri.toString()
+            val sgwFallbackCover = sgwCoverByUri.value[key]
             if (!_boxArtByUri.value.containsKey(key)) {
                 val shouldFetchBoxArt: Boolean
                 synchronized(boxArtRequestsInFlight) {
@@ -168,7 +212,7 @@ class RomListViewModel @Inject constructor(
                     viewModelScope.launch(Dispatchers.IO) {
                         try {
                             val result = boxArtSemaphore.withPermit {
-                                runCatching { boxArtRepository.resolveBoxArt(rom) }.getOrNull()
+                                runCatching { boxArtRepository.resolveBoxArt(rom, sgwFallbackCover) }.getOrNull()
                             }
                             when (result) {
                                 is me.magnum.melonds.ui.romlist.boxart.BoxArtRepository.BoxArtResult.Found -> {

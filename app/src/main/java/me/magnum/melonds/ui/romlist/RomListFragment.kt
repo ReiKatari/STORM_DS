@@ -139,6 +139,7 @@ class RomListFragment : Fragment() {
                     val boxArtByUri by romListViewModel.boxArtByUri.collectAsState()
                     val searchQuery by romListViewModel.searchQuery.collectAsState()
                     val sgwUpdatesByUri by romListViewModel.sgwUpdatesByUri.collectAsState()
+                    val sgwCoverByUri by romListViewModel.sgwCoverByUri.collectAsState()
                     var contextRomUri by remember { mutableStateOf<String?>(null) }
 
                     val currentContextRom: Rom? = remember(contextRomUri, state.entries, state.continuePlaying) {
@@ -170,6 +171,7 @@ class RomListFragment : Fragment() {
                         boxArtByUri = boxArtByUri,
                         searchQuery = searchQuery,
                         sgwUpdatesByUri = if (isShortcutPickerMode) emptyMap() else sgwUpdatesByUri,
+                        sgwCoverByUri = if (isShortcutPickerMode) emptyMap() else sgwCoverByUri,
                         onOpenSgwStore = { openUpdatesTab ->
                             val intent = android.content.Intent(requireContext(), me.magnum.melonds.ui.sgw.StormGamesWorldActivity::class.java)
                             if (openUpdatesTab) {

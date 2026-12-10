@@ -75,6 +75,7 @@ fun RomGridCard(
     rom: Rom,
     coverUrl: String?,
     boxArtUrl: String? = null,
+    sgwCoverUrl: String? = null,
     boxArtLoading: Boolean = false,
     showAchievementBadge: Boolean,
     sgwUpdateReason: me.magnum.melonds.sgw.SgwUpdateReason? = null,
@@ -134,6 +135,7 @@ fun RomGridCard(
             rom = rom,
             boxArtUrl = boxArtUrl,
             raCoverUrl = coverUrl,
+            sgwCoverUrl = sgwCoverUrl,
             initialsFontSize = 44.sp,
             boxArtLoading = boxArtLoading,
             modifier = Modifier.aspectRatio(DsBoxArtAspectRatio).fillMaxWidth(),
@@ -327,7 +329,7 @@ fun RomGridCard(
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
-                                text = "RetroAchievements",
+                                text = "RA",
                                 style = androidx.compose.ui.text.TextStyle(
                                     fontSize = 8.sp,
                                     fontWeight = FontWeight.ExtraBold,

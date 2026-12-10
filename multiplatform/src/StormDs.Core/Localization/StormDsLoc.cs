@@ -9,12 +9,12 @@ public sealed record LanguageInfo(string Code, string NativeName, string English
 
 /// <summary>
 /// 12-Language localization dictionary for STORM DS adhering to Sentence case, 0% '&' (always 'и' / 'and'),
-/// and version '9.3.0' without 'v' per ecosystem laws.
+/// and version '9.5.1' without 'v' per ecosystem laws.
 /// Supported languages: ru, en, de, fr, zh, ko, ja, es, it, pt, hi, id.
 /// </summary>
 public static class StormDsLoc
 {
-    public const string AppVersion = "9.3.0";
+    public const string AppVersion = "9.5.1";
 
     public static event Action<string>? LanguageChanged;
 
@@ -172,7 +172,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Состояние успешно сохранено",
             ["StateLoaded"] = "Состояние успешно восстановлено",
             ["AchievementUnlocked"] = "Достижение разблокировано!",
-            ["VersionLabel"] = "Версия 9.3.0",
+            ["VersionLabel"] = "Версия 9.5.1",
             ["GpuProbePending"] = "Определение ГПУ...",
             ["GpuDeviceLabel"] = "ГПУ",
             ["SoftwareRendererCpu"] = "Программный растеризатор (ЦП)",
@@ -456,7 +456,7 @@ public static class StormDsLoc
             ["StateSaved"] = "State saved successfully",
             ["StateLoaded"] = "State restored successfully",
             ["AchievementUnlocked"] = "Achievement unlocked!",
-            ["VersionLabel"] = "Version 9.3.0",
+            ["VersionLabel"] = "Version 9.5.1",
             ["GpuProbePending"] = "Probing GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software Rasterizer (CPU)",
@@ -740,7 +740,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Spielstand erfolgreich gespeichert",
             ["StateLoaded"] = "Spielstand erfolgreich geladen",
             ["AchievementUnlocked"] = "Erfolg freigeschaltet!",
-            ["VersionLabel"] = "Version 9.3.0",
+            ["VersionLabel"] = "Version 9.5.1",
             ["GpuProbePending"] = "GPU wird erkannt...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Software-Rasterizer (CPU)",
@@ -1024,7 +1024,7 @@ public static class StormDsLoc
             ["StateSaved"] = "État enregistré avec succès",
             ["StateLoaded"] = "État restauré avec succès",
             ["AchievementUnlocked"] = "Succès débloqué !",
-            ["VersionLabel"] = "Version 9.3.0",
+            ["VersionLabel"] = "Version 9.5.1",
             ["GpuProbePending"] = "Détection du GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rendu logiciel (CPU)",
@@ -1308,7 +1308,7 @@ public static class StormDsLoc
             ["StateSaved"] = "即时存档已保存",
             ["StateLoaded"] = "即时存档已加载",
             ["AchievementUnlocked"] = "已解锁成就！",
-            ["VersionLabel"] = "版本 9.3.0",
+            ["VersionLabel"] = "版本 9.5.1",
             ["GpuProbePending"] = "正在检测 GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "软件光栅化 (CPU)",
@@ -1592,7 +1592,7 @@ public static class StormDsLoc
             ["StateSaved"] = "상태가 저장되었습니다",
             ["StateLoaded"] = "상태를 불러왔습니다",
             ["AchievementUnlocked"] = "업적 달성!",
-            ["VersionLabel"] = "버전 9.3.0",
+            ["VersionLabel"] = "버전 9.5.1",
             ["GpuProbePending"] = "GPU 감지 중...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "소프트웨어 래스터라이저 (CPU)",
@@ -1876,7 +1876,7 @@ public static class StormDsLoc
             ["StateSaved"] = "ステートを保存しました",
             ["StateLoaded"] = "ステートを復元しました",
             ["AchievementUnlocked"] = "実績を解除しました！",
-            ["VersionLabel"] = "バージョン 9.3.0",
+            ["VersionLabel"] = "バージョン 9.5.1",
             ["GpuProbePending"] = "GPUを検出中...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "ソフトウェアラスタライザ (CPU)",
@@ -2160,7 +2160,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado guardado correctamente",
             ["StateLoaded"] = "Estado restaurado correctamente",
             ["AchievementUnlocked"] = "¡Logro desbloqueado!",
-            ["VersionLabel"] = "Versión 9.3.0",
+            ["VersionLabel"] = "Versión 9.5.1",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Renderizado por software (CPU)",
@@ -2444,7 +2444,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Stato salvato correttamente",
             ["StateLoaded"] = "Stato ripristinato correttamente",
             ["AchievementUnlocked"] = "Obiettivo sbloccato!",
-            ["VersionLabel"] = "Versione 9.3.0",
+            ["VersionLabel"] = "Versione 9.5.1",
             ["GpuProbePending"] = "Rilevamento GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizer software (CPU)",
@@ -2728,7 +2728,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Estado salvo com sucesso",
             ["StateLoaded"] = "Estado restaurado com sucesso",
             ["AchievementUnlocked"] = "Conquista desbloqueada!",
-            ["VersionLabel"] = "Versão 9.3.0",
+            ["VersionLabel"] = "Versão 9.5.1",
             ["GpuProbePending"] = "Detectando GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Rasterizador por software (CPU)",
@@ -3012,7 +3012,7 @@ public static class StormDsLoc
             ["StateSaved"] = "स्थिति सफलतापूर्वक सहेजी गई",
             ["StateLoaded"] = "स्थिति सफलतापूर्वक लोड की गई",
             ["AchievementUnlocked"] = "उपलब्धि अनलॉक हुई!",
-            ["VersionLabel"] = "संस्करण 9.3.0",
+            ["VersionLabel"] = "संस्करण 9.5.1",
             ["GpuProbePending"] = "GPU का पता लगाया जा रहा है...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "सॉफ़्टवेयर रेंडरर (CPU)",
@@ -3296,7 +3296,7 @@ public static class StormDsLoc
             ["StateSaved"] = "Status berhasil disimpan",
             ["StateLoaded"] = "Status berhasil dimuat",
             ["AchievementUnlocked"] = "Pencapaian terbuka!",
-            ["VersionLabel"] = "Versi 9.3.0",
+            ["VersionLabel"] = "Versi 9.5.1",
             ["GpuProbePending"] = "Mendeteksi GPU...",
             ["GpuDeviceLabel"] = "GPU",
             ["SoftwareRendererCpu"] = "Perender Perangkat Lunak (CPU)",

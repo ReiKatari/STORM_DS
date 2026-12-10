@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 enum class SgwStoreTab {
+    ALL,
     NDS,
     DSI,
     DSI_ENHANCED,
@@ -68,7 +69,7 @@ class StormGamesWorldViewModel @Inject constructor(
 
     val installedMetaByUri: StateFlow<Map<String, SgwInstalledMeta>> = installedMetaStore.metaFlow
 
-    private val _selectedTab = MutableStateFlow(SgwStoreTab.NDS)
+    private val _selectedTab = MutableStateFlow(SgwStoreTab.ALL)
     val selectedTab: StateFlow<SgwStoreTab> = _selectedTab.asStateFlow()
 
     private val _searchQuery = MutableStateFlow("")

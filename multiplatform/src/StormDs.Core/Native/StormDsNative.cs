@@ -546,6 +546,18 @@ public static unsafe partial class StormDsNative
                     if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return configured;
                     string nested = Path.Combine(StormDsPlatformPaths.BiosDirectory, subDir, fileName);
                     if (File.Exists(nested)) return nested;
+                    if (string.Equals(subDir, "dsi", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string prefixed = Path.Combine(StormDsPlatformPaths.BiosDirectory, $"dsi_{fileName}");
+                        if (File.Exists(prefixed)) return prefixed;
+                        string alt = fileName switch
+                        {
+                            "bios7.bin" => Path.Combine(StormDsPlatformPaths.BiosDirectory, "bios7i.bin"),
+                            "bios9.bin" => Path.Combine(StormDsPlatformPaths.BiosDirectory, "bios9i.bin"),
+                            _ => string.Empty
+                        };
+                        return !string.IsNullOrEmpty(alt) && File.Exists(alt) ? alt : configured;
+                    }
                     string flat = Path.Combine(StormDsPlatformPaths.BiosDirectory, fileName);
                     return File.Exists(flat) ? flat : configured;
                 }

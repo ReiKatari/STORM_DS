@@ -134,6 +134,7 @@ data class SgwInstalledMeta(
     val isTranslated: Boolean,
     val md5: String?,
     val crc: String?,
+    val coverUrl: String? = null,
 )
 
 data class SgwUpdateCandidate(

@@ -392,8 +392,11 @@ STORM_API void* storm_ds_create(const StormDsConfig* cfg)
         if (auto ext7 = TryLoadBiosImage<melonDS::ARM7BIOSSize>(cfg->bios7_path)) {
             args.ARM7BIOS = std::move(ext7);
         }
-        if (cfg->firmware_path[0] != '\0') {
-            if (auto* fwFile = melonDS::Platform::OpenFile(cfg->firmware_path, melonDS::Platform::FileMode::Read)) {
+        const char* activeFirmwarePath = (cfg->console_type == 1 && cfg->dsi_firmware_path[0] != '\0')
+            ? cfg->dsi_firmware_path
+            : cfg->firmware_path;
+        if (activeFirmwarePath[0] != '\0') {
+            if (auto* fwFile = melonDS::Platform::OpenFile(activeFirmwarePath, melonDS::Platform::FileMode::Read)) {
                 melonDS::Firmware extFw(fwFile);
                 melonDS::Platform::CloseFile(fwFile);
                 if (extFw.Buffer() != nullptr) {

@@ -605,6 +605,7 @@ fun ContinuePlayingShelf(
     roms: List<Rom>,
     coverByHash: Map<String, String>,
     boxArtByUri: Map<String, String> = emptyMap(),
+    sgwCoverByUri: Map<String, String> = emptyMap(),
     quickResumeHasSaveState: Boolean = false,
     quickResumeSaveTimestamp: Long? = null,
     onRomClicked: (Rom) -> Unit,
@@ -618,18 +619,18 @@ fun ContinuePlayingShelf(
     if (roms.isEmpty()) return
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", false)) }
-    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", false)) }
+    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", true)) }
+    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", true)) }
     var isGameTdb3dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_3d_covers_enabled", false)) }
     var isRaCoversEnabled by remember { mutableStateOf(prefs.getBoolean("rom_ra_covers_enabled", false)) }
 
     androidx.compose.runtime.DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
             when (key) {
-                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, false)
-                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, false)
+                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -711,6 +712,7 @@ fun ContinuePlayingShelf(
                         rom = topRom,
                         coverUrl = coverByHash[topRom.retroAchievementsHash],
                         boxArtUrl = boxArtByUri[topRom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                        sgwCoverUrl = sgwCoverByUri[topRom.uri.toString()]?.takeIf { it.isNotEmpty() },
                         boxArtLoading = anyCoversEnabled && (boxArtByUri[topRom.uri.toString()] == null),
                         hasQuickSave = quickResumeHasSaveState,
                         quickSaveTimestampMs = quickResumeSaveTimestamp,
@@ -732,6 +734,7 @@ fun ContinuePlayingShelf(
                             rom = rom,
                             coverUrl = coverByHash[rom.retroAchievementsHash],
                             boxArtUrl = boxArtByUri[rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                            sgwCoverUrl = sgwCoverByUri[rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                             boxArtLoading = anyCoversEnabled && (boxArtByUri[rom.uri.toString()] == null),
                             onClick = { onRomClicked(rom) },
                             onLongPress = { onRomLongPressed(rom) },
@@ -750,6 +753,7 @@ private fun ContinuePlayingCard(
     rom: Rom,
     coverUrl: String?,
     boxArtUrl: String?,
+    sgwCoverUrl: String? = null,
     boxArtLoading: Boolean = false,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
@@ -798,6 +802,7 @@ private fun ContinuePlayingCard(
                 rom = rom,
                 boxArtUrl = boxArtUrl,
                 raCoverUrl = coverUrl,
+                sgwCoverUrl = sgwCoverUrl,
                 initialsFontSize = 26.sp,
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxWidth().aspectRatio(DsBoxArtAspectRatio),
@@ -881,6 +886,7 @@ fun QuickResumeBannerCard(
     rom: Rom,
     coverUrl: String?,
     boxArtUrl: String?,
+    sgwCoverUrl: String? = null,
     boxArtLoading: Boolean = false,
     hasQuickSave: Boolean = false,
     quickSaveTimestampMs: Long? = null,
@@ -964,6 +970,7 @@ fun QuickResumeBannerCard(
                 rom = rom,
                 boxArtUrl = boxArtUrl,
                 raCoverUrl = coverUrl,
+                sgwCoverUrl = sgwCoverUrl,
                 initialsFontSize = 15.sp,
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
@@ -1043,6 +1050,7 @@ fun ContinuePlayingLandscapeColumn(
     roms: List<Rom>,
     coverByHash: Map<String, String>,
     boxArtByUri: Map<String, String> = emptyMap(),
+    sgwCoverByUri: Map<String, String> = emptyMap(),
     quickResumeHasSaveState: Boolean = false,
     quickResumeSaveTimestamp: Long? = null,
     onRomClicked: (Rom) -> Unit,
@@ -1055,18 +1063,18 @@ fun ContinuePlayingLandscapeColumn(
     val colors = watermelon
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", false)) }
-    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", false)) }
+    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", true)) }
+    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", true)) }
     var isGameTdb3dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_3d_covers_enabled", false)) }
     var isRaCoversEnabled by remember { mutableStateOf(prefs.getBoolean("rom_ra_covers_enabled", false)) }
 
     androidx.compose.runtime.DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
             when (key) {
-                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, false)
-                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, false)
+                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -1143,6 +1151,7 @@ fun ContinuePlayingLandscapeColumn(
                     rom = topRom,
                     coverUrl = coverByHash[topRom.retroAchievementsHash],
                     boxArtUrl = boxArtByUri[topRom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                    sgwCoverUrl = sgwCoverByUri[topRom.uri.toString()]?.takeIf { it.isNotEmpty() },
                     boxArtLoading = anyCoversEnabled && (boxArtByUri[topRom.uri.toString()] == null),
                     hasQuickSave = quickResumeHasSaveState,
                     quickSaveTimestampMs = quickResumeSaveTimestamp,
@@ -1166,6 +1175,7 @@ fun ContinuePlayingLandscapeColumn(
                         rom = rom,
                         coverUrl = coverByHash[rom.retroAchievementsHash],
                         boxArtUrl = boxArtByUri[rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                        sgwCoverUrl = sgwCoverByUri[rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                         boxArtLoading = anyCoversEnabled && (boxArtByUri[rom.uri.toString()] == null),
                         onClick = { onRomClicked(rom) },
                         onLongPress = { onRomLongPressed(rom) },
@@ -1247,6 +1257,7 @@ private fun ContinuePlayingLandscapeCard(
     rom: Rom,
     coverUrl: String?,
     boxArtUrl: String?,
+    sgwCoverUrl: String? = null,
     boxArtLoading: Boolean = false,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
@@ -1300,6 +1311,7 @@ private fun ContinuePlayingLandscapeCard(
                 rom = rom,
                 boxArtUrl = boxArtUrl,
                 raCoverUrl = coverUrl,
+                sgwCoverUrl = sgwCoverUrl,
                 initialsFontSize = 14.sp,
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),

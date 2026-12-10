@@ -275,7 +275,12 @@ fun StormGamesWorldScreen(
             if (selectedTab == SgwStoreTab.UPDATES) {
                 emptyList()
             } else {
+                val allCatalog = snapshot.allCatalogGames.ifEmpty {
+                    (snapshot.ndsGames + snapshot.dsiGames + snapshot.dsiEnhancedGames)
+                        .distinctBy { it.platform to it.id }
+                }
                 val raw = when (selectedTab) {
+                    SgwStoreTab.ALL -> allCatalog
                     SgwStoreTab.NDS -> snapshot.ndsGames
                     SgwStoreTab.DSI -> snapshot.dsiGames
                     SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames
@@ -409,6 +414,7 @@ fun StormGamesWorldScreen(
     }
 
     val rawTotalForTab = when (selectedTab) {
+        SgwStoreTab.ALL -> totalCatalogCount
         SgwStoreTab.NDS -> snapshot.ndsGames.size
         SgwStoreTab.DSI -> snapshot.dsiGames.size
         SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.size
@@ -625,6 +631,7 @@ fun StormGamesWorldScreen(
 
             // Platform & Section Segmented Tabs with Live Counts (Full Platform Names)
             val tabs = listOf(
+                SgwStoreTab.ALL to "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)",
                 SgwStoreTab.NDS to "Nintendo DS (${snapshot.ndsGames.size})",
                 SgwStoreTab.DSI to "Nintendo DSi (${snapshot.dsiGames.size})",
                 SgwStoreTab.DSI_ENHANCED to "Nintendo DSi Enhanced (${snapshot.dsiEnhancedGames.size})",
@@ -1146,6 +1153,10 @@ private fun SgwListPane(
         else -> {
             if (catalogItems.isEmpty()) {
                 val rawListEmpty = when (selectedTab) {
+                    SgwStoreTab.ALL -> snapshot.allCatalogGames.isEmpty() &&
+                        snapshot.ndsGames.isEmpty() &&
+                        snapshot.dsiGames.isEmpty() &&
+                        snapshot.dsiEnhancedGames.isEmpty()
                     SgwStoreTab.NDS -> snapshot.ndsGames.isEmpty()
                     SgwStoreTab.DSI -> snapshot.dsiGames.isEmpty()
                     SgwStoreTab.DSI_ENHANCED -> snapshot.dsiEnhancedGames.isEmpty()

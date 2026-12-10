@@ -68,6 +68,7 @@ fun RomListRow(
     rom: Rom,
     coverUrl: String?,
     boxArtUrl: String? = null,
+    sgwCoverUrl: String? = null,
     boxArtLoading: Boolean = false,
     allowConfiguration: Boolean,
     showAchievementBadge: Boolean,
@@ -156,6 +157,7 @@ fun RomListRow(
                 rom = rom,
                 boxArtUrl = boxArtUrl,
                 raCoverUrl = coverUrl,
+                sgwCoverUrl = sgwCoverUrl,
                 initialsFontSize = 18.sp,
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
@@ -260,7 +262,7 @@ fun RomListRow(
                             )
                             Spacer(Modifier.width(1.5.dp))
                             Text(
-                                text = "RetroAchievements",
+                                text = "RA",
                                 style = androidx.compose.ui.text.TextStyle(
                                     fontSize = 7.5.sp,
                                     fontWeight = FontWeight.ExtraBold,

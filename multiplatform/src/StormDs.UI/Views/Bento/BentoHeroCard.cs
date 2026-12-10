@@ -34,6 +34,7 @@ public class BentoHeroCard : AuroraGlassCard
     private readonly AuroraVolumetricButton _launchButton;
     private readonly AuroraVolumetricButton _biosButton;
     private readonly Border _favButton;
+    private readonly Border _raBadge;
     private readonly AuroraVectorIcon _favIcon;
     private RomMetadataRecord? _currentRom;
 
@@ -102,6 +103,38 @@ public class BentoHeroCard : AuroraGlassCard
             Foreground = new SolidColorBrush(Color.Parse("#38BDF8"))
         };
         tagStack.Children.Add(featuredBadge);
+
+        _raBadge = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(40, 251, 191, 36)),
+            BorderBrush = new SolidColorBrush(Color.Parse("#FBBF24")),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(5, 2),
+            IsVisible = false
+        };
+        var raStack = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 3,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        raStack.Children.Add(new AuroraVectorIcon
+        {
+            Kind = AuroraIconKind.TrophyCrown,
+            Size = 10,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        raStack.Children.Add(new TextBlock
+        {
+            Text = "RA",
+            FontSize = 9,
+            FontWeight = FontWeight.ExtraBold,
+            Foreground = new SolidColorBrush(Color.Parse("#FBBF24")),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        _raBadge.Child = raStack;
+        tagStack.Children.Add(_raBadge);
 
         _metaText = new TextBlock
         {
@@ -306,6 +339,7 @@ public class BentoHeroCard : AuroraGlassCard
         }
 
         _currentRom = rom;
+        _raBadge.IsVisible = rom != null && !string.IsNullOrWhiteSpace(rom.GameCode);
         if (rom == null)
         {
             _titleText.Text = $"STORM DS {StormDs.Core.Localization.StormDsLoc.AppVersion} - Готов к запуску";

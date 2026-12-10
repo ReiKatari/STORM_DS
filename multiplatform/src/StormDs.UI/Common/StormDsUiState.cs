@@ -286,13 +286,36 @@ public sealed class StormDsUiState
     {
         StormDsPlatformPaths.EnsureDirectories();
         string cfgPath = Path.Combine(StormDsPlatformPaths.ConfigDirectory, "config.json");
+        string ds9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios9.bin");
+        string ds7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios7.bin");
+        string dsfw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "firmware.bin");
+        string dsi9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios9.bin");
+        string dsi7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios7.bin");
+        string dsifw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "firmware.bin");
         if (File.Exists(cfgPath))
         {
             try
             {
                 string json = File.ReadAllBytes(cfgPath).Length > 0 ? File.ReadAllText(cfgPath) : string.Empty;
                 var loaded = JsonSerializer.Deserialize(json, StormDsJsonContext.Default.StormDsAppConfig);
-                if (loaded != null) return loaded;
+                if (loaded != null)
+                {
+                    if (!loaded.UseExternalBios &&
+                        string.IsNullOrWhiteSpace(loaded.Bios9Path) &&
+                        string.IsNullOrWhiteSpace(loaded.Bios7Path) &&
+                        string.IsNullOrWhiteSpace(loaded.FirmwarePath) &&
+                        File.Exists(ds9) && File.Exists(ds7))
+                    {
+                        loaded.UseExternalBios = true;
+                        loaded.Bios9Path = ds9;
+                        loaded.Bios7Path = ds7;
+                        if (File.Exists(dsfw)) loaded.FirmwarePath = dsfw;
+                        if (string.IsNullOrWhiteSpace(loaded.DsiBios9Path) && File.Exists(dsi9)) loaded.DsiBios9Path = dsi9;
+                        if (string.IsNullOrWhiteSpace(loaded.DsiBios7Path) && File.Exists(dsi7)) loaded.DsiBios7Path = dsi7;
+                        if (string.IsNullOrWhiteSpace(loaded.DsiFirmwarePath) && File.Exists(dsifw)) loaded.DsiFirmwarePath = dsifw;
+                    }
+                    return loaded;
+                }
             }
             catch (Exception ex)
             {
@@ -300,12 +323,6 @@ public sealed class StormDsUiState
             }
         }
         var defaults = new StormDsAppConfig();
-        string ds9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios9.bin");
-        string ds7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "bios7.bin");
-        string dsfw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "ds", "firmware.bin");
-        string dsi9 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios9.bin");
-        string dsi7 = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "bios7.bin");
-        string dsifw = Path.Combine(StormDsPlatformPaths.BiosDirectory, "dsi", "firmware.bin");
         if (File.Exists(ds9) && File.Exists(ds7))
         {
             defaults.UseExternalBios = true;

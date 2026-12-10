@@ -164,6 +164,7 @@ fun RomBrowserScreen(
     onOpenPlayerStats: () -> Unit = {},
     onReportProblem: () -> Unit = {},
     sgwUpdatesByUri: Map<String, me.magnum.melonds.sgw.SgwUpdateCandidate> = emptyMap(),
+    sgwCoverByUri: Map<String, String> = emptyMap(),
     onOpenSgwStore: (openUpdatesTab: Boolean) -> Unit = {},
     onOpenMultiplayer: (() -> Unit)? = null,
     onJoinNearby: ((String) -> Unit)? = null,
@@ -597,6 +598,7 @@ fun RomBrowserScreen(
                                     roms = state.continuePlaying,
                                     coverByHash = coverByHash,
                                     boxArtByUri = boxArtByUri,
+                                    sgwCoverByUri = sgwCoverByUri,
                                     quickResumeHasSaveState = state.quickResumeHasSaveState,
                                     quickResumeSaveTimestamp = state.quickResumeSaveTimestamp,
                                     onRomClicked = onRomClick,
@@ -700,6 +702,7 @@ fun RomBrowserScreen(
                                                     gridState = gridState,
                                                     coverByHash = coverByHash,
                                                     boxArtByUri = boxArtByUri,
+                                                    sgwCoverByUri = sgwCoverByUri,
                                                     confirmedAchievementHashes = confirmedAchievementHashes,
                                                     isRaAuthenticated = isRaAuthenticated,
                                                     sgwUpdatesByUri = effectiveSgwUpdatesByUri,
@@ -727,6 +730,7 @@ fun RomBrowserScreen(
                                                     listState = listState,
                                                     coverByHash = coverByHash,
                                                     boxArtByUri = boxArtByUri,
+                                                    sgwCoverByUri = sgwCoverByUri,
                                                     allowConfiguration = allowConfiguration,
                                                     confirmedAchievementHashes = confirmedAchievementHashes,
                                                     isRaAuthenticated = isRaAuthenticated,
@@ -790,6 +794,7 @@ fun RomBrowserScreen(
                                 roms = state.continuePlaying,
                                 coverByHash = coverByHash,
                                 boxArtByUri = boxArtByUri,
+                                sgwCoverByUri = sgwCoverByUri,
                                 quickResumeHasSaveState = state.quickResumeHasSaveState,
                                 quickResumeSaveTimestamp = state.quickResumeSaveTimestamp,
                                 onRomClicked = onRomClick,
@@ -848,6 +853,7 @@ fun RomBrowserScreen(
                                             gridState = gridState,
                                             coverByHash = coverByHash,
                                             boxArtByUri = boxArtByUri,
+                                            sgwCoverByUri = sgwCoverByUri,
                                             confirmedAchievementHashes = confirmedAchievementHashes,
                                             isRaAuthenticated = isRaAuthenticated,
                                             sgwUpdatesByUri = effectiveSgwUpdatesByUri,
@@ -875,6 +881,7 @@ fun RomBrowserScreen(
                                             listState = listState,
                                             coverByHash = coverByHash,
                                             boxArtByUri = boxArtByUri,
+                                            sgwCoverByUri = sgwCoverByUri,
                                             allowConfiguration = allowConfiguration,
                                             confirmedAchievementHashes = confirmedAchievementHashes,
                                             isRaAuthenticated = isRaAuthenticated,
@@ -1042,6 +1049,7 @@ private fun GridContent(
     gridState: LazyGridState,
     coverByHash: Map<String, String>,
     boxArtByUri: Map<String, String>,
+    sgwCoverByUri: Map<String, String> = emptyMap(),
     confirmedAchievementHashes: Set<String>,
     isRaAuthenticated: Boolean,
     sgwUpdatesByUri: Map<String, me.magnum.melonds.sgw.SgwUpdateCandidate> = emptyMap(),
@@ -1070,18 +1078,18 @@ private fun GridContent(
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", false)) }
-    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", false)) }
+    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", true)) }
+    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", true)) }
     var isGameTdb3dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_3d_covers_enabled", false)) }
     var isRaCoversEnabled by remember { mutableStateOf(prefs.getBoolean("rom_ra_covers_enabled", false)) }
 
     androidx.compose.runtime.DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
             when (key) {
-                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, false)
-                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, false)
+                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -1148,6 +1156,7 @@ private fun GridContent(
                     rom = entry.rom,
                     coverUrl = coverByHash[entry.rom.retroAchievementsHash],
                     boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                    sgwCoverUrl = sgwCoverByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                     boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
                     showAchievementBadge = isRaAuthenticated && ((entry.rom.retroAchievementsHash in confirmedAchievementHashes) || entry.rom.retroAchievementsHash.isNotBlank()),
                     sgwUpdateReason = sgwUpdatesByUri[entry.rom.uri.toString()]?.updateReason,
@@ -1176,6 +1185,7 @@ private fun ListContent(
     listState: LazyListState,
     coverByHash: Map<String, String>,
     boxArtByUri: Map<String, String>,
+    sgwCoverByUri: Map<String, String> = emptyMap(),
     allowConfiguration: Boolean,
     confirmedAchievementHashes: Set<String>,
     isRaAuthenticated: Boolean,
@@ -1202,18 +1212,18 @@ private fun ListContent(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
-    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", false)) }
-    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", false)) }
+    var isScraperEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_covers_enabled", true)) }
+    var isGameTdb2dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_2d_covers_enabled", true)) }
     var isGameTdb3dEnabled by remember { mutableStateOf(prefs.getBoolean("rom_gametdb_3d_covers_enabled", false)) }
     var isRaCoversEnabled by remember { mutableStateOf(prefs.getBoolean("rom_ra_covers_enabled", false)) }
 
     androidx.compose.runtime.DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
             when (key) {
-                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, false)
-                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, false)
-                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, false)
+                "rom_gametdb_covers_enabled" -> isScraperEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_2d_covers_enabled" -> isGameTdb2dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_gametdb_3d_covers_enabled" -> isGameTdb3dEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
+                "rom_ra_covers_enabled" -> isRaCoversEnabled = sp.getBoolean(key, key == "rom_gametdb_covers_enabled" || key == "rom_gametdb_2d_covers_enabled")
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -1276,6 +1286,7 @@ private fun ListContent(
                             rom = entry.rom,
                             coverUrl = coverByHash[entry.rom.retroAchievementsHash],
                             boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                            sgwCoverUrl = sgwCoverByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                             boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
                             allowConfiguration = allowConfiguration,
                             showAchievementBadge = isRaAuthenticated && ((entry.rom.retroAchievementsHash in confirmedAchievementHashes) || entry.rom.retroAchievementsHash.isNotBlank()),

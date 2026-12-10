@@ -37,6 +37,7 @@
     <AndroidNativeLibrary Include="..\..\native\dist\android-arm64\libstorm_ds_core.so" Abi="arm64-v8a" Condition="Exists('..\..\native\dist\android-arm64\libstorm_ds_core.so')" />
     <AndroidNativeLibrary Include="..\..\native\dist\android-arm\libstorm_ds_core.so" Abi="armeabi-v7a" Condition="Exists('..\..\native\dist\android-arm\libstorm_ds_core.so')" />
     <AndroidAsset Include="..\..\assets\vulkan_compat.json" Link="vulkan_compat.json" Condition="Exists('..\..\assets\vulkan_compat.json')" />
+    <AndroidAsset Include="..\..\assets\bios\**" Link="bios\%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('..\..\assets\bios')" />
   </ItemGroup>
 
 </Project>

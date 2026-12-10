@@ -325,7 +325,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
                             !currentDsi.contains("STORM%20DS/bios") &&
                             !currentDsi.contains("STORM DS/bios")
 
-                    if (!isBiosDownloadBlocked && !isCustomDs && !isCustomDsi && (currentDs == null || currentDsi == null)) {
+                    if (!isBiosDownloadBlocked && (!isCustomDs || !isCustomDsi) && isDirectoryWritable(rootBase)) {
                         dsDir.mkdirs()
                         dsiDir.mkdirs()
                         biosDir.mkdirs()
@@ -342,13 +342,18 @@ class MelonDSApplication : Application(), Configuration.Provider {
                             }
                         }
 
-                        copyAssetFile("bios/ds/bios7.bin", File(dsDir, "bios7.bin"))
-                        copyAssetFile("bios/ds/bios9.bin", File(dsDir, "bios9.bin"))
-                        copyAssetFile("bios/ds/firmware.bin", File(dsDir, "firmware.bin"))
+                        if (!isCustomDs) {
+                            copyAssetFile("bios/ds/bios7.bin", File(dsDir, "bios7.bin"))
+                            copyAssetFile("bios/ds/bios9.bin", File(dsDir, "bios9.bin"))
+                            copyAssetFile("bios/ds/firmware.bin", File(dsDir, "firmware.bin"))
+                        }
 
-                        copyAssetFile("bios/dsi/bios7.bin", File(dsiDir, "bios7.bin"))
-                        copyAssetFile("bios/dsi/bios9.bin", File(dsiDir, "bios9.bin"))
-                        copyAssetFile("bios/dsi/firmware.bin", File(dsiDir, "firmware.bin"))
+                        if (!isCustomDsi) {
+                            copyAssetFile("bios/dsi/bios7.bin", File(dsiDir, "bios7.bin"))
+                            copyAssetFile("bios/dsi/bios9.bin", File(dsiDir, "bios9.bin"))
+                            copyAssetFile("bios/dsi/firmware.bin", File(dsiDir, "firmware.bin"))
+                            copyAssetFile("bios/dsi/TWLFontTable.dat", File(dsiDir, "TWLFontTable.dat"))
+                        }
 
                         val nandFile = File(dsiDir, "nand.bin")
                         if (nandFile.exists() && !me.magnum.melonds.impl.bios.BiosDownloadManager.isValidDsiNandImage(nandFile)) {
@@ -362,16 +367,20 @@ class MelonDSApplication : Application(), Configuration.Provider {
                                 File(dsiDir, "bios7i.bin").let { it.exists() && it.length() > 0 } ||
                                 File(dsiDir, "dsi_bios7.bin").let { it.exists() && it.length() > 0 }
 
-                        if (hasDsBios && (currentDs == null || currentDs.contains("data/user/0") || currentDs.contains("files/bios"))) {
-                            prefs.edit().putStringSet("bios_dir", setOf(android.net.Uri.fromFile(dsDir).toString())).apply()
-                        } else if (!hasDsBios && currentDs != null && (currentDs.contains("STORM%20DS/bios") || currentDs.contains("STORM DS/bios") || currentDs.contains("files/bios"))) {
-                            prefs.edit().remove("bios_dir").apply()
+                        if (!isCustomDs) {
+                            if (hasDsBios && (currentDs == null || currentDs.contains("data/user/0") || currentDs.contains("files/bios"))) {
+                                prefs.edit().putStringSet("bios_dir", setOf(android.net.Uri.fromFile(dsDir).toString())).apply()
+                            } else if (!hasDsBios && currentDs != null && (currentDs.contains("STORM%20DS/bios") || currentDs.contains("STORM DS/bios") || currentDs.contains("files/bios"))) {
+                                prefs.edit().remove("bios_dir").apply()
+                            }
                         }
 
-                        if (hasDsiBios && (currentDsi == null || currentDsi.contains("data/user/0") || currentDsi.contains("files/bios"))) {
-                            prefs.edit().putStringSet("dsi_bios_dir", setOf(android.net.Uri.fromFile(dsiDir).toString())).apply()
-                        } else if (!hasDsiBios && currentDsi != null && (currentDsi.contains("STORM%20DS/bios") || currentDsi.contains("STORM DS/bios") || currentDsi.contains("files/bios"))) {
-                            prefs.edit().remove("dsi_bios_dir").apply()
+                        if (!isCustomDsi) {
+                            if (hasDsiBios && (currentDsi == null || currentDsi.contains("data/user/0") || currentDsi.contains("files/bios"))) {
+                                prefs.edit().putStringSet("dsi_bios_dir", setOf(android.net.Uri.fromFile(dsiDir).toString())).apply()
+                            } else if (!hasDsiBios && currentDsi != null && (currentDsi.contains("STORM%20DS/bios") || currentDsi.contains("STORM DS/bios") || currentDsi.contains("files/bios"))) {
+                                prefs.edit().remove("dsi_bios_dir").apply()
+                            }
                         }
 
                         if (!hasDsBios && !hasDsiBios && !isCustomDs && !isCustomDsi) {
@@ -380,7 +389,9 @@ class MelonDSApplication : Application(), Configuration.Provider {
                             prefs.edit().putBoolean("use_custom_bios", hasDsBios || isCustomDs).apply()
                         }
                     }
-                    lastMigrationTime = System.currentTimeMillis()
+                    if (isDirectoryWritable(rootBase)) {
+                        lastMigrationTime = System.currentTimeMillis()
+                    }
                 } catch (e: Throwable) {
                     Log.w("MelonDSApplication", "Failed to complete root storage migration", e)
                 } finally {

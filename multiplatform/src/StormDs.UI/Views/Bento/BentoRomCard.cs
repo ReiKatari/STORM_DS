@@ -188,6 +188,13 @@ public class BentoRomCard : AuroraGlassCard
             VerticalAlignment = VerticalAlignment.Bottom
         };
 
+        var leftBadges = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
         var unitBadge = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(40, 56, 189, 248)),
@@ -204,8 +211,44 @@ public class BentoRomCard : AuroraGlassCard
             Foreground = new SolidColorBrush(Color.Parse("#38BDF8"))
         };
         unitBadge.Child = _codeText;
-        bottomRow.Children.Add(unitBadge);
-        Grid.SetColumn(unitBadge, 0);
+        leftBadges.Children.Add(unitBadge);
+
+        if (!string.IsNullOrWhiteSpace(rom.GameCode))
+        {
+            var raBadge = new Border
+            {
+                Background = new SolidColorBrush(Color.FromArgb(40, 251, 191, 36)),
+                BorderBrush = new SolidColorBrush(Color.Parse("#FBBF24")),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(4, 1)
+            };
+            var raStack = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 2,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            raStack.Children.Add(new AuroraVectorIcon
+            {
+                Kind = AuroraIconKind.TrophyCrown,
+                Size = 9,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            raStack.Children.Add(new TextBlock
+            {
+                Text = "RA",
+                FontSize = 8.5,
+                FontWeight = FontWeight.ExtraBold,
+                Foreground = new SolidColorBrush(Color.Parse("#FBBF24")),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            raBadge.Child = raStack;
+            leftBadges.Children.Add(raBadge);
+        }
+
+        bottomRow.Children.Add(leftBadges);
+        Grid.SetColumn(leftBadges, 0);
 
         _sizeText = new TextBlock
         {

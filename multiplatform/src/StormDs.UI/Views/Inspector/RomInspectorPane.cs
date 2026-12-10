@@ -36,6 +36,7 @@ public class RomInspectorPane : Border
     private readonly TextBlock _codeText;
     private readonly TextBlock _crcText;
     private readonly TextBlock _sizeText;
+    private readonly Border _raBadge;
     private readonly AuroraVolumetricButton _playBtn;
     private readonly AuroraVolumetricButton _biosBtn;
     private readonly UniformGrid _saveSlotsGrid;
@@ -126,12 +127,39 @@ public class RomInspectorPane : Border
         _codeText = new TextBlock { Text = "NTR-XXXX", FontSize = 11, FontWeight = FontWeight.SemiBold };
         _sizeText = new TextBlock { Text = "0.0 MB", FontSize = 11 };
         _crcText = new TextBlock { Text = "CRC32: -", FontSize = 11 };
+        _raBadge = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(40, 251, 191, 36)),
+            BorderBrush = new SolidColorBrush(Color.Parse("#FBBF24")),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(4, 1),
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = false
+        };
+        var raStack = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        raStack.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.TrophyCrown, Size = 9, VerticalAlignment = VerticalAlignment.Center });
+        raStack.Children.Add(new TextBlock
+        {
+            Text = "RA",
+            FontSize = 8.5,
+            FontWeight = FontWeight.ExtraBold,
+            Foreground = new SolidColorBrush(Color.Parse("#FBBF24")),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        _raBadge.Child = raStack;
 
         badgeRow.Children.Add(_codeText);
         badgeRow.Children.Add(new TextBlock { Text = "|", Foreground = StormThemeBrushes.SecondaryText });
         badgeRow.Children.Add(_sizeText);
         badgeRow.Children.Add(new TextBlock { Text = "|", Foreground = StormThemeBrushes.SecondaryText });
         badgeRow.Children.Add(_crcText);
+        badgeRow.Children.Add(_raBadge);
         stack.Children.Add(badgeRow);
 
         // 3. Big 3D Hero Launch Button
@@ -490,6 +518,7 @@ public class RomInspectorPane : Border
         }
 
         _currentRom = rom;
+        _raBadge.IsVisible = rom != null && !string.IsNullOrWhiteSpace(rom.GameCode);
         var cfg = StormDsUiState.Instance.AppConfig;
         var profile = rom != null ? StormDsUiState.Instance.LoadRomProfile(rom.GameCode) : null;
 

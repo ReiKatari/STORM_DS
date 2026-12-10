@@ -208,6 +208,9 @@ class SgwInstalledMetaStore @Inject constructor(
             if (!meta.crc.isNullOrBlank()) {
                 put("crc", meta.crc)
             }
+            if (!meta.coverUrl.isNullOrBlank()) {
+                put("coverUrl", meta.coverUrl)
+            }
         }
     }
 
@@ -237,6 +240,7 @@ class SgwInstalledMetaStore @Inject constructor(
         val isTranslated = obj.optBoolean("isTranslated", false)
         val md5 = obj.optString("md5", "").trim().takeIf { it.isNotBlank() }
         val crc = obj.optString("crc", "").trim().takeIf { it.isNotBlank() }
+        val coverUrl = obj.optString("coverUrl", "").trim().takeIf { it.isNotBlank() }
         return SgwInstalledMeta(
             romUri = romUri,
             fileName = fileName,
@@ -249,6 +253,7 @@ class SgwInstalledMetaStore @Inject constructor(
             isTranslated = isTranslated,
             md5 = md5,
             crc = crc,
+            coverUrl = coverUrl,
         )
     }
 }

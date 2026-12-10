@@ -51,7 +51,7 @@
             android:title="@string/enable_gametdb_covers_title"
             android:summary="@string/enable_gametdb_covers_summary"
             app:iconSpaceReserved="false"
-            android:defaultValue="false" />
+            android:defaultValue="true" />
 
     <SwitchPreference
             android:key="rom_gametdb_2d_covers_enabled"
@@ -59,7 +59,7 @@
             android:summary="@string/enable_gametdb_2d_covers_summary"
             android:dependency="rom_gametdb_covers_enabled"
             app:iconSpaceReserved="false"
-            android:defaultValue="false" />
+            android:defaultValue="true" />
 
     <SwitchPreference
             android:key="rom_gametdb_3d_covers_enabled"
