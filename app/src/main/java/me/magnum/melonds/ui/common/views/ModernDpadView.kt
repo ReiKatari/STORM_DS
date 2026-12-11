@@ -425,7 +425,7 @@ class ModernDpadView @JvmOverloads constructor(
 
         canvas.save()
         canvas.scale(avgScale, avgScale, cx, cy)
-        canvas.translate(tiltX * 3.2f, tiltY * 3.2f + pressDepth * 2.2f)
+        canvas.translate(0f, pressDepth * 2.0f) // Straight inward depression without sideways skew
 
         // Draw main body with subtle 3D tilt shading & bevels
         canvas.drawPath(crossPath, bodyPaint)
@@ -479,6 +479,17 @@ class ModernDpadView @JvmOverloads constructor(
                     else -> null
                 }
                 if (armRect != null) {
+                    val recessPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        this.style = Paint.Style.FILL
+                        shader = when (input) {
+                            Input.UP -> LinearGradient(cx, cy - hl, cx, cy - hw, Color.argb((glow * 135).toInt(), 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                            Input.DOWN -> LinearGradient(cx, cy + hl, cx, cy + hw, Color.argb((glow * 135).toInt(), 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                            Input.LEFT -> LinearGradient(cx - hl, cy, cx - hw, cy, Color.argb((glow * 135).toInt(), 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                            Input.RIGHT -> LinearGradient(cx + hl, cy, cx + hw, cy, Color.argb((glow * 135).toInt(), 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                            else -> null
+                        }
+                    }
+                    canvas.drawRoundRect(armRect, cornerRadius, cornerRadius, recessPaint)
                     canvas.drawRoundRect(armRect, cornerRadius, cornerRadius, activeGlowPaint)
                 }
             }
