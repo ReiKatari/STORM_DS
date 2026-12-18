@@ -25,4 +25,8 @@
     <ProjectReference Include="..\StormDs.Core\StormDs.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\Icons\Dropdowns\*.png" />
+  </ItemGroup>
+
 </Project>

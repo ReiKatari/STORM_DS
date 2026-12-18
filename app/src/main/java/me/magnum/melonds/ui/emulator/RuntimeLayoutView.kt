@@ -23,6 +23,7 @@ import me.magnum.melonds.ui.emulator.input.RightStickInputHandler
 import me.magnum.melonds.ui.emulator.input.SingleButtonInputHandler
 import me.magnum.melonds.ui.emulator.input.Slot2AnalogInput
 import me.magnum.melonds.ui.emulator.input.Slot2AnalogInputHandler
+import me.magnum.melonds.ui.emulator.input.SpeedHotkeyTouchListener
 import me.magnum.melonds.ui.emulator.input.TouchscreenInputHandler
 import me.magnum.melonds.ui.emulator.input.view.ToggleableImageView
 import me.magnum.melonds.ui.emulator.model.ConnectedControllersState
@@ -44,6 +45,22 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
 
+    var onRewindRadialMenuRequested: (() -> Unit)? = null
+        set(value) {
+            field = value
+            if (currentRuntimeLayout != null && frontendInputHandler != null) {
+                updateInputs()
+            }
+        }
+
+    var onFastForwardRadialMenuRequested: (() -> Unit)? = null
+        set(value) {
+            field = value
+            if (currentRuntimeLayout != null && frontendInputHandler != null) {
+                updateInputs()
+            }
+        }
+
     private var currentRuntimeLayout: RuntimeInputLayoutConfiguration? = null
     private var frontendInputHandler: IInputListener? = null
     private var systemInputHandler: IInputListener? = null
@@ -55,12 +72,20 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private var disableTouchControls = false
     private var hideTouchOnGamepad = true
     private var keepHotkeysOnGamepad = false
+    private var swapDpadAndStick = false
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         if (key == null || key == "input_disable_touch_controls" || key == "input_hide_touch_on_gamepad" || key == "input_keep_hotkeys_on_gamepad") {
             disableTouchControls = prefs.getBoolean("input_disable_touch_controls", false)
             hideTouchOnGamepad = prefs.getBoolean("input_hide_touch_on_gamepad", true)
             keepHotkeysOnGamepad = prefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
             updateVisibility()
+        }
+        if (key == null || key == "swap_dpad_and_stick") {
+            swapDpadAndStick = prefs.getBoolean("swap_dpad_and_stick", false)
+            applySwapDpadAndStick()
+        }
+        if (key == null || key == "left_control_mode" || key == "pref_touch_dpad_stick_mode") {
+            invalidateInputControlViews()
         }
     }
     private var slot2AnalogInput: Slot2AnalogInput? = null
@@ -69,6 +94,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private var dpadHandler: DpadInputHandler? = null
     private var buttonsHandler: ButtonsInputHandler? = null
     private val virtualButtonInputs = mutableMapOf<LayoutComponent, SingleButtonInputHandler>()
+    private val speedHotkeyTouchListeners = mutableListOf<SpeedHotkeyTouchListener>()
     private val screenTouchHandlers = mutableListOf<TouchscreenInputHandler>()
     private var hybridTouchHandler: HybridScreenTouchscreenInputHandler? = null
 
@@ -77,6 +103,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
         hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
         keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
+        swapDpadAndStick = defaultPrefs.getBoolean("swap_dpad_and_stick", false)
     }
 
     override fun onAttachedToWindow() {
@@ -84,7 +111,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         disableTouchControls = defaultPrefs.getBoolean("input_disable_touch_controls", false)
         hideTouchOnGamepad = defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)
         keepHotkeysOnGamepad = defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
+        swapDpadAndStick = defaultPrefs.getBoolean("swap_dpad_and_stick", false)
         defaultPrefs.registerOnSharedPreferenceChangeListener(prefsListener)
+        applySwapDpadAndStick()
         updateVisibility()
     }
 
@@ -154,13 +183,38 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         currentRuntimeLayout = runtimeLayout
         instantiateLayout(runtimeLayout.layout, layoutTarget)
         updateInputs()
+        applySwapDpadAndStick()
         updateVisibility()
         setLayoutComponentToggleState(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT, isSoftInputVisible)
+    }
+
+    private fun applySwapDpadAndStick() {
+        val dpadComp = getLayoutComponentView(LayoutComponent.DPAD) ?: return
+        val rightComp = getLayoutComponentView(LayoutComponent.BUTTONS) ?: return
+        val baseDpad = dpadComp.initialRect ?: return
+        val baseRight = rightComp.initialRect ?: return
+        val (targetDpad, targetRight) = if (swapDpadAndStick) {
+            baseRight to baseDpad
+        } else {
+            baseDpad to baseRight
+        }
+        updateComponentRect(LayoutComponent.DPAD, targetDpad)
+        updateComponentRect(LayoutComponent.BUTTONS, targetRight)
+        val lComp = getLayoutComponentView(LayoutComponent.BUTTON_L)
+        val rComp = getLayoutComponentView(LayoutComponent.BUTTON_R)
+        val baseL = lComp?.initialRect
+        val baseR = rComp?.initialRect
+        if (baseL != null && baseR != null) {
+            val (targetL, targetR) = if (swapDpadAndStick) baseR to baseL else baseL to baseR
+            updateComponentRect(LayoutComponent.BUTTON_L, targetL)
+            updateComponentRect(LayoutComponent.BUTTON_R, targetR)
+        }
     }
 
     private fun updateInputs() {
         releaseVirtualButtonInputs()
         virtualButtonInputs.clear()
+        speedHotkeyTouchListeners.clear()
         slot2AnalogHandler = null
         rightStickHandler = null
         dpadHandler = null
@@ -221,12 +275,28 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
         frontendInputHandler?.let {
+            val frontendHandler = it as? FrontendInputHandler
             getLayoutComponentView(LayoutComponent.BUTTON_RESET)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.RESET, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_PAUSE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.PAUSE, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE)?.let { ffComp ->
-                val handler = SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator)
-                virtualButtonInputs[LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE] = handler
-                ffComp.view.setOnTouchListener(handler)
+                if (frontendHandler != null) {
+                    val listener = SpeedHotkeyTouchListener(
+                        inputListener = it,
+                        input = Input.FAST_FORWARD,
+                        enableHapticFeedback = enableHapticFeedback,
+                        touchVibrator = touchVibrator,
+                        isActive = { frontendHandler.isFastForwardActive() },
+                        onSetActive = { active -> frontendHandler.onFastForwardSetActive(active) },
+                        onOpenRadialWheel = { onFastForwardRadialMenuRequested?.invoke() },
+                    )
+                    speedHotkeyTouchListeners.add(listener)
+                    ffComp.view.setOnTouchListener(listener)
+                } else {
+                    val ffLongPress = onFastForwardRadialMenuRequested?.let { callback -> { callback.invoke() } }
+                    val handler = SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator, onLongPress = ffLongPress)
+                    virtualButtonInputs[LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE] = handler
+                    ffComp.view.setOnTouchListener(handler)
+                }
             }
             getLayoutComponentView(LayoutComponent.BUTTON_MICROPHONE_TOGGLE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.MICROPHONE, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_SOFT_INPUT, enableHapticFeedback, touchVibrator))
@@ -234,7 +304,24 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             val quickSlotLongPress = onQuickSlotCarouselRequested?.let { callback -> { callback.invoke() } }
             getLayoutComponentView(LayoutComponent.BUTTON_QUICK_SAVE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_SAVE, enableHapticFeedback, touchVibrator, onLongPress = quickSlotLongPress))
             getLayoutComponentView(LayoutComponent.BUTTON_QUICK_LOAD)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_LOAD, enableHapticFeedback, touchVibrator, onLongPress = quickSlotLongPress))
-            getLayoutComponentView(LayoutComponent.BUTTON_REWIND)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.BUTTON_REWIND)?.let { rwComp ->
+                if (frontendHandler != null) {
+                    val listener = SpeedHotkeyTouchListener(
+                        inputListener = it,
+                        input = Input.REWIND,
+                        enableHapticFeedback = enableHapticFeedback,
+                        touchVibrator = touchVibrator,
+                        isActive = { frontendHandler.isRewindActive() },
+                        onSetActive = { active -> frontendHandler.onRewindSetActive(active) },
+                        onOpenRadialWheel = { onRewindRadialMenuRequested?.invoke() },
+                    )
+                    speedHotkeyTouchListeners.add(listener)
+                    rwComp.view.setOnTouchListener(listener)
+                } else {
+                    val rewindLongPress = onRewindRadialMenuRequested?.let { callback -> { callback.invoke() } }
+                    rwComp.view.setOnTouchListener(SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator, onLongPress = rewindLongPress))
+                }
+            }
             getLayoutComponentView(LayoutComponent.BUTTON_SCREENSHOT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TAKE_SCREENSHOT, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TRANSLATE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TRANSLATE, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
@@ -267,12 +354,14 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         dpadHandler?.release()
         buttonsHandler?.release()
         virtualButtonInputs.values.forEach { it.release() }
+        speedHotkeyTouchListeners.forEach { it.release() }
         releaseScreenInputs()
     }
 
     override fun destroyLayout() {
         releaseVirtualButtonInputs()
         virtualButtonInputs.clear()
+        speedHotkeyTouchListeners.clear()
         slot2AnalogHandler = null
         rightStickHandler = null
         dpadHandler = null

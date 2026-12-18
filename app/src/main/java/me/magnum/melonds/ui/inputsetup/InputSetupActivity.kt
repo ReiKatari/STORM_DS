@@ -68,6 +68,7 @@ class InputSetupActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         window.applyImmersiveFullscreen()
+        me.magnum.melonds.ui.emulator.input.PlayerPortManager.refresh(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -1,4 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources xmlns:ns0="http://schemas.android.com/tools">
     <string name="app_name">STORM DS</string>
 
     <string name="ok">OK</string>
@@ -106,7 +107,7 @@
     <string name="pref_cat_backup_restore">Backup and restore</string>
     <string name="pref_cat_renderer_3d">Renderer and 3D graphics</string>
     <string name="pref_cat_enhancements">Enhancements and upscaling</string>
-    <string name="pref_cat_retroarch_shaders">RetroArch shaders</string>
+    <string name="pref_cat_retroarch_shaders">Slang shaders</string>
     <string name="pref_cat_display_layout">Display, skins and HUD</string>
     <string name="pref_cat_audio_output">Audio output and quality</string>
     <string name="pref_cat_microphone">Microphone and recording</string>
@@ -212,14 +213,14 @@
     <string name="no_dsiware_roms_found">No DSiWare ROMs found</string>
 
     <string name="info_fps">FPS: %1$d</string>
-    <string name="info_play_time_hours_minutes">Play time: %1$dh %2$dm</string> <!-- Ex: 4h 28m -->
-    <string name="info_play_time_minutes">Play time: %1$dm</string> <!-- Ex: 28m -->
+    <string name="info_play_time_hours_minutes">Play time: %1$dh %2$dm</string> 
+    <string name="info_play_time_minutes">Play time: %1$dm</string> 
     <string name="info_loading">LOADING…</string>
     <string name="info_refreshing_retroachievements_title">Refreshing RetroAchievements…</string>
     <string name="info_refreshing_retroachievements_detail">Fetching the latest achievement set</string>
     <string name="info_vulkan_compiling_title">Building Vulkan shaders…</string>
-    <string name="info_retroarch_compiling_title">Building RetroArch shaders…</string>
-    <string name="info_retroarch_compiling_wait">Building RetroArch shaders… the screen will stay still, heavy presets take minutes</string>
+    <string name="info_retroarch_compiling_title">Building Slang shaders…</string>
+    <string name="info_retroarch_compiling_wait">Building Slang shaders… the screen will stay still, heavy presets take minutes</string>
     <string name="video_retroarch_shader_browser_up">Back</string>
     <string name="video_retroarch_shader_browser_empty">Nothing here</string>
     <string name="video_retroarch_shader_browser_slow">SLOW</string>
@@ -228,7 +229,7 @@
         <item quantity="other">%1$d passes</item>
     </plurals>
     <string name="video_retroarch_shader_settings_title">Configure RA shaders</string>
-    <string name="video_retroarch_shader_settings_summary">Shader library, preset parameters and the librashader log</string>
+    <string name="video_retroarch_shader_settings_summary">Shader library, preset parameters and the shader log</string>
     <string name="shader_heavy_compile_title">This preset is slow to build</string>
     <string name="shader_heavy_compile_estimated">%1$s needs about %2$s to build the first time. The screen stays still until it finishes.</string>
     <string name="shader_heavy_compile_measured">%1$s took %2$s to build last time. The screen stays still until it finishes.</string>
@@ -241,7 +242,7 @@
     <string name="info_vulkan_compiling_stage_pipelines">Building Vulkan pipelines</string>
     <string name="info_vulkan_compiling_stage_output">Initializing Vulkan output</string>
     <string name="info_vulkan_compiling_stage_warmup">Warming up first frame</string>
-    <string name="info_vulkan_compiling_stage_retroarch">Preparing RetroArch shader</string>
+    <string name="info_vulkan_compiling_stage_retroarch">Preparing Slang shader</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">Failed to save state</string>
     <string name="failed_load_state">Failed to load state</string>
@@ -251,8 +252,8 @@
     <string name="save_states_not_supported">Save states are not supported while running the firmware</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">Loading save states is unavailable while Hardcore mode is enabled</string>
     <string name="rewind_now">NOW</string>
-    <string name="rewind_time_seconds">%1$ss</string> <!-- Ex: 43.56s -->
-    <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string> <!-- Ex: 2m37.93s -->
+    <string name="rewind_time_seconds">%1$ss</string> 
+    <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string> 
     <string name="rewind_not_enabled">Rewind is not enabled</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">Rewind is unavailable while Hardcore mode is enabled</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">Cheats are unavailable while Hardcore mode is enabled</string>
@@ -491,11 +492,11 @@
     <string name="threaded_rendering">Threaded rendering</string>
     <string name="fps_counter_position">FPS counter position</string>
     <string name="threaded_rendering_summary">Improves performance on 3D games when enabled but may cause graphical glitches.</string>
-    <string name="video_vulkan_fastpath_enabled" tools:ignore="MissingTranslation">Enable Vulkan FastPath</string>
-    <string name="video_vulkan_fastpath_enabled_summary" tools:ignore="MissingTranslation">Experimental feature. It may cause graphical glitches, stale or incorrect frames, or stability issues in some games.</string>
-    <string name="video_vulkan_fastpath_warning_title" tools:ignore="MissingTranslation">Enable experimental Vulkan FastPath?</string>
-    <string name="video_vulkan_fastpath_warning_message" tools:ignore="MissingTranslation">Vulkan FastPath may cause graphical glitches, stale or incorrect frames, or stability issues in some games.</string>
-    <string name="video_vulkan_fastpath_enable_action" tools:ignore="MissingTranslation">Enable FastPath</string>
+    <string name="video_vulkan_fastpath_enabled" ns0:ignore="MissingTranslation">Enable Vulkan FastPath</string>
+    <string name="video_vulkan_fastpath_enabled_summary" ns0:ignore="MissingTranslation">Experimental feature. It may cause graphical glitches, stale or incorrect frames, or stability issues in some games.</string>
+    <string name="video_vulkan_fastpath_warning_title" ns0:ignore="MissingTranslation">Enable experimental Vulkan FastPath?</string>
+    <string name="video_vulkan_fastpath_warning_message" ns0:ignore="MissingTranslation">Vulkan FastPath may cause graphical glitches, stale or incorrect frames, or stability issues in some games.</string>
+    <string name="video_vulkan_fastpath_enable_action" ns0:ignore="MissingTranslation">Enable FastPath</string>
     <string name="video_hacks">Video hacks</string>
     <string name="video_renderer_debug_tools_enabled">Renderer debug tools</string>
     <string name="video_renderer_debug_tools_enabled_summary">Enables renderer snapshots, parity captures and performance/debug logs in release builds.</string>
@@ -608,8 +609,8 @@
     <string name="vibrate_on_touch">Vibrate on touch</string>
     <string name="vibration_strength">Vibration strength</string>
     <string name="soft_input_opacity">Soft input opacity</string>
-    <string name="retroachievements">RetroAchievements</string> <!-- Keep words together because this is the official name -->
-    <string name="retroachievements_summary">Log in and manage RetroAchievements integration</string> <!-- Keep words together because this is the official name -->
+    <string name="retroachievements">RetroAchievements</string> 
+    <string name="retroachievements_summary">Log in and manage RetroAchievements integration</string> 
     <string name="enable_retroachievements">Enable RetroAchievements</string>
     <string name="enable_retroachievements_summary">Keep your account signed in, but skip achievement runtime and profile activity while disabled</string>
     <string name="enable_rich_presence">Enable rich presence</string>
@@ -691,7 +692,7 @@
     <string name="label_rom_config_gba_save_path">GBA save path</string>
     <string name="rom_details_configuration_tab">Configuration</string>
     <string name="rom_details_audio_tab">Audio</string>
-    <string name="retro_achievements_tab">Retro and #8203;Achievements</string> <!-- Keep zero-width space to allow line breaks in the middle of the word -->
+    <string name="retro_achievements_tab">Retro and #8203;Achievements</string> 
     <string name="rom_details_offline_achievements_tab">Offline</string>
 
     <string name="theme_option_light">Light</string>
@@ -761,7 +762,7 @@
     <string name="global_controller_mapping">Global mapping</string>
     <string name="cannot_change_use_rom_settings">Cannot change, use ROM settings</string>
     <string name="label_rom_config_video">Video</string>
-    <string name="retroarch_shader_root_not_valid">No RetroArch shaders are configured. Install them or select a folder in Video settings.</string>
+    <string name="retroarch_shader_root_not_valid">No Slang shaders are configured. Install them or select a folder in Video settings.</string>
     <string name="video_setting_cannot_change_ingame">Cannot change in-game</string>
     <string name="layout_deleted">Layout deleted</string>
     <string name="named_layout_deleted">Layout \"%1$s\" deleted</string>
@@ -988,13 +989,13 @@
     <string name="achievement_unlocked">Achievement unlocked!</string>
     <string name="achievement_missable">Missable</string>
     <string name="achievement_missable_description">This achievement can be missed during a playthrough</string>
-    <string name="achievement_progress">%1$d/%2$d</string> <!-- Eg.: 12/38 -->
+    <string name="achievement_progress">%1$d/%2$d</string> 
     <string name="challenge_started">Challenge started</string>
     <string name="challenge_completed">Challenge completed</string>
     <string name="challenge_failed">Challenge failed</string>
     <string name="leaderboard_attempt_started">Leaderboard attempt started!</string>
     <string name="leaderboard_attempt_failed">Leaderboard failed</string>
-    <string name="leaderboard_attempt_value">%1$s: %2$s</string> <!-- Eg.: Time: 01:42.95 -->
+    <string name="leaderboard_attempt_value">%1$s: %2$s</string> 
     <string name="leaderboard_attempt_time_label">Time</string>
     <string name="leaderboard_attempt_score_label">Score</string>
     <string name="leaderboard_attempt_value_label">Value</string>
@@ -1005,7 +1006,7 @@
     <string name="achievement_submission_failed">Achievement submission failed</string>
     <string name="ra_submission_retry_background">Keep playing while we retry in the background</string>
     <string name="ra_submission_not_retrying">No further retry is available for this attempt</string>
-    <string name="leaderboard_submission_info">%1$s • Rank %2$d of %3$d</string> <!-- Eg.: 01:42.95 • Rank 73 of 145 -->
+    <string name="leaderboard_submission_info">%1$s • Rank %2$d of %3$d</string> 
     <string name="leaderboard_best_score">Personal best: %1$s</string>
     <string name="game_completed">Completed %1$s</string>
     <string name="game_mastered">Mastered %1$s</string>
@@ -1153,29 +1154,29 @@
         <item>Custom</item>
     </string-array>
 
-    <string name="video_retroarch_shader_root_title">RetroArch shader root</string>
+    <string name="video_retroarch_shader_root_title">Slang shader root</string>
     <string name="video_retroarch_shader_root_summary">Select the top-level slang-shaders folder so presets can resolve sibling shader, include, and LUT folders.</string>
     <string name="video_retroarch_shader_preset_title">Shader</string>
     <string name="video_retroarch_shader_preset_summary">None selected. Pick one from the shader library.</string>
-    <string name="video_retroarch_shader_parameters_title">RetroArch preset parameters</string>
+    <string name="video_retroarch_shader_parameters_title">Slang preset parameters</string>
     <string name="video_retroarch_shader_parameters_summary">Optional overrides, for example curvature=0.25,mask_strength=0.6.</string>
-    <string name="video_retroarch_shader_clear_history_title">Clear RetroArch shader history</string>
+    <string name="video_retroarch_shader_clear_history_title">Clear Slang shader history</string>
     <string name="video_retroarch_shader_clear_history_summary">Reset multipass history on the next presentation config update.</string>
 
     <string name="video_retroarch_shader_source_title">Shader source</string>
-    <string name="video_retroarch_shader_source_scan_retroarch">Find on device (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">Automatically search for installed RetroArch shaders and import them to STORM DS.</string>
-    <string name="video_retroarch_shader_scan_found_title">Import RetroArch shaders</string>
-    <string name="video_retroarch_shader_scan_found_msg">Found RetroArch shaders in:\n%1$s\n\nImport them into STORM DS?</string>
-    <string name="video_retroarch_shader_scan_not_found">RetroArch shaders were not found in standard directories. Please select a folder manually.</string>
+    <string name="video_retroarch_shader_source_scan_retroarch">Find Slang shaders on device</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">Automatically search for installed Slang shaders and import them to STORM DS.</string>
+    <string name="video_retroarch_shader_scan_found_title">Import Slang shaders</string>
+    <string name="video_retroarch_shader_scan_found_msg">Found Slang shaders in:\n%1$s\n\nImport them into STORM DS?</string>
+    <string name="video_retroarch_shader_scan_not_found">Slang shaders were not found in standard directories. Please select a folder manually.</string>
     <string name="video_retroarch_shader_scan_import_success">Successfully imported %1$d shader files!</string>
     <string name="video_retroarch_shader_source_internal">Download from GitHub (recommended)</string>
-    <string name="video_retroarch_shader_source_internal_description">Downloads the official libretro shaders (~53 MB). No folder permissions needed.</string>
+    <string name="video_retroarch_shader_source_internal_description">Downloads the official Slang shader pack (~53 MB). No folder permissions needed.</string>
     <string name="video_retroarch_shader_source_folder">Custom folder</string>
     <string name="video_retroarch_shader_source_folder_description">Pick a slang-shaders folder you already downloaded.</string>
     <string name="video_retroarch_shader_install_title">Install shaders</string>
-    <string name="video_retroarch_shader_install_summary">Download ~53 MB from libretro</string>
-    <string name="video_retroarch_shader_install_notification_title">RetroArch shaders</string>
+    <string name="video_retroarch_shader_install_summary">Download ~53 MB shader pack</string>
+    <string name="video_retroarch_shader_install_notification_title">Slang shaders</string>
     <string name="video_retroarch_shader_installed_title">Shaders installed</string>
     <string name="video_retroarch_shader_installed_summary">Updated %1$s · %2$s</string>
     <string name="video_retroarch_shader_check_updates">Check for updates</string>
@@ -1195,12 +1196,12 @@
     <string name="video_retroarch_shader_error_corrupt">The download finished but the archive is damaged. Please try again.</string>
     <string name="video_retroarch_shader_retry">Retry</string>
     <string name="shader_compatibility_preset_failed">Shader \'%1$s\' could not be used: %2$s</string>
-    <string name="shader_compatibility_report_title">libraShader quick log</string>
-    <string name="shader_compatibility_report_summary">Shows the latest librashader log. Saving writes librashader.log to your ROMs folder.</string>
+    <string name="shader_compatibility_report_title">Shader quick log</string>
+    <string name="shader_compatibility_report_summary">Shows the latest shader log. Saving writes shader_diagnostics.log to your ROMs folder.</string>
     <string name="shader_compatibility_report_empty">No presets have been tried yet. Pick one and launch a game.</string>
-    <string name="shader_compatibility_report_save">Save as librashader.log</string>
+    <string name="shader_compatibility_report_save">Save as shader_diagnostics.log</string>
     <string name="shader_compatibility_report_saved">Saved to %1$s</string>
-    <string name="shader_compatibility_report_save_failed">Could not write librashader.log to the ROMs folder.</string>
+    <string name="shader_compatibility_report_save_failed">Could not write shader_diagnostics.log to the ROMs folder.</string>
     <string name="shader_compatibility_report_no_rom_folder">No ROMs folder is configured to save into.</string>
     <string name="shader_compatibility_report_clear">Clear</string>
 
@@ -1361,7 +1362,7 @@
     <string name="rom_display_name_mode_file_name">File name (without extension)</string>
     <string name="rom_display_name_mode_internal">Internal game title (from ROM/database)</string>
 
-    <!-- Auto-Translator Strings -->
+    
     <string name="category_translator">Auto-Translator</string>
     <string name="category_translator_summary">Smart in-game neural translation and native overlay</string>
     <string name="translator_enabled">Enable auto-translator</string>
@@ -1504,7 +1505,7 @@
     <string name="dual_screen_info_title">How dual screen presets work</string>
     <string name="dual_screen_info_desc">Allows distributing the top and bottom Nintendo DS screens between your device screen and an external monitor/TV (via USB-C, HDMI, or wireless cast).\n\n• 📱 Keep DS Aspect Ratio: maintains authentic 4:3 aspect ratio without image stretching.\n• 🔲 Integer Scale: scales pixels in exact integer multipliers (1x, 2x, 3x) for crisp pixel-perfect visuals without blur.\n• 📏 Fill Area and Alignment: customize vertical alignment and display coverage.</string>
 
-    <!-- STORM Theme Studio and Colors -->
+    
     <string name="theme_accent_color_title">Accent color</string>
     <string name="theme_accent_color_summary">Select accent neon color for STORM NIGHT theme</string>
     <string name="accent_theme_default">Theme default</string>
@@ -1521,14 +1522,14 @@
     <string name="accent_hot_pink">🌸 Hot pink</string>
     <string name="accent_oled_white">⚪ OLED pure white</string>
 
-    <!-- Card Styles -->
+    
     <string name="rom_card_style_title">Library card style</string>
     <string name="rom_card_style_summary">Visual card representation in game grid</string>
     <string name="card_style_glassmorphism">Glassmorphism</string>
     <string name="card_style_flat_minimal">Flat minimal</string>
     <string name="card_style_3d_boxart">3D boxart</string>
 
-    <!-- JIT Overclock and CPU Tuning -->
+    
     <string name="arm9_overclock_title">ARM9 CPU frequency</string>
     <string name="arm9_overclock_summary">Overclock CPU to eliminate frame drops in demanding 3D games</string>
     <string name="arm9_overclock_1x">67 MHz (default / 1x)</string>
@@ -1536,7 +1537,7 @@
     <string name="arm9_overclock_3x">200 MHz (3x overclock)</string>
     <string name="arm9_overclock_4x">266 MHz (4x turbo)</string>
 
-    <!-- Scraper Pro and Covers -->
+    
     <string name="enable_gametdb_covers_title">Scraper Pro: 3D boxart and high-res covers</string>
     <string name="enable_gametdb_covers_summary">Download authentic 3D boxart and high-resolution covers from GameTDB</string>
     <string name="enable_gametdb_2d_covers_title">GameTDB 2D covers</string>
@@ -1548,13 +1549,13 @@
     <string name="custom_cover_updated">Cover updated successfully</string>
     <string name="custom_cover_removed">Custom cover removed</string>
 
-    <!-- Input Macros and Gyro Mic -->
+    
     <string name="input_turbo_macros_title">Turbo buttons and macros</string>
     <string name="input_turbo_macros_summary">Enable virtual turbo A/B/X/Y rapid-fire buttons</string>
     <string name="input_gyro_mic_title">Gyro microphone emulation</string>
     <string name="input_gyro_mic_summary">Shake or tilt device to blow into virtual microphone</string>
 
-    <!-- Dual-Screen and Soft Patching -->
+    
     <string name="video_widescreen_3d_title">3D widescreen (16:9 aspect ratio)</string>
     <string name="video_widescreen_3d_summary">Anamorphic widescreen aspect ratio rendering for 3D games</string>
     <string name="video_60fps_patch_title">60 FPS unlock hack</string>
@@ -1567,7 +1568,7 @@
     <string name="pref_touch_dpad_stick_mode_title">Analog stick instead of D-Pad</string>
     <string name="pref_touch_dpad_stick_mode_summary">Display a virtual analog thumbstick instead of the classic directional pad</string>
 
-    <!-- UI  and  Subtitles Localization -->
+    
     <string name="layouts_subtitle">Configure and select screen and button layout</string>
     <string name="layout_profile_custom">Custom profile</string>
     <string name="layout_profile_standard">Standard layout</string>
@@ -1600,7 +1601,7 @@
     <string name="settings_sub_main">Emulator parameters and configuration</string>
     <string name="settings_sub_default">Parameters and settings</string>
 
-    <!-- Translator Error Strings -->
+    
     <string name="translator_error_mlkit_model">Offline translation model is unavailable or failed to load</string>
     <string name="translator_error_network">Network error during translation</string>
     <string name="translator_error_deepl_key_missing">DeepL API key is not configured</string>
@@ -1705,7 +1706,7 @@
     <string name="video_ai_upscale_active_preset">Active preset: %1$s</string>
     <string name="video_ai_upscale_no_library">Shader library is not installed - tap to download</string>
     <string name="video_ai_upscale_install_prompt_title">Install shader library</string>
-    <string name="video_ai_upscale_install_prompt_msg">AI upscaling uses RetroArch xBRZ/ScaleFX shaders. Download the built-in shader library now?</string>
+    <string name="video_ai_upscale_install_prompt_msg">AI upscaling uses Slang xBRZ/ScaleFX shaders. Download the built-in shader library now?</string>
     <string name="video_ai_upscale_install_action">Install now</string>
     <string name="video_ds_lcd_grid_title">DS LCD pixel grid</string>
     <string name="video_ds_lcd_grid_off">Off</string>
@@ -1758,7 +1759,7 @@
     <string name="cheats_import_finished">Cheat database imported successfully</string>
     <string name="cheats_import_failed">Failed to import cheat database (invalid or unreadable file)</string>
 
-    <!-- Phase 2: malisx2 Mali PanVK, Freedreno, 3D InputSetup, Mic Gain -->
+    
     <string name="freedreno_settings">Freedreno settings</string>
     <string name="freedreno_summary">Advanced Turnip/Freedreno options. Leave empty for driver defaults. Changes require an app restart. Unsupported options may be ignored by your driver.</string>
     <string name="freedreno_default">Driver default</string>
@@ -1783,7 +1784,7 @@
     <string name="device_microphone_gain">Device microphone gain</string>
     <string name="device_microphone_gain_summary">1x keeps the original level. Increase for quiet microphones.</string>
 
-    <!-- Phase 3: Wave 2 Vulkan DRS, Frameskip, Low Latency, DS Lite Presets -->
+    
     <string name="video_vulkan_category">Vulkan Hacks</string>
     <string name="video_low_latency">Low latency</string>
     <string name="video_low_latency_summary">Prioritizes control response. May reduce performance and smoothness. Applies when starting a game.</string>
@@ -1814,7 +1815,7 @@
         <item>3 (draw 1, skip 3)</item>
         <item>4 (draw 1, skip 4)</item>
     </string-array>
-    <!-- Wave 4: VirtualButtonMode, Input Combos, NDZ, Cheat Search, RA Too Large, Multiplayer -->
+    
     <string name="achievements_failed_load_tip_response_too_large">Achievements could not be loaded: the server response for this game is larger than the app\'s limit (16 MiB).</string>
     <string name="button_mode">Button mode</string>
     <string name="button_mode_normal">Normal (hold)</string>
@@ -1931,13 +1932,46 @@
     <string name="storm_compiler_profile_title">STORM COMPILER profile</string>
     <string name="storm_compiler_profile_summary">Selects ARMJIT block size, FastMem, literal/branch folding and audio-video optimization profile (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adaptive)</string>
-    <string name="storm_compiler_profile_compatibility">Compatibility (Safe)</string>
+    <string name="storm_compiler_profile_compatibility">Compatibility (Accurate)</string>
     <string name="storm_compiler_profile_balanced">Balanced</string>
     <string name="storm_compiler_profile_performance">Performance (Turbo)</string>
-    <string name="storm_compiler_profile_ultra">Ultra (STORM COMPILER Max)</string>
-    <string name="storm_compiler_profile_auto_desc">Automatically selects Compatibility, Balanced, or Performance based on your CPU, RAM, and device profile.</string>
-    <string name="storm_compiler_profile_compatibility_desc">32-instruction blocks, FastMem off, conservative literal and branch handling for maximum stability.</string>
-    <string name="storm_compiler_profile_balanced_desc">64-instruction blocks with FastMem, literal and branch optimizations enabled (recommended default).</string>
-    <string name="storm_compiler_profile_performance_desc">96-instruction blocks with FastMem, full IR optimizations, and Turbo audio-video fast path.</string>
-    <string name="storm_compiler_profile_ultra_desc">128-instruction maximum blocks with FastMem, full IR optimizations, and Turbo audio-video pipeline.</string>
+    <string name="storm_compiler_profile_ultra">Ultra (Maximum)</string>
+    <string name="storm_compiler_profile_auto_desc">Automatically selects the optimal STORM COMPILER profile for your device and game</string>
+    <string name="storm_compiler_profile_compatibility_desc">Safe scalar execution with strict timing and no aggressive idle skipping</string>
+    <string name="storm_compiler_profile_balanced_desc">SIMD graphics pipeline (NEON/SSE2) with safe idle-loop detection</string>
+    <string name="storm_compiler_profile_performance_desc">FastMem segment cache with aggressive idle-loop skipping and fast dispatch</string>
+    <string name="storm_compiler_profile_ultra_desc">Full STORM COMPILER pipeline: FastMem + SIMD NEON/SSE2 + delta lines and idle optimization</string>
+    <string name="left_control_mode_title">Left touch control mode</string>
+    <string name="left_control_mode_dpad">D-Pad</string>
+    <string name="left_control_mode_virtual_stick">Virtual Analog Stick</string>
+    <string name="left_control_mode_floating_stick">Invisible Floating Stick</string>
+    <string name="swap_dpad_and_stick_title">Left-handed control swap</string>
+    <string name="swap_dpad_and_stick_summary">Swap D-Pad / Stick and A/B/X/Y positions</string>
+    <string name="rewind_speed_title">Rewind speed</string>
+    <string name="input_players_title">Controller ports (1P / 2P)</string>
+    <string name="input_player_1_label">Player 1</string>
+    <string name="input_player_2_label">Player 2</string>
+    <string name="input_swap_ports">1P &lt;-&gt; 2P</string>
+    <string name="input_no_controller_slot">No controller assigned</string>
+    <string name="input_connected_devices_title">Connected Bluetooth / USB controllers</string>
+    <string name="rom_delete_game_action">Delete game</string>
+    <string name="rom_delete_confirm_title">Delete game file?</string>
+    <string name="rom_delete_confirm_message">This will remove %1$s (%2$s) from the library and permanently delete the ROM file from storage.</string>
+    <string name="rom_delete_success">Deleted %1$s</string>
+    <string name="rom_delete_failed">Could not delete %1$s</string>
+    <string name="sgw_direct_play_title">Show STORM GAMES WORLD games in library</string>
+    <string name="sgw_direct_play_summary">Browse and launch STORM GAMES WORLD catalog games directly from the main library via stream cache</string>
+    <string name="sgw_direct_play_badge">SGW</string>
+    <string name="sgw_direct_play_streaming">Preparing cloud game...</string>
+    <string name="sgw_direct_play_failed">Failed to stream game from STORM GAMES WORLD</string>
+    <string name="input_assigned_controller">Assigned controller</string>
+    <string name="perf_mode_title">Optimization Profile</string>
+    <string name="opt_lite">Lite (Older Devices)</string>
+    <string name="opt_lite_desc">Minimal load: disables heavy shaders, FSR 3 and frame generation on older devices</string>
+    <string name="opt_balanced">Balanced</string>
+    <string name="opt_balanced_desc">Optimal balance of 60 FPS speed, rewind buffer and crisp dual LCD visuals</string>
+    <string name="opt_performance">Performance</string>
+    <string name="opt_performance_desc">Maximum responsiveness, async shader pipeline and full GPU scaling for powerful devices</string>
+    <string name="opt_accuracy">Maximum Accuracy</string>
+    <string name="opt_accuracy_desc">Strict hardware timing, accurate SPU audio and extended rewind buffer for maximum precision</string>
 </resources>

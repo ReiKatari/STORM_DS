@@ -412,17 +412,21 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             entryValues = filteredPairs.map { it.first }.toTypedArray()
             this.entries = filteredPairs.map { it.second }.toTypedArray()
 
-            if (value.equals("software", ignoreCase = true) || value.equals("compute", ignoreCase = true)) {
+            if (!settingsRepository.isLiteModeActive() && (value.equals("software", ignoreCase = true) || value.equals("compute", ignoreCase = true))) {
                 value = "vulkan"
             }
-            if (!supportsOpenGlRenderer && value.equals("opengl", ignoreCase = true)) {
+            if (!settingsRepository.isLiteModeActive() && !supportsOpenGlRenderer && value.equals("opengl", ignoreCase = true)) {
                 value = "vulkan"
             }
 
             summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
-                val selectedEntry = pref.entry?.toString()
-                    ?.takeIf { it.isNotBlank() }
-                    ?: if (pref.value.equals("opengl", ignoreCase = true)) "OpenGL" else "Vulkan"
+                val selectedEntry = if (settingsRepository.isLiteModeActive() || pref.value.equals("software", ignoreCase = true)) {
+                    "Software (CPU)"
+                } else {
+                    pref.entry?.toString()
+                        ?.takeIf { it.isNotBlank() }
+                        ?: if (pref.value.equals("opengl", ignoreCase = true)) "OpenGL" else "Vulkan"
+                }
                 val vkVersion = me.magnum.melonds.impl.compat.GameCompatibilityManager
                     .getDeviceVulkanApiVersion(pref.context)
                     ?: pref.context.getString(R.string.v780_diagnostics_vulkan_unsupported)
@@ -692,8 +696,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             val bezelTypePref = findPreference<ListPreference>("video_bezel_type")
             if (bezelTypePref != null) {
                 val validBezelValues = resources.getStringArray(R.array.console_bezel_values)
+                val normalizedBezel = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(bezelTypePref.value).key
                 if (bezelTypePref.value == null || !validBezelValues.contains(bezelTypePref.value)) {
-                    bezelTypePref.value = "ds_lite"
+                    bezelTypePref.value = if (validBezelValues.contains(normalizedBezel)) normalizedBezel else "hardware_art"
                 }
                 helper.bindPreferenceSummaryToValue(bezelTypePref)
             }
@@ -1708,7 +1713,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             videoFilteringPreference.value = VideoFiltering.NONE.name.lowercase()
         }
         if (videoFilteringPreference.summaryProvider == null) {
-            videoFilteringPreference.setSummarySafe("%s")
+            videoFilteringPreference.setSummarySafe(
+                videoFilteringPreference.entry?.toString()?.takeIf { it.isNotBlank() }.orEmpty()
+            )
         }
 
         // Lock / Unlock 3D Internal Resolution on Software renderer

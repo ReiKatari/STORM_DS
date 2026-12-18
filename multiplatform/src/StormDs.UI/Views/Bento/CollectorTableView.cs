@@ -207,6 +207,15 @@ public class CollectorTableView : Border
                 StormDsUiState.Instance.StartEmulation(rom);
             };
 
+            if (!rom.IsCloudSgw)
+            {
+                var launchItem = new MenuItem { Header = StormDs.Core.Localization.StormDsLoc.T("ActionLaunch") };
+                launchItem.Click += (_, _) => StormDsUiState.Instance.StartEmulation(rom);
+                var delItem = new MenuItem { Header = StormDs.Core.Localization.StormDsLoc.T("DeleteGameBtn") };
+                delItem.Click += (_, _) => StormDsUiState.Instance.RequestDeleteRom(rom);
+                row.ContextMenu = new ContextMenu { Items = { launchItem, new Separator(), delItem } };
+            }
+
             _rowsStack.Children.Add(row);
         }
     }

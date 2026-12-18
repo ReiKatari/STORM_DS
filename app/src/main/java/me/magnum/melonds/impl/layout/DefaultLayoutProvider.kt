@@ -82,9 +82,12 @@ class DefaultLayoutProvider(
             val leftHotkeys = UNIFIED_BASE_HOTKEYS.take(hotkeysPerSide)
             val rightHotkeys = UNIFIED_BASE_HOTKEYS.drop(hotkeysPerSide)
 
-            val utilSize = dp(if (compactHeight) 26f else 30f)
             val utilGap = dp(4f)
             val cols = 3
+            val maxPillarUtilByW = ((dpadSize - (cols - 1) * utilGap) / cols).coerceAtLeast(dp(26f))
+            val availRailH = (bottomAnchor - dpadSize - selectStartHeight - dp(8f) - (safeTop + lrHeight + dp(6f))).coerceAtLeast(dp(56f))
+            val maxPillarUtilByH = ((availRailH - utilGap) / 2).coerceAtLeast(dp(26f))
+            val utilSize = dp(LANDSCAPE_HOTKEY_MIN_DP).coerceAtMost(min(maxPillarUtilByW, maxPillarUtilByH))
             val gridW = cols * utilSize + (cols - 1) * utilGap
             val leftPillarCenterX = safeLeft + max(dpadSize, gridW) / 2
             val rightPillarCenterX = width - safeRight - max(faceButtonsSize, gridW) / 2
@@ -568,9 +571,13 @@ class DefaultLayoutProvider(
         val bottomScreen: Rect,
         val controlsReserve: Int,
         val controls: List<PositionedLayoutComponent>,
+        val dockBarRect: Rect = Rect(0, 0, 0, 0),
     )
 
     companion object {
+        const val LANDSCAPE_HOTKEY_MIN_DP = 46f
+        const val LANDSCAPE_HOTKEY_TOP_RESERVE_DP = 102f
+
         fun buildCenteredStrip(
             centerX: Int,
             y: Int,
@@ -679,6 +686,8 @@ class DefaultLayoutProvider(
 
             val dpadView = Rect(safeLeft, height - safeBottom - dpadSize, dpadSize, dpadSize)
             val buttonsView = Rect(width - safeRight - dpadSize, height - safeBottom - dpadSize, dpadSize, dpadSize)
+            // PortraitDockBar: unified edge-to-edge sharp rectangular hotkey dock bar
+            val dockBarRect = Rect(safeLeft, utilityButtonsTop, safeWidth, hotkeysBandHeight)
             val portraitHotkeys = buildTopHotkeyStrips(portraitCenterX, utilityButtonsTop, portraitBetweenLR, lrHeight, dpFn)
 
             val controls = listOf(
@@ -699,6 +708,7 @@ class DefaultLayoutProvider(
                 bottomScreen = bottomScreen,
                 controlsReserve = controlsReserve,
                 controls = controls,
+                dockBarRect = dockBarRect,
             )
         }
 
@@ -760,8 +770,10 @@ class DefaultLayoutProvider(
 
             // Hotkeys and Select/Start sit in the side pillars when side rails are active,
             // so topReserve/bottomReserve stay 0 and centered screens fill 0..height vertically.
+            val landscapeHotkeyReservePx = dpFn(LANDSCAPE_HOTKEY_TOP_RESERVE_DP).coerceAtMost((safeHeight * 0.28f).toInt())
             val topReserve = if (!shouldReserveSideRails && reserveTopHotkeys) {
-                if (hotkeyRows == 1) max(lrHeight, utilSize) + dpFn(6f) else utilSize * 2 + dpFn(10f)
+                val needed = if (hotkeyRows == 1) max(lrHeight, utilSize) + dpFn(6f) else utilSize * 2 + dpFn(10f)
+                needed.coerceAtMost(landscapeHotkeyReservePx.coerceAtLeast(needed))
             } else {
                 0
             }

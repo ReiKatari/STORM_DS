@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ra_cat_notifications">도전 과제 알림</string>
+    <string name="ra_notification_position_title">알림 위치</string>
+    <string name="ra_notification_position_top">상단</string>
+    <string name="ra_notification_position_bottom">하단</string>
+    <string name="ra_notification_style_title">알림 스타일</string>
+    <string name="ra_notification_style_detailed">상세</string>
+    <string name="ra_notification_style_compact">간략</string>
+    <string name="ra_notification_sound_title">알림 소리</string>
+    <string name="ra_notification_sound_chime">크리스탈 차임</string>
+    <string name="ra_notification_sound_fanfare">레트로 팡파르</string>
+    <string name="ra_notification_sound_classic">시스템 알림음</string>
+    <string name="ra_notification_sound_none">무음</string>
+    <string name="ra_cat_sync_and_diagnostics">동기화 및 진단</string>
+    <string name="ra_sync_pending_title">대기 중인 도전 과제 동기화</string>
+    <string name="ra_sync_pending_summary_count">업로드 대기 중: %1$d</string>
+    <string name="ra_sync_pending_summary_all_synced">모든 도전 과제 동기화됨</string>
+    <string name="ra_sync_pending_summary_login_required">대기 중인 도전 과제를 동기화하려면 로그인하세요</string>
+    <string name="ra_sync_pending_all_synced_toast">모든 도전 과제가 이미 동기화되었습니다</string>
+    <string name="ra_sync_pending_login_prompt">대기 중인 도전 과제를 동기화하려면 RetroAchievements에 로그인하세요</string>
+    <string name="ra_sync_pending_in_progress">대기 중인 도전 과제 동기화 중...</string>
+    <string name="ra_sync_pending_result_success">%1$d개의 도전 과제를 동기화했습니다</string>
+    <string name="ra_sync_pending_result_partial">동기화됨: %1$d, 실패: %2$d</string>
+    <string name="ra_sync_pending_result_title">동기화 결과</string>
+    <string name="ra_sync_pending_result_error_detail">오류: %1$s</string>
+    <string name="ra_test_connection_title">RetroAchievements 연결 테스트</string>
+    <string name="ra_test_connection_summary">계정 상태, HTTPS 지연 시간 및 프록시 모드 확인</string>
+    <string name="ra_test_connection_dialog_title">RetroAchievements 연결</string>
+    <string name="ra_test_connection_checking">연결 테스트 중...</string>
+    <string name="ra_test_connection_retest">다시 테스트</string>
+    <string name="ra_test_connection_close">닫기</string>
+    <string name="ra_test_connection_label_reachability">서버 연결 상태</string>
+    <string name="ra_test_connection_label_account">계정 및 토큰</string>
+    <string name="ra_test_connection_label_proxy">연결 모드</string>
+    <string name="ra_test_connection_reachable_fmt">연결 가능 (%1$d ms)</string>
+    <string name="ra_test_connection_unreachable_fmt">연결 불가: %1$s</string>
+    <string name="ra_test_connection_auth_ok_fmt">%1$s(으)로 로그인됨 (토큰 활성)</string>
+    <string name="ra_test_connection_auth_expired_fmt">%1$s의 세션이 만료되었습니다</string>
+    <string name="ra_test_connection_auth_none">로그인되지 않음</string>
+    <string name="ra_test_connection_proxy_direct">직접 연결 (공식 서버)</string>
+    <string name="ra_test_connection_proxy_active_fmt">프록시 활성 (%1$s)</string>
+    <string name="ra_test_connection_proxy_unavailable">프록시가 선택되었지만 비활성 상태입니다</string>
+
+    <string-array name="ra_notification_position_options">
+        <item>@string/ra_notification_position_top</item>
+        <item>@string/ra_notification_position_bottom</item>
+    </string-array>
+    <string-array name="ra_notification_style_options">
+        <item>@string/ra_notification_style_detailed</item>
+        <item>@string/ra_notification_style_compact</item>
+    </string-array>
+    <string-array name="ra_notification_sound_options">
+        <item>@string/ra_notification_sound_chime</item>
+        <item>@string/ra_notification_sound_fanfare</item>
+        <item>@string/ra_notification_sound_classic</item>
+        <item>@string/ra_notification_sound_none</item>
+    </string-array>
+    </resources>

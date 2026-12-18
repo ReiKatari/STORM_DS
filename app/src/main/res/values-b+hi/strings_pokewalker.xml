@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="pokewalker_title">निंटेंडो पोकेवॉकर</string>
+    <string name="pokewalker_wearables_badge">पहनने योग्य</string>
+    <string name="pokewalker_model_code">एनटीआर-032</string>
+    <string name="pokewalker_pause_menu">पोकवॉकर (NTR-032)</string>
+    <string name="pokewalker_layout_button">Pokewalker</string>
+    <string name="pokewalker_input_toggle">पोकवॉकर टॉगल करें</string>
+    <string name="pokewalker_rom_settings_summary_enabled">सक्रिय · %1$d चरण · %2$d W · %3$s</string>
+    <string name="pokewalker_rom_settings_summary_disabled">अक्षम · आईआर पेडोमीटर</string>
+    <string name="pokewalker_open_overlay">पहनने योग्य पोकेवॉकर खोलें</string>
+    <string name="pokewalker_apply_official_profile">आधिकारिक पोकेवॉकर प्रोफ़ाइल लागू करें</string>
+    <string name="pokewalker_apply_profile_done">आधिकारिक पोकेवॉकर प्रोफ़ाइल लागू की गई</string>
+    <string name="pokewalker_enable_ir">पोकेवॉकर आईआर ट्रांसीवर सक्षम करें</string>
+    <string name="pokewalker_disable_ir">पोकवॉकर आईआर ट्रांसीवर को अक्षम करें</string>
+    <string name="pokewalker_ir_connect">आईआर कनेक्ट करें</string>
+    <string name="pokewalker_ir_stop">आईआर बंद करो</string>
+    <string name="pokewalker_ir_state_off">आईआर बंद</string>
+    <string name="pokewalker_ir_state_idle">आईआर तैयार</string>
+    <string name="pokewalker_ir_state_advertising">खोज रहे हैं</string>
+    <string name="pokewalker_ir_state_connected">जुड़ा हुआ</string>
+    <string name="pokewalker_ir_state_synced">सिंक किया गया</string>
+    <string name="pokewalker_steps_label">%1$d कदम</string>
+    <string name="pokewalker_watts_label">%1$d डब्ल्यू</string>
+    <string name="pokewalker_caught_label">पकड़ा गया: %1$d</string>
+    <string name="pokewalker_items_label">आइटम: %1$d</string>
+    <string name="pokewalker_packets_label">आईआर पैकेट: %1$d</string>
+    <string name="pokewalker_edition_classic">क्लासिक</string>
+    <string name="pokewalker_edition_heartgold">हार्टगोल्ड</string>
+    <string name="pokewalker_edition_soulsilver">संपूर्ण रजत</string>
+    <string name="pokewalker_mode_home">चहलक़दमी</string>
+    <string name="pokewalker_mode_radar">पोकरदार (10 डब्ल्यू)</string>
+    <string name="pokewalker_mode_dowsing">डोजिंग (3 डब्ल्यू)</string>
+    <string name="pokewalker_mode_connect">आईआर लिंक</string>
+    <string name="pokewalker_mode_trainer">प्रशिक्षक कार्ड</string>
+    <string name="pokewalker_add_steps_100">+100 कदम</string>
+    <string name="pokewalker_add_steps_500">+500 कदम</string>
+    <string name="pokewalker_add_steps_1000">+1000 कदम</string>
+    <string name="pokewalker_add_steps_5000">+5000 कदम</string>
+    <string name="pokewalker_sensor_start">फ़ोन स्टेप सेंसर प्रारंभ करें</string>
+    <string name="pokewalker_sensor_stop">फ़ोन स्टेप सेंसर बंद करें</string>
+    <string name="pokewalker_reset">पोकेवॉकर को रीसेट करें</string>
+    <string name="pokewalker_pref_category">पहनने योग्य सहायक उपकरण (पहनने योग्य सामान)</string>
+    <string name="pokewalker_pref_enabled">निनटेंडो पोकवॉकर सक्षम करें (NTR-032)</string>
+    <string name="pokewalker_pref_enabled_summary">आधिकारिक पोकेवॉकर आईआर ट्रांसीवर और 64 केबी ईईपीरोम का अनुकरण करें</string>
+    <string name="pokewalker_pref_skin_title">आधिकारिक पोकेवॉकर संस्करण</string>
+    <string-array name="pokewalker_edition_entries">
+        <item>NTR-032 Classic</item>
+        <item>HeartGold Edition</item>
+        <item>SoulSilver Edition</item>
+    </string-array>
+    <string-array name="pokewalker_edition_values">
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
+    </string-array>
+</resources>

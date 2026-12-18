@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM DS</string>
     <string name="ok">OKE</string>
     <string name="yes">Ya</string>
@@ -22,7 +22,7 @@
     <string name="ellipsis">…</string>
     <string name="navigate_back">Kembali</string>
     <string name="version_alpha">Alfa</string>
-    <string name="version_beta">Beta</string>
+    <string name="version_beta">Kanal Beta</string>
     <string name="version_nightly">Tiap malam</string>
     <string name="console_ds">Nintendo DS</string>
     <string name="console_dsi">Nintendo DSi</string>
@@ -83,9 +83,7 @@
     <string name="no_dsiware_roms_found">Tidak ada ROM DSiWare yang ditemukan</string>
     <string name="info_fps">FPDetik: %1$d</string>
     <string name="info_play_time_hours_minutes">Waktu bermain: %1$dj %2$dm</string>
-    <!-- Contoh: 4j 28m -->
     <string name="info_play_time_minutes">Waktu bermain: %1$dm</string>
-    <!-- Contoh: 28m -->
     <string name="info_loading">MEMUAT…</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">Gagal menyimpan status</string>
@@ -94,9 +92,7 @@
     <string name="failed_reset_emulation">Gagal mengatur ulang emulasi</string>
     <string name="save_states_not_supported">Penyimpanan status tidak didukung saat menjalankan firmware</string>
     <string name="rewind_time_seconds">%1$ss</string>
-    <!-- Ex: 43.56s -->
     <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string>
-    <!-- Ex: 2m37.93s -->
     <string name="rewind_not_enabled">Putar ulang tidak diaktifkan</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">Putar ulang tidak tersedia saat moda Hardcore diaktifkan</string>
     <string name="no_image_selected">Tidak ada gambar terpilih</string>
@@ -210,7 +206,7 @@
     <string name="threaded_rendering">Perenderan berulir</string>
     <string name="fps_counter_position">Posisi penghitung FPDetik</string>
     <string name="threaded_rendering_summary">Meningkatkan kinerja pada game 3D saat diaktifkan namun dapat menyebabkan gangguan grafis.</string>
-    <string name="category_video">Video</string>
+    <string name="category_video">Video &amp; Tampilan</string>
     <string name="category_video_summary">Saring, perenderan terulir, penghitung FPDetik</string>
     <string name="filter">Saring</string>
     <string name="internal_resolution">Resolusi internal</string>
@@ -229,7 +225,7 @@
     <string name="enable_sound">Aktifkan suara</string>
     <string name="interpolation">Interpolasi</string>
     <string name="bitrate">Kecepatan bit</string>
-    <string name="volume">Volume</string>
+    <string name="volume">Volume utama</string>
     <string name="volume_percentage">%1$d%%</string>
     <string name="audio_latency">Latensi suara</string>
     <string name="microphone_source">Sumber mikrofon</string>
@@ -248,10 +244,8 @@
     <string name="vibrate_on_touch">Bergetar saat disentuh</string>
     <string name="vibration_strength">Kekuatan getaran</string>
     <string name="soft_input_opacity">Opasitas masukan lunak</string>
-    <string name="retroachievements">RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
+    <string name="retroachievements">RETROACHIEVEMENTS</string>
     <string name="retroachievements_summary">Masuk dan kelola integrasi RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
     <string name="enable_rich_presence">Aktifkan tampilan kaya</string>
     <string name="rich_presence_summary">Memungkinkan pengguna RetroAchievements lain untuk melihat apa yang anda mainkan</string>
     <string name="hardcore_mode">Moda Hardcore</string>
@@ -299,7 +293,6 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Pengaturan Rom</string>
-    <!-- Accessibility string. Should not use acronyms -->
     <string name="label_rom_config_console">Sistem mulai</string>
     <string name="label_rom_config_custom_name">Nama tampilan ROM</string>
     <string name="label_rom_config_gba_slot">Slot GBA</string>
@@ -307,7 +300,6 @@
     <string name="label_rom_config_gba_save_path">Jalur simpan GBA</string>
     <string name="rom_details_configuration_tab">Konfigurasi</string>
     <string name="retro_achievements_tab">Pencapaian Retro</string>
-    <!-- Keep words separated to help with word wrapping -->
     <string name="theme_option_light">Terang</string>
     <string name="theme_option_dark">Gelap</string>
     <string name="theme_option_system_default">Bawaan sistem</string>
@@ -368,7 +360,7 @@
     <string name="center_vertical">Tengah secara vertikal</string>
     <string name="editing_internal_layout">Penyuntingan tata letak internal</string>
     <string name="editing_external_layout">Penyuntingan tata letak eksternal</string>
-    <string name="menu">Menu</string>
+    <string name="menu">Menu cepat</string>
     <string name="properties">Properti</string>
     <string name="revert_changes">Kembalikan perubahan</string>
     <string name="reset_default">Atur ulang ke bawaan</string>
@@ -411,8 +403,8 @@
     <string name="points_abbreviated">PT</string>
     <string name="points">Poin</string>
     <string name="completed">Diselesaikan</string>
-    <string name="ra_mode_hardcore">Hardcore</string>
-    <string name="ra_mode_softcore">Softcore</string>
+    <string name="ra_mode_hardcore">Mode Hardcore</string>
+    <string name="ra_mode_softcore">Mode Softcore</string>
     <string name="ra_base_set">Set Dasar</string>
     <string name="view_achievement">Lihat pencapaian</string>
     <string name="completed_achievements">
@@ -427,11 +419,9 @@
     <string name="achievement_missable">Dapat terlewatkan</string>
     <string name="achievement_missable_description">Pencapaian ini dapat terlewatkan selama permainan</string>
     <string name="achievement_progress">%1$d/%2$d</string>
-    <!-- Eg.: 12/38 -->
     <string name="challenge_started">Tantangan dimulai</string>
     <string name="leaderboard_attempt_started">Usaha masuk peringkat dimulai!</string>
     <string name="leaderboard_submission_info">%1$s • Peringkat %2$d dari %3$d</string>
-    <!-- Eg.: 01:42.95 • Rank 73 of 145 -->
     <string name="game_completed">Diselesaikan %1$s</string>
     <string name="game_mastered">Dikuasai %1$s</string>
     <string name="retroachievements_unsynchronized_data">Data RetroAchievements tidak tersinkronisasi</string>
@@ -527,7 +517,7 @@
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
-            <item>AMD FSR 1 (EASU + RCAS)</item>
+        <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
     </string-array>
     <string-array name="dsi_camera_source_options">
@@ -599,12 +589,12 @@
     <string name="renderer_init_failed_message">Perender %1$s tidak dapat diinisialisasi. Ubah perender video di Pengaturan.</string>
     <string name="action_boot_firmware_ds">Jalankan firmware Nintendo DS</string>
     <string name="action_boot_firmware_dsi">Jalankan firmware Nintendo DSi</string>
-    <string name="audio">Audio</string>
+    <string name="audio">Suara</string>
     <string name="general">Umum</string>
     <string name="save_files">Berkas simpanan</string>
     <string name="system">Sistem</string>
-    <string name="video">Video</string>
-    <string name="action_add">Add</string>
+    <string name="video">Video &amp; Tampilan</string>
+    <string name="action_add">Tambah</string>
     <string name="action_rescan">Pindai ulang</string>
     <string name="action_search">Cari</string>
     <string name="action_settings">Pengaturan</string>
@@ -629,17 +619,17 @@
     <string name="rom_sort_order_ascending">Naik</string>
     <string name="rom_sort_order_descending">Turun</string>
     <string name="settings_category_general">Umum</string>
-    <string name="settings_category_video">Video</string>
-    <string name="settings_category_audio">Audio</string>
-    <string name="settings_category_input">Input</string>
+    <string name="settings_category_video">Video &amp; Tampilan</string>
+    <string name="settings_category_audio">Suara</string>
+    <string name="settings_category_input">Masukan</string>
     <string name="settings_category_system">Sistem</string>
-    <string name="settings_category_retroachievements">RetroAchievements</string>
+    <string name="settings_category_retroachievements">RETROACHIEVEMENTS</string>
     <string name="pref_cat_appearance">Tampilan dan tema</string>
     <string name="pref_cat_emulation_speed">Kecepatan emulasi dan performa</string>
     <string name="pref_cat_backup_restore">Cadangan dan pemulihan</string>
     <string name="pref_cat_renderer_3d">Perender dan grafis 3D</string>
     <string name="pref_cat_enhancements">Peningkatan dan upscaling</string>
-    <string name="pref_cat_retroarch_shaders">Shader RetroArch</string>
+    <string name="pref_cat_retroarch_shaders">Shader Slang</string>
     <string name="pref_cat_display_layout">Layar, skin, dan HUD</string>
     <string name="pref_cat_audio_output">Output dan kualitas audio</string>
     <string name="pref_cat_microphone">Mikrofon dan perekaman</string>
@@ -696,8 +686,8 @@
     <string name="info_refreshing_retroachievements_title">Menyegarkan RetroAchievements…</string>
     <string name="info_refreshing_retroachievements_detail">Mengambil daftar pencapaian terbaru</string>
     <string name="info_vulkan_compiling_title">Membangun shader Vulkan…</string>
-    <string name="info_retroarch_compiling_title">Membangun shader RetroArch…</string>
-    <string name="info_retroarch_compiling_wait">Membangun shader RetroArch… layar akan tampak diam, preset berat memerlukan beberapa menit</string>
+    <string name="info_retroarch_compiling_title">Membangun shader Slang…</string>
+    <string name="info_retroarch_compiling_wait">Membangun shader Slang… layar akan tampak diam, preset berat memerlukan beberapa menit</string>
     <string name="video_retroarch_shader_browser_up">Kembali</string>
     <string name="video_retroarch_shader_browser_empty">Tidak ada apa-apa di sini</string>
     <string name="video_retroarch_shader_browser_slow">SLOW</string>
@@ -705,7 +695,7 @@
         <item quantity="other">%1$d pass</item>
     </plurals>
     <string name="video_retroarch_shader_settings_title">Configure RA Shaders</string>
-    <string name="video_retroarch_shader_settings_summary">Pustaka shader, parameter preset, dan log librashader</string>
+    <string name="video_retroarch_shader_settings_summary">Pustaka shader, parameter preset, dan log shader</string>
     <string name="shader_heavy_compile_title">Preset ini membutuhkan waktu lama untuk dibangun</string>
     <string name="shader_heavy_compile_estimated">%1$s memerlukan sekitar %2$s untuk dibangun pertama kali. Layar akan diam hingga selesai.</string>
     <string name="shader_heavy_compile_measured">%1$s memerlukan %2$s saat terakhir kali dibangun. Layar akan diam hingga selesai.</string>
@@ -718,10 +708,10 @@
     <string name="info_vulkan_compiling_stage_pipelines">Membangun pipeline Vulkan</string>
     <string name="info_vulkan_compiling_stage_output">Menginisialisasi output Vulkan</string>
     <string name="info_vulkan_compiling_stage_warmup">Mempersiapkan frame pertama</string>
-    <string name="info_vulkan_compiling_stage_retroarch">Menyiapkan shader RetroArch</string>
+    <string name="info_vulkan_compiling_stage_retroarch">Menyiapkan shader Slang</string>
     <string name="invalid_auto_load_state">Status muat otomatis tidak valid dan dilewati</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">Memuat save state tidak tersedia saat mode Hardcore diaktifkan</string>
-    <string name="rewind_now">NOW</string>
+    <string name="rewind_now">SEKARANG</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">Cheat tidak tersedia saat mode Hardcore diaktifkan</string>
     <string name="action_layout_export">Ekspor ke berkas</string>
     <string name="action_layout_import">Impor tata letak</string>
@@ -749,15 +739,15 @@
     <string name="rom_view_mode">Tampilan daftar ROM default</string>
     <string name="rom_ra_cover_enabled">Gunakan lencana RetroAchievements sebagai sampul</string>
     <string name="rom_ra_cover_enabled_summary">Tampilkan lencana resmi game RetroAchievements sebagai sampul ROM setelah Anda membuka ROM minimal sekali dengan sesi RetroAchievements aktif.</string>
-    <string name="rom_view_mode_grid">Grid</string>
+    <string name="rom_view_mode_grid">Kisi</string>
     <string name="rom_view_mode_list">Daftar</string>
     <string name="rom_filter_all">Semua</string>
     <string name="rom_filter_favorites">Favorit</string>
     <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
-    <string name="rom_filter_retro_achievements">RetroAchievements</string>
-    <string name="rom_filter_ds_empty">Tidak ada game DS yang ditemukan</string>
-    <string name="rom_filter_dsi_empty">Tidak ada game Nintendo DSi yang ditemukan</string>
+    <string name="rom_filter_retro_achievements">RETROACHIEVEMENTS</string>
+    <string name="rom_filter_ds_empty">Tidak ada game Nintendo DS ditemukan</string>
+    <string name="rom_filter_dsi_empty">Tidak ada game Nintendo DSi ditemukan</string>
     <string name="rom_filter_retro_achievements_empty">Tidak ada game dengan RetroAchievements yang ditemukan</string>
     <string name="rom_continue_playing">Lanjutkan bermain</string>
     <string name="rom_no_results_filter">Tidak ada ROM yang cocok dengan filter ini</string>
@@ -940,8 +930,8 @@
     <string name="label_rom_config_hg_engine_fix">Gunakan perbaikan hg-engine</string>
     <string name="label_rom_config_input_mode">Pemetaan kontroler</string>
     <string name="label_rom_config_custom_input_mapping">Pemetaan tombol khusus</string>
-    <string name="rom_details_audio_tab">Audio</string>
-    <string name="rom_details_offline_achievements_tab">Offline</string>
+    <string name="rom_details_audio_tab">Suara</string>
+    <string name="rom_details_offline_achievements_tab">Luring</string>
     <string name="hybrid_screen">Layar hibrida</string>
     <string name="input_hold_fast_forward">Percepat maju (tahan)</string>
     <string name="input_translate">Terjemahkan layar</string>
@@ -964,8 +954,8 @@
     <string name="use_global_preference_with_value">Gunakan pengaturan global (%1$s)</string>
     <string name="global_controller_mapping">Pemetaan global</string>
     <string name="cannot_change_use_rom_settings">Tidak dapat diubah, gunakan pengaturan ROM</string>
-    <string name="label_rom_config_video">Video</string>
-    <string name="retroarch_shader_root_not_valid">Tidak ada shader RetroArch yang dikonfigurasi. Instal atau pilih folder di pengaturan Video.</string>
+    <string name="label_rom_config_video">Video &amp; Tampilan</string>
+    <string name="retroarch_shader_root_not_valid">Tidak ada shader Slang yang dikonfigurasi. Instal atau pilih folder di pengaturan Video.</string>
     <string name="video_setting_cannot_change_ingame">Tidak dapat diubah saat bermain</string>
     <string name="label_position">Posisi</string>
     <string name="dual_screen_presets">Preset</string>
@@ -1010,7 +1000,7 @@
     <string name="retroachievements_account_change_blocked_in_game">Identitas RetroAchievements dikunci untuk sesi game saat ini. Tutup game sebelum keluar atau masuk sebagai pengguna lain.</string>
     <string name="retroachievements_account_changed_in_game">Akun RetroAchievements tidak lagi cocok dengan sesi game aktif. Pengiriman tetap dijeda dan terikat ke akun asli; tutup game sebelum mengganti akun.</string>
     <string name="retroachievements_logout_failed">Gagal keluar dari RetroAchievements. Game ditutup untuk melindungi identitas pengiriman.</string>
-    <string name="label_rom_config_retroachievements">RetroAchievements</string>
+    <string name="label_rom_config_retroachievements">RETROACHIEVEMENTS</string>
     <string name="label_rom_config_retroachievements_for_rom">RetroAchievements untuk ROM ini</string>
     <string name="retro_achievements_global_enabled">Gunakan pengaturan global (aktif)</string>
     <string name="retro_achievements_global_disabled">Gunakan pengaturan global (nonaktif)</string>
@@ -1063,7 +1053,7 @@
     <string name="offline_ra_pending_softcore_expired_notice">Pembukaan Softcore tertunda: %1$d. Buku besar offline ini telah kedaluwarsa dan tidak dapat disinkronkan lagi.</string>
     <string name="offline_ra_in_ledger_badge">Di catatan</string>
     <string name="offline_ra_ledger_integrity">Integritas catatan: %1$s</string>
-    <string name="offline_ra_ledger_integrity_ok">OK</string>
+    <string name="offline_ra_ledger_integrity_ok">OKE</string>
     <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
     <string name="offline_ra_ledger_expiration">Kedaluwarsa buku besar: %1$s</string>
     <string name="offline_ra_ledger_expired">Kedaluwarsa</string>
@@ -1137,31 +1127,31 @@ Penolakan permanen server: %7$d.</string>
     <string name="ra_submission_retry_background">Terus bermain sementara kami mencoba ulang di latar belakang</string>
     <string name="ra_submission_not_retrying">Tidak ada percobaan ulang lagi untuk upaya ini</string>
     <string name="leaderboard_best_score">Rekor pribadi: %1$s</string>
-    <string name="video_retroarch_shader_root_title">Folder induk shader RetroArch</string>
+    <string name="video_retroarch_shader_root_title">Folder induk shader Slang</string>
     <string name="video_retroarch_shader_root_summary">Pilih folder tingkat atas slang-shaders agar preset dapat menemukan folder shader, include, dan LUT.</string>
     <string name="video_retroarch_shader_preset_title">Shader</string>
     <string name="video_retroarch_shader_preset_summary">Belum ada yang dipilih. Pilih salah satu dari pustaka shader.</string>
-    <string name="video_retroarch_shader_parameters_title">Parameter preset RetroArch</string>
+    <string name="video_retroarch_shader_parameters_title">Parameter preset Slang</string>
     <string name="video_retroarch_shader_parameters_summary">Penggantian opsional, misalnya curvature=0.25,mask_strength=0.6.</string>
-    <string name="video_retroarch_shader_clear_history_title">Hapus riwayat shader RetroArch</string>
+    <string name="video_retroarch_shader_clear_history_title">Hapus riwayat shader Slang</string>
     <string name="video_retroarch_shader_clear_history_summary">Atur ulang riwayat multipass pada pembaruan konfigurasi tampilan berikutnya.</string>
     <string name="video_retroarch_shader_source_title">Sumber shader</string>
-    <string name="video_retroarch_shader_source_scan_retroarch">Cari di perangkat (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">Cari otomatis shader RetroArch yang terpasang dan impor ke STORM DS.</string>
-    <string name="video_retroarch_shader_scan_found_title">Impor shader RetroArch</string>
-    <string name="video_retroarch_shader_scan_found_msg">Shader RetroArch ditemukan di:
+    <string name="video_retroarch_shader_source_scan_retroarch">Cari di perangkat (Slang)</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">Cari otomatis shader Slang yang terpasang dan impor ke STORM DS.</string>
+    <string name="video_retroarch_shader_scan_found_title">Impor shader Slang</string>
+    <string name="video_retroarch_shader_scan_found_msg">Shader Slang ditemukan di:
 %1$s
 
 Impor ke STORM DS?</string>
-    <string name="video_retroarch_shader_scan_not_found">Shader RetroArch tidak ditemukan di direktori standar. Silakan pilih folder secara manual.</string>
+    <string name="video_retroarch_shader_scan_not_found">Shader Slang tidak ditemukan di direktori standar. Silakan pilih folder secara manual.</string>
     <string name="video_retroarch_shader_scan_import_success">Berhasil mengimpor %1$d berkas shader!</string>
     <string name="video_retroarch_shader_source_internal">Unduh dari GitHub (disarankan)</string>
-    <string name="video_retroarch_shader_source_internal_description">Mengunduh shader resmi libretro (~53 MB). Tidak memerlukan izin folder.</string>
+    <string name="video_retroarch_shader_source_internal_description">Mengunduh shader resmi Slang (~53 MB). Tidak memerlukan izin folder.</string>
     <string name="video_retroarch_shader_source_folder">Folder kustom</string>
     <string name="video_retroarch_shader_source_folder_description">Pilih folder slang-shaders yang sudah Anda unduh.</string>
     <string name="video_retroarch_shader_install_title">Pasang shader</string>
-    <string name="video_retroarch_shader_install_summary">Unduh ~53 MB dari libretro</string>
-    <string name="video_retroarch_shader_install_notification_title">Shader RetroArch</string>
+    <string name="video_retroarch_shader_install_summary">Unduh ~53 MB dari Slang</string>
+    <string name="video_retroarch_shader_install_notification_title">Shader Slang</string>
     <string name="video_retroarch_shader_installed_title">Shader terpasang</string>
     <string name="video_retroarch_shader_installed_summary">Diperbarui %1$s · %2$s</string>
     <string name="video_retroarch_shader_check_updates">Periksa pembaruan</string>
@@ -1182,11 +1172,11 @@ Impor ke STORM DS?</string>
     <string name="video_retroarch_shader_retry">Coba lagi</string>
     <string name="shader_compatibility_preset_failed">Shader \'%1$s\' tidak dapat digunakan: %2$s</string>
     <string name="shader_compatibility_report_title">libraShader Quick Log</string>
-    <string name="shader_compatibility_report_summary">Menampilkan log librashader terbaru. Menyimpan akan menulis librashader.log ke folder ROM Anda.</string>
+    <string name="shader_compatibility_report_summary">Menampilkan log shader terbaru. Menyimpan akan menulis shader_diagnostics.log ke folder ROM Anda.</string>
     <string name="shader_compatibility_report_empty">Belum ada preset yang dicoba. Pilih salah satu lalu jalankan game.</string>
-    <string name="shader_compatibility_report_save">Simpan sebagai librashader.log</string>
+    <string name="shader_compatibility_report_save">Simpan sebagai shader_diagnostics.log</string>
     <string name="shader_compatibility_report_saved">Disimpan ke %1$s</string>
-    <string name="shader_compatibility_report_save_failed">Tidak dapat menulis librashader.log ke folder ROM.</string>
+    <string name="shader_compatibility_report_save_failed">Tidak dapat menulis shader_diagnostics.log ke folder ROM.</string>
     <string name="shader_compatibility_report_no_rom_folder">Belum ada folder ROM yang dikonfigurasi untuk menyimpan.</string>
     <string name="shader_compatibility_report_clear">Bersihkan</string>
     <string name="about_app_title">Tentang dan kredit</string>
@@ -1505,7 +1495,6 @@ Impor ke STORM DS?</string>
     <plurals name="ir_pedometer_steps">
         <item quantity="other">%1$d langkah</item>
     </plurals>
-
     <string name="wfc_custom_dns_invalid">Alamat IPv4 tidak valid (contoh: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">Akses semua file diperlukan untuk menyimpan konfigurasi ke /STORM DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Warna profil Nintendo DS (16 warna perangkat keras)</string>
@@ -1519,7 +1508,6 @@ Impor ke STORM DS?</string>
     <string name="bios_download_dsi_success_msg">File BIOS DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) berhasil diunduh dan dikonfigurasi.\n\nFolder: %1$s</string>
     <string name="bios_download_ds_error_msg">Gagal mengunduh file BIOS DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Gagal mengunduh file BIOS DSi: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Kecerahan skin 3D</string>
     <string name="video_console_skin_brightness_summary">Redupkan cangkang konsol terang untuk bermain di malam hari (%1$d%%)</string>
     <string name="skin_picker_title">Pilih skin 3D</string>
@@ -1541,7 +1529,7 @@ Impor ke STORM DS?</string>
     <string name="video_ai_upscale_active_preset">Preset aktif: %1$s</string>
     <string name="video_ai_upscale_no_library">Pustaka shader belum terpasang - ketuk untuk mengunduh</string>
     <string name="video_ai_upscale_install_prompt_title">Pasang pustaka shader</string>
-    <string name="video_ai_upscale_install_prompt_msg">Upscaling AI menggunakan shader RetroArch xBRZ/ScaleFX. Unduh pustaka shader bawaan sekarang?</string>
+    <string name="video_ai_upscale_install_prompt_msg">Upscaling AI menggunakan shader Slang xBRZ/ScaleFX. Unduh pustaka shader bawaan sekarang?</string>
     <string name="video_ai_upscale_install_action">Pasang sekarang</string>
     <string name="video_ds_lcd_grid_title">Grid piksel LCD DS</string>
     <string name="video_ds_lcd_grid_off">Mati</string>
@@ -1594,7 +1582,6 @@ Impor ke STORM DS?</string>
     <string name="cheats_import_finished">Basis data cheat berhasil diimpor</string>
     <string name="cheats_import_failed">Gagal mengimpor basis data cheat</string>
     <string name="rom_search_dir_saf_fallback_hint">Tidak dapat mengakses direktori, silakan pilih lagi</string>
-
     <string name="achievements_failed_load_tip_response_too_large">Pencapaian tidak dapat dimuat: respons server untuk game ini lebih besar dari batas aplikasi (16 MiB).</string>
     <string name="button_mode">Mode tombol</string>
     <string name="button_mode_normal">Normal (tahan)</string>
@@ -1717,7 +1704,7 @@ Impor ke STORM DS?</string>
     <string name="video_fsr_quality_mode_title">Preset kualitas FSR</string>
     <string name="video_fsr_sharpness_title">Ketajaman FSR RCAS</string>
     <string name="video_fsr_sharpness_summary">Intensitas ketajaman: %1$d%%</string>
-    <string name="video_frame_gen_enabled_title">Frame Generation (60 -&gt; 120 FPS)</string>
+    <string name="video_frame_gen_enabled_title">Generasi Frame (60 -&gt; 120 FPS)</string>
     <string name="video_frame_gen_enabled_summary">Interpolasi frame optik pada layar 120 Hz (menambah latensi input ~16.7 ms)</string>
     <string name="video_frame_gen_warning_title">Aktifkan Frame Generation?</string>
     <string name="video_frame_gen_warning_message">Interpolasi frame optik menggandakan kehalusan pada layar 120 Hz, tetapi menambah sekitar ~16.7 ms latensi input.</string>
@@ -1742,12 +1729,12 @@ Impor ke STORM DS?</string>
     <string name="sgw_banner_updates_available">%1$d pembaruan game tersedia di STORM GAMES WORLD</string>
     <string name="sgw_banner_open_updates">Buka</string>
     <string name="sgw_badge_update">Pembaruan</string>
-    <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_badge_rus">Rusia</string>
     <string name="sgw_err_file_missing_on_server">Berkas tidak ditemukan atau sementara tidak tersedia di server (HTTP 404)</string>
     <string name="sgw_meta_region">Wilayah</string>
     <string name="sgw_meta_version">Versi</string>
     <string name="sgw_meta_codename">Nama kode</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">ID Judul</string>
     <string name="sgw_meta_translator">Penerjemah</string>
     <string name="sgw_meta_translation_version">Versi terjemahan</string>
     <string name="sgw_meta_size">Ukuran berkas</string>
@@ -1756,7 +1743,7 @@ Impor ke STORM DS?</string>
     <string name="storm_compiler_block_size_title">Ukuran blok STORM COMPILER</string>
     <string name="storm_compiler_block_size_summary">Mengatur panjang maksimum blok kompilasi (%s)</string>
     <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
-    <string name="rom_filter_dsi_enhanced_empty">Tidak ada game DSi Enhanced yang ditemukan</string>
+    <string name="rom_filter_dsi_enhanced_empty">Tidak ada game Nintendo DSi Enhanced ditemukan</string>
     <string name="v870_comp_desc_screenshot">Ambil tangkapan layar bersih tanpa tombol sentuh</string>
     <string name="storm_compiler_profile_title">Profil STORM COMPILER</string>
     <string name="storm_compiler_profile_summary">Mengatur ukuran blok ARMJIT, FastMem, optimasi dan mode turbo (%s)</string>
@@ -1770,4 +1757,42 @@ Impor ke STORM DS?</string>
     <string name="storm_compiler_profile_balanced_desc">Blok 64 instruksi dengan FastMem serta optimasi cabang dan literal (bawaan).</string>
     <string name="storm_compiler_profile_performance_desc">Blok 96 instruksi dengan FastMem, optimasi IR penuh, dan jalur turbo audio/video.</string>
     <string name="storm_compiler_profile_ultra_desc">Blok maksimum 128 instruksi dengan FastMem, IR penuh, dan pipeline turbo audio/video.</string>
+    <string name="left_control_mode_title">Mode kontrol sentuh kiri</string>
+    <string name="left_control_mode_dpad">Tombol Arah (D-Pad)</string>
+    <string name="left_control_mode_virtual_stick">Stik Analog Virtual</string>
+    <string name="left_control_mode_floating_stick">Stik Mengambang Tak Terlihat</string>
+    <string name="swap_dpad_and_stick_title">Mode kidal</string>
+    <string name="swap_dpad_and_stick_summary">Tukar posisi D-Pad/Stik dan tombol A/B/X/Y</string>
+    <string name="rewind_speed_title">Kecepatan mundur</string>
+    <string name="input_players_title">Port kontroler (1P / 2P)</string>
+    <string name="input_player_1_label">Pemain 1</string>
+    <string name="input_player_2_label">Pemain 2</string>
+    <string name="input_swap_ports">1P &lt;-&gt; 2P</string>
+    <string name="input_no_controller_slot">Belum ada kontroler</string>
+    <string name="input_connected_devices_title">Kontroler Bluetooth / USB terhubung</string>
+    <string name="rom_delete_game_action">Hapus game</string>
+    <string name="rom_delete_confirm_title">Hapus file game?</string>
+    <string name="rom_delete_confirm_message">%1$s (%2$s) akan dihapus dari pustaka dan file ROM dihapus permanen dari penyimpanan.</string>
+    <string name="rom_delete_success">Terhapus: %1$s</string>
+    <string name="rom_delete_failed">Gagal menghapus %1$s</string>
+    <string name="sgw_direct_play_title">Tampilkan game STORM GAMES WORLD di pustaka</string>
+    <string name="sgw_direct_play_summary">Jelajahi dan mainkan game katalog STORM GAMES WORLD langsung melalui cache streaming</string>
+    <string name="sgw_direct_play_badge">SGW</string>
+    <string name="sgw_direct_play_streaming">Menyiapkan game cloud...</string>
+    <string name="sgw_direct_play_failed">Gagal memuat game dari STORM GAMES WORLD</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="input_assigned_controller">Pengontrol yang ditetapkan</string>
+    <string name="perf_mode_title">Profil Optimasi</string>
+    <string name="opt_lite">Ringan (Perangkat lama)</string>
+    <string name="opt_lite_desc">Beban minimal: menonaktifkan shader berat, FSR 3, dan frame generation</string>
+    <string name="opt_balanced">Seimbang</string>
+    <string name="opt_balanced_desc">Keseimbangan optimal 60 FPS, rewind, dan tampilan LCD tajam</string>
+    <string name="opt_performance">Performa</string>
+    <string name="opt_performance_desc">Respons maksimal, shader asinkron, dan penskalaan GPU penuh</string>
+    <string name="opt_accuracy">Akurasi Maksimal</string>
+    <string name="opt_accuracy_desc">Sinkronisasi perangkat keras ketat, audio SPU akurat, dan buffer luas</string>
 </resources>

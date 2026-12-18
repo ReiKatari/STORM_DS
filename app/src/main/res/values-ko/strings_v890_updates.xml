@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="update_dialog_title">업데이트 가능</string>
+    <string name="update_dialog_title_stormds">STORM DS 업데이트 사용 가능</string>
+    <string name="update_dialog_whats_new">새로운 기능:</string>
+    <string name="update_dialog_current_label">설치됨</string>
+    <string name="update_dialog_new_label">신규</string>
+    <string name="update_dialog_update_now">업데이트</string>
+    <string name="update_dialog_remind_later">나중에 알림</string>
+    <string name="update_dialog_skip_version">이 버전 건너뛰기</string>
+    <string name="update_dialog_open_page">릴리스 페이지 열기</string>
+    <string name="update_dialog_preparing">다운로드 준비 중...</string>
+    <string name="update_dialog_speed_fmt">%1$.1f MB/초</string>
+    <string name="update_dialog_size_mb_fmt">%.1f MB</string>
+    <string name="update_dialog_retry">다시 시도</string>
+    <string name="update_install_permission_required">업데이트를 적용하려면 이 출처의 앱 설치를 허용하세요</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="periodic_auto_save_intervals">
+        <item>@string/periodic_auto_save_interval_off</item>
+        <item>@string/periodic_auto_save_interval_5_min</item>
+        <item>@string/periodic_auto_save_interval_10_min</item>
+        <item>@string/periodic_auto_save_interval_15_min</item>
+    </string-array>
+
+    <string name="periodic_auto_save_interval">नियमित ऑटो-सेव</string>
+    <string name="periodic_auto_save_interval_off">अक्षम</string>
+    <string name="periodic_auto_save_interval_5_min">हर 5 मिनट</string>
+    <string name="periodic_auto_save_interval_10_min">हर 10 मिनट</string>
+    <string name="periodic_auto_save_interval_15_min">हर 15 मिनट</string>
+    <string name="periodic_auto_save_completed">आवधिक स्वतः सहेजना पूर्ण हुआ</string>
+    <string name="load_periodic_auto_save">आवधिक ऑटो-सेव लोड करें</string>
+    <string name="periodic_auto_save_loaded">आवधिक ऑटो-सेव लोड किया गया</string>
+    <string name="quick_slot_carousel_title">त्वरित सेव स्लॉट</string>
+    <string name="quick_slot_active_badge">सक्रिय</string>
+    <string name="quick_slot_active_slot_header">सक्रिय स्लॉट: %1$d</string>
+    <string name="quick_slot_slot_format">स्लॉट %1$d</string>
+    <string name="quick_slot_empty">खाली</string>
+    <string name="quick_slot_btn_select">चुनें (Select)</string>
+    <string name="quick_slot_btn_save">सहेजें</string>
+    <string name="quick_slot_btn_load">लोड करें</string>
+    <string name="quick_slot_selected_toast">त्वरित स्लॉट %1$d को सक्रिय के रूप में चुना गया</string>
+    <string name="ra_hardcore_dialog_title">हार्डकोर मोड सक्रिय</string>
+    <string name="ra_hardcore_dialog_message">RetroAchievements हार्डकोर मोड में, सेव स्टेट्स लोड करना अक्षम है। वर्तमान सत्र के लिए मानक (सॉफ़्टकोर) मोड पर स्विच करें और स्लॉट लोड करें?</string>
+    <string name="ra_hardcore_dialog_switch_and_load">सॉफ़्टकोर पर स्विच करें और लोड करें</string>
+    <string name="take_clean_screenshot">स्क्रीनशॉट लें</string>
+    <string name="screenshot_saved_toast">स्क्रीनशॉट सहेजा गया: %1$s</string>
+    <string name="screenshot_failed_toast">स्क्रीनशॉट सहेजने में विफल</string>
+    <string name="slow_motion_toggle">धीमी गति (0.5x)</string>
+    <string name="slow_motion_active_toast">धीमी गति %1$s सक्षम</string>
+    <string name="slow_motion_disabled_toast">धीमी गति अक्षम</string>
+    <string name="slow_motion_unavailable_hardcore">हार्डकोर मोड में स्लो-मोशन उपलब्ध नहीं है</string>
+    <string name="frame_advance_step">अगला फ़्रेम (+1)</string>
+    <string name="frame_advance_step_toast">फ़्रेम +1</string>
+    <string name="frame_advance_unavailable_hardcore">हार्डकोर मोड में फ़्रेम एडवांस उपलब्ध नहीं है</string>
+    <string name="slow_motion_speed_title">धीमी गति की गति</string>
+    <string name="solar_sensor_mode_auto">ऑटो (फोन लाइट सेंसर)</string>
+    <string name="solar_sensor_auto_status">ऑटो: %1$.0f lx (%2$d/10)</string>
+    <string name="pedometer_real_sensor_title">वास्तविक फ़ोन स्टेप काउंटर</string>
+    <string name="pedometer_real_sensor_enabled">फ़ोन चरण काउंटर सक्षम किया गया</string>
+    <string name="pedometer_real_sensor_disabled">फ़ोन स्टेप काउंटर अक्षम किया गया</string>
+    <string name="pedometer_permission_required">कदम गिनती के लिए शारीरिक गतिविधि की अनुमति आवश्यक है</string>
+</resources>

@@ -66,6 +66,7 @@ class RomListViewModel @Inject constructor(
     private val romSaveFileManager: me.magnum.melonds.impl.RomSaveFileManager,
     private val sgwCatalogRepository: me.magnum.melonds.sgw.SgwCatalogRepository,
     private val sgwInstalledMetaStore: me.magnum.melonds.sgw.SgwInstalledMetaStore,
+    private val romFileReplacementManager: me.magnum.melonds.sgw.RomFileReplacementManager,
 ) : ViewModel() {
 
     private val _isShortcutPickerMode = MutableStateFlow(false)
@@ -100,7 +101,8 @@ class RomListViewModel @Inject constructor(
             for (rom in romList) {
                 val uriStr = rom.uri.toString()
                 val meta = installedMeta[uriStr] ?: sgwInstalledMetaStore.findByFileName(rom.fileName)
-                val cover = meta?.coverUrl?.trim()?.takeIf { it.isNotBlank() }
+                val cover = rom.sgwCoverUrl?.trim()?.takeIf { it.isNotBlank() }
+                    ?: meta?.coverUrl?.trim()?.takeIf { it.isNotBlank() }
                     ?: meta?.gameId?.takeIf { it > 0 }?.let { catalogIndex["id:$it"] }
                     ?: rom.gameCode.trim().uppercase().takeIf { it.isNotBlank() }?.let { gc ->
                         catalogIndex["code:$gc"] ?: catalogIndex["serial:$gc"]
@@ -358,11 +360,56 @@ class RomListViewModel @Inject constructor(
             combine(
                 romsRepository.getRoms(),
                 RomDisplayNameManager.modeFlow,
-            ) { romList, _ ->
-                romList
-            }.collect { romList ->
+                settingsRepository.observeSgwDirectPlayEnabled(),
+                sgwCatalogRepository.snapshot,
+            ) { romList, _, directPlayEnabled, snapshot ->
+                Triple(romList, directPlayEnabled, snapshot)
+            }.collect { (romList, directPlayEnabled, snapshot) ->
+                if (directPlayEnabled && snapshot.allCatalogGames.isEmpty() && snapshot.fetchedAtEpochMs == 0L) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        sgwCatalogRepository.refreshCatalog(romList, forceRefresh = false)
+                    }
+                }
+                val mergedRoms = withContext(Dispatchers.Default) {
+                    if (!directPlayEnabled || snapshot.allCatalogGames.isEmpty()) {
+                        romList
+                    } else {
+                        val localNormTitles = romList.map { me.magnum.melonds.sgw.SgwVersionMatcher.normalizeTitle(it.name) }.toSet()
+                        val localFileNames = romList.map { it.fileName.lowercase() }.toSet()
+                        val localCodes = romList.mapNotNull { it.gameCode.trim().uppercase().takeIf(String::isNotBlank) }.toSet()
+                        val cloudRoms = snapshot.allCatalogGames.mapNotNull { entry ->
+                            val fileName = entry.fileName?.takeIf { it.isNotBlank() }
+                                ?: "${entry.title}.${if (entry.isDsiWare) "dsi" else "nds"}"
+                            val code = entry.codeName?.trim()?.uppercase().orEmpty()
+                            val alreadyLocal = fileName.lowercase() in localFileNames ||
+                                (code.isNotBlank() && code in localCodes) ||
+                                entry.normalizedTitle in localNormTitles
+                            if (alreadyLocal) return@mapNotNull null
+                            val isDsi = entry.platform == me.magnum.melonds.sgw.SgwPlatform.DSI ||
+                                entry.platform == me.magnum.melonds.sgw.SgwPlatform.DSIWARE ||
+                                entry.isDsiWare
+                            val isEnhanced = entry.platform == me.magnum.melonds.sgw.SgwPlatform.DSI_ENHANCED || entry.isDsiEnhanced
+                            Rom(
+                                name = entry.title,
+                                developerName = entry.regions.joinToString(" · ").ifBlank { "STORM GAMES WORLD" },
+                                fileName = fileName,
+                                uri = Uri.parse("sgw-cloud://${entry.platform.name.lowercase()}/${entry.id}"),
+                                parentTreeUri = null,
+                                config = me.magnum.melonds.domain.model.rom.config.RomConfig(),
+                                isDsiWareTitle = isDsi,
+                                retroAchievementsHash = "",
+                                isDsiEnhanced = isEnhanced,
+                                gameCode = code,
+                                isCloudSgw = true,
+                                sgwEntryId = entry.id,
+                                sgwCoverUrl = entry.coverUrl,
+                            )
+                        }
+                        romList + cloudRoms
+                    }
+                }
                 val romsWithDocIds = withContext(Dispatchers.Default) {
-                    romList.map { rom ->
+                    mergedRoms.map { rom ->
                         val parentDocId = rom.parentTreeUri?.let { uri ->
                             runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull()
                                 ?: runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull()
@@ -574,7 +621,28 @@ class RomListViewModel @Inject constructor(
     }
 
     fun toggleFavorite(rom: Rom) {
+        if (rom.isCloudSgw) return
         romsRepository.setRomFavorite(rom, !rom.isFavorite)
+    }
+
+    suspend fun deleteRom(rom: Rom): Boolean {
+        if (rom.isCloudSgw) return false
+        return romsRepository.deleteRom(rom)
+    }
+
+    suspend fun resolveCloudRomForLaunch(rom: Rom): Rom? {
+        if (!rom.isCloudSgw) return rom
+        val entryId = rom.sgwEntryId ?: return null
+        val snap = sgwCatalogRepository.snapshot.value
+        val entry = snap.allCatalogGames.firstOrNull { it.id == entryId }
+            ?: snap.translations.firstOrNull { it.id == entryId }
+            ?: return null
+        val cachedFile = romFileReplacementManager.streamToCacheForDirectPlay(entry) ?: return null
+        return rom.copy(
+            uri = Uri.fromFile(cachedFile),
+            fileName = cachedFile.name,
+            isCloudSgw = false,
+        )
     }
 
     fun addRomSearchDirectory(directoryUri: Uri) {
@@ -640,7 +708,7 @@ class RomListViewModel @Inject constructor(
             modFilter
         }
 
-        if (roots.isEmpty()) {
+        if (roots.isEmpty() && sortedRoms.isEmpty()) {
             return@withContext RomBrowserUiState(
                 entries = emptyList(),
                 breadcrumbs = emptyList(),

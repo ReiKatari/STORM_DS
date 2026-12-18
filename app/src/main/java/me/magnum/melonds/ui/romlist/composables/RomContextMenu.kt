@@ -68,18 +68,62 @@ fun RomContextMenu(
     onLaunchRom: (Rom) -> Unit = {},
     onPickCustomCover: ((Rom) -> Unit)? = null,
     onClearCustomCover: ((Rom) -> Unit)? = null,
+    onDeleteGame: ((Rom) -> Unit)? = null,
 ) {
     if (rom == null) return
     val colors = watermelon
     val context = LocalContext.current
     var showTechnicalInfo by remember(rom.uri) { mutableStateOf(false) }
+    var showDeleteConfirm by remember(rom.uri) { mutableStateOf(false) }
     val boxArtRepo = remember(context) {
         runCatching { me.magnum.melonds.di.entrypoint.BoxArtEntryPoint.resolve(context).boxArtRepository() }.getOrNull()
     }
     val hasCustomCover by produceState(initialValue = false, rom.uri, rom.fileName) {
         value = withContext(Dispatchers.IO) {
-            boxArtRepo?.hasCustomCover(rom) ?: false
+            if (rom.isCloudSgw) false else (boxArtRepo?.hasCustomCover(rom) ?: false)
         }
+    }
+
+    if (showDeleteConfirm && !rom.isCloudSgw) {
+        androidx.compose.material.AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            backgroundColor = colors.surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.rom_delete_confirm_title),
+                    color = colors.text,
+                    fontFamily = SpaceGrotesk,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.rom_delete_confirm_message, romDisplayName(rom), rom.fileName),
+                    color = colors.text2,
+                )
+            },
+            confirmButton = {
+                androidx.compose.material.TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDeleteGame?.invoke(rom)
+                        onDismiss()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.rom_delete_game_action),
+                        color = colors.red,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                androidx.compose.material.TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(text = stringResource(R.string.cancel), color = colors.text2)
+                }
+            },
+        )
+        return
     }
 
     if (showTechnicalInfo) {
@@ -162,30 +206,33 @@ fun RomContextMenu(
                             onDismiss()
                         },
                     )
-                    ContextItem(
-                        icon = if (rom.isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
-                        iconTint = if (rom.isFavorite) WatermelonColors.favoriteStar else colors.text2,
-                        label = stringResource(
-                            if (rom.isFavorite) R.string.rom_action_unfavorite
-                            else R.string.rom_action_favorite,
-                        ),
-                        subtitle = stringResource(R.string.v870_ctx_sub_pin),
-                        onClick = {
-                            onToggleFavorite(rom)
-                        },
-                    )
-                    ContextItem(
-                        icon = Icons.Filled.Info,
-                        iconTint = colors.green,
-                        label = stringResource(R.string.rom_action_details),
-                        subtitle = stringResource(R.string.v870_ctx_sub_config),
-                        onClick = {
-                            onShowDetails(rom)
-                            onDismiss()
-                        },
-                    )
+                    if (!rom.isCloudSgw) {
+                        ContextItem(
+                            icon = if (rom.isFavorite) Icons.Filled.Star else Icons.Outlined.StarOutline,
+                            iconTint = if (rom.isFavorite) WatermelonColors.favoriteStar else colors.text2,
+                            label = stringResource(
+                                if (rom.isFavorite) R.string.rom_action_unfavorite
+                                else R.string.rom_action_favorite,
+                            ),
+                            subtitle = stringResource(R.string.v870_ctx_sub_pin),
+                            onClick = {
+                                onToggleFavorite(rom)
+                            },
+                        )
+                        ContextItem(
+                            icon = Icons.Filled.Info,
+                            iconTint = colors.green,
+                            label = stringResource(R.string.rom_action_details),
+                            subtitle = stringResource(R.string.v870_ctx_sub_config),
+                            onClick = {
+                                onShowDetails(rom)
+                                onDismiss()
+                            },
+                        )
+                    }
                 }
 
+                if (!rom.isCloudSgw) {
                 Spacer(Modifier.height(4.dp))
 
                 // Group 2: Cover and Save Data
@@ -234,6 +281,18 @@ fun RomContextMenu(
                             },
                         )
                     }
+                    if (!rom.isInstalledDsiWareShortcut && onDeleteGame != null) {
+                        ContextItem(
+                            icon = Icons.Filled.Delete,
+                            iconTint = colors.red,
+                            label = stringResource(R.string.rom_delete_game_action),
+                            subtitle = rom.fileName,
+                            onClick = {
+                                showDeleteConfirm = true
+                            },
+                        )
+                    }
+                }
                 }
 
                 Spacer(Modifier.height(4.dp))

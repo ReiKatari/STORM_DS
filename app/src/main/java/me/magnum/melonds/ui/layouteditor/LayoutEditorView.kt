@@ -119,6 +119,17 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
         pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
     }
 
+    private val rulerTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.2f
+        color = Color.parseColor("#6600E5FF")
+    }
+
+    private val rulerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#99E2E8F0")
+        textSize = context.dpToPixels(8.5f)
+    }
+
     private val lockBadgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = Color.parseColor("#E612151C")
@@ -266,6 +277,36 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
                 }
                 y += step
             }
+        }
+
+        // Draw numerical dp rulers along top & left edges
+        val majorDp = 64f
+        val minorDp = 16f
+        val majorPx = context.dpToPixels(majorDp).coerceAtLeast(16f)
+        val minorPx = context.dpToPixels(minorDp).coerceAtLeast(4f)
+        val shortTick = context.dpToPixels(4f)
+        val longTick = context.dpToPixels(8f)
+        var rx = 0f
+        var dpVal = 0
+        while (rx < w) {
+            val isMajor = (dpVal % 64 == 0)
+            canvas.drawLine(rx, 0f, rx, if (isMajor) longTick else shortTick, rulerTickPaint)
+            if (isMajor && dpVal > 0) {
+                canvas.drawText(dpVal.toString(), rx + 2f, longTick + rulerTextPaint.textSize, rulerTextPaint)
+            }
+            rx += minorPx
+            dpVal += 16
+        }
+        var ry = 0f
+        dpVal = 0
+        while (ry < h) {
+            val isMajor = (dpVal % 64 == 0)
+            canvas.drawLine(0f, ry, if (isMajor) longTick else shortTick, ry, rulerTickPaint)
+            if (isMajor && dpVal > 0) {
+                canvas.drawText(dpVal.toString(), longTick + 2f, ry + rulerTextPaint.textSize * 0.4f, rulerTextPaint)
+            }
+            ry += minorPx
+            dpVal += 16
         }
     }
 

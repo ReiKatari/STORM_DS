@@ -248,19 +248,21 @@
     </string-array>
 
     <string-array name="console_bezel_values">
-        <item>nintendo_ds</item>
-        <item>ds_lite</item>
-        <item>dsi</item>
-        <item>dsi_xl</item>
-        <item>pokewalker</item>
+        <item>hardware_art</item>
+        <item>classic_cartridge</item>
+        <item>super_border</item>
+        <item>cyber_arcade</item>
+        <item>museum_dark</item>
+        <item>retro_magazine</item>
     </string-array>
 
     <string-array name="console_bezel_entries">
-        <item>Nintendo DS</item>
-        <item>DS Lite</item>
-        <item>DSi</item>
-        <item>DSi XL</item>
-        <item>Pokewalker</item>
+        <item>Hardware Art Studio</item>
+        <item>Classic Cartridge Edition</item>
+        <item>Super Border Display</item>
+        <item>Cyber Arcade Neon</item>
+        <item>Obsidian Carbon Dark</item>
+        <item>Retro Heritage Edition</item>
     </string-array>
 
     <string-array name="theme_values">
@@ -283,6 +285,34 @@
         <item>3</item>
         <item>4</item>
         <item>8</item>
+    </string-array>
+
+    <string-array name="left_control_mode_values">
+        <item>dpad</item>
+        <item>virtual_stick</item>
+        <item>floating_stick</item>
+    </string-array>
+
+    <string-array name="left_control_mode_options">
+        <item>@string/left_control_mode_dpad</item>
+        <item>@string/left_control_mode_virtual_stick</item>
+        <item>@string/left_control_mode_floating_stick</item>
+    </string-array>
+
+    <string-array name="rewind_speed_values">
+        <item>0.5</item>
+        <item>1.0</item>
+        <item>2.0</item>
+        <item>3.0</item>
+        <item>4.0</item>
+    </string-array>
+
+    <string-array name="rewind_speed_options">
+        <item>0.5x</item>
+        <item>1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
     </string-array>
 
     <string-array name="frame_limit_speed_multiplier_values">
@@ -689,5 +719,23 @@
         <item>balanced</item>
         <item>performance</item>
         <item>ultra</item>
+    </string-array>
+    <string-array name="opt_profile_values" translatable="false">
+        <item>lite</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_options">
+        <item>@string/opt_lite</item>
+        <item>@string/opt_balanced</item>
+        <item>@string/opt_performance</item>
+        <item>@string/opt_accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_descriptions">
+        <item>@string/opt_lite_desc</item>
+        <item>@string/opt_balanced_desc</item>
+        <item>@string/opt_performance_desc</item>
+        <item>@string/opt_accuracy_desc</item>
     </string-array>
 </resources>

@@ -438,7 +438,8 @@ class AdrenoVulkanDriverManager(
                 displayName = importedDisplayName,
                 author = metadata.author,
                 vendor = metadata.vendor,
-                driverVersion = metadata.driverVersion,
+                driverVersion = metadata.driverVersion?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) }
+                    ?: metadata.packageVersion?.takeIf { it.isNotBlank() },
                 description = resolvedDescription,
                 minApi = metadata.minApi,
                 sourceRepo = sourceRepo,
@@ -665,7 +666,9 @@ class AdrenoVulkanDriverManager(
                 author = json.optString("author").takeIf { it.isNotBlank() },
                 packageVersion = json.optString("packageVersion").takeIf { it.isNotBlank() },
                 vendor = json.optString("vendor").takeIf { it.isNotBlank() },
-                driverVersion = json.optString("driverVersion").takeIf { it.isNotBlank() },
+                driverVersion = json.optString("driverVersion").takeIf { it.isNotBlank() }
+                    ?: json.optString("version").takeIf { it.isNotBlank() }
+                    ?: json.optString("packageVersion").takeIf { it.isNotBlank() },
                 minApi = if (json.has("minApi") && !json.isNull("minApi")) {
                     json.optInt("minApi", -1).takeIf { it > 0 }
                 } else {

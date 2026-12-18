@@ -79,7 +79,7 @@ fun AchievementUpdatesUi(
     Box(Modifier.fillMaxWidth().displayCutoutPadding()) {
         AchievementUpdatesList(
             modifier = Modifier
-                .align(if (isBottom) Alignment.BottomStart else Alignment.TopStart)
+                .align(if (isBottom) Alignment.BottomCenter else Alignment.TopCenter)
                 .wrapContentSize(),
             achievementEventFlow = viewModel.achievementsEvent,
         )

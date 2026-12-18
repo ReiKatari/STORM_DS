@@ -63,6 +63,8 @@ object SgwVersionMatcher {
                         "EU", "EUR", "EUROPE", "E" -> out.add("EU")
                         "JP", "JPN", "JAPAN", "J" -> out.add("JP")
                         "WW", "WORLD", "W" -> out.add("WW")
+                        "BR", "BRA", "BRAZIL" -> out.add("BR")
+                        "KR", "KOR", "KOREA" -> out.add("KR")
                     }
                 }
             }
@@ -76,6 +78,7 @@ object SgwVersionMatcher {
                 'P', 'D', 'F', 'I', 'S', 'U', 'X', 'Y', 'H', 'V' -> out.add("EU")
                 'J' -> out.add("JP")
                 'W' -> out.add("WW")
+                'K' -> out.add("KR")
             }
         }
         return out
@@ -87,7 +90,9 @@ object SgwVersionMatcher {
             u == "US" || u == "USA" || u == "U" || "USA" in u -> "US"
             u == "EU" || u == "EUR" || u == "EUROPE" || u == "E" || "EUROPE" in u -> "EU"
             u == "JP" || u == "JPN" || u == "JAPAN" || u == "J" || "JAPAN" in u -> "JP"
-            u == "WW" || u == "WORLD" || u == "W" || "WORLD" in u -> "WW"
+            u == "WW" || u == "WORLD" || u == "W" || u == "WLD" || "WORLD" in u -> "WW"
+            u == "BR" || u == "BRA" || "BRAZIL" in u || "БРАЗИЛ" in u -> "BR"
+            u == "KR" || u == "KOR" || "KOREA" in u || "КОРЕ" in u -> "KR"
             else -> null
         }
     }

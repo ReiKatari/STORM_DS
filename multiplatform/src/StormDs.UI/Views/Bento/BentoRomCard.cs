@@ -130,7 +130,7 @@ public class BentoRomCard : AuroraGlassCard
         rootGrid.Children.Add(iconContainer);
         Grid.SetRow(iconContainer, 0);
 
-        // Favorite Star in top-right corner
+        // Favorite Star in top-right corner (hidden on SGW cloud entries)
         _starButton = new Border
         {
             Width = 26,
@@ -139,7 +139,8 @@ public class BentoRomCard : AuroraGlassCard
             Background = new SolidColorBrush(Color.FromArgb(80, 0, 0, 0)),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 8, 0)
+            Margin = new Thickness(0, 8, 8, 0),
+            IsVisible = !rom.IsCloudSgw
         };
         var starIcon = new AuroraVectorIcon
         {
@@ -287,6 +288,18 @@ public class BentoRomCard : AuroraGlassCard
         {
             StormDsUiState.Instance.StartEmulation(_rom);
         };
+
+        if (!rom.IsCloudSgw)
+        {
+            var launchItem = new MenuItem { Header = StormDs.Core.Localization.StormDsLoc.T("ActionLaunch") };
+            launchItem.Click += (_, _) => StormDsUiState.Instance.StartEmulation(_rom);
+            var delItem = new MenuItem { Header = StormDs.Core.Localization.StormDsLoc.T("DeleteGameBtn") };
+            delItem.Click += (_, _) => StormDsUiState.Instance.RequestDeleteRom(_rom);
+            ContextMenu = new ContextMenu
+            {
+                Items = { launchItem, new Separator(), delItem }
+            };
+        }
 
         UpdateFavoriteVisual();
         UpdateSelectionVisual();

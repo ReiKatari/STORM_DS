@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v780_search_settings_title">सेटिंग्स खोजें</string>
+    <string name="v780_search_settings_hint">सेटिंग्स और विकल्प खोजें…</string>
+    <string name="v780_search_no_results">कोई सेटिंग नहीं मिली</string>
+    <string name="v780_search_results_count">मिला: %1$d</string>
+    <string name="v780_rewind_summary_title">रिवाइंड बफर अनुमान</string>
+    <string name="v780_rewind_summary_detail">विंडो: %1$d सेकंड (%2$s)। अनुमानित रैम बफ़र: ~%3$s (पीक लोड पर %4$s तक)।</string>
+    <string name="v780_settings_maintenance_title">सेटिंग्स रखरखाव और बैकअप</string>
+    <string name="v780_settings_export_json_title">सेटिंग्स को JSON फ़ाइल में निर्यात करें</string>
+    <string name="v780_settings_export_json_summary">वर्तमान सेटिंग्स को पोर्टेबल JSON फ़ाइल में सहेजें</string>
+    <string name="v780_settings_import_json_title">JSON फ़ाइल से सेटिंग्स आयात करें</string>
+    <string name="v780_settings_import_json_summary">JSON फ़ाइल से सेटिंग्स लोड करें और लागू करें</string>
+    <string name="v780_settings_reset_defaults_title">मुख्य सेटिंग्स डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="v780_settings_reset_defaults_summary">गेम डायरेक्टरी या RetroAchievements को बदले बिना सामान्य, वीडियो और ऑडियो सेटिंग्स रीसेट करें</string>
+    <string name="v780_settings_reset_confirm_title">सेटिंग्स रीसेट करें</string>
+    <string name="v780_settings_reset_confirm_message">क्या आप वाकई सामान्य प्राथमिकताओं को डिफ़ॉल्ट मानों पर रीसेट करना चाहते हैं? गेम डायरेक्टरी, सेव पथ और RetroAchievements क्रेडेंशियल सुरक्षित रहेंगे।</string>
+    <string name="v780_settings_export_success">सेटिंग्स सफलतापूर्वक JSON में निर्यात की गईं</string>
+    <string name="v780_settings_export_error">सेटिंग्स निर्यात करने में विफल</string>
+    <string name="v780_settings_import_success">सेटिंग्स सफलतापूर्वक आयात की गईं (%1$d पैरामीटर लागू)</string>
+    <string name="v780_settings_import_error">सेटिंग्स आयात करने में विफल: अमान्य JSON फ़ाइल</string>
+    <string name="v780_clear_rom_cache_confirm_title">ROM कैश साफ़ करें</string>
+    <string name="v780_clear_rom_cache_confirm_message">क्या आप वाकई ROM और आइकन कैश साफ़ करना चाहते हैं? अगली लाइब्रेरी स्कैन पर डेटा फिर से निकाला जाएगा।</string>
+    <string name="v780_clear_rom_cache_success">ROM कैश सफलतापूर्वक साफ़ किया गया</string>
+    <string name="v780_bios_ready_status">डीएस: %1$s, डीएसआई: %2$s</string>
+    <string name="v780_bios_status_ready">तैयार</string>
+    <string name="v780_bios_status_not_ready">कॉन्फ़िगर नहीं किया गया</string>
+    <string name="v780_bios_size_valid">वैध</string>
+    <string name="v780_bios_size_invalid">अमान्य आकार</string>
+    <string name="v780_internal_randomize_mac_title">निंटेंडो मैक एड्रेस जेनरेट करें</string>
+    <string name="v780_internal_randomize_mac_summary">निंटेंडो उपसर्ग 00:09:बीएफ के साथ एक यादृच्छिक मैक पता बनाएं</string>
+    <string name="v780_mac_generated">जनरेट किया गया निनटेंडो मैक पता: %1$s</string>
+    <string name="v780_mac_invalid_format">अमान्य MAC पता प्रारूप (XX:XX:XX:XX:XX:XX होना चाहिए)</string>
+    <plurals name="v780_rom_folders_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="v780_rewind_snapshots_count">
+        <item quantity="one">%1$d snapshot</item>
+        <item quantity="other">%1$d snapshots</item>
+    </plurals>
+</resources>

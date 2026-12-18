@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">STORM DS</string>
     <string name="ok">确定</string>
@@ -21,8 +21,8 @@
     <string name="save">保存</string>
     <string name="ellipsis">…</string>
     <string name="navigate_back">返回</string>
-    <string name="version_alpha">Alpha</string>
-    <string name="version_beta">Beta</string>
+    <string name="version_alpha">透明度</string>
+    <string name="version_beta">测试版</string>
     <string name="version_nightly">Nightly</string>
     <string name="console_ds">Nintendo DS</string>
     <string name="console_dsi">Nintendo DSi</string>
@@ -30,7 +30,7 @@
     <string name="console_dsi_full">任天堂 DSi</string>
     <string name="size_bytes">B</string>
     <string name="size_kb">KB</string>
-    <string name="size_mb">MB</string>
+    <string name="size_mb">MB (兆字节)</string>
     <string name="size_gb">GB</string>
     <string name="error_rom_not_found">未找到 ROM</string>
     <string name="error_rom_not_found_info">未找到所选的 ROM。请确保所选择的 ROM 可以在当前的 ROM 搜索目录中找到。\n%1$s</string>
@@ -87,20 +87,18 @@
     <string name="no_dsiware_roms_found">未找到 DSiWare ROM</string>
     <string name="info_fps">FPS：%1$d</string>
     <string name="info_play_time_hours_minutes">游玩时长：%1$d小时 %2$d分钟</string>
-    <!-- 例如：4小时 28分钟 -->
     <string name="info_play_time_minutes">游玩时长：%1$d分钟</string>
-    <!-- 例如：28分钟 -->
     <string name="info_loading">加载中…</string>
     <string name="info_refreshing_retroachievements_title">正在刷新 RetroAchievements…</string>
     <string name="info_refreshing_retroachievements_detail">正在获取最新成就集</string>
     <string name="info_vulkan_compiling_title">正在构建 Vulkan 着色器…</string>
-    <string name="info_retroarch_compiling_title">正在构建 RetroArch 着色器…</string>
+    <string name="info_retroarch_compiling_title">正在构建 Slang 着色器…</string>
     <string name="info_vulkan_compiling_progress">%1$s（%2$d/%3$d）</string>
     <string name="info_vulkan_compiling_stage_init">正在初始化 Vulkan 渲染器</string>
     <string name="info_vulkan_compiling_stage_pipelines">正在构建 Vulkan 管线</string>
     <string name="info_vulkan_compiling_stage_output">正在初始化 Vulkan 输出</string>
     <string name="info_vulkan_compiling_stage_warmup">正在预热首帧</string>
-    <string name="info_vulkan_compiling_stage_retroarch">正在准备 RetroArch 着色器</string>
+    <string name="info_vulkan_compiling_stage_retroarch">正在准备 Slang 着色器</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">保存即时存档失败</string>
     <string name="failed_load_state">读取即时存档失败</string>
@@ -110,9 +108,7 @@
     <string name="save_states_not_supported">运行固件时不支持即时存档</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">硬核模式开启时无法读取即时存档</string>
     <string name="rewind_time_seconds">%1$s秒</string>
-    <!-- 例如：43.56秒 -->
     <string name="rewind_time_minutes_seconds">%1$d分%2$s秒</string>
-    <!-- 例如：2分37.93秒 -->
     <string name="rewind_not_enabled">倒带未启用</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">硬核模式开启时无法使用倒带</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">硬核模式开启时无法使用金手指</string>
@@ -359,9 +355,7 @@
     <string name="vibration_strength">振动强度</string>
     <string name="soft_input_opacity">虚拟按键不透明度</string>
     <string name="retroachievements">RetroAchievements</string>
-    <!-- 将单词拼在一起，因为这是官方名称 -->
     <string name="retroachievements_summary">登录与管理 RetroAchievements 集成</string>
-    <!-- 将单词拼在一起，因为这是官方名称 -->
     <string name="enable_rich_presence">启用 Rich Presence</string>
     <string name="rich_presence_summary">允许其他 RetroAchievements 用户看到您正在玩什么游戏</string>
     <string name="show_unofficial_achievements">显示非官方成就</string>
@@ -413,7 +407,6 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Rom 设置</string>
-    <!-- 无障碍字符串。应避免使用缩写 -->
     <string name="rom_options_read_error">无法读取 ROM 选项。保存 ROM 设置时将重新创建该文件。</string>
     <string name="label_rom_config_console">启动系统</string>
     <string name="label_rom_config_custom_name">ROM 显示名称</string>
@@ -425,7 +418,6 @@
     <string name="label_rom_config_gba_save_path">GBA 存档路径</string>
     <string name="rom_details_configuration_tab">配置</string>
     <string name="retro_achievements_tab">Retro Achievements</string>
-    <!-- 将单词分开，方便自动换行 -->
     <string name="rom_details_offline_achievements_tab">离线</string>
     <string name="theme_option_light">浅色</string>
     <string name="theme_option_dark">深色</string>
@@ -448,8 +440,8 @@
     <string name="input_down_joy">摇杆下</string>
     <string name="input_l">L</string>
     <string name="input_r">R</string>
-    <string name="input_start">Start</string>
-    <string name="input_select">Select</string>
+    <string name="input_start">开始键 (Start)</string>
+    <string name="input_select">选择键 (Select)</string>
     <string name="input_lid">翻/合盖</string>
     <string name="input_pause">打开菜单</string>
     <string name="input_fast_forward">快进</string>
@@ -472,7 +464,7 @@
     <string name="global_controller_mapping">全局映射</string>
     <string name="cannot_change_use_rom_settings">无法更改，请使用 ROM 设置</string>
     <string name="label_rom_config_video">视频</string>
-    <string name="retroarch_shader_root_not_valid">未配置有效的 RetroArch 着色器根目录。</string>
+    <string name="retroarch_shader_root_not_valid">未配置有效的 Slang 着色器根目录。</string>
     <string name="video_setting_cannot_change_ingame">游戏运行中无法更改</string>
     <string name="layout_deleted">布局已删除</string>
     <string name="named_layout_deleted">布局 “%1$s” 已删除</string>
@@ -643,11 +635,9 @@
     <string name="achievement_missable">可能错过</string>
     <string name="achievement_missable_description">在闯关过程中可能会错过该成就</string>
     <string name="achievement_progress">%1$d/%2$d</string>
-    <!-- 例如：12/38 -->
     <string name="challenge_started">挑战开始</string>
     <string name="leaderboard_attempt_started">排行榜冲击开始！</string>
     <string name="leaderboard_submission_info">%1$s • 排名 %2$d / %3$d</string>
-    <!-- 例如：01:42.95 • 排名 73 / 145 -->
     <string name="game_completed">已通关 %1$s</string>
     <string name="game_mastered">已精通 %1$s</string>
     <string name="retroachievements_unsynchronized_data">未同步的 RetroAchievements 数据</string>
@@ -761,16 +751,16 @@
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
-            <item>AMD FSR 1 (EASU + RCAS)</item>
+        <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
     </string-array>
-    <string name="video_retroarch_shader_root_title">RetroArch 着色器根目录</string>
+    <string name="video_retroarch_shader_root_title">Slang 着色器根目录</string>
     <string name="video_retroarch_shader_root_summary">选择顶层 slang-shaders 文件夹，以便预设能够解析同级的 shader、include 和 LUT 文件夹。</string>
-    <string name="video_retroarch_shader_preset_title">RetroArch 预设路径</string>
+    <string name="video_retroarch_shader_preset_title">Slang 预设路径</string>
     <string name="video_retroarch_shader_preset_summary">所选着色器根目录内的相对 .slangp 路径。</string>
-    <string name="video_retroarch_shader_parameters_title">RetroArch 预设参数</string>
+    <string name="video_retroarch_shader_parameters_title">Slang 预设参数</string>
     <string name="video_retroarch_shader_parameters_summary">可选覆盖项，例如 curvature=0.25,mask_strength=0.6。</string>
-    <string name="video_retroarch_shader_clear_history_title">清除 RetroArch 着色器历史</string>
+    <string name="video_retroarch_shader_clear_history_title">清除 Slang 着色器历史</string>
     <string name="video_retroarch_shader_clear_history_summary">在下一次更新显示配置时重置多通道历史。</string>
     <string-array name="dsi_camera_source_options">
         <item>黑屏</item>
@@ -842,7 +832,7 @@
     <string name="save_files">存档文件</string>
     <string name="system">系统</string>
     <string name="video">视频</string>
-    <string name="action_add">Add</string>
+    <string name="action_add">添加</string>
     <string name="action_rescan">重新扫描</string>
     <string name="action_search">搜索</string>
     <string name="action_settings">设置</string>
@@ -913,7 +903,7 @@
     <string name="dsiware_manager_import_title_error_title_limit_reached">DSi 菜单已达 39 个启动项上限。请先删除其他软件后再安装此游戏。</string>
     <string name="dsiware_manager_import_title_error_dsi_memory_full">DSi 系统存储空间已满。请先删除其他 DSiWare 软件后再安装此游戏。</string>
     <string name="dsiware_manager_rename">重命名</string>
-    <string name="info_retroarch_compiling_wait">正在编译 RetroArch 着色器… 画面将暂时静止，复杂预设可能需要数分钟</string>
+    <string name="info_retroarch_compiling_wait">正在编译 Slang 着色器… 画面将暂时静止，复杂预设可能需要数分钟</string>
     <string name="video_retroarch_shader_browser_up">返回上级</string>
     <string name="video_retroarch_shader_browser_empty">此处为空</string>
     <string name="video_retroarch_shader_browser_slow">SLOW</string>
@@ -921,7 +911,7 @@
         <item quantity="other">%1$d 个通道</item>
     </plurals>
     <string name="video_retroarch_shader_settings_title">Configure RA Shaders</string>
-    <string name="video_retroarch_shader_settings_summary">着色器库、预设参数与 librashader 日志</string>
+    <string name="video_retroarch_shader_settings_summary">着色器库、预设参数与 shader 日志</string>
     <string name="shader_heavy_compile_title">此预设编译较慢</string>
     <string name="shader_heavy_compile_estimated">%1$s 首次编译大约需要 %2$s。完成前画面将保持静止。</string>
     <string name="shader_heavy_compile_measured">%1$s 上次编译耗时 %2$s。完成前画面将保持静止。</string>
@@ -929,7 +919,7 @@
     <string name="shader_heavy_compile_skip">不使用滤镜游玩</string>
     <string name="shader_duration_minutes">%1$d 分 %2$d 秒</string>
     <string name="shader_duration_seconds">%1$d s</string>
-    <string name="rewind_now">NOW</string>
+    <string name="rewind_now">现在</string>
     <string name="action_layout_export">导出到文件</string>
     <string name="action_layout_import">导入布局</string>
     <string name="layout_export_success">布局导出成功</string>
@@ -937,7 +927,7 @@
     <string name="layout_already_imported">该布局配置已导入</string>
     <string name="layout_operation_failed">布局操作失败</string>
     <string name="delete_bios_paths">清除 BIOS 路径</string>
-    <string name="rom_filter_ds_empty">未找到 DS 游戏</string>
+    <string name="rom_filter_ds_empty">未找到 Nintendo DS 游戏</string>
     <string name="rom_filter_dsi_empty">未找到 Nintendo DSi 游戏</string>
     <string name="rom_filter_retro_achievements_empty">未找到支持 RetroAchievements 的游戏</string>
     <string name="rom_action_send_save_file">发送存档文件</string>
@@ -1138,22 +1128,22 @@
     <string name="ra_submission_not_retrying">此次尝试无法再次重试</string>
     <string name="leaderboard_best_score">个人最佳：%1$s</string>
     <string name="video_retroarch_shader_source_title">着色器来源</string>
-    <string name="video_retroarch_shader_source_scan_retroarch">在设备上查找 (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">自动扫描设备上已安装的 RetroArch 着色器并导入到 STORM DS。</string>
-    <string name="video_retroarch_shader_scan_found_title">导入 RetroArch 着色器</string>
-    <string name="video_retroarch_shader_scan_found_msg">在以下目录找到 RetroArch 着色器：
+    <string name="video_retroarch_shader_source_scan_retroarch">在设备上查找 (Slang)</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">自动扫描设备上已安装的 Slang 着色器并导入到 STORM DS。</string>
+    <string name="video_retroarch_shader_scan_found_title">导入 Slang 着色器</string>
+    <string name="video_retroarch_shader_scan_found_msg">在以下目录找到 Slang 着色器：
 %1$s
 
 是否将其导入到 STORM DS？</string>
-    <string name="video_retroarch_shader_scan_not_found">在标准目录中未找到 RetroArch 着色器，请手动选择文件夹。</string>
+    <string name="video_retroarch_shader_scan_not_found">在标准目录中未找到 Slang 着色器，请手动选择文件夹。</string>
     <string name="video_retroarch_shader_scan_import_success">成功导入 %1$d 个着色器文件！</string>
     <string name="video_retroarch_shader_source_internal">从 GitHub 下载（推荐）</string>
-    <string name="video_retroarch_shader_source_internal_description">下载官方 libretro 着色器包（约 53 MB），无需额外文件夹权限。</string>
+    <string name="video_retroarch_shader_source_internal_description">下载官方 Slang 着色器包（约 53 MB），无需额外文件夹权限。</string>
     <string name="video_retroarch_shader_source_folder">自定义文件夹</string>
     <string name="video_retroarch_shader_source_folder_description">选择您已下载好的 slang-shaders 文件夹。</string>
     <string name="video_retroarch_shader_install_title">安装着色器</string>
-    <string name="video_retroarch_shader_install_summary">从 libretro 下载约 53 MB 数据</string>
-    <string name="video_retroarch_shader_install_notification_title">RetroArch 着色器</string>
+    <string name="video_retroarch_shader_install_summary">从 Slang 下载约 53 MB 数据</string>
+    <string name="video_retroarch_shader_install_notification_title">Slang 着色器</string>
     <string name="video_retroarch_shader_installed_title">着色器已安装</string>
     <string name="video_retroarch_shader_installed_summary">更新于 %1$s · %2$s</string>
     <string name="video_retroarch_shader_check_updates">检查更新</string>
@@ -1174,11 +1164,11 @@
     <string name="video_retroarch_shader_retry">重试</string>
     <string name="shader_compatibility_preset_failed">无法使用着色器“%1$s”：%2$s</string>
     <string name="shader_compatibility_report_title">libraShader Quick Log</string>
-    <string name="shader_compatibility_report_summary">显示最新的 librashader 日志。点击保存会将 librashader.log 写入您的 ROM 文件夹。</string>
+    <string name="shader_compatibility_report_summary">显示最新的 shader 日志。点击保存会将 shader_diagnostics.log 写入您的 ROM 文件夹。</string>
     <string name="shader_compatibility_report_empty">尚未尝试任何预设。请选择一个预设并启动游戏。</string>
-    <string name="shader_compatibility_report_save">另存为 librashader.log</string>
+    <string name="shader_compatibility_report_save">另存为 shader_diagnostics.log</string>
     <string name="shader_compatibility_report_saved">已保存至 %1$s</string>
-    <string name="shader_compatibility_report_save_failed">无法将 librashader.log 写入 ROM 文件夹。</string>
+    <string name="shader_compatibility_report_save_failed">无法将 shader_diagnostics.log 写入 ROM 文件夹。</string>
     <string name="shader_compatibility_report_no_rom_folder">尚未配置用于保存的 ROM 文件夹。</string>
     <string name="shader_compatibility_report_clear">清空</string>
     <string name="about_app_title">关于与致谢</string>
@@ -1405,14 +1395,12 @@
     <string name="settings_sub_about">关于 STORM DS 项目与开发者</string>
     <string name="settings_sub_main">模拟器参数与配置</string>
     <string name="settings_sub_default">参数与设置</string>
-
-    <!-- STORM Preferences Categories and Features -->
     <string name="pref_cat_appearance">外观与主题</string>
     <string name="pref_cat_emulation_speed">模拟速度与性能</string>
     <string name="pref_cat_backup_restore">备份与恢复</string>
     <string name="pref_cat_renderer_3d">渲染器与3D图形</string>
     <string name="pref_cat_enhancements">画质增强与缩放</string>
-    <string name="pref_cat_retroarch_shaders">RetroArch 着色器 (Slang)</string>
+    <string name="pref_cat_retroarch_shaders">Slang 着色器 (Slang)</string>
     <string name="pref_cat_display_layout">显示、皮肤与 HUD</string>
     <string name="pref_cat_audio_output">音频输出与品质</string>
     <string name="pref_cat_microphone">麦克风与录音</string>
@@ -1454,8 +1442,6 @@
     <string name="input_gyro_deadzone_y_title">垂直死区 (Y)</string>
     <string name="input_gyro_deadzone_y_summary">过滤垂直轴方向的手部微颤</string>
     <string name="input_gyro_recenter_quick_action">快速校准居中</string>
-
-    <!-- Translator Error Strings -->
     <string name="translator_error_mlkit_model">离线翻译模型不可用或加载失败</string>
     <string name="translator_error_network">翻译时网络错误</string>
     <string name="translator_error_deepl_key_missing">DeepL API 密钥未配置</string>
@@ -1523,7 +1509,6 @@
     <plurals name="ir_pedometer_steps">
         <item quantity="other">%1$d 步</item>
     </plurals>
-
     <string name="wfc_custom_dns_invalid">无效的 IPv4 地址（示例：178.62.43.212）</string>
     <string name="settings_mirror_no_storage_permission">需要所有文件访问权限才能将配置保存到 /STORM DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Nintendo DS 配置文件颜色（16 种硬件颜色）</string>
@@ -1537,7 +1522,6 @@
     <string name="bios_download_dsi_success_msg">DSi BIOS 文件（bios7.bin、bios9.bin、firmware.bin、nand.bin、sd_card.bin）已下载并配置完成。\n\n文件夹：%1$s</string>
     <string name="bios_download_ds_error_msg">下载 DS BIOS 文件失败：%1$s</string>
     <string name="bios_download_dsi_error_msg">下载 DSi BIOS 文件失败：%1$s</string>
-
     <string name="video_console_skin_brightness_title">3D 机身皮肤亮度</string>
     <string name="video_console_skin_brightness_summary">在暗光环境下降低浅色机身亮度 (%1$d%%)</string>
     <string name="skin_picker_title">选择 3D 掌机皮肤</string>
@@ -1559,7 +1543,7 @@
     <string name="video_ai_upscale_active_preset">当前生效预设：%1$s</string>
     <string name="video_ai_upscale_no_library">未安装着色器库 - 点击立即下载</string>
     <string name="video_ai_upscale_install_prompt_title">安装着色器库</string>
-    <string name="video_ai_upscale_install_prompt_msg">AI 放大需要 RetroArch xBRZ/ScaleFX 着色器。现在下载内置着色器库吗？</string>
+    <string name="video_ai_upscale_install_prompt_msg">AI 放大需要 Slang xBRZ/ScaleFX 着色器。现在下载内置着色器库吗？</string>
     <string name="video_ai_upscale_install_action">立即安装</string>
     <string name="video_ds_lcd_grid_title">DS LCD 像素网格</string>
     <string name="video_ds_lcd_grid_off">关闭</string>
@@ -1764,7 +1748,7 @@
     <string name="sgw_meta_region">地区</string>
     <string name="sgw_meta_version">版本</string>
     <string name="sgw_meta_codename">代号</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">游戏 ID</string>
     <string name="sgw_meta_translator">翻译团队</string>
     <string name="sgw_meta_translation_version">翻译版本</string>
     <string name="sgw_meta_size">文件大小</string>
@@ -1772,8 +1756,8 @@
     <string name="sgw_meta_notes_hide">隐藏翻译说明</string>
     <string name="storm_compiler_block_size_title">STORM COMPILER 块大小</string>
     <string name="storm_compiler_block_size_summary">设置动态重编译最大指令块长度 (%s)</string>
-    <string name="rom_filter_dsi_enhanced">DSi 增强版</string>
-    <string name="rom_filter_dsi_enhanced_empty">未找到 DSi 增强版游戏</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced_empty">未找到 Nintendo DSi Enhanced 游戏</string>
     <string name="v870_comp_desc_screenshot">截取不含触控按钮的纯净游戏画面</string>
     <string name="storm_compiler_profile_title">STORM COMPILER 配置文件</string>
     <string name="storm_compiler_profile_summary">控制 ARMJIT 块大小、FastMem、分支/常量优化与加速模式 (%s)</string>
@@ -1787,4 +1771,42 @@
     <string name="storm_compiler_profile_balanced_desc">64 指令块，启用 FastMem 及分支/常量优化 (推荐默认)。</string>
     <string name="storm_compiler_profile_performance_desc">96 指令块，启用 FastMem、完整 IR 优化与音视频极速通道。</string>
     <string name="storm_compiler_profile_ultra_desc">128 指令最大块，启用 FastMem、完整 IR 优化与音视频极速管线。</string>
+    <string name="left_control_mode_title">左侧触控模式</string>
+    <string name="left_control_mode_dpad">十字键 (D-Pad)</string>
+    <string name="left_control_mode_virtual_stick">虚拟摇杆</string>
+    <string name="left_control_mode_floating_stick">隐藏浮动摇杆</string>
+    <string name="swap_dpad_and_stick_title">左手模式互换</string>
+    <string name="swap_dpad_and_stick_summary">互换十字键/摇杆与 A/B/X/Y 按键位置</string>
+    <string name="rewind_speed_title">倒带速度</string>
+    <string name="input_players_title">手柄端口 (1P / 2P)</string>
+    <string name="input_player_1_label">玩家 1</string>
+    <string name="input_player_2_label">玩家 2</string>
+    <string name="input_swap_ports">1P &lt;-&gt; 2P</string>
+    <string name="input_no_controller_slot">未分配手柄</string>
+    <string name="input_connected_devices_title">已连接的蓝牙 / USB 手柄</string>
+    <string name="rom_delete_game_action">删除游戏</string>
+    <string name="rom_delete_confirm_title">删除游戏文件？</string>
+    <string name="rom_delete_confirm_message">将从游戏库移除 %1$s (%2$s) 并从存储中永久删除该 ROM 文件。</string>
+    <string name="rom_delete_success">已删除：%1$s</string>
+    <string name="rom_delete_failed">无法删除：%1$s</string>
+    <string name="sgw_direct_play_title">在游戏库中显示 STORM GAMES WORLD 游戏</string>
+    <string name="sgw_direct_play_summary">通过流式缓存在主游戏库中直接浏览并启动 STORM GAMES WORLD 目录游戏</string>
+    <string name="sgw_direct_play_badge">SGW</string>
+    <string name="sgw_direct_play_streaming">正在准备云端游戏...</string>
+    <string name="sgw_direct_play_failed">从 STORM GAMES WORLD 流式加载失败</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="input_assigned_controller">已分配手柄</string>
+    <string name="perf_mode_title">优化配置</string>
+    <string name="opt_lite">轻量 (老旧设备)</string>
+    <string name="opt_lite_desc">最低负载: 关闭重型着色器、FSR 3 与帧生成以提升老设备流畅度</string>
+    <string name="opt_balanced">平衡</string>
+    <string name="opt_balanced_desc">60 FPS 流畅度、倒带缓存与清晰双屏 LCD 画面的最佳平衡</string>
+    <string name="opt_performance">性能</string>
+    <string name="opt_performance_desc">最高响应速度、异步着色器管线与高性能设备全 GPU 缩放</string>
+    <string name="opt_accuracy">最高精度</string>
+    <string name="opt_accuracy_desc">严格硬件同步、高精度 SPU 音频与扩展倒带缓存</string>
 </resources>

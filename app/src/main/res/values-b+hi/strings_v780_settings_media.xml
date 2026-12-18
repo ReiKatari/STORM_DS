@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v780_gyro_mode_title">जाइरोस्कोप मोड</string>
+    <string name="v780_ra_profile_title">RetroAchievements प्रोफ़ाइल</string>
+    <string name="v780_internal_resolution_high_warning">उच्च भार: बढ़ी हुई गर्मी और वीआरएएम का उपयोग संभव</string>
+    <string name="v780_internal_resolution_warning_summary">%1$s
+⚠️ चेतावनी: अधिक गर्मी और VRAM उपयोग बढ़ेगा</string>
+    <string name="v780_video_maintenance_category">रखरखाव और रीसेट</string>
+    <string name="v780_video_reset_enhancements_title">सुधारों को डिफ़ॉल्ट पर रीसेट करें</string>
+    <string name="v780_video_reset_enhancements_summary">रिज़ॉल्यूशन स्केल, फ़िल्टर, शेडर्स और 3D हैक्स को सुरक्षित डिफ़ॉल्ट पर रीसेट करता है</string>
+    <string name="v780_video_reset_enhancements_confirm_message">क्या सभी ग्राफ़िकल सुधार, फ़िल्टर, शेडर्स और प्रयोगात्मक वीडियो हैक्स को सुरक्षित डिफ़ॉल्ट मानों पर रीसेट करें?</string>
+    <string name="v780_video_reset_enhancements_action">रीसेट करें</string>
+    <string name="v780_video_reset_enhancements_success">ग्राफ़िकल सुधार डिफ़ॉल्ट पर रीसेट किए गए</string>
+    <string name="v780_audio_latency_approx_low">~12 ms</string>
+    <string name="v780_audio_latency_approx_medium">~24 ms</string>
+    <string name="v780_audio_latency_approx_high">~48 ms</string>
+    <string name="v780_mic_permission_granted">की अनुमति दी</string>
+    <string name="v780_mic_permission_required">ऑडियो रिकॉर्डिंग अनुमति आवश्यक है</string>
+    <string name="v780_connected_controllers_format">कनेक्टेड: %s</string>
+    <string name="v780_no_controllers_detected">कोई गेमपैड नहीं मिला</string>
+    <string name="v780_input_auto_map_title">मानक गेमपैड ऑटो-मैप करें</string>
+    <string name="v780_input_auto_map_success">मानक गेमपैड लेआउट सफलतापूर्वक मैप किया गया</string>
+    <string name="v780_input_clear_all_title">सभी असाइनमेंट साफ़ करें</string>
+    <string name="v780_input_clear_all_confirm_message">क्या आप वाकई सभी बटन और अक्ष असाइनमेंट साफ़ करना चाहते हैं?</string>
+    <string name="v780_input_clear_all_action">साफ़ करें</string>
+    <string name="v780_input_clear_all_success">सभी बटन असाइनमेंट साफ़ किए गए</string>
+    <string name="v780_ra_hardcore_mode_detailed_summary">प्रतिस्पर्धी मोड: सक्रिय सत्र के दौरान सेव स्टेट लोड करना, रिवाइंड, स्लो-मोशन और चीट्स पूरी तरह अक्षम रहते हैं।</string>
+    <string name="v780_about_copy_diagnostics_title">डिवाइस और रेंडरर सारांश कॉपी करें</string>
+    <string name="v780_about_copy_diagnostics_summary">सिस्टम जानकारी, GPU मॉडल और Vulkan समर्थन को क्लिपबोर्ड पर कॉपी करता है</string>
+    <string name="v780_about_copy_diagnostics_success">डिवाइस सारांश क्लिपबोर्ड पर कॉपी किया गया</string>
+    <string name="v780_diagnostics_vulkan_supported">समर्थित</string>
+    <string name="v780_diagnostics_vulkan_unsupported">असमर्थित</string>
+    <string name="v920_renderer_api_info_format">Vulkan: %1$s (न्यूनतम 1.1) | ओपनजीएल: %2$s (न्यूनतम 3.2)</string>
+    <string name="v920_renderer_summary_format">%1$s\nवल्कन: %2$s (न्यूनतम 1.1) | ओपनजीएल: %3$s (न्यूनतम 3.2)</string>
+    <string name="v920_diagnostics_vulkan_version_format">%1$s (%2$s, न्यूनतम 1.1)</string>
+    <string name="v920_diagnostics_vulkan_unsupported_format">%1$s (न्यूनतम 1.1)</string>
+    <string name="v920_diagnostics_opengl_version_format">%1$s (न्यूनतम 3.2)</string>
+</resources>

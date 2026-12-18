@@ -80,6 +80,7 @@ fun RomListRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
+    val pills = rememberStormPillPalette()
     val context = LocalContext.current
     val cardStyle = me.magnum.melonds.ui.theme.AppThemeManager.cardStyleState.value
     val cornerRadius = when (cardStyle) {
@@ -141,9 +142,6 @@ fun RomListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
         // 1. Column 1: Box Art with fixed-position badges (STORM SWITCH cover badge layout)
-        val pills = rememberStormPillPalette()
-        val isDsiOnly = rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut || rom.fileName.endsWith(".dsi", ignoreCase = true)
-        val isDsiEnhancedOnly = rom.isDsiEnhanced && !isDsiOnly
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -162,18 +160,6 @@ fun RomListRow(
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
             )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(3.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                StormCoverPlatformPill(
-                    text = romPlatformLabel(rom),
-                    isDsi = isDsiOnly,
-                    isDsiEnhanced = isDsiEnhancedOnly,
-                )
-            }
             if (rom.isFavorite) {
                 Box(
                     modifier = Modifier

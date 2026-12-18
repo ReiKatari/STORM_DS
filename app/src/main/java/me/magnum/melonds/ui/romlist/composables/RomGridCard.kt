@@ -258,17 +258,12 @@ fun RomGridCard(
                     .padding(end = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    StormCoverPlatformPill(
-                        text = romPlatformLabel(rom),
-                        isDsi = isDsiOnly,
-                        isDsiEnhanced = isDsiEnhancedOnly,
-                    )
-                    val regionBadge = resolveRomRegionBadge(rom)
-                    if (regionBadge != null) {
+                val regionBadge = resolveRomRegionBadge(rom)
+                if (regionBadge != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         RegionBadge(
                             flag = regionBadge.first,
                             code = regionBadge.second,

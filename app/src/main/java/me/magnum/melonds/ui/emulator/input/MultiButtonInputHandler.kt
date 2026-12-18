@@ -25,6 +25,10 @@ abstract class MultiButtonInputHandler(
     private var activeView: View? = null
 
     open val isRadialDpad: Boolean = false
+    open fun isFloatingStickMode(view: View): Boolean = false
+    private var floatingOriginX = 0f
+    private var floatingOriginY = 0f
+    private var isFloatingActive = false
 
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         activeView = v
@@ -37,19 +41,37 @@ abstract class MultiButtonInputHandler(
 
         newPressedInputs.clear()
 
+        val floating = isRadialDpad && isFloatingStickMode(v)
+        var floatingThumbX = 0f
+        var floatingThumbY = 0f
+
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_POINTER_DOWN -> {
                 v.parent?.requestDisallowInterceptTouchEvent(true)
+                if (floating && (!isFloatingActive || event.actionMasked == MotionEvent.ACTION_DOWN)) {
+                    floatingOriginX = event.x
+                    floatingOriginY = event.y
+                    isFloatingActive = true
+                }
                 val pointerCount = event.pointerCount
                 for (i in 0 until pointerCount) {
                     val px = event.getX(i)
                     val py = event.getY(i)
+                    if (i == 0) {
+                        floatingThumbX = px
+                        floatingThumbY = py
+                    }
 
                     if (isRadialDpad) {
-                        processRadialDpad(px, py, newPressedInputs)
+                        processRadialDpad(px, py, newPressedInputs, floating)
                     } else {
                         processAccurateButtons(px, py, newPressedInputs)
                     }
+                }
+                if (floating) {
+                    (v as? me.magnum.melonds.ui.common.views.ModernDpadView)?.updateFloatingStickState(
+                        true, floatingOriginX, floatingOriginY, floatingThumbX, floatingThumbY
+                    )
                 }
             }
             MotionEvent.ACTION_POINTER_UP -> {
@@ -62,7 +84,7 @@ abstract class MultiButtonInputHandler(
                         val py = event.getY(i)
 
                         if (isRadialDpad) {
-                            processRadialDpad(px, py, newPressedInputs)
+                            processRadialDpad(px, py, newPressedInputs, floating)
                         } else {
                             processAccurateButtons(px, py, newPressedInputs)
                         }
@@ -71,6 +93,12 @@ abstract class MultiButtonInputHandler(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 newPressedInputs.clear()
+                isFloatingActive = false
+                if (floating) {
+                    (v as? me.magnum.melonds.ui.common.views.ModernDpadView)?.updateFloatingStickState(
+                        false, 0f, 0f, 0f, 0f
+                    )
+                }
                 activeView = null
             }
         }
@@ -154,13 +182,13 @@ abstract class MultiButtonInputHandler(
         }
     }
 
-    private fun processRadialDpad(px: Float, py: Float, outInputs: MutableList<Input>) {
-        val cx = viewWidth / 2f
-        val cy = viewHeight / 2f
+    private fun processRadialDpad(px: Float, py: Float, outInputs: MutableList<Input>, useFloatingOrigin: Boolean = false) {
+        val cx = if (useFloatingOrigin) floatingOriginX else viewWidth / 2f
+        val cy = if (useFloatingOrigin) floatingOriginY else viewHeight / 2f
         val dx = px - cx
         val dy = py - cy
         val dist = sqrt(dx * dx + dy * dy)
-        val deadzone = viewWidth * 0.10f
+        val deadzone = viewWidth * (if (useFloatingOrigin) 0.06f else 0.10f)
 
         if (dist < deadzone) return
 

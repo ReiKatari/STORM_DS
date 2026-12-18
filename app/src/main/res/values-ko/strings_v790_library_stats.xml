@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="custom_cover_pick">사용자 지정 커버 선택</string>
+    <string name="custom_cover_reset">커버 초기화</string>
+    <string name="custom_cover_error">이미지를 불러올 수 없습니다</string>
+    <string name="rom_config_overclock_arm9">ARM9 CPU 주파수</string>
+    <string name="rom_config_overclock_default">기본값</string>
+    <string name="rom_config_speed_multiplier">빨리 감기 속도</string>
+    <string name="rom_config_speed_unlimited">무제한</string>
+    <string name="rom_config_vulkan_driver">Vulkan GPU 드라이버</string>
+    <string name="rom_config_vulkan_driver_global">글로벌 드라이버</string>
+    <string name="rom_config_vulkan_driver_system">시스템 GPU 드라이버</string>
+    <string name="rom_filter_unplayed">미플레이</string>
+    <string name="rom_filter_recently_played">최근 플레이</string>
+    <string name="rom_filter_has_saves">저장 데이터 있음</string>
+    <string name="feature_stats_tab_overview">개요</string>
+    <string name="feature_stats_tab_daily_log">일일 기록</string>
+    <string name="feature_stats_export_json">JSON 내보내기</string>
+    <string name="feature_stats_export_csv">CSV 내보내기</string>
+    <string name="feature_stats_export_success">통계 내보내기 완료: %s</string>
+    <string name="feature_stats_export_error">통계를 내보내지 못했습니다</string>
+    <string name="feature_stats_no_sessions">녹화된 게임 세션이 없습니다.</string>
+    <string name="feature_stats_sessions_count">%d회 세션</string>
+    <string name="feature_stats_session_single">%d회 세션</string>
+</resources>

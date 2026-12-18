@@ -116,6 +116,9 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.R
+import me.magnum.melonds.ui.common.StormDropdownOption
+import me.magnum.melonds.ui.common.StormIconDropdown
+import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.di.entrypoint.PlayStatsEntryPoint
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.domain.repositories.RomsRepository
@@ -373,22 +376,14 @@ private fun PlayerStatsScreen(
                 .fillMaxSize()
                 .systemBarsPadding(),
         ) {
-            // Header Bar
+            // Header Bar (No top-left Back arrow; UnifiedBackButton is centered at bottom)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBackClick, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        tint = colors.text,
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.feature_stats_title),
@@ -460,27 +455,40 @@ private fun PlayerStatsScreen(
 
             Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
 
-            when (currentTab) {
-                StatsTab.OVERVIEW -> {
-                    OverviewTabContent(
-                        summary = summary,
-                        boxArtByUri = boxArtByUri,
-                        accentColor = accentColor,
-                    )
-                }
-                StatsTab.ANALYTICS -> {
-                    AnalyticsTabContent(
-                        summary = summary,
-                        accentColor = accentColor,
-                    )
-                }
-                StatsTab.DAILY_LOG -> {
-                    DailySessionsView(
-                        dailySessions = dailySessions,
-                        accentColor = accentColor,
-                    )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                when (currentTab) {
+                    StatsTab.OVERVIEW -> {
+                        OverviewTabContent(
+                            summary = summary,
+                            boxArtByUri = boxArtByUri,
+                            accentColor = accentColor,
+                        )
+                    }
+                    StatsTab.ANALYTICS -> {
+                        AnalyticsTabContent(
+                            summary = summary,
+                            accentColor = accentColor,
+                        )
+                    }
+                    StatsTab.DAILY_LOG -> {
+                        DailySessionsView(
+                            dailySessions = dailySessions,
+                            accentColor = accentColor,
+                        )
+                    }
                 }
             }
+
+            UnifiedBackButton(
+                onClick = onBackClick,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(vertical = 8.dp),
+            )
         }
     }
 }
@@ -614,28 +622,34 @@ private fun OverviewTabContent(
                     }
                 }
 
-                // Platform Filters & Sort Chips
+                // Platform Dropdown Filter with Bespoke Nano Banana 3 Icons
+                val platformDropdownOptions = listOf(
+                    StormDropdownOption(
+                        value = PlatformFilter.ALL,
+                        label = stringResource(R.string.v792_stats_filter_platform_all),
+                        iconRes = R.drawable.ic_plat_all,
+                    ),
+                    StormDropdownOption(
+                        value = PlatformFilter.NDS,
+                        label = stringResource(R.string.v792_stats_filter_platform_nds),
+                        iconRes = R.drawable.ic_plat_nds,
+                    ),
+                    StormDropdownOption(
+                        value = PlatformFilter.DSI,
+                        label = stringResource(R.string.v792_stats_filter_platform_dsi),
+                        iconRes = R.drawable.ic_plat_ndsi,
+                    ),
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    StatsFilterPill(
-                        label = stringResource(R.string.v792_stats_filter_platform_all),
-                        isSelected = selectedPlatform == PlatformFilter.ALL,
-                        onClick = { selectedPlatform = PlatformFilter.ALL },
+                    StormIconDropdown(
+                        options = platformDropdownOptions,
+                        selected = selectedPlatform,
+                        onSelected = { selectedPlatform = it },
                         accentColor = accentColor,
-                    )
-                    StatsFilterPill(
-                        label = stringResource(R.string.v792_stats_filter_platform_nds),
-                        isSelected = selectedPlatform == PlatformFilter.NDS,
-                        onClick = { selectedPlatform = PlatformFilter.NDS },
-                        accentColor = accentColor,
-                    )
-                    StatsFilterPill(
-                        label = stringResource(R.string.v792_stats_filter_platform_dsi),
-                        isSelected = selectedPlatform == PlatformFilter.DSI,
-                        onClick = { selectedPlatform = PlatformFilter.DSI },
-                        accentColor = colors.green,
                     )
                     Spacer(Modifier.weight(1f))
                     Text(

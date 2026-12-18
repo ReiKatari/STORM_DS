@@ -162,6 +162,30 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             "input_gyro_deadzone_y",
         )
 
+        findPreference<androidx.preference.ListPreference>("left_control_mode")?.let { modePref ->
+            val currentMode = preferenceManager.sharedPreferences?.getString("left_control_mode", null)
+                ?: if (preferenceManager.sharedPreferences?.getBoolean("pref_touch_dpad_stick_mode", false) == true) "virtual_stick" else "dpad"
+            modePref.value = currentMode
+            modePref.setOnPreferenceChangeListener { _, newValue ->
+                val modeStr = newValue as? String ?: "dpad"
+                val stickActive = modeStr != "dpad"
+                preferenceManager.sharedPreferences?.edit()
+                    ?.putBoolean("pref_touch_dpad_stick_mode", stickActive)
+                    ?.apply()
+                findPreference<SwitchPreference>("pref_touch_dpad_stick_mode")?.isChecked = stickActive
+                true
+            }
+        }
+        findPreference<SwitchPreference>("pref_touch_dpad_stick_mode")?.setOnPreferenceChangeListener { _, newValue ->
+            val stickActive = newValue as? Boolean ?: false
+            val modeStr = if (stickActive) "virtual_stick" else "dpad"
+            preferenceManager.sharedPreferences?.edit()
+                ?.putString("left_control_mode", modeStr)
+                ?.apply()
+            findPreference<androidx.preference.ListPreference>("left_control_mode")?.value = modeStr
+            true
+        }
+
         updateKeyMappingSummary()
     }
 
@@ -202,6 +226,7 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         if (::softInputBehaviourPreference.isInitialized) {
             softInputBehaviourPreference.value = softInputBehaviourPreference.sharedPreferences?.getString(softInputBehaviourPreference.key, "hide_system_buttons_when_controller_connected")
         }
+
         updateKeyMappingSummary()
     }
 

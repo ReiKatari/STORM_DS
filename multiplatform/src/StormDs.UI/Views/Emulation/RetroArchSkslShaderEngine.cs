@@ -73,8 +73,7 @@ public static partial class RetroArchSkslShaderEngine
             CustomShadersDirectory,
             StormDsPlatformPaths.ShadersDirectory,
             Path.Combine(AppContext.BaseDirectory, "assets", "shaders"),
-            Path.Combine(AppContext.BaseDirectory, "shaders"),
-            @"F:\STORM DS\multiplatform\assets\shaders",
+            Path.Combine(AppContext.BaseDirectory, "shaders")
         ];
     }
 

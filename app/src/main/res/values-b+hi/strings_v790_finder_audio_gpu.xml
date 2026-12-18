@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v790_ram_cheat_finder_tab">RAM खोजक</string>
+    <string name="v790_ram_finder_title">मेमोरी स्कैनर</string>
+    <string name="v790_ram_bitness_8">8-बिट (1 बाइट)</string>
+    <string name="v790_ram_bitness_16">16-बिट (2 बाइट)</string>
+    <string name="v790_ram_bitness_32">32-बिट (4 बाइट)</string>
+    <string name="v790_ram_mode_exact">सटीक मान</string>
+    <string name="v790_ram_mode_increased">बढ़ा हुआ</string>
+    <string name="v790_ram_mode_decreased">घटा हुआ</string>
+    <string name="v790_ram_mode_changed">बदला हुआ</string>
+    <string name="v790_ram_mode_unchanged">अपरिवर्तित</string>
+    <string name="v790_ram_new_search">नई खोज</string>
+    <string name="v790_ram_filter">फिल्टर</string>
+    <string name="v790_ram_results_count">पते मिले: %1$d</string>
+    <string name="v790_ram_results_showing_top">शीर्ष %1$d परिणाम दिखाए जा रहे हैं</string>
+    <string name="v790_ram_no_results">कोई मेल खाने वाला पता नहीं मिला</string>
+    <string name="v790_ram_current_val">वक्र: %1$s</string>
+    <string name="v790_ram_prev_val">पिछला: %1$s</string>
+    <string name="v790_ram_btn_test">परीक्षण</string>
+    <string name="v790_ram_btn_create_cheat">चीट बनाएं</string>
+    <string name="v790_ram_test_success">रैम लिखा है</string>
+    <string name="v790_ram_test_fail">लिखना विफल</string>
+    <string name="v790_ram_cheat_created">चीट बनाया गया और क्लिपबोर्ड पर कॉपी किया गया!</string>
+    <string name="v790_ram_value_required">मान आवश्यक है</string>
+    <string name="v790_ram_enter_value">मान दर्ज करें...</string>
+    <string name="v790_ram_cheat_name">रैम 0x%1$08X</string>
+    <string name="v790_ram_hex_input">HEX</string>
+    <string name="v790_ram_dec_input">DEC</string>
+    <string name="v790_ram_not_ready">एमुलेटर RAM स्नैपशॉट उपलब्ध नहीं है</string>
+    <string name="v790_ram_searching">मेमोरी स्कैन कर रहा है...</string>
+    <string name="mic_agc_noise_gate_title">अनुकूली शोर गेट और माइक एजीसी</string>
+    <string name="mic_agc_noise_gate_summary">डीसी रंबल फिल्टर, कमरे की पृष्ठभूमि शोर गेट और चिकनी आवाज सामान्यीकरण</string>
+    <string name="v790_vulkan_pipeline_cache_status">Vulkan शेडर पाइपलाइन कैश सक्रिय</string>
+</resources>

@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ra_cat_notifications">उपलब्धि सूचनाएं</string>
+    <string name="ra_notification_position_title">सूचना की स्थिति</string>
+    <string name="ra_notification_position_top">ऊपर</string>
+    <string name="ra_notification_position_bottom">नीचे</string>
+    <string name="ra_notification_style_title">सूचना शैली</string>
+    <string name="ra_notification_style_detailed">विस्तृत</string>
+    <string name="ra_notification_style_compact">संक्षिप्त</string>
+    <string name="ra_notification_sound_title">सूचना ध्वनि</string>
+    <string name="ra_notification_sound_chime">क्रिस्टल झंकार</string>
+    <string name="ra_notification_sound_fanfare">रेट्रो फैनफेयर</string>
+    <string name="ra_notification_sound_classic">सिस्टम टोन</string>
+    <string name="ra_notification_sound_none">मौन</string>
+    <string name="ra_cat_sync_and_diagnostics">सिंक और निदान</string>
+    <string name="ra_sync_pending_title">लंबित उपलब्धियाँ सिंक करें</string>
+    <string name="ra_sync_pending_summary_count">लंबित अपलोड: %1$d</string>
+    <string name="ra_sync_pending_summary_all_synced">सभी उपलब्धियाँ सिंक हो गईं</string>
+    <string name="ra_sync_pending_summary_login_required">लंबित उपलब्धियाँ सिंक करने के लिए लॉग इन करें</string>
+    <string name="ra_sync_pending_all_synced_toast">सभी उपलब्धियाँ पहले से सिंक हैं</string>
+    <string name="ra_sync_pending_login_prompt">लंबित उपलब्धियाँ सिंक करने के लिए RetroAchievements में लॉग इन करें</string>
+    <string name="ra_sync_pending_in_progress">लंबित उपलब्धियाँ सिंक की जा रही हैं...</string>
+    <string name="ra_sync_pending_result_success">%1$d उपलब्धियाँ सिंक की गईं</string>
+    <string name="ra_sync_pending_result_partial">सिंक हुए: %1$d, विफल: %2$d</string>
+    <string name="ra_sync_pending_result_title">सिंक परिणाम</string>
+    <string name="ra_sync_pending_result_error_detail">त्रुटि: %1$s</string>
+    <string name="ra_test_connection_title">RetroAchievements से कनेक्शन जांचें</string>
+    <string name="ra_test_connection_summary">खाता स्थिति, HTTPS विलंबता और प्रॉक्सी मोड जांचें</string>
+    <string name="ra_test_connection_dialog_title">RetroAchievements कनेक्शन</string>
+    <string name="ra_test_connection_checking">कनेक्शन का परीक्षण किया जा रहा है...</string>
+    <string name="ra_test_connection_retest">पुनः जांचें</string>
+    <string name="ra_test_connection_close">बंद करें</string>
+    <string name="ra_test_connection_label_reachability">सर्वर उपलब्धता</string>
+    <string name="ra_test_connection_label_account">खाता और टोकन</string>
+    <string name="ra_test_connection_label_proxy">कनेक्शन मोड</string>
+    <string name="ra_test_connection_reachable_fmt">पहुँच योग्य (%1$d ms)</string>
+    <string name="ra_test_connection_unreachable_fmt">पहुँच से बाहर: %1$s</string>
+    <string name="ra_test_connection_auth_ok_fmt">%1$s के रूप में साइन इन (टोकन सक्रिय)</string>
+    <string name="ra_test_connection_auth_expired_fmt">%1$s के लिए सत्र समाप्त हो गया</string>
+    <string name="ra_test_connection_auth_none">साइन इन नहीं है</string>
+    <string name="ra_test_connection_proxy_direct">सीधा (आधिकारिक सर्वर)</string>
+    <string name="ra_test_connection_proxy_active_fmt">प्रॉक्सी सक्रिय (%1$s)</string>
+    <string name="ra_test_connection_proxy_unavailable">प्रॉक्सी चयनित है, लेकिन निष्क्रिय है</string>
+
+    <string-array name="ra_notification_position_options">
+        <item>@string/ra_notification_position_top</item>
+        <item>@string/ra_notification_position_bottom</item>
+    </string-array>
+    <string-array name="ra_notification_style_options">
+        <item>@string/ra_notification_style_detailed</item>
+        <item>@string/ra_notification_style_compact</item>
+    </string-array>
+    <string-array name="ra_notification_sound_options">
+        <item>@string/ra_notification_sound_chime</item>
+        <item>@string/ra_notification_sound_fanfare</item>
+        <item>@string/ra_notification_sound_classic</item>
+        <item>@string/ra_notification_sound_none</item>
+    </string-array>
+    </resources>

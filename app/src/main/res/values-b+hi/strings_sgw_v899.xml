@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="sgw_status_installed">इंस्टॉल है</string>
+    <string name="sgw_trans_type_text_and_textures">टेक्स्ट और टेक्सचर</string>
+    <string name="sgw_trans_type_text_only">टेक्स्ट</string>
+    <string name="sgw_trans_type_text_and_voice">टेक्स्ट और आवाज़</string>
+    <string name="sgw_trans_type_voice">आवाज़</string>
+    <string name="sgw_trans_type_full">पूर्ण</string>
+    <string name="sgw_trans_type_subtitles">उपशीर्षक</string>
+    <string name="sgw_filter_all">सभी</string>
+    <string name="sgw_filter_translations">रूसी अनुवाद</string>
+    <string name="sgw_filter_installed">इंस्टॉल है</string>
+    <string name="sgw_filter_all_regions">सभी क्षेत्र</string>
+    <string name="sgw_filter_reset">रीसेट करें</string>
+    <string name="sgw_sort_dialog_title">कैटलॉग क्रमबद्ध करें</string>
+    <string name="sgw_sort_title_asc">नाम (A-Z)</string>
+    <string name="sgw_sort_title_desc">नाम (Z-A)</string>
+    <string name="sgw_sort_translations_first">पहले अनुवाद</string>
+    <string name="sgw_sort_installed_first">इंस्टॉल किए गए पहले</string>
+    <string name="sgw_sort_size_desc">आकार (सबसे बड़ा)</string>
+    <string name="sgw_sort_size_asc">आकार (सबसे छोटा पहले)</string>
+    <string name="sgw_catalog_count_summary">कुल: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
+    <string name="sgw_shown_count_fmt">दिखाया गया: %1$d / %2$d</string>
+    <string name="sgw_copy_id">कॉपी करें</string>
+    <string name="sgw_copied">कॉपी हो गया</string>
+    <string name="sgw_select_game_hint">विवरण, संस्करण और अनुवाद नोट्स देखने के लिए सूची से गेम चुनें</string>
+    <string name="sgw_details_description_title">अनुवाद नोट्स और विवरण</string>
+    <string name="sgw_downloading_short">लोड हो रहा है...</string>
+    <string name="sgw_save_preserve_hint">पुरानी फ़ाइल साफ़ हटाई जाएगी; सेव और स्टेट सुरक्षित स्थानांतरित होंगे।</string>
+    <string name="sgw_translation_ver_short">अनुवाद: %1$s</string>
+</resources>

@@ -1,4 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM DS</string>
     <string name="ok">OK</string>
     <string name="yes">はい</string>
@@ -22,8 +23,8 @@
     <string name="save">保存</string>
     <string name="ellipsis">…</string>
     <string name="navigate_back">戻る</string>
-    <string name="version_alpha">Alpha</string>
-    <string name="version_beta">Beta</string>
+    <string name="version_alpha">不透明度</string>
+    <string name="version_beta">ベータ版</string>
     <string name="version_nightly">Nightly</string>
     <string name="console_ds">Nintendo DS</string>
     <string name="console_dsi">Nintendo DSi</string>
@@ -31,7 +32,7 @@
     <string name="console_dsi_full">Nintendo DSi</string>
     <string name="size_bytes">B</string>
     <string name="size_kb">KB</string>
-    <string name="size_mb">MB</string>
+    <string name="size_mb">MB (メガバイト)</string>
     <string name="size_gb">GB</string>
     <string name="error_rom_not_found">ROMが見つかりません</string>
     <string name="error_rom_not_found_info">選択されたROMが見つかりませんでした。現在のROM検索ディレクトリに存在することを確認してください。\n%1$s</string>
@@ -91,7 +92,7 @@
     <string name="pref_cat_backup_restore">バックアップと復元</string>
     <string name="pref_cat_renderer_3d">レンダラーと3Dグラフィックス</string>
     <string name="pref_cat_enhancements">画質向上とスケーリング</string>
-    <string name="pref_cat_retroarch_shaders">RetroArch シェーダー (Slang)</string>
+    <string name="pref_cat_retroarch_shaders">Slang シェーダー (Slang)</string>
     <string name="pref_cat_display_layout">画面表示、スキンとHUD</string>
     <string name="pref_cat_audio_output">音声出力と音質</string>
     <string name="pref_cat_microphone">マイクと録音</string>
@@ -189,8 +190,8 @@
     <string name="info_refreshing_retroachievements_title">RetroAchievementsを更新中…</string>
     <string name="info_refreshing_retroachievements_detail">最新の実績セットを取得しています</string>
     <string name="info_vulkan_compiling_title">Vulkanシェーダーを構築中…</string>
-    <string name="info_retroarch_compiling_title">RetroArchシェーダーを構築中…</string>
-    <string name="info_retroarch_compiling_wait">RetroArchシェーダーを構築中… 画面は静止したままになります。負荷の高いプリセットには数分かかる場合があります</string>
+    <string name="info_retroarch_compiling_title">Slangシェーダーを構築中…</string>
+    <string name="info_retroarch_compiling_wait">Slangシェーダーを構築中… 画面は静止したままになります。負荷の高いプリセットには数分かかる場合があります</string>
     <string name="video_retroarch_shader_browser_up">戻る</string>
     <string name="video_retroarch_shader_browser_empty">項目がありません</string>
     <string name="video_retroarch_shader_browser_slow">低速</string>
@@ -198,7 +199,7 @@
         <item quantity="other">%1$d パス</item>
     </plurals>
     <string name="video_retroarch_shader_settings_title">RAシェーダーの設定</string>
-    <string name="video_retroarch_shader_settings_summary">シェーダーライブラリ、プリセットパラメータおよびlibrashaderログ</string>
+    <string name="video_retroarch_shader_settings_summary">シェーダーライブラリ、プリセットパラメータおよびshaderログ</string>
     <string name="shader_heavy_compile_title">このプリセットは構築に時間がかかります</string>
     <string name="shader_heavy_compile_estimated">%1$s は初回の構築に約 %2$s かかります。完了するまで画面は静止したままになります。</string>
     <string name="shader_heavy_compile_measured">%1$s は前回の構築に %2$s かかりました。完了するまで画面は静止したままになります。</string>
@@ -211,7 +212,7 @@
     <string name="info_vulkan_compiling_stage_pipelines">Vulkanパイプラインを構築中</string>
     <string name="info_vulkan_compiling_stage_output">Vulkan出力を初期化中</string>
     <string name="info_vulkan_compiling_stage_warmup">初動フレームをウォームアップ中</string>
-    <string name="info_vulkan_compiling_stage_retroarch">RetroArchシェーダーを準備中</string>
+    <string name="info_vulkan_compiling_stage_retroarch">Slangシェーダーを準備中</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">クイックセーブに失敗しました</string>
     <string name="failed_load_state">クイックロードに失敗しました</string>
@@ -327,8 +328,8 @@
     <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
-    <string name="rom_filter_ds_empty">DSゲームが見つかりません</string>
-    <string name="rom_filter_dsi_empty">Nintendo DSiゲームが見つかりません</string>
+    <string name="rom_filter_ds_empty">Nintendo DSのゲームが見つかりません</string>
+    <string name="rom_filter_dsi_empty">Nintendo DSiのゲームが見つかりません</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements対応ゲームが見つかりません</string>
     <string name="rom_continue_playing">プレイを再開</string>
     <string name="rom_no_results_filter">この条件に一致するROMはありません</string>
@@ -672,8 +673,8 @@
     <string name="input_down_joy">左スティック下</string>
     <string name="input_l">L</string>
     <string name="input_r">R</string>
-    <string name="input_start">Start</string>
-    <string name="input_select">Select</string>
+    <string name="input_start">スタート</string>
+    <string name="input_select">セレクト</string>
     <string name="input_lid">画面の開閉</string>
     <string name="input_pause">メニューを開く</string>
     <string name="input_fast_forward">早送り</string>
@@ -714,7 +715,7 @@
     <string name="global_controller_mapping">グローバルマッピング</string>
     <string name="cannot_change_use_rom_settings">変更できません。ROM設定を使用してください</string>
     <string name="label_rom_config_video">画面</string>
-    <string name="retroarch_shader_root_not_valid">有効なRetroArchシェーダーが設定されていません。インストールするか、画面設定でフォルダを選択してください。</string>
+    <string name="retroarch_shader_root_not_valid">有効なSlangシェーダーが設定されていません。インストールするか、画面設定でフォルダを選択してください。</string>
     <string name="video_setting_cannot_change_ingame">ゲームプレイ中は変更できません</string>
     <string name="layout_deleted">レイアウトを削除しました</string>
     <string name="named_layout_deleted">レイアウト \"%1$s\" を削除しました</string>
@@ -848,7 +849,8 @@
     <string name="ra_mode_softcore">ソフトコア</string>
     <string name="ra_base_set">基本セット</string>
     <string name="view_achievement">実績を表示</string>
-    <string name="completed_achievements"><b>%1$d</b> / <b>%2$d</b> (%3$d%%)</string>
+    <string name="completed_achievements">
+        <b>%1$d</b> / <b>%2$d</b> (%3$d%%)</string>
     <string name="submitting_achievements">RetroAchievementsを送信中…</string>
     <string name="offline_ra_pending_title">未同期のオフライン実績があります</string>
     <string name="offline_ra_softcore_enabled">オフラインソフトコアRetroAchievementsを有効化</string>
@@ -970,28 +972,28 @@
     <string name="retroachievements_unsynchronized_data_loss_info">今終了すると、このデータは失われます！</string>
     <string name="retroachievements_unsynchronized_data_synchronized">すべてのデータを同期しました！</string>
     <string name="retroachievements_unsynchronized_data_exiting">エミュレータを終了します。</string>
-    <string name="video_retroarch_shader_root_title">RetroArchシェーダーのルートフォルダ</string>
+    <string name="video_retroarch_shader_root_title">Slangシェーダーのルートフォルダ</string>
     <string name="video_retroarch_shader_root_summary">プリセットが同階層のshader、include、LUTフォルダを解決できるよう最上位のslang-shadersフォルダを選択します。</string>
     <string name="video_retroarch_shader_preset_title">シェーダー</string>
     <string name="video_retroarch_shader_preset_summary">未選択。シェーダーライブラリから選択してください。</string>
-    <string name="video_retroarch_shader_parameters_title">RetroArchプリセットパラメータ</string>
+    <string name="video_retroarch_shader_parameters_title">Slangプリセットパラメータ</string>
     <string name="video_retroarch_shader_parameters_summary">任意のオーバーライド (例: curvature=0.25,mask_strength=0.6)。</string>
-    <string name="video_retroarch_shader_clear_history_title">RetroArchシェーダー履歴をクリア</string>
+    <string name="video_retroarch_shader_clear_history_title">Slangシェーダー履歴をクリア</string>
     <string name="video_retroarch_shader_clear_history_summary">次回の画面表示設定更新時にマルチパス履歴をリセットします。</string>
     <string name="video_retroarch_shader_source_title">シェーダーの取得元</string>
-    <string name="video_retroarch_shader_source_scan_retroarch">端末内を検索 (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">インストール済みのRetroArchシェーダーを自動検索してSTORM DSにインポートします。</string>
-    <string name="video_retroarch_shader_scan_found_title">RetroArchシェーダーをインポート</string>
-    <string name="video_retroarch_shader_scan_found_msg">次の場所でRetroArchシェーダーが見つかりました:\n%1$s\n\nSTORM DSにインポートしますか？</string>
-    <string name="video_retroarch_shader_scan_not_found">標準ディレクトリにRetroArchシェーダーが見つかりませんでした。手動でフォルダを選択してください。</string>
+    <string name="video_retroarch_shader_source_scan_retroarch">端末内を検索 (Slang)</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">インストール済みのSlangシェーダーを自動検索してSTORM DSにインポートします。</string>
+    <string name="video_retroarch_shader_scan_found_title">Slangシェーダーをインポート</string>
+    <string name="video_retroarch_shader_scan_found_msg">次の場所でSlangシェーダーが見つかりました:\n%1$s\n\nSTORM DSにインポートしますか？</string>
+    <string name="video_retroarch_shader_scan_not_found">標準ディレクトリにSlangシェーダーが見つかりませんでした。手動でフォルダを選択してください。</string>
     <string name="video_retroarch_shader_scan_import_success">%1$d 個のシェーダーファイルを正常にインポートしました！</string>
     <string name="video_retroarch_shader_source_internal">GitHubからダウンロード (推奨)</string>
-    <string name="video_retroarch_shader_source_internal_description">公式libretroシェーダー (~53 MB) をダウンロードします。フォルダ権限は不要です。</string>
+    <string name="video_retroarch_shader_source_internal_description">公式Slangシェーダー (~53 MB) をダウンロードします。フォルダ権限は不要です。</string>
     <string name="video_retroarch_shader_source_folder">カスタムフォルダ</string>
     <string name="video_retroarch_shader_source_folder_description">ダウンロード済みのslang-shadersフォルダを選択します。</string>
     <string name="video_retroarch_shader_install_title">シェーダーをインストール</string>
-    <string name="video_retroarch_shader_install_summary">libretroから約53 MBをダウンロード</string>
-    <string name="video_retroarch_shader_install_notification_title">RetroArchシェーダー</string>
+    <string name="video_retroarch_shader_install_summary">Slangから約53 MBをダウンロード</string>
+    <string name="video_retroarch_shader_install_notification_title">Slangシェーダー</string>
     <string name="video_retroarch_shader_installed_title">シェーダーをインストールしました</string>
     <string name="video_retroarch_shader_installed_summary">更新日時: %1$s · %2$s</string>
     <string name="video_retroarch_shader_check_updates">アップデートを確認</string>
@@ -1012,11 +1014,11 @@
     <string name="video_retroarch_shader_retry">再試行</string>
     <string name="shader_compatibility_preset_failed">シェーダー \'%1$s\' を使用できませんでした: %2$s</string>
     <string name="shader_compatibility_report_title">libraShader クイックログ</string>
-    <string name="shader_compatibility_report_summary">最新のlibrashaderログを表示します。保存するとROMフォルダにlibrashader.logを書き込みます。</string>
+    <string name="shader_compatibility_report_summary">最新のshaderログを表示します。保存するとROMフォルダにshader_diagnostics.logを書き込みます。</string>
     <string name="shader_compatibility_report_empty">試行されたプリセットはまだありません。プリセットを選択してゲームを起動してください。</string>
-    <string name="shader_compatibility_report_save">librashader.log として保存</string>
+    <string name="shader_compatibility_report_save">shader_diagnostics.log として保存</string>
     <string name="shader_compatibility_report_saved">%1$s に保存しました</string>
-    <string name="shader_compatibility_report_save_failed">ROMフォルダにlibrashader.logを書き込めませんでした。</string>
+    <string name="shader_compatibility_report_save_failed">ROMフォルダにshader_diagnostics.logを書き込めませんでした。</string>
     <string name="shader_compatibility_report_no_rom_folder">保存先のROMフォルダが設定されていません。</string>
     <string name="shader_compatibility_report_clear">クリア</string>
     <string name="about_app_title">アプリ情報とクレジット</string>
@@ -1264,7 +1266,6 @@
     <string name="settings_sub_about">STORM DSプロジェクトおよび開発者について</string>
     <string name="settings_sub_main">エミュレータのパラメータと設定</string>
     <string name="settings_sub_default">パラメータと設定</string>
-
     <string-array name="fast_forward_speed_multiplier_options">
         <item>無制限</item>
         <item>1.5倍</item>
@@ -1273,14 +1274,12 @@
         <item>4倍</item>
         <item>8倍</item>
     </string-array>
-
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0倍 (等速)</item>
         <item>0.75倍</item>
         <item>0.5倍</item>
         <item>0.25倍</item>
     </string-array>
-
     <string-array name="dldi_sd_card_image_size_options">
         <item>自動</item>
         <item>256 MB</item>
@@ -1289,28 +1288,23 @@
         <item>2 GB</item>
         <item>4 GB</item>
     </string-array>
-
     <string-array name="rom_icon_filtering_options">
         <item>なし (ピクセル)</item>
         <item>リニア (滑らか)</item>
     </string-array>
-
     <string-array name="rom_view_mode_options">
         <item>グリッド</item>
         <item>リスト</item>
     </string-array>
-
     <string-array name="rom_view_mode_values">
         <item>grid</item>
         <item>list</item>
     </string-array>
-
     <string-array name="game_runtime_console_type_options">
         <item>デフォルト</item>
         <item>@string/console_ds</item>
         <item>@string/console_dsi</item>
     </string-array>
-
     <string-array name="firmware_settings_language_options">
         <item>英語</item>
         <item>フランス語</item>
@@ -1319,19 +1313,16 @@
         <item>スペイン語</item>
         <item>日本語</item>
     </string-array>
-
     <string-array name="game_runtime_mic_source_options">
         <item>デフォルト</item>
         <item>なし</item>
         <item>息を吹き込むシミュレーション</item>
         <item>端末のマイク</item>
     </string-array>
-
     <string-array name="rom_input_mode_options">
         <item>グローバルマッピングを使用</item>
         <item>このゲーム専用のカスタムマッピング</item>
     </string-array>
-
     <string-array name="gba_slot_options">
         <item>なし</item>
         <item>GBA ROM</item>
@@ -1341,12 +1332,10 @@
         <item>モーションパック (自作)</item>
         <item>モーションパック (製品版)</item>
     </string-array>
-
     <string-array name="console_type_options">
         <item>Nintendo DS</item>
         <item>Nintendo DSi</item>
     </string-array>
-
     <string-array name="fps_counter_position_options">
         <item>非表示</item>
         <item>左上</item>
@@ -1356,12 +1345,10 @@
         <item>中央下</item>
         <item>右下</item>
     </string-array>
-
     <string-array name="video_renderer_options">
         <item>Vulkan</item>
         <item>OpenGL</item>
     </string-array>
-
     <string-array name="video_internal_resolution_options">
         <item>1x (ネイティブ 256x192)</item>
         <item>2x (512x384)</item>
@@ -1374,7 +1361,6 @@
         <item>12x (3072x2304)</item>
         <item>16x (4096x3072)</item>
     </string-array>
-
     <string-array name="video_filtering_options">
         <item>なし</item>
         <item>リニア</item>
@@ -1387,83 +1373,70 @@
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
-            <item>AMD FSR 1 (EASU + RCAS)</item>
+        <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
     </string-array>
-
     <string-array name="video_vulkan_driver_mode_options">
         <item>Androidシステムドライバー</item>
         <item>カスタムドライバー</item>
     </string-array>
-
     <string-array name="dsi_camera_source_options">
         <item>黒画面</item>
         <item>物理カメラ</item>
         <item>静止画</item>
     </string-array>
-
     <string-array name="external_display_screen_options">
         <item>@string/top_screen</item>
         <item>@string/bottom_screen</item>
     </string-array>
-
     <string-array name="external_display_mode_options">
         <item>ミラーリング</item>
         <item>STORM DS</item>
     </string-array>
-
     <string-array name="audio_interpolation_options">
         <item>なし</item>
         <item>リニア</item>
         <item>コサイン</item>
         <item>キュービック</item>
     </string-array>
-
     <string-array name="audio_bitrate_options">
         <item>自動</item>
         <item>10ビット</item>
         <item>16ビット</item>
     </string-array>
-
     <string-array name="audio_latency_options">
         <item>低 (遅延小 / 負荷高)</item>
         <item>中</item>
         <item>高 (遅延大 / 軽快)</item>
     </string-array>
-
     <string-array name="mic_source_options">
         <item>なし</item>
         <item>吹く</item>
         <item>端末のマイク</item>
     </string-array>
-
     <string-array name="soft_input_behaviour_options">
         <item>常に表示</item>
         <item>コントローラー接続時に本体ボタンを非表示</item>
         <item>コントローラー接続時に割り当て済みボタンを非表示</item>
         <item>常に非表示</item>
     </string-array>
-
     <string-array name="soft_input_behaviour_descriptions">
         <item>仮想ボタンは現在のレイアウト設定に従い常に表示されます。</item>
         <item>コントローラー接続時、本体ボタン (A B X Y、十字キー、L、R、Start、Select) が非表示になります。その他のボタンは表示されたままになります。</item>
         <item>コントローラー接続時、そのコントローラーに割り当てられたボタンが非表示になります。割り当てられていないその他のボタンは表示されたままになります。</item>
         <item>現在のレイアウトに関わらず、仮想ボタンは常に非表示になります。</item>
     </string-array>
-
     <string-array name="save_state_locations">
         <item>セーブデータディレクトリ</item>
         <item>ROMディレクトリ</item>
         <item>内部ディレクトリ</item>
         <item>カスタム</item>
     </string-array>
-
     <string-array name="layout_orientation_options">
         <item>システムに従う</item>
         <item>縦画面</item>
         <item>横画面</item>
     </string-array>
-
     <string-array name="background_portrait_mode_options">
         <item>引き伸ばし</item>
         <item>中央に合わせる</item>
@@ -1472,7 +1445,6 @@
         <item>下に合わせる</item>
         <item>右に合わせる</item>
     </string-array>
-
     <string-array name="button_color_theme_options">
         <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
         <item>Nintendo DS Classic (Metallic Grey)</item>
@@ -1529,8 +1501,6 @@
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
-
-    <!-- Translator Error Strings -->
     <string name="translator_error_mlkit_model">オフライン翻訳モデルが利用できないか、読み込みに失敗しました</string>
     <string name="translator_error_network">翻訳中にネットワークエラーが発生しました</string>
     <string name="translator_error_deepl_key_missing">DeepL APIキーが設定されていません</string>
@@ -1598,7 +1568,6 @@
     <plurals name="ir_pedometer_steps">
         <item quantity="other">%1$d 歩</item>
     </plurals>
-
     <string name="wfc_custom_dns_invalid">無効なIPv4アドレスです（例: 178.62.43.212）</string>
     <string name="settings_mirror_no_storage_permission">/STORM DS/settings/ に設定を保存するには全ファイルへのアクセス権限が必要です</string>
     <string name="firmware_colour_dialog_subtitle">ニンテンドーDSプロフィールカラー（ハードウェア16色）</string>
@@ -1612,7 +1581,6 @@
     <string name="bios_download_dsi_success_msg">DSi BIOSファイル（bios7.bin、bios9.bin、firmware.bin、nand.bin、sd_card.bin）をダウンロードして設定しました。\n\nフォルダ: %1$s</string>
     <string name="bios_download_ds_error_msg">DS BIOSファイルのダウンロードに失敗しました: %1$s</string>
     <string name="bios_download_dsi_error_msg">DSi BIOSファイルのダウンロードに失敗しました: %1$s</string>
-
     <string name="video_console_skin_brightness_title">3Dスキンの明るさ</string>
     <string name="video_console_skin_brightness_summary">暗い場所でのプレイ時に明るい本体スキンを減光 (%1$d%%)</string>
     <string name="skin_picker_title">3D本体スキンを選択</string>
@@ -1634,7 +1602,7 @@
     <string name="video_ai_upscale_active_preset">適用プリセット: %1$s</string>
     <string name="video_ai_upscale_no_library">シェーダーライブラリ未導入 - タップしてダウンロード</string>
     <string name="video_ai_upscale_install_prompt_title">シェーダーライブラリをインストール</string>
-    <string name="video_ai_upscale_install_prompt_msg">AIアップスケールにはRetroArch xBRZ/ScaleFXシェーダーが必要です。今すぐダウンロードしますか？</string>
+    <string name="video_ai_upscale_install_prompt_msg">AIアップスケールにはSlang xBRZ/ScaleFXシェーダーが必要です。今すぐダウンロードしますか？</string>
     <string name="video_ai_upscale_install_action">インストール</string>
     <string name="video_ds_lcd_grid_title">DS LCDピクセルグリッド</string>
     <string name="video_ds_lcd_grid_off">オフ</string>
@@ -1839,7 +1807,7 @@
     <string name="sgw_meta_region">リージョン</string>
     <string name="sgw_meta_version">バージョン</string>
     <string name="sgw_meta_codename">コードネーム</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">タイトルID</string>
     <string name="sgw_meta_translator">翻訳者</string>
     <string name="sgw_meta_translation_version">翻訳バージョン</string>
     <string name="sgw_meta_size">ファイルサイズ</string>
@@ -1847,8 +1815,8 @@
     <string name="sgw_meta_notes_hide">翻訳メモを隠す</string>
     <string name="storm_compiler_block_size_title">STORM COMPILER ブロックサイズ</string>
     <string name="storm_compiler_block_size_summary">再コンパイルする最大命令ブロック長 (%s)</string>
-    <string name="rom_filter_dsi_enhanced">DSi対応 (DSi Enhanced)</string>
-    <string name="rom_filter_dsi_enhanced_empty">DSi Enhancedゲームが見つかりません</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced_empty">Nintendo DSi Enhancedのゲームが見つかりません</string>
     <string name="v870_comp_desc_screenshot">タッチボタンなしでクリーンなスクリーンショットを撮影</string>
     <string name="storm_compiler_profile_title">STORM COMPILER プロファイル</string>
     <string name="storm_compiler_profile_summary">ARMJITブロック長、FastMem、最適化、ターボ処理を設定します (%s)</string>
@@ -1862,4 +1830,42 @@
     <string name="storm_compiler_profile_balanced_desc">64命令ブロック、FastMemと分岐・リテラル最適化を有効化 (推奨デフォルト)。</string>
     <string name="storm_compiler_profile_performance_desc">96命令ブロック、FastMem、完全IR最適化、ターボ音声/映像パスを有効化。</string>
     <string name="storm_compiler_profile_ultra_desc">最大128命令ブロック、FastMem、完全IR最適化、ターボ音声/映像パイプライン。</string>
+    <string name="left_control_mode_title">左タッチ操作モード</string>
+    <string name="left_control_mode_dpad">十字キー (D-Pad)</string>
+    <string name="left_control_mode_virtual_stick">バーチャルアナログスティック</string>
+    <string name="left_control_mode_floating_stick">透明フローティングスティック</string>
+    <string name="swap_dpad_and_stick_title">左利き用配置入替</string>
+    <string name="swap_dpad_and_stick_summary">十字キー/スティックとA/B/X/Yの位置を入れ替えます</string>
+    <string name="rewind_speed_title">巻き戻し速度</string>
+    <string name="input_players_title">コントローラポート (1P / 2P)</string>
+    <string name="input_player_1_label">プレイヤー1</string>
+    <string name="input_player_2_label">プレイヤー2</string>
+    <string name="input_swap_ports">1P &lt;-&gt; 2P</string>
+    <string name="input_no_controller_slot">コントローラ未割り当て</string>
+    <string name="input_connected_devices_title">接続中のBluetooth / USBコントローラ</string>
+    <string name="rom_delete_game_action">ゲームを削除</string>
+    <string name="rom_delete_confirm_title">ゲームファイルを削除しますか？</string>
+    <string name="rom_delete_confirm_message">%1$s (%2$s) をライブラリから削除し、ROMファイルをストレージから完全に削除します。</string>
+    <string name="rom_delete_success">削除しました: %1$s</string>
+    <string name="rom_delete_failed">削除できませんでした: %1$s</string>
+    <string name="sgw_direct_play_title">ライブラリにSTORM GAMES WORLDゲームを表示</string>
+    <string name="sgw_direct_play_summary">STORM GAMES WORLDカタログのゲームをストリームキャッシュ経由で直接起動します</string>
+    <string name="sgw_direct_play_badge">SGW</string>
+    <string name="sgw_direct_play_streaming">クラウドゲームを準備中...</string>
+    <string name="sgw_direct_play_failed">STORM GAMES WORLDからのストリームに失敗しました</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="input_assigned_controller">割り当てコントローラー</string>
+    <string name="perf_mode_title">最適化プロファイル</string>
+    <string name="opt_lite">ライト (旧型端末)</string>
+    <string name="opt_lite_desc">最小負荷: 重いシェーダー、FSR 3、フレーム生成を無効化します</string>
+    <string name="opt_balanced">バランス</string>
+    <string name="opt_balanced_desc">60 FPS速度、巻き戻し、鮮明なデュアルLCD画質の最適バランス</string>
+    <string name="opt_performance">パフォーマンス</string>
+    <string name="opt_performance_desc">最高応答性、非同期シェーダー、高性能端末向けフルGPUスケーリング</string>
+    <string name="opt_accuracy">最高精度</string>
+    <string name="opt_accuracy_desc">厳密なハードウェア同期、高精度SPU音声、拡張巻き戻しバッファ</string>
 </resources>

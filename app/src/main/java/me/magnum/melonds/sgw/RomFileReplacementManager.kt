@@ -845,4 +845,57 @@ class RomFileReplacementManager @Inject constructor(
             uriHandler.getUriDocument(uri)?.exists() != true
         }.getOrDefault(false)
     }
+
+    suspend fun streamToCacheForDirectPlay(
+        entry: SgwGameEntry,
+        onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> },
+    ): File? = withContext(Dispatchers.IO) {
+        val cacheDir = File(context.cacheDir, "sgw_stream_cache").apply { mkdirs() }
+        val ext = if (entry.platform == SgwPlatform.DSI || entry.platform == SgwPlatform.DSIWARE || entry.isDsiWare) "dsi" else "nds"
+        val safeBase = (entry.fileName ?: entry.title)
+            .replace(Regex("""[^a-zA-Z0-9._\- ]"""), "_")
+            .trim()
+            .ifBlank { "game_${entry.id}" }
+            .let { if (it.endsWith(".nds", true) || it.endsWith(".dsi", true) || it.endsWith(".srl", true)) it else "$it.$ext" }
+        val cachedTarget = File(cacheDir, "sgw_${entry.id}_${entry.translationReleaseId ?: 0}_$safeBase")
+        if (cachedTarget.isFile && cachedTarget.length() >= MIN_VALID_ROM_BYTES) {
+            cachedTarget.setLastModified(System.currentTimeMillis())
+            return@withContext cachedTarget
+        }
+
+        val partFile = File(cacheDir, "dl_${entry.id}_${System.currentTimeMillis()}.part")
+        var extractedTemp: File? = null
+        try {
+            val outcome = apiClient.downloadWithResume(entry, partFile, onProgress) { !isActive }
+            if (!outcome.success) return@withContext null
+            val (romPayload, _) = prepareRomPayload(partFile, outcome.suggestedFileName, entry)
+            extractedTemp = if (romPayload.absolutePath != partFile.absolutePath) romPayload else null
+            verifyRomPayload(romPayload)
+            if (cachedTarget.exists()) cachedTarget.delete()
+            if (!romPayload.renameTo(cachedTarget)) {
+                romPayload.copyTo(cachedTarget, overwrite = true)
+            }
+            cachedTarget.setLastModified(System.currentTimeMillis())
+            evictStreamCacheLru(cacheDir, keepFile = cachedTarget)
+            cachedTarget
+        } catch (t: Throwable) {
+            Log.w(TAG, "streamToCacheForDirectPlay failed for ${entry.title}", t)
+            null
+        } finally {
+            runCatching { partFile.delete() }
+            runCatching { extractedTemp?.takeIf { it.absolutePath != cachedTarget.absolutePath }?.delete() }
+        }
+    }
+
+    private fun evictStreamCacheLru(cacheDir: File, keepFile: File) {
+        val files = cacheDir.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }?.sortedByDescending { it.lastModified() } ?: return
+        val maxBytes = 512L * 1024L * 1024L
+        var runningBytes = 0L
+        files.forEachIndexed { idx, file ->
+            runningBytes += file.length()
+            if (file.absolutePath != keepFile.absolutePath && (idx >= 6 || runningBytes > maxBytes)) {
+                runCatching { file.delete() }
+            }
+        }
+    }
 }

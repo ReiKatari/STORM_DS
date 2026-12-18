@@ -95,10 +95,26 @@
                 android:entryValues="@array/button_color_theme_values"
                 android:defaultValue="cyber_cyan" />
 
+        <ListPreference
+                android:key="left_control_mode"
+                android:title="@string/left_control_mode_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/left_control_mode_options"
+                android:entryValues="@array/left_control_mode_values"
+                android:defaultValue="dpad" />
+
         <SwitchPreference
                 android:key="pref_touch_dpad_stick_mode"
                 android:title="@string/pref_touch_dpad_stick_mode_title"
                 android:summary="@string/pref_touch_dpad_stick_mode_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <SwitchPreference
+                android:key="swap_dpad_and_stick"
+                android:title="@string/swap_dpad_and_stick_title"
+                android:summary="@string/swap_dpad_and_stick_summary"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
 

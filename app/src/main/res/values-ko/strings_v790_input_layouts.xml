@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
+
+    <string name="pref_input_chord_hotkeys_title">게임패드 조합 단축키 (Select + 버튼)</string>
+    <string name="pref_input_chord_hotkeys_summary">Select + 버튼 길게 누르기 (R=빨리 감기, L=되감기, Start=일시정지, Y=스크린샷, X=슬로우 모션)</string>
+    <string name="pref_input_turbo_frequency_title">하드웨어 터보 주파수</string>
+    <string name="pref_input_turbo_10hz">10 Hz</string>
+    <string name="pref_input_turbo_15hz">15 Hz (기본값)</string>
+    <string name="pref_input_turbo_20hz">20 Hz</string>
+    <string name="pref_input_turbo_30hz">30 Hz</string>
+    <string name="turbo_toast_enabled_format">게임패드 터보: 켜짐(%dHz)</string>
+    <string name="turbo_toast_disabled">게임패드 터보: 꺼짐</string>
+    <string name="input_slow_motion">슬로우 모션</string>
+    <string name="input_frame_advance">프레임 단위 진행</string>
+    <string name="input_take_screenshot">스크린샷 찍기</string>
+    <string name="input_toggle_hardware_turbo">게임패드 터보 모드</string>
+    <string name="layout_editor_lock_component">요소 잠금 (이동 방지)</string>
+    <string name="layout_editor_component_locked_toast">요소가 잠겨 있습니다. 이동하려면 잠금을 해제하세요</string>
+    <string name="action_layout_multiselect">다중 선택</string>
+    <string name="action_layout_multiselect_summary">여러 버튼을 함께 선택하여 이동합니다</string>
+    <string name="action_layout_live_test">입력 실시간 테스트</string>
+    <string name="action_layout_live_test_summary">대화형 버튼 및 멀티터치 테스트</string>
+    <string name="live_test_status_idle">테스트 모드: 화면의 버튼을 누르세요 • 돌아가려면 뒤로 가기를 누르세요</string>
+    <string name="live_test_status_pressed_format">테스트 모드: [%s] 입력됨 • 돌아가려면 뒤로 가기를 누르세요</string>
+    <string name="live_test_exit">테스트 종료</string>
+</resources>

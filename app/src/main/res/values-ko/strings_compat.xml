@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="compat_reset_safe_mode">안전 모드 재설정</string>
+    <string name="compat_safe_mode_applied_toast">안전 모드 활성화됨(%1$s, 1x 스케일)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">안전 모드 활성화됨(%1$s, 1x 스케일, JIT 꺼짐)</string>
+    <string name="compat_safe_mode_reset_toast">안전 모드가 기본 설정으로 재설정됨</string>
+    <string name="compat_load_fallback_retry_toast">%1$s을(를) 초기화하지 못했습니다. %2$s으로 다시 시도하는 중입니다.</string>
+    <string name="compat_capability_fallback_toast">%1$s은(는) 이 장치에서 지원되지 않습니다. %2$s로 전환되었습니다.</string>
+    <string name="compat_touch_stick_mode_enabled">미니스틱 모드 활성화</string>
+    <string name="compat_touch_dpad_mode_enabled">방향 버튼 모드 활성화됨</string>
+    <string name="compat_slot2_addon_title">Slot-2 액세서리 (GBA)</string>
+    <string name="compat_slot2_addon_disabled">꺼짐</string>
+    <string name="compat_slot2_addon_rumble_pak">Rumble Pak(DS 진동 팩)</string>
+    <string name="compat_slot2_addon_memory_expansion">메모리 확장 팩(8MB RAM)</string>
+    <string name="compat_slot2_addon_solar_sensor">태양광 센서(복타이 광센서)</string>
+    <string name="compat_slot2_addon_motion_pak">Motion Pak(자이로스코프 및 가속도계)</string>
+    <string name="compat_slot2_addon_guitar_grip">기타 그립(기타 히어로 프렛 4개)</string>
+    <string name="compat_slot2_addon_paddle_controller">패들 컨트롤러(Arkanoid 다이얼)</string>
+    <string name="compat_solar_sensor_title">태양광 센서(복타이/루나나이츠)</string>
+    <string name="compat_solar_sensor_auto_short">자동(휴대전화 센서)</string>
+    <string name="compat_solar_sensor_level_bars">%1$d / 10바</string>
+    <string name="compat_solar_sensor_auto_full">자동(휴대폰 주변광 센서)</string>
+    <string name="compat_solar_sensor_level_0">0 / 10 (완전 어두움)</string>
+    <string name="compat_solar_sensor_level_2">2 / 10 (황혼)</string>
+    <string name="compat_solar_sensor_level_4">4 / 10 (그늘 또는 흐림)</string>
+    <string name="compat_solar_sensor_level_6">6 / 10 (맑은 날)</string>
+    <string name="compat_solar_sensor_level_8">8 / 10 (밝은 태양)</string>
+    <string name="compat_solar_sensor_level_10">10 / 10 (천정산)</string>
+    <string name="compat_ir_pedometer_title">포켓워커 IR 보수계(포켓몬 HG/SS)</string>
+    <string name="compat_ir_pedometer_add_100">+100걸음</string>
+    <string name="compat_ir_pedometer_add_500">+500걸음</string>
+    <string name="compat_ir_pedometer_add_1000">+1000걸음</string>
+    <string name="compat_ir_pedometer_add_5000">+5000걸음</string>
+    <string name="compat_ir_pedometer_reset">카운터 재설정(0단계)</string>
+</resources>

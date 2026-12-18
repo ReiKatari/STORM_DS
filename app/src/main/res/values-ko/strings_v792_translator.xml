@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="translator_tts_voices_entries_v792">
+        <item>Auto Director (Male and female voice by character gender)</item>
+        <item>Svetlana Neural HD (Female, warm)</item>
+        <item>Dmitry Neural HD (Male, deep)</item>
+        <item>Ava Multilingual HD (Female, expressive anime/JRPG)</item>
+        <item>Andrew Multilingual HD (Male, cinematic)</item>
+        <item>Emma Multilingual HD (Young / bright timbre)</item>
+        <item>Brian Multilingual HD (Calm narrator)</item>
+        <item>Vivienne Multilingual HD (Soft velvety female)</item>
+        <item>Florian Multilingual HD (Charismatic baritone)</item>
+        <item>JRPG Heroine (Svetlana HD - Bright lively tone)</item>
+        <item>Antagonist / Knight (Dmitry HD - Deep dramatic tone)</item>
+        <item>Device offline system voice (No internet required)</item>
+    </string-array>
+    <string-array name="translator_tts_voices_values_v792">
+        <item>auto_gender_neural</item>
+        <item>edge_ru_svetlana</item>
+        <item>edge_ru_dmitry</item>
+        <item>edge_multi_ava</item>
+        <item>edge_multi_andrew</item>
+        <item>edge_multi_emma</item>
+        <item>edge_multi_brian</item>
+        <item>edge_multi_vivienne</item>
+        <item>edge_multi_florian</item>
+        <item>edge_heroine_bright</item>
+        <item>edge_villain_deep</item>
+        <item>system_offline_best</item>
+    </string-array>
+    <string name="translator_floating_button_opacity">플로팅 버튼 불투명도</string>
+    <string name="translator_floating_button_opacity_summary" formatted="false">플로팅 TR | LOG 버튼의 불투명도를 조절합니다 (기본값 35%)</string>
+    <string name="translator_voice_pitch_title">음성 음높이</string>
+    <string name="translator_voice_pitch_summary" formatted="false">음성 음높이 오프셋을 미세 조정합니다 (-20%..+20%)</string>
+    <string name="translator_test_voice_title">선택한 음성 테스트</string>
+    <string name="translator_test_voice_summary">음성 합성을 확인하기 위해 음성 샘플을 재생합니다</string>
+    <string name="translator_test_voice_playing">음성 샘플 재생 중...</string>
+    <string name="translator_glossary_gender_label">캐릭터 성별</string>
+    <string name="translator_glossary_gender_male">남성 (♂)</string>
+    <string name="translator_glossary_gender_female">여성 (♀)</string>
+    <string name="translator_glossary_gender_neutral">중립 / 미지정</string>
+</resources>

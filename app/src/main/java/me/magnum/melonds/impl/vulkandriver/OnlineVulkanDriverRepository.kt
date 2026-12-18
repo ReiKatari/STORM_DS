@@ -32,10 +32,10 @@ class OnlineVulkanDriverRepository @Inject constructor(
             "Mozilla/5.0 (Linux; Android 14; STORM DS) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
 
         val STORM_DRIVER_MIRRORS: List<String> = listOf(
-            "https://stormgamesworld.ru/uploads/programs/STORM_DRIVER/STORM_DRIVER_12.0.0.zip",
-            "https://github.com/ReiKatari/STORM_DRIVER/releases/download/12.0.0/STORM_DRIVER_12.0.0.zip",
-            "https://media.githubusercontent.com/media/ReiKatari/STORM_GAMES_WORLD/main/Files/STORM_DRIVER_12.0.0.zip",
-            "https://github.com/ReiKatari/STORM_GAMES_WORLD/raw/main/Files/STORM_DRIVER_12.0.0.zip",
+            "https://stormgamesworld.ru/uploads/programs/STORM_DRIVER/STORM_DRIVER_13.0.0.zip",
+            "https://github.com/ReiKatari/STORM_DRIVER/releases/download/13.0.0/STORM_DRIVER_13.0.0.zip",
+            "https://media.githubusercontent.com/media/ReiKatari/STORM_GAMES_WORLD/main/Files/STORM_DRIVER_13.0.0.zip",
+            "https://github.com/ReiKatari/STORM_GAMES_WORLD/raw/main/Files/STORM_DRIVER_13.0.0.zip",
         )
 
         val ALL_REPOSITORIES: List<VulkanDriverRepoSpec> = listOf(
@@ -169,12 +169,12 @@ class OnlineVulkanDriverRepository @Inject constructor(
                 return "malisx2 (Arm Mali PanVK)"
             }
             return when (subFamily) {
-                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_840_PLUS -> "STORM DRIVER 12.0.0 / GameHub 8xx"
-                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_8XX_ELITE -> "STORM DRIVER 12.0.0 / GameHub 8xx"
-                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_710_720 -> "STORM DRIVER 12.0.0 / Vauzi-17 Turnip"
+                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_840_PLUS -> "STORM DRIVER 13.0.0 / GameHub 8xx"
+                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_8XX_ELITE -> "STORM DRIVER 13.0.0 / GameHub 8xx"
+                AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_710_720 -> "STORM DRIVER 13.0.0 / Vauzi-17 Turnip"
                 AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_7XX_MODERN,
                 AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_6XX,
-                -> "STORM DRIVER 12.0.0 / KIMCHI Turnip"
+                -> "STORM DRIVER 13.0.0 / KIMCHI Turnip"
                 AdrenoVulkanDriverSupport.AdrenoSubFamily.ADRENO_LEGACY_OR_UNKNOWN,
                 AdrenoVulkanDriverSupport.AdrenoSubFamily.NON_ADRENO,
                 -> null
@@ -641,16 +641,16 @@ class OnlineVulkanDriverRepository @Inject constructor(
         return when (spec.id) {
             "storm_driver" -> listOf(
                 VulkanDriverRelease(
-                    id = "offline:storm_driver:12.0.0",
+                    id = "offline:storm_driver:13.0.0",
                     repoId = spec.id,
                     repoDisplayName = spec.displayName,
-                    title = "STORM DRIVER 12.0.0",
-                    tagName = "12.0.0",
+                    title = "STORM DRIVER 13.0.0",
+                    tagName = "13.0.0",
                     publishedAt = "2026",
                     releaseNotes = "Qualcomm Adreno 6xx/7xx/8xx unified multi-SO package (STORM GAMES WORLD + GitHub mirrors).",
                     assets = listOf(
                         VulkanDriverAsset(
-                            name = "STORM_DRIVER_12.0.0.zip",
+                            name = "STORM_DRIVER_13.0.0.zip",
                             downloadUrl = STORM_DRIVER_MIRRORS.first(),
                             sizeBytes = 0L,
                             mirrorUrls = STORM_DRIVER_MIRRORS.drop(1),

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
+    <string name="cheats_download_mirror_title">미러 다운로드</string>
+    <string name="cheats_mirror_auto">자동 (모든 미러 순서대로)</string>
+    <string name="cheats_mirror_github_raw">GitHub (DeadSkullzJr)</string>
+    <string name="cheats_mirror_jsdelivr">jsDelivr CDN</string>
+    <string name="cheats_mirror_ghproxy">GitHub 미러 (ghfast/gh-proxy)</string>
+    <string name="cheats_search_database_title">치트 데이터베이스 검색</string>
+    <string name="cheats_search_database_summary">제목 또는 게임 ID로 가져온 게임 찾아보기</string>
+    <string name="cheats_db_search_hint">게임 제목 또는 게임 ID (예: Pokemon 또는 CPUE)</string>
+    <string name="cheats_search_games_available">데이터베이스의 게임: %1$d</string>
+    <string name="cheats_search_results_count">표시된 결과: %1$d</string>
+    <string name="cheats_search_cheats_count">치트: %1$d</string>
+    <string name="cheats_search_db_empty">치트 데이터베이스가 비어 있습니다. usrcheat.dat를 온라인으로 다운로드하거나 먼저 로컬 파일을 가져오세요.</string>
+    <string name="cheats_search_no_results">검색어와 일치하는 게임이 없습니다.</string>
+    <string name="cheats_clear_database_title">치트 데이터베이스 비우기</string>
+    <string name="cheats_clear_database_summary">가져온 모든 데이터베이스, 게임, 폴더 및 치트 삭제</string>
+    <string name="cheats_clear_database_confirm_title">치트 데이터베이스를 비우시겠습니까?</string>
+    <string name="cheats_clear_database_confirm_message">가져온 모든 치트 데이터베이스, 게임, 폴더 및 치트가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="cheats_clear_database_confirm_action">지우기</string>
+    <string name="cheats_clear_database_success">치트 데이터베이스가 비워졌습니다</string>
+    <string name="cheats_db_status_loaded_with_date">게임: %1$d · 치트: %2$d · 업데이트: %3$s</string>
+</resources>

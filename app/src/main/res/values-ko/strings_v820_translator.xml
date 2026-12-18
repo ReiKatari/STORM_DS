@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="translator_default_zone_options">
+        <item>@string/translator_default_zone_both</item>
+        <item>@string/translator_default_zone_top</item>
+        <item>@string/translator_default_zone_bottom</item>
+    </string-array>
+    <string-array name="translator_default_zone_values">
+        <item>both</item>
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
+    <string name="translator_default_zone_title">기본 번역 영역</string>
+    <string name="translator_default_zone_both">두 화면 모두</string>
+    <string name="translator_default_zone_top">상단 화면</string>
+    <string name="translator_default_zone_bottom">하단 화면</string>
+    <string name="translator_test_api_title">번역 및 API 테스트</string>
+    <string name="translator_test_api_summary">선택한 엔진, API 키 및 응답 지연 시간을 확인합니다</string>
+    <string name="translator_test_api_dialog_title">번역 및 API 테스트</string>
+    <string name="translator_test_api_running">테스트 문구 전송 중...</string>
+    <string name="translator_test_api_engine_label">엔진</string>
+    <string name="translator_test_api_status_label">상태</string>
+    <string name="translator_test_api_status_ok">확인</string>
+    <string name="translator_test_api_status_error">오류</string>
+    <string name="translator_test_api_latency_label">지연 시간</string>
+    <string name="translator_test_api_latency_value">%d 밀리초</string>
+    <string name="translator_test_api_original_label">원본 텍스트</string>
+    <string name="translator_test_api_translated_label">번역된 텍스트</string>
+    <string name="translator_test_api_error_label">오류 상세</string>
+    <string name="translator_test_api_retry">테스트 다시 실행</string>
+    <string name="translator_test_api_lang_pair">%1$s -&gt; %2$s</string>
+    <string name="translator_mlkit_models_title">오프라인 ML Kit 모델</string>
+    <string name="translator_mlkit_models_summary_loading">다운로드된 언어 팩 확인 중...</string>
+    <string name="translator_mlkit_models_summary">다운로드된 팩: %1$d / %2$d</string>
+    <string name="translator_mlkit_models_dialog_subtitle">기기 내 신경망 번역 패키지 관리</string>
+    <string name="translator_mlkit_status_downloaded">다운로드됨</string>
+    <string name="translator_mlkit_status_not_downloaded">다운로드되지 않음</string>
+    <string name="translator_mlkit_status_downloading">다운로드 중...</string>
+    <string name="translator_mlkit_status_deleting">삭제 중...</string>
+    <string name="translator_mlkit_size_approx">~%dMB</string>
+    <string name="translator_mlkit_size_exact">크기 %.1f MB</string>
+    <string name="translator_mlkit_download">다운로드</string>
+    <string name="translator_mlkit_delete">삭제</string>
+    <string name="translator_mlkit_refresh">새로고침</string>
+    <string name="translator_mlkit_action_error">모델 작업 실패: %s</string>
+    <string name="translator_mlkit_lang_ja">일본어 (JA)</string>
+    <string name="translator_mlkit_lang_en">영어 (EN)</string>
+    <string name="translator_mlkit_lang_zh">중국어 (ZH)</string>
+    <string name="translator_mlkit_lang_ko">한국어 (KO)</string>
+    <string name="translator_mlkit_lang_ru">러시아어 (RU)</string>
+</resources>

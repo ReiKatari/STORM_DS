@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_random_rom">रैंडम गेम</string>
+    <string name="toast_random_rom_selected">चयनित: %s</string>
+    <string name="toast_no_roms_found">कोई गेम नहीं मिला</string>
+    <string name="reset_rom_config_section">रीसेट करें</string>
+    <string name="reset_rom_config_title">व्यक्तिगत गेम सेटिंग्स रीसेट करें</string>
+    <string name="reset_rom_config_confirm_message">क्या इस गेम की सभी व्यक्तिगत सेटिंग्स को ग्लोबल डिफ़ॉल्ट पर रीसेट करें?</string>
+    <string name="action_reset">रीसेट करें</string>
+    <string name="rom_technical_info_title">तकनीकी जानकारी</string>
+    <string name="rom_technical_info_copy">सभी कॉपी करें</string>
+    <string name="rom_technical_info_copied">तकनीकी जानकारी क्लिपबोर्ड पर कॉपी की गई</string>
+    <string name="rom_info_title_label">शीर्षक</string>
+    <string name="rom_info_file_name_label">फ़ाइल नाम</string>
+    <string name="rom_info_file_size_label">फ़ाइल आकार</string>
+    <string name="rom_info_platform_label">प्लेटफ़ॉर्म</string>
+    <string name="rom_info_game_code_label">कार्ट्रिज कोड</string>
+    <string name="rom_info_play_time_label">खेलने का समय</string>
+    <string name="rom_info_last_played_label">अंतिम बार खेला गया</string>
+    <string name="rom_info_never_played">कभी नहीं</string>
+    <string name="feature_stats_sort_time">समय के अनुसार</string>
+    <string name="feature_stats_sort_launches">लॉन्च के अनुसार</string>
+    <string name="feature_stats_sort_recent">हालिया</string>
+    <string name="cheats_search_hint">चीट्स खोजें...</string>
+    <string name="cheats_disable_all">सभी बंद करें</string>
+    <string name="cheats_disable_all_confirm_title">सभी चीट अक्षम करें</string>
+    <string name="cheats_disable_all_confirm_message">क्या आप वाकई इस गेम के सभी सक्रिय चीट अक्षम करना चाहते हैं?</string>
+    <string name="cheats_all_disabled_toast">सभी धोखेबाज अक्षम</string>
+    <string name="error_cheat_line_format">पंक्ति %1$d: Action Replay प्रारूप आवश्यक है (XXXXXXXX YYYYYYYY)</string>
+</resources>

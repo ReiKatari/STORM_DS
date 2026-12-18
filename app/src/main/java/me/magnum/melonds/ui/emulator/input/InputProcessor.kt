@@ -373,7 +373,8 @@ class InputProcessor(
                 val threshold = if (isHatAxis) 0.5f else maxOf(analogDeadzone, 0.15f)
 
                 if (axisState.shouldToggleFor(newValue = clampedValue, threshold = threshold)) {
-                    resolveAxisInput(axis.axisCode, axis.direction)?.let { input ->
+                    val isBilateralAxis = isBilateralAxis(motionEvent.device, axis.axisCode)
+                    resolveAxisInput(axis.axisCode, axis.direction, isBilateralAxis)?.let { input ->
                         if (axisState.active) {
                             axisState.active = false
                             dispatchInputReleased(input, fromController = true)
@@ -411,11 +412,24 @@ class InputProcessor(
         }
     }
 
-    private fun resolveAxisInput(axisCode: Int, direction: InputConfig.Assignment.Axis.Direction): Input? {
+    private fun isBilateralAxis(device: InputDevice?, axisCode: Int): Boolean {
+        val range = device?.getMotionRange(axisCode) ?: return false
+        return range.min < -0.5f && range.max > 0.5f
+    }
+
+    private fun isAxisBoundToHotkey(axisCode: Int): Boolean {
+        return axisEntries.any { it.axis.axisCode == axisCode }
+    }
+
+    private fun resolveAxisInput(
+        axisCode: Int,
+        direction: InputConfig.Assignment.Axis.Direction,
+        isBilateralAxis: Boolean = false,
+    ): Input? {
         val direct = controllerConfiguration.axisToInput(axisCode, direction)
         if (direct != null) return direct
 
-        if (direction == InputConfig.Assignment.Axis.Direction.POSITIVE) {
+        if (!isBilateralAxis && direction == InputConfig.Assignment.Axis.Direction.POSITIVE) {
             if (axisCode in r2Axes) {
                 for (altAxis in r2Axes) {
                     val altInput = controllerConfiguration.axisToInput(altAxis, direction)
@@ -624,16 +638,24 @@ class InputProcessor(
         }
 
         val deadzone = maxOf(slot2Mapping.normalizedDeadzone(), getGamepadAnalogDeadzone())
-        val rawAnalogX = resolveSlot2AxisValue(
-            motionEvent = motionEvent,
-            preferredAxisCode = slot2Mapping.axisXCode,
-            fallbackAxisCodes = slot2XAxisFallbackCodes,
-        ).coerceIn(-1f, 1f)
-        val rawAnalogY = resolveSlot2AxisValue(
-            motionEvent = motionEvent,
-            preferredAxisCode = slot2Mapping.axisYCode,
-            fallbackAxisCodes = slot2YAxisFallbackCodes,
-        ).coerceIn(-1f, 1f)
+        val rawAnalogX = if (isAxisBoundToHotkey(slot2Mapping.axisXCode)) {
+            0f
+        } else {
+            resolveSlot2AxisValue(
+                motionEvent = motionEvent,
+                preferredAxisCode = slot2Mapping.axisXCode,
+                fallbackAxisCodes = slot2XAxisFallbackCodes.filterNot(::isAxisBoundToHotkey).toIntArray(),
+            ).coerceIn(-1f, 1f)
+        }
+        val rawAnalogY = if (isAxisBoundToHotkey(slot2Mapping.axisYCode)) {
+            0f
+        } else {
+            resolveSlot2AxisValue(
+                motionEvent = motionEvent,
+                preferredAxisCode = slot2Mapping.axisYCode,
+                fallbackAxisCodes = slot2YAxisFallbackCodes.filterNot(::isAxisBoundToHotkey).toIntArray(),
+            ).coerceIn(-1f, 1f)
+        }
         val mappedX = if (slot2Mapping.invertX) -rawAnalogX else rawAnalogX
         val mappedY = if (slot2Mapping.invertY) -rawAnalogY else rawAnalogY
         val analogX = if (mappedX.absoluteValue < deadzone) 0f else mappedX

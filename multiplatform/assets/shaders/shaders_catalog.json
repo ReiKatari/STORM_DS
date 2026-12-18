@@ -1,17 +1,5 @@
 [
   {
-    "id": "dot_glsl",
-    "name": "Dot Matrix (dot.glsl)",
-    "group": "handheld",
-    "category": "handheld",
-    "presetPath": "handheld/shaders/dot.glsl",
-    "slangpFallback": "handheld/dot.slangp",
-    "passes": 1,
-    "featured": true,
-    "format": "glsl",
-    "dsBuiltin": "RETROARCH"
-  },
-  {
     "id": "dot_matrix_slang",
     "name": "Dot Matrix (RetroArch)",
     "group": "handheld",
@@ -91,17 +79,6 @@
     "passes": 1,
     "featured": false,
     "format": "slangp"
-  },
-  {
-    "id": "ds_builtin_lcd",
-    "name": "STORM LCD Matrix",
-    "group": "handheld",
-    "category": "handheld",
-    "presetPath": "handheld/lcd-grid-v2.slangp",
-    "dsBuiltin": "LCD",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
   },
   {
     "id": "ra_crt_lottes",
@@ -234,17 +211,6 @@
     "format": "slangp"
   },
   {
-    "id": "ds_builtin_scanlines",
-    "name": "STORM Scanlines",
-    "group": "crt",
-    "category": "crt",
-    "presetPath": "crt-scanlines.slangp",
-    "dsBuiltin": "SCANLINES",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
-  },
-  {
     "id": "ra_nearest",
     "name": "Nearest Crisp Pixel",
     "group": "pixel",
@@ -329,17 +295,6 @@
     "format": "slangp"
   },
   {
-    "id": "ds_builtin_hq4x",
-    "name": "hq4x HD Scaler",
-    "group": "pixel",
-    "category": "pixel",
-    "presetPath": "edge-smoothing/hqx/hq2x.slangp",
-    "dsBuiltin": "HQ4X",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
-  },
-  {
     "id": "ra_sabr",
     "name": "SABR v3 Pixel Smooth",
     "group": "pixel",
@@ -393,17 +348,6 @@
     "passes": 2,
     "featured": true,
     "format": "slangp"
-  },
-  {
-    "id": "ds_builtin_ai_upscale",
-    "name": "STORM AI Upscale (Anime4K)",
-    "group": "upscale_aa",
-    "category": "aa_ntsc",
-    "presetPath": "sharpen/adaptive-sharpen.slangp",
-    "dsBuiltin": "AI_UPSCALE",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
   },
   {
     "id": "ra_fxaa",

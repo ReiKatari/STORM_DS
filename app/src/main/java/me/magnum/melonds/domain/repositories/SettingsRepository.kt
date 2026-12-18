@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import me.magnum.melonds.domain.model.*
 import me.magnum.melonds.domain.model.camera.DSiCameraSourceType
 import me.magnum.melonds.domain.model.input.FastForwardMode
+import me.magnum.melonds.domain.model.input.LeftControlMode
 import me.magnum.melonds.domain.model.input.SoftInputBehaviour
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.domain.model.rom.config.RomConfig
@@ -55,6 +56,9 @@ interface SettingsRepository {
 
     fun isRaCoverEnabled(): Boolean
     fun observeRaCoverEnabled(): Flow<Boolean>
+    fun isSgwDirectPlayEnabled(): Boolean = false
+    fun sgwDirectPlayEnabled(): Boolean = isSgwDirectPlayEnabled()
+    fun observeSgwDirectPlayEnabled(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
 
 
     fun getDefaultConsoleType(): ConsoleType
@@ -283,9 +287,16 @@ interface SettingsRepository {
     fun setScreenViewLocked(locked: Boolean) {}
     fun isBezelEnabled(): Boolean = false
     fun setBezelEnabled(enabled: Boolean) {}
-    fun getBezelType(): String = "ds_lite"
+    fun getBezelType(): String = "hardware_art"
     fun setBezelType(type: String) {}
     fun isTranslatorFloatingButtonShown(): Boolean = false
     fun getBezelOpacity(): Int = 94
     fun setBezelOpacity(opacity: Int) {}
+    fun getLeftControlMode(): LeftControlMode = LeftControlMode.DPAD
+    fun setLeftControlMode(mode: LeftControlMode) {}
+    fun isSwapDpadAndStickEnabled(): Boolean = false
+    fun setSwapDpadAndStickEnabled(enabled: Boolean) {}
+    fun getRewindPeriodSeconds(): Int = 10
+    fun getRewindSpeed(): Float = 1.0f
+    fun setRewindSpeed(speed: Float) {}
 }

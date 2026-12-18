@@ -8,6 +8,6 @@
     <string name="mp_local_over_internet_rooms_empty">अभी कोई इंटरनेट टनल रूम नहीं मिला। रिफ्रेश करें या नया बनाएं।</string>
     <string name="mp_local_over_internet_refresh">रिफ्रेश</string>
     <string name="mp_tag_internet_tunnel">इंटरनेट</string>
-    <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
+    <string name="mp_transport_direct">वाई-फाई डायरेक्ट/लैन</string>
     <string name="mp_transport_internet">इंटरनेट पर लोकल लिंक</string>
 </resources>

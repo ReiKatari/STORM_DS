@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
+
+    <string name="pref_input_chord_hotkeys_title">गेमपैड संयोजन शॉर्टकट (Select + बटन)</string>
+    <string name="pref_input_chord_hotkeys_summary">Select + बटन दबाए रखें (R=फ़ास्ट फ़ॉरवर्ड, L=रिवाइंड, Start=पॉज़, Y=स्क्रीनशॉट, X=स्लो मोशन)</string>
+    <string name="pref_input_turbo_frequency_title">हार्डवेयर टर्बो आवृत्ति</string>
+    <string name="pref_input_turbo_10hz">10 Hz</string>
+    <string name="pref_input_turbo_15hz">15 Hz (डिफ़ॉल्ट)</string>
+    <string name="pref_input_turbo_20hz">20 Hz</string>
+    <string name="pref_input_turbo_30hz">30 Hz</string>
+    <string name="turbo_toast_enabled_format">गेमपैड टर्बो: चालू (%d हर्ट्ज)</string>
+    <string name="turbo_toast_disabled">गेमपैड टर्बो: बंद</string>
+    <string name="input_slow_motion">स्लो मोशन</string>
+    <string name="input_frame_advance">फ्रेम आगे बढ़ाएं</string>
+    <string name="input_take_screenshot">स्क्रीनशॉट लें</string>
+    <string name="input_toggle_hardware_turbo">गेमपैड टर्बो मोड</string>
+    <string name="layout_editor_lock_component">तत्व लॉक करें (स्थानांतरण रोकें)</string>
+    <string name="layout_editor_component_locked_toast">तत्व लॉक है। स्थानांतरित करने के लिए अनलॉक करें</string>
+    <string name="action_layout_multiselect">एकाधिक चयन</string>
+    <string name="action_layout_multiselect_summary">एक साथ कई बटन चुनें और स्थानांतरित करें</string>
+    <string name="action_layout_live_test">इनपुट लाइव टेस्ट करें</string>
+    <string name="action_layout_live_test_summary">इंटरएक्टिव बटन और मल्टीटच परीक्षण</string>
+    <string name="live_test_status_idle">टेस्ट मोड: स्क्रीन पर बटन दबाएं • वापस लौटने के लिए बैक दबाएं</string>
+    <string name="live_test_status_pressed_format">टेस्ट मोड: दबाया गया [%s] • वापस लौटने के लिए बैक दबाएं</string>
+    <string name="live_test_exit">टेस्ट से बाहर निकलें</string>
+</resources>

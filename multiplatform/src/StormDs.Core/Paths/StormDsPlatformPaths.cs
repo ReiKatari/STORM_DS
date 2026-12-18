@@ -25,12 +25,14 @@ public static class StormDsPlatformPaths
     public static string BiosDirectory => Path.Combine(RootDirectory, "bios");
     public static string NandDirectory => Path.Combine(RootDirectory, "nand");
     public static string ShadersDirectory => Path.Combine(RootDirectory, "shaders");
+    public static string BezelsDirectory => Path.Combine(RootDirectory, "bezels");
     public static string CheatsDirectory => Path.Combine(RootDirectory, "cheats");
     public static string DriversDirectory => Path.Combine(RootDirectory, "drivers");
     public static string ConfigDirectory => Path.Combine(RootDirectory, "config");
     public static string ProfilesDirectory => Path.Combine(ConfigDirectory, "profiles");
     public static string CacheDirectory => Path.Combine(RootDirectory, "cache");
     public static string CoversDirectory => Path.Combine(CacheDirectory, "covers");
+    public static string SgwStreamCacheDirectory => Path.Combine(CacheDirectory, "sgw_stream_cache");
     public static string ScreenshotsDirectory => Path.Combine(RootDirectory, "screenshots");
     public static string LogsDirectory => Path.Combine(RootDirectory, "logs");
 
@@ -44,6 +46,7 @@ public static class StormDsPlatformPaths
 
     private static int s_biosExtracted;
     private static int s_shadersExtracted;
+    private static int s_bezelsExtracted;
 
     /// <summary>
     /// Extracts bundled DS and DSi BIOS/firmware assets on first run without overwriting user-supplied files.
@@ -120,6 +123,34 @@ public static class StormDsPlatformPaths
         }
     }
 
+    public static void EnsureBundledBezelsExtracted()
+    {
+        if (Interlocked.Exchange(ref s_bezelsExtracted, 1) != 0) return;
+        try
+        {
+            Directory.CreateDirectory(BezelsDirectory);
+            string bundledBezelsRoot = Path.Combine(AppContext.BaseDirectory, "assets", "bezels");
+            if (!Directory.Exists(bundledBezelsRoot)) return;
+
+            foreach (string srcFile in Directory.EnumerateFiles(bundledBezelsRoot, "*.*", SearchOption.AllDirectories))
+            {
+                string rel = Path.GetRelativePath(bundledBezelsRoot, srcFile);
+                string dstFile = Path.Combine(BezelsDirectory, rel);
+                string? dstDir = Path.GetDirectoryName(dstFile);
+                if (!string.IsNullOrEmpty(dstDir)) Directory.CreateDirectory(dstDir);
+                bool isMeta = srcFile.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+                if (!File.Exists(dstFile) || isMeta)
+                {
+                    File.Copy(srcFile, dstFile, overwrite: isMeta);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[StormDsPlatformPaths] Warning: Failed to extract bundled bezels: {ex.Message}");
+        }
+    }
+
     public static void EnsureDirectories()
     {
         try
@@ -131,16 +162,19 @@ public static class StormDsPlatformPaths
             Directory.CreateDirectory(BiosDirectory);
             Directory.CreateDirectory(NandDirectory);
             Directory.CreateDirectory(ShadersDirectory);
+            Directory.CreateDirectory(BezelsDirectory);
             Directory.CreateDirectory(CheatsDirectory);
             Directory.CreateDirectory(DriversDirectory);
             Directory.CreateDirectory(ConfigDirectory);
             Directory.CreateDirectory(ProfilesDirectory);
             Directory.CreateDirectory(CacheDirectory);
             Directory.CreateDirectory(CoversDirectory);
+            Directory.CreateDirectory(SgwStreamCacheDirectory);
             Directory.CreateDirectory(ScreenshotsDirectory);
             Directory.CreateDirectory(LogsDirectory);
             EnsureBundledBiosExtracted();
             EnsureBundledShadersExtracted();
+            EnsureBundledBezelsExtracted();
         }
         catch (Exception ex)
         {
@@ -188,21 +222,36 @@ public static class StormDsPlatformPaths
             string downloads = Path.Combine(userProfile, "Downloads");
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
 
-            string[] candidates =
-            [
+            var candidates = new List<string>
+            {
                 Path.Combine(downloads, "NDS"),
                 Path.Combine(downloads, "Nintendo DS"),
                 Path.Combine(documents, "NDS"),
                 Path.Combine(documents, "ROMs", "NDS"),
                 Path.Combine(userProfile, "Emulation", "roms", "nds"),
                 Path.Combine(userProfile, "Games", "ROMs", "NDS"),
-                Path.Combine(desktop, "NDS"),
-                @"D:\ROMs\NDS",
-                @"D:\Games\NDS",
-                @"E:\ROMs\NDS",
-                @"E:\Games\NDS",
-                @"F:\ROMs\NDS"
-            ];
+                Path.Combine(desktop, "NDS")
+            };
+
+            try
+            {
+                foreach (var drv in DriveInfo.GetDrives())
+                {
+                    if (!drv.IsReady || (drv.DriveType != DriveType.Removable && drv.DriveType != DriveType.Fixed)) continue;
+                    string root = drv.RootDirectory.FullName;
+                    candidates.Add(Path.Combine(root, "ROMs", "NDS"));
+                    candidates.Add(Path.Combine(root, "Games", "NDS"));
+                    candidates.Add(Path.Combine(root, "NDS"));
+                    if (drv.DriveType == DriveType.Removable)
+                    {
+                        candidates.Add(Path.Combine(root, "ROMs"));
+                        candidates.Add(Path.Combine(root, "Games"));
+                    }
+                }
+            }
+            catch
+            {
+            }
 
             foreach (string candidate in candidates)
             {

@@ -152,20 +152,22 @@ fun RewindOverlay(
             },
         contentAlignment = Alignment.Center,
     ) {
+        val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Column(
             modifier = Modifier
                 .widthIn(max = 680.dp)
-                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = if (isLandscape) 4.dp else 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Main Panel Card
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .fillMaxHeight(0.86f)
+                    .weight(1f, fill = isLandscape)
+                    .fillMaxHeight(if (isLandscape) 1f else 0.86f)
                     .padding(vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)

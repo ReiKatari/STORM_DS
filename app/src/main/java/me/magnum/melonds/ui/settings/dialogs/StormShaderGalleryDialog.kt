@@ -152,7 +152,7 @@ private fun StormShaderGalleryDialogContent(
         }
     }
 
-    val allItems = remember(baseItems, customItems) { baseItems + customItems }
+    val allItems = remember(baseItems, customItems) { deduplicateGalleryItems(baseItems + customItems) }
 
     var selectedCategory by remember { mutableStateOf("all") }
     var searchQuery by remember { mutableStateOf("") }
@@ -704,6 +704,7 @@ private fun buildBaseGalleryItems(
 
     runCatching {
         val raw = context.assets.open("shaders/shaders_catalog.json").bufferedReader().use { it.readText() }
+        val allowRetroArch = allowedBuiltinFilterings == null || "retroarch" in allowedBuiltinFilterings
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
@@ -712,14 +713,22 @@ private fun buildBaseGalleryItems(
             val group = obj.optString("group", obj.optString("category", "pixel"))
             val presetPath = obj.optString("presetPath")
             val fallback = obj.optString("slangpFallback")
-            val effectivePreset = fallback.ifBlank { presetPath }
+            val effectivePreset = fallback.ifBlank { presetPath }.trim()
             val dsBuiltin = obj.optString("dsBuiltin", "RETROARCH").lowercase()
-            val filteringValue = when (dsBuiltin) {
+            val mappedBuiltin = when (dsBuiltin) {
                 "none", "linear", "quilez", "xbr2", "hq2x", "hq4x",
                 "lcd", "scanlines", "scale2x", "ai_upscale", "fsr1", "fsr3" -> dsBuiltin
                 else -> "retroarch"
             }
+            val filteringValue = if (allowRetroArch && effectivePreset.isNotBlank()) {
+                "retroarch"
+            } else {
+                mappedBuiltin
+            }
             if (filteringValue != "retroarch" && allowedBuiltinFilterings != null && filteringValue !in allowedBuiltinFilterings) {
+                continue
+            }
+            if (filteringValue != "retroarch" && items.any { it.isBuiltin && it.filteringValue == filteringValue }) {
                 continue
             }
             items += StormShaderGalleryItem(
@@ -729,12 +738,12 @@ private fun buildBaseGalleryItems(
                 filteringValue = filteringValue,
                 presetPath = effectivePreset.ifBlank { null },
                 featured = obj.optBoolean("featured", false),
-                isBuiltin = dsBuiltin != "retroarch",
+                isBuiltin = filteringValue != "retroarch",
                 subtitle = effectivePreset.ifBlank { filteringValue.uppercase() },
             )
         }
     }
-    return items
+    return deduplicateGalleryItems(items)
 }
 
 private fun scanCustomSafPresets(context: Context, rootUri: Uri): List<StormShaderGalleryItem> {
@@ -770,16 +779,43 @@ private fun scanCustomSafPresets(context: Context, rootUri: Uri): List<StormShad
     return found
 }
 
-private fun findInitialSelectedItem(
+internal fun normalizeShaderPath(raw: String?): String {
+    if (raw.isNullOrBlank()) return ""
+    var clean = raw.trim().replace('\\', '/')
+    while (clean.startsWith("./")) {
+        clean = clean.substring(2)
+    }
+    return clean.trimStart('/').lowercase()
+}
+
+internal fun deduplicateGalleryItems(items: List<StormShaderGalleryItem>): List<StormShaderGalleryItem> {
+    val seenIds = HashSet<String>(items.size)
+    val seenPaths = HashSet<String>(items.size)
+    val result = ArrayList<StormShaderGalleryItem>(items.size)
+    for (item in items) {
+        if (!seenIds.add(item.id)) continue
+        val normPath = normalizeShaderPath(item.presetPath)
+        if (normPath.isNotEmpty() && !seenPaths.add(normPath)) continue
+        result.add(item)
+    }
+    return result
+}
+
+internal fun findInitialSelectedItem(
     items: List<StormShaderGalleryItem>,
     filteringValue: String,
     presetPath: String?,
 ): StormShaderGalleryItem? {
-    val normalizedPreset = presetPath?.trim()?.takeIf { it.isNotEmpty() }
-    if (normalizedPreset != null) {
-        items.firstOrNull { it.presetPath.equals(normalizedPreset, ignoreCase = true) }?.let { return it }
+    val normalizedPreset = normalizeShaderPath(presetPath)
+    if (normalizedPreset.isNotEmpty() && filteringValue.equals("retroarch", ignoreCase = true)) {
+        items.firstOrNull { normalizeShaderPath(it.presetPath) == normalizedPreset }?.let { return it }
     }
-    return items.firstOrNull { it.filteringValue.equals(filteringValue, ignoreCase = true) && it.isBuiltin }
+    return items.firstOrNull { it.isBuiltin && it.filteringValue.equals(filteringValue, ignoreCase = true) }
+        ?: if (normalizedPreset.isNotEmpty()) {
+            items.firstOrNull { normalizeShaderPath(it.presetPath) == normalizedPreset }
+        } else {
+            null
+        }
         ?: items.firstOrNull { it.filteringValue.equals(filteringValue, ignoreCase = true) }
 }
 
@@ -787,9 +823,33 @@ private fun prepareBasePreviewBitmap(livePreviewBitmap: Bitmap?): Bitmap {
     if (livePreviewBitmap != null && !livePreviewBitmap.isRecycled && livePreviewBitmap.width >= 64 && livePreviewBitmap.height >= 64) {
         val targetH = if (livePreviewBitmap.height >= 384 && livePreviewBitmap.width == 256) 192 else livePreviewBitmap.height
         val cropped = Bitmap.createBitmap(livePreviewBitmap, 0, 0, livePreviewBitmap.width, targetH)
-        return Bitmap.createScaledBitmap(cropped, 256, 192, false)
+        val scaled = Bitmap.createScaledBitmap(cropped, 256, 192, false)
+        val fresh = scaled.copy(Bitmap.Config.ARGB_8888, false)
+        if (!isPreviewBitmapMostlyBlack(fresh)) {
+            return fresh
+        }
     }
     return createDsSampleSceneBitmap()
+}
+
+private fun isPreviewBitmapMostlyBlack(bmp: Bitmap): Boolean {
+    var litSamples = 0
+    var totalSamples = 0
+    var y = 12
+    while (y < bmp.height) {
+        var x = 16
+        while (x < bmp.width) {
+            val px = bmp.getPixel(x, y)
+            val r = (px ushr 16) and 0xFF
+            val g = (px ushr 8) and 0xFF
+            val b = px and 0xFF
+            if (r > 12 || g > 12 || b > 12) litSamples++
+            totalSamples++
+            x += 16
+        }
+        y += 12
+    }
+    return totalSamples == 0 || litSamples * 10 < totalSamples
 }
 
 private fun createDsSampleSceneBitmap(): Bitmap {

@@ -25,7 +25,8 @@ public enum NavSectionKind
     Netplay = 5,
     AiTranslator = 6,
     Settings = 7,
-    PlayerStats = 8
+    PlayerStats = 8,
+    StormGamesWorld = 9
 }
 
 public enum BentoViewMode
@@ -54,9 +55,12 @@ public sealed class StormDsUiState
     public AiTranslatorService AiTranslatorService { get; }
     public Slot2PeripheralService Slot2Service { get; }
     public PokewalkerService PokewalkerService { get; }
+    public SgwCatalogService SgwService { get; }
 
     public NavSectionKind ActiveNavSection { get; private set; } = NavSectionKind.Library;
     public RomFilter ActiveFilter { get; private set; } = RomFilter.All;
+    public RomFilter ActivePlatformFilter { get; private set; } = RomFilter.All;
+    public RomFilter ActiveCategoryFilter { get; private set; } = RomFilter.All;
     public string? ActiveModFilter { get; private set; }
     public SortingMode ActiveSorting { get; private set; } = SortingMode.Title;
     public BentoViewMode ActiveViewMode { get; private set; } = BentoViewMode.BentoCards;
@@ -99,6 +103,7 @@ public sealed class StormDsUiState
     public event Action? FullscreenToggled;
     public event Action<bool>? UpdateCheckRequested;
     public event Action<RomMetadataRecord, int>? RomModalRequested;
+    public event Action<RomMetadataRecord>? DeleteRomRequested;
     public event Action<bool>? HiddenToTrayChanged;
     public event Action? SettingsSaved;
     public event Action<string>? StatusNotification;
@@ -155,8 +160,13 @@ public sealed class StormDsUiState
         AiTranslatorService = new AiTranslatorService();
         Slot2Service = new Slot2PeripheralService();
         PokewalkerService = new PokewalkerService();
+        SgwService = new SgwCatalogService();
 
         SyncServicesFromConfig();
+        if (AppConfig.SgwDirectPlayEnabled)
+        {
+            _ = RefreshSgwCatalogAsync();
+        }
         EngineService.IsHardcoreModeProvider = () => RetroAchievementsService.IsHardcoreMode;
         ProbeVulkanHardware();
 
@@ -423,6 +433,26 @@ public sealed class StormDsUiState
         StateChanged?.Invoke();
     }
 
+    public void SetPlatformFilter(RomFilter platformFilter)
+    {
+        ActivePlatformFilter = platformFilter;
+        FilterChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    public void SetCategoryFilter(RomFilter categoryFilter)
+    {
+        ActiveCategoryFilter = categoryFilter;
+        FilterChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    public async Task RefreshSgwCatalogAsync()
+    {
+        await SgwService.FetchCatalogAsync().ConfigureAwait(false);
+        StateChanged?.Invoke();
+    }
+
     public void SetModFilter(string? modFilter)
     {
         ActiveModFilter = string.Equals(ActiveModFilter, modFilter, StringComparison.OrdinalIgnoreCase)
@@ -454,6 +484,7 @@ public sealed class StormDsUiState
 
     public void ToggleFavorite(RomMetadataRecord rom)
     {
+        if (rom.IsCloudSgw) return;
         rom.IsFavorite = !rom.IsFavorite;
         if (rom.IsFavorite)
         {
@@ -470,9 +501,38 @@ public sealed class StormDsUiState
         StateChanged?.Invoke();
     }
 
+    public void RequestDeleteRom(RomMetadataRecord rom)
+    {
+        if (rom == null || rom.IsCloudSgw) return;
+        DeleteRomRequested?.Invoke(rom);
+    }
+
+    public bool ConfirmDeleteRom(RomMetadataRecord rom)
+    {
+        if (rom == null || rom.IsCloudSgw) return false;
+        bool ok = LibraryService.DeleteRom(rom, deleteFromDisk: true);
+        if (ok)
+        {
+            AppConfig.FavoriteRoms.Remove(rom.FilePath);
+            AppConfig.RecentRoms.Remove(rom.FilePath);
+            if (SelectedRom?.FilePath == rom.FilePath)
+            {
+                SelectRom(LibraryService.AutoSelectFirstRom());
+            }
+            SaveConfig();
+            StateChanged?.Invoke();
+        }
+        return ok;
+    }
+
     public bool StartEmulation(RomMetadataRecord? rom = null, bool bootBios = false)
     {
         var targetRom = rom ?? SelectedRom;
+        if (!bootBios && targetRom != null && targetRom.IsCloudSgw)
+        {
+            _ = StartCloudSgwEmulationAsync(targetRom);
+            return true;
+        }
         PerRomProfile? profile = targetRom != null ? LoadRomProfile(targetRom.GameCode) : null;
 
                 EngineService.Initialize(AppConfig, profile);
@@ -608,12 +668,104 @@ public sealed class StormDsUiState
 
     public void RequestRomModal(RomMetadataRecord rom, int tabIdx = 0)
     {
+        if (rom.IsCloudSgw) return;
         RomModalRequested?.Invoke(rom, tabIdx);
+    }
+
+    public async Task StartCloudSgwEmulationAsync(RomMetadataRecord cloudRom)
+    {
+        if (!cloudRom.IsCloudSgw)
+        {
+            StartEmulation(cloudRom);
+            return;
+        }
+
+        NotifyStatus(StormDs.Core.Localization.StormDsLoc.T("SgwStreamingStatus"));
+        string? cachedPath = await SgwService.StreamToCacheAsync(cloudRom).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(cachedPath) || !File.Exists(cachedPath))
+        {
+            NotifyStatus("STORM GAMES WORLD: Download failed");
+            return;
+        }
+
+        var localMeta = NdsCartridgeParser.ParseFile(cachedPath, out _) ?? new RomMetadataRecord
+        {
+            FilePath = cachedPath,
+            FileName = Path.GetFileName(cachedPath),
+            FileSizeBytes = new FileInfo(cachedPath).Length,
+            GameCode = cloudRom.GameCode,
+            TitleEnglish = cloudRom.TitleEnglish,
+            UnitCode = cloudRom.UnitCode
+        };
+
+        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            SelectRom(localMeta);
+            StartEmulation(localMeta);
+        });
     }
 
     public IReadOnlyList<RomMetadataRecord> GetFilteredRoms()
     {
-        var roms = LibraryService.Query(SearchQuery, ActiveFilter, ActiveSorting, AppConfig.Language, ActiveModFilter);
+        var baseList = LibraryService.AllRoms.ToList();
+        if (AppConfig.SgwDirectPlayEnabled)
+        {
+            baseList.AddRange(SgwService.BuildCloudRomRecords(baseList));
+        }
+
+        IEnumerable<RomMetadataRecord> q = baseList;
+
+        // Platform dropdown filter
+        q = ActivePlatformFilter switch
+        {
+            RomFilter.NdsOnly => q.Where(r => r.UnitCode == NdsUnitCode.Nds),
+            RomFilter.DsiEnhanced => q.Where(r => r.UnitCode == NdsUnitCode.DsiEnhanced),
+            RomFilter.DsiWare => q.Where(r => r.UnitCode == NdsUnitCode.DsiWare),
+            _ => q
+        };
+
+        // Category dropdown filter (or legacy ActiveFilter)
+        RomFilter catFilter = ActiveCategoryFilter != RomFilter.All ? ActiveCategoryFilter : ActiveFilter;
+        q = catFilter switch
+        {
+            RomFilter.NdsOnly => q.Where(r => r.UnitCode == NdsUnitCode.Nds),
+            RomFilter.DsiEnhanced => q.Where(r => r.UnitCode == NdsUnitCode.DsiEnhanced),
+            RomFilter.DsiWare => q.Where(r => r.UnitCode == NdsUnitCode.DsiWare),
+            RomFilter.Pokewalker => q.Where(r => PokewalkerService.IsPokewalkerRom(r.GameCode, r.TitleEnglish, r.FileName)),
+            RomFilter.Favorites => q.Where(r => r.IsFavorite),
+            RomFilter.WithAchievements => q.Where(r => !string.IsNullOrWhiteSpace(r.GameCode)),
+            RomFilter.RecentlyPlayed => q.Where(r => r.PlayCount > 0 || r.LastPlayedUtc.HasValue),
+            RomFilter.Unplayed => q.Where(r => r.PlayCount == 0 && !r.LastPlayedUtc.HasValue),
+            RomFilter.HasSaves => q.Where(r => !r.IsCloudSgw),
+            _ => q
+        };
+
+        if (!string.IsNullOrWhiteSpace(ActiveModFilter))
+        {
+            q = q.Where(r => RomModTagExtractor.MatchesModFilter(RomModTagExtractor.ExtractModTags(r), ActiveModFilter));
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            string s = SearchQuery.Trim();
+            q = q.Where(r =>
+                r.GetDisplayTitle(AppConfig.Language).Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                r.GameCode.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                r.FileName.Contains(s, StringComparison.OrdinalIgnoreCase));
+        }
+
+        q = ActiveSorting switch
+        {
+            SortingMode.Title => q.OrderBy(r => r.GetDisplayTitle(AppConfig.Language), StringComparer.OrdinalIgnoreCase),
+            SortingMode.RecentlyPlayed => q.OrderByDescending(r => r.LastPlayedUtc ?? DateTime.MinValue),
+            SortingMode.MostPlayed => q.OrderByDescending(r => r.PlayCount),
+            SortingMode.FileSize => q.OrderByDescending(r => r.FileSizeBytes),
+            SortingMode.GameCode => q.OrderBy(r => r.GameCode, StringComparer.OrdinalIgnoreCase),
+            SortingMode.PlayTime => q.OrderByDescending(r => r.TotalPlayTimeSeconds).ThenByDescending(r => r.PlayCount),
+            _ => q.OrderBy(r => r.GetDisplayTitle(AppConfig.Language), StringComparer.OrdinalIgnoreCase)
+        };
+
+        var roms = q.ToList();
 
         if (ActiveNavSection == NavSectionKind.Favorites)
         {

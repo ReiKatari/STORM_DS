@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_random_rom">무작위 게임</string>
+    <string name="toast_random_rom_selected">선택됨: %s</string>
+    <string name="toast_no_roms_found">게임을 찾을 수 없습니다</string>
+    <string name="reset_rom_config_section">초기화</string>
+    <string name="reset_rom_config_title">개별 게임 설정 재설정</string>
+    <string name="reset_rom_config_confirm_message">이 게임의 모든 개별 설정을 전역 기본값으로 재설정할까요?</string>
+    <string name="action_reset">초기화</string>
+    <string name="rom_technical_info_title">기술 정보</string>
+    <string name="rom_technical_info_copy">모두 복사</string>
+    <string name="rom_technical_info_copied">기술 정보가 복사되었습니다</string>
+    <string name="rom_info_title_label">제목</string>
+    <string name="rom_info_file_name_label">파일 이름</string>
+    <string name="rom_info_file_size_label">파일 크기</string>
+    <string name="rom_info_platform_label">플랫폼</string>
+    <string name="rom_info_game_code_label">카트리지 코드</string>
+    <string name="rom_info_play_time_label">플레이 시간</string>
+    <string name="rom_info_last_played_label">최근 플레이</string>
+    <string name="rom_info_never_played">없음</string>
+    <string name="feature_stats_sort_time">시간순</string>
+    <string name="feature_stats_sort_launches">실행 횟수순</string>
+    <string name="feature_stats_sort_recent">최근</string>
+    <string name="cheats_search_hint">치트 검색...</string>
+    <string name="cheats_disable_all">모두 끄기</string>
+    <string name="cheats_disable_all_confirm_title">모든 치트 비활성화</string>
+    <string name="cheats_disable_all_confirm_message">이 게임의 활성화된 모든 치트를 비활성화하시겠습니까?</string>
+    <string name="cheats_all_disabled_toast">모든 치트가 비활성화되었습니다.</string>
+    <string name="error_cheat_line_format">%1$d행: Action Replay 형식이 필요합니다 (XXXXXXXX YYYYYYYY)</string>
+</resources>

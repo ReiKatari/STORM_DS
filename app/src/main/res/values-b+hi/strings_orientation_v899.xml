@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_orientation_title">स्क्रीन ओरिएंटेशन</string>
+    <string name="app_orientation_summary">ऐप और गेम में विश्व स्तर पर लॉक स्क्रीन ओरिएंटेशन</string>
+    <string-array name="app_orientation_options">
+        <item>Auto</item>
+        <item>Always vertical</item>
+        <item>Always horizontal</item>
+    </string-array>
+</resources>

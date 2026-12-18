@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v780_gyro_mode_title">자이로스코프 모드</string>
+    <string name="v780_ra_profile_title">RetroAchievements 프로필</string>
+    <string name="v780_internal_resolution_high_warning">높은 부하: 발열 및 VRAM 사용량 증가 가능</string>
+    <string name="v780_internal_resolution_warning_summary">%1$s
+⚠️ 경고: 발열 및 VRAM 사용량이 증가합니다</string>
+    <string name="v780_video_maintenance_category">유지 관리 및 초기화</string>
+    <string name="v780_video_reset_enhancements_title">향상 기능 기본값으로 초기화</string>
+    <string name="v780_video_reset_enhancements_summary">해상도 배율, 필터, 셰이더 및 3D 핵을 안전한 기본값으로 초기화합니다</string>
+    <string name="v780_video_reset_enhancements_confirm_message">모든 그래픽 향상 기능, 필터, 셰이더 및 실험적 비디오 핵을 안전한 기본값으로 초기화하시겠습니까?</string>
+    <string name="v780_video_reset_enhancements_action">초기화</string>
+    <string name="v780_video_reset_enhancements_success">그래픽 향상 기능이 기본값으로 초기화되었습니다</string>
+    <string name="v780_audio_latency_approx_low">~12 ms</string>
+    <string name="v780_audio_latency_approx_medium">~24 ms</string>
+    <string name="v780_audio_latency_approx_high">~48 ms</string>
+    <string name="v780_mic_permission_granted">허가가 부여되었습니다</string>
+    <string name="v780_mic_permission_required">오디오 녹음 권한 필요</string>
+    <string name="v780_connected_controllers_format">연결됨: %s</string>
+    <string name="v780_no_controllers_detected">감지된 게임패드 없음</string>
+    <string name="v780_input_auto_map_title">표준 게임패드 자동 매핑</string>
+    <string name="v780_input_auto_map_success">표준 게임패드 레이아웃이 성공적으로 매핑되었습니다</string>
+    <string name="v780_input_clear_all_title">모든 할당 지우기</string>
+    <string name="v780_input_clear_all_confirm_message">모든 버튼 및 축 할당을 지우시겠습니까?</string>
+    <string name="v780_input_clear_all_action">지우기</string>
+    <string name="v780_input_clear_all_success">모든 버튼 할당이 삭제되었습니다</string>
+    <string name="v780_ra_hardcore_mode_detailed_summary">경쟁 모드: 활성 세션 중에는 저장 상태 불러오기, 되감기, 슬로모션 및 치트가 엄격히 비활성화됩니다.</string>
+    <string name="v780_about_copy_diagnostics_title">기기 및 렌더러 요약 복사</string>
+    <string name="v780_about_copy_diagnostics_summary">시스템 정보, GPU 모델 및 Vulkan 지원 여부를 클립보드에 복사합니다</string>
+    <string name="v780_about_copy_diagnostics_success">기기 요약이 클립보드에 복사되었습니다</string>
+    <string name="v780_diagnostics_vulkan_supported">지원됨</string>
+    <string name="v780_diagnostics_vulkan_unsupported">지원 안 됨</string>
+    <string name="v920_renderer_api_info_format">Vulkan: %1$s (최소 1.1) | OpenGL: %2$s(최소 3.2)</string>
+    <string name="v920_renderer_summary_format">%1$s\nVulkan: %2$s (최소 1.1) | OpenGL: %3$s(최소 3.2)</string>
+    <string name="v920_diagnostics_vulkan_version_format">%1$s (%2$s, 최소 1.1)</string>
+    <string name="v920_diagnostics_vulkan_unsupported_format">%1$s (최소 1.1)</string>
+    <string name="v920_diagnostics_opengl_version_format">%1$s (최소 3.2)</string>
+</resources>

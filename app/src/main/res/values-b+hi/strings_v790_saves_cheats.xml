@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="export_data_bundle_button">डेटा बंडल निर्यात करें (.zip)</string>
+    <string name="export_data_bundle_success">गेम डेटा बंडल सहेजा गया: %s</string>
+    <string name="export_data_bundle_error">डेटा बंडल निर्यात करने में विफल: %s</string>
+    <string name="export_data_bundle_in_progress">डेटा बंडल निर्यात किया जा रहा है...</string>
+    <string name="undo_overwrite_multi_step">स्लॉट पूर्ववत करें %1$s (%2$s)</string>
+    <string name="undo_step_count_format">%d कदम</string>
+    <string name="ra_sync_queue_button">अभी सिंक करें</string>
+    <string name="ra_sync_queue_success">ऑफ़लाइन उपलब्धि कतार सर्वर पर सफलतापूर्वक भेजी गई</string>
+    <string name="ra_sync_queue_error">उपलब्धि कतार सिंक करने में त्रुटि: %s</string>
+    <string name="ra_sync_queue_empty">भेजने के लिए कोई लंबित ऑफ़लाइन उपलब्धि नहीं है</string>
+    <string name="ra_sync_queue_syncing">कतार सिंक की जा रही है...</string>
+    <string name="cheat_import_dat_success">DAT चीट डेटाबेस सफलतापूर्वक आयात किया गया</string>
+    <string name="cheat_import_supported_formats">XML, DAT (usrcheat.dat) और ज़िप अभिलेखागार का समर्थन करता है</string>
+</resources>

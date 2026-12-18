@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="action_layout_duplicate">लेआउट डुप्लिकेट करें</string>
+    <string name="layout_copy_suffix">(प्रतिलिपि)</string>
+    <string name="layout_duplicate_success">लेआउट डुप्लिकेट किया गया</string>
+    <string name="action_layout_undo">पूर्ववत करें</string>
+    <string name="layout_snap_to_grid">ग्रिड पर स्नैप करें</string>
+    <string name="layout_snap_to_grid_summary">नियंत्रणों को 16 px ग्रिड और केंद्र अक्ष गाइड पर संरेखित करें</string>
+    <string name="layout_unsaved_changes_title">असहेजे गए परिवर्तन</string>
+    <string name="layout_unsaved_changes_message">इस लेआउट में असहेजे गए परिवर्तन हैं। बाहर निकलने से पहले उन्हें सहेजें?</string>
+    <string name="component_group_screens">कंसोल स्क्रीन</string>
+    <string name="component_group_gameplay">मुख्य बटन</string>
+    <string name="component_group_emulator">एमुलेटर त्वरित क्रियाएं</string>
+    <string name="component_group_combo_special">संयुक्त और विशेष बटन</string>
+    <string name="component_group_stick">स्टिक और नियंत्रण</string>
+</resources>

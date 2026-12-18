@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="translator_default_zone_options">
+        <item>@string/translator_default_zone_both</item>
+        <item>@string/translator_default_zone_top</item>
+        <item>@string/translator_default_zone_bottom</item>
+    </string-array>
+    <string-array name="translator_default_zone_values">
+        <item>both</item>
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
+    <string name="translator_default_zone_title">डिफ़ॉल्ट अनुवाद क्षेत्र</string>
+    <string name="translator_default_zone_both">दोनों स्क्रीन</string>
+    <string name="translator_default_zone_top">ऊपरी स्क्रीन</string>
+    <string name="translator_default_zone_bottom">निचली स्क्रीन</string>
+    <string name="translator_test_api_title">अनुवाद और API का परीक्षण करें</string>
+    <string name="translator_test_api_summary">चयनित इंजन, API कुंजी और प्रतिक्रिया विलंबता सत्यापित करें</string>
+    <string name="translator_test_api_dialog_title">अनुवाद और API परीक्षण</string>
+    <string name="translator_test_api_running">परीक्षण वाक्यांश भेजा जा रहा है...</string>
+    <string name="translator_test_api_engine_label">इंजन</string>
+    <string name="translator_test_api_status_label">स्थिति</string>
+    <string name="translator_test_api_status_ok">ठीक है</string>
+    <string name="translator_test_api_status_error">त्रुटि</string>
+    <string name="translator_test_api_latency_label">विलंबता</string>
+    <string name="translator_test_api_latency_value">%d मि.से.</string>
+    <string name="translator_test_api_original_label">मूल पाठ</string>
+    <string name="translator_test_api_translated_label">अनूदित पाठ</string>
+    <string name="translator_test_api_error_label">त्रुटि विवरण</string>
+    <string name="translator_test_api_retry">परीक्षण फिर से चलाएँ</string>
+    <string name="translator_test_api_lang_pair">%1$s -&gt; %2$s</string>
+    <string name="translator_mlkit_models_title">ऑफ़लाइन ML Kit मॉडल</string>
+    <string name="translator_mlkit_models_summary_loading">डाउनलोड किए गए भाषा पैक जाँचे जा रहे हैं...</string>
+    <string name="translator_mlkit_models_summary">डाउनलोड किए गए पैक: %2$d में से %1$d</string>
+    <string name="translator_mlkit_models_dialog_subtitle">डिवाइस पर मौजूद न्यूरल अनुवाद पैकेज प्रबंधित करें</string>
+    <string name="translator_mlkit_status_downloaded">डाउनलोड किया गया</string>
+    <string name="translator_mlkit_status_not_downloaded">डाउनलोड नहीं किया गया</string>
+    <string name="translator_mlkit_status_downloading">डाउनलोड हो रहा है...</string>
+    <string name="translator_mlkit_status_deleting">हटाया जा रहा है...</string>
+    <string name="translator_mlkit_size_approx">~%d MB</string>
+    <string name="translator_mlkit_size_exact">%.1f एमबी</string>
+    <string name="translator_mlkit_download">डाउनलोड</string>
+    <string name="translator_mlkit_delete">हटाएँ</string>
+    <string name="translator_mlkit_refresh">ताज़ा करें</string>
+    <string name="translator_mlkit_action_error">मॉडल प्रक्रिया विफल: %s</string>
+    <string name="translator_mlkit_lang_ja">जापानी (JA)</string>
+    <string name="translator_mlkit_lang_en">अंग्रेज़ी (EN)</string>
+    <string name="translator_mlkit_lang_zh">चीनी (ZH)</string>
+    <string name="translator_mlkit_lang_ko">कोरियाई (KO)</string>
+    <string name="translator_mlkit_lang_ru">रूसी (RU)</string>
+</resources>

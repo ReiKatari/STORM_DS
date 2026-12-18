@@ -36,6 +36,13 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
     private val _controllerState = MutableStateFlow<ConnectedControllersState>(ConnectedControllersState.NoControllers)
     val controllersState: StateFlow<ConnectedControllersState> = _controllerState.asStateFlow()
 
+    private var appContext: android.content.Context? = null
+
+    fun setContext(context: android.content.Context) {
+        appContext = context.applicationContext
+        PlayerPortManager.refresh(context)
+    }
+
     fun startTrackingControllers() {
         coroutineScope?.cancel()
         coroutineScope = CoroutineScope(Dispatchers.Main.immediate).also {
@@ -49,6 +56,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             }
         }
         initializeManagedInputControllers()
+        appContext?.let { PlayerPortManager.refresh(it) }
     }
 
     fun stopTrackingControllers() {
@@ -72,6 +80,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
                         }
                     }
                 }
+                appContext?.let { PlayerPortManager.refresh(it) }
             }
         }
     }
@@ -87,6 +96,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
                 it
             }
         }
+        appContext?.let { PlayerPortManager.refresh(it) }
     }
 
     override fun onInputDeviceChanged(deviceId: Int) {
@@ -100,6 +110,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             }
             mutableList
         }
+        appContext?.let { PlayerPortManager.refresh(it) }
     }
 
     private suspend fun observeConnectedControllersState() {

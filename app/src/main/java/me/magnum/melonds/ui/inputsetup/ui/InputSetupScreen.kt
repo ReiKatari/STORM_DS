@@ -79,6 +79,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,6 +120,7 @@ import me.magnum.melonds.domain.model.InputConfig
 import me.magnum.melonds.domain.model.Slot2AnalogMapping
 import me.magnum.melonds.ui.common.MelonPreviewSet
 import me.magnum.melonds.ui.common.WatermelonScreenScaffold
+import me.magnum.melonds.ui.emulator.input.PlayerPortManager
 import me.magnum.melonds.ui.inputsetup.InputSetupViewModel
 import me.magnum.melonds.ui.settings.dialogs.ButtonSwatchColors
 import me.magnum.melonds.ui.settings.dialogs.resolveButtonSwatches
@@ -333,6 +335,10 @@ private fun InputSetupScreenContent(
                     )
                 }
 
+                item(key = "player_ports_card") {
+                    PlayerPortsControllerCard()
+                }
+
                 item(key = "header_console") {
                     Spacer(Modifier.height(4.dp))
                     SectionHeader(
@@ -441,6 +447,180 @@ private fun InputSetupScreenContent(
                     swatch = swatch,
                     onCancel = onCancelInputConfiguration,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerPortsControllerCard() {
+    val colors = watermelon
+    val context = LocalContext.current
+    val gamepads by PlayerPortManager.connectedGamepads.collectAsState()
+    val p1Device = gamepads.firstOrNull { it.port == 1 }
+    val p2Device = gamepads.firstOrNull { it.port == 2 }
+    val p1Color = Color(0xFF00E5FF)
+    val p2Color = Color(0xFF10B981)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .border(1.dp, colors.line, RoundedCornerShape(16.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(R.string.input_players_title),
+                color = colors.text,
+                fontFamily = SpaceGrotesk,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, p1Color.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                    .clickable { PlayerPortManager.swapPorts(context) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.SwapVert,
+                    contentDescription = null,
+                    tint = p1Color,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = stringResource(R.string.input_swap_ports),
+                    color = p1Color,
+                    fontFamily = SpaceGrotesk,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                Triple(1, p1Color, p1Device),
+                Triple(2, p2Color, p2Device),
+            ).forEach { (portNum, portColor, dev) ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(portColor.copy(alpha = if (dev != null) 0.14f else 0.05f))
+                        .border(1.dp, if (dev != null) portColor else colors.line, RoundedCornerShape(12.dp))
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(portColor)
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = "${portNum}P",
+                                color = Color.Black,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Text(
+                            text = if (portNum == 1) stringResource(R.string.input_player_1_label) else stringResource(R.string.input_player_2_label),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        text = dev?.name ?: stringResource(R.string.input_no_controller_slot),
+                        color = if (dev != null) portColor else colors.text3,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        if (gamepads.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.input_connected_devices_title),
+                color = colors.text3,
+                fontFamily = SpaceGrotesk,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            gamepads.forEach { dev ->
+                val accent = if (dev.port == 1) p1Color else p2Color
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.surface2)
+                        .border(0.8.dp, colors.line, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Gamepad,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Text(
+                        text = dev.name,
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(1 to p1Color, 2 to p2Color).forEach { (targetPort, col) ->
+                            val isPort = dev.port == targetPort
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (isPort) col else colors.surface3)
+                                    .clickable { PlayerPortManager.assignDevicePort(context, dev.descriptor, targetPort) }
+                                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = "${targetPort}P",
+                                    color = if (isPort) Color.Black else colors.text2,
+                                    fontFamily = SpaceGrotesk,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

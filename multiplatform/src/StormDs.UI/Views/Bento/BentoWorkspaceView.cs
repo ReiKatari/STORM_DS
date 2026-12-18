@@ -29,14 +29,15 @@ namespace StormDs.UI.Views.Bento;
 /// </summary>
 public class BentoWorkspaceView : Grid
 {
-    private readonly WrapPanel _chipsPanel;
+    private readonly StackPanel _dropdownsPanel;
+    private readonly Border _platformDropdownHost;
+    private readonly Border _categoryDropdownHost;
     private readonly WrapPanel _modChipsPanel;
     private readonly WrapPanel _romsWrapPanel;
     private readonly ScrollViewer _cardsScrollViewer;
     private readonly CollectorTableView _collectorTable;
     private readonly AuroraGlassCard _emptyLibraryCard;
     private readonly StackPanel _emptyDrivesPanel;
-    private readonly List<(RomFilter Filter, string LocKey, Border Chip, TextBlock LabelText)> _chips = [];
     private readonly List<(SortingMode Mode, string LocKey, Border Btn, TextBlock LabelText)> _sortButtons = [];
     private readonly List<(string ModFilter, Border Chip, TextBlock LabelText)> _modChips = [];
     private string _lastModChipsKey = string.Empty;
@@ -65,25 +66,20 @@ public class BentoWorkspaceView : Grid
             ColumnDefinitions = new ColumnDefinitions("*,Auto")
         };
 
-        _chipsPanel = new WrapPanel
+        _dropdownsPanel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
+            Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center
         };
+        _platformDropdownHost = new Border();
+        _categoryDropdownHost = new Border();
+        _dropdownsPanel.Children.Add(_platformDropdownHost);
+        _dropdownsPanel.Children.Add(_categoryDropdownHost);
+        RebuildFilterDropdowns();
 
-        AddChip(RomFilter.All, AuroraIconKind.FilterFunnel, "FilterAll");
-        AddChip(RomFilter.NdsOnly, AuroraIconKind.RomCartridge, "FilterNds");
-        AddChip(RomFilter.DsiEnhanced, AuroraIconKind.DsiWareBadge, "FilterDsiEnhanced");
-        AddChip(RomFilter.DsiWare, AuroraIconKind.ImportBox, "FilterDsiWare");
-        AddChip(RomFilter.Pokewalker, AuroraIconKind.Slot2Pedometer, "FilterPokewalker");
-        AddChip(RomFilter.Favorites, AuroraIconKind.ShieldVerified, "FilterFavorites");
-        AddChip(RomFilter.WithAchievements, AuroraIconKind.SpeedGauge, "FilterWithAchievements");
-        AddChip(RomFilter.RecentlyPlayed, AuroraIconKind.RecentClock, "FilterRecentlyPlayed");
-        AddChip(RomFilter.Unplayed, AuroraIconKind.PlayPrism, "FilterUnplayed");
-        AddChip(RomFilter.HasSaves, AuroraIconKind.SaveSlotRibbon, "FilterHasSaves");
-
-        controlsBar.Children.Add(_chipsPanel);
-        Grid.SetColumn(_chipsPanel, 0);
+        controlsBar.Children.Add(_dropdownsPanel);
+        Grid.SetColumn(_dropdownsPanel, 0);
 
         var rightStack = new StackPanel
         {
@@ -363,12 +359,74 @@ public class BentoWorkspaceView : Grid
         RefreshGrid();
     }
 
+    private void RebuildFilterDropdowns()
+    {
+        var uiState = StormDsUiState.Instance;
+        var platformItems = new List<StormIconDropdownItem>
+        {
+            new("All", StormDsLoc.T("PlatformAllLabel"), "ic_plat_all.png"),
+            new("NdsOnly", StormDsLoc.T("PlatformNdsLabel"), "ic_plat_nds.png"),
+            new("DsiEnhanced", StormDsLoc.T("PlatformDsiEnhancedLabel"), "ic_plat_ndsi_enhanced.png"),
+            new("DsiWare", StormDsLoc.T("PlatformDsiWareLabel"), "ic_plat_ndsiware.png")
+        };
+        int platIdx = uiState.ActivePlatformFilter switch
+        {
+            RomFilter.NdsOnly => 1,
+            RomFilter.DsiEnhanced => 2,
+            RomFilter.DsiWare => 3,
+            _ => 0
+        };
+        _platformDropdownHost.Child = StormPlatformIconDropdown.CreateIconComboBox(platformItems, platIdx, sel =>
+        {
+            var pf = sel.Id switch
+            {
+                "NdsOnly" => RomFilter.NdsOnly,
+                "DsiEnhanced" => RomFilter.DsiEnhanced,
+                "DsiWare" => RomFilter.DsiWare,
+                _ => RomFilter.All
+            };
+            StormDsUiState.Instance.SetPlatformFilter(pf);
+        }, minWidth: 195);
+
+        var categoryItems = new List<StormIconDropdownItem>
+        {
+            new("All", StormDsLoc.T("CatAllLabel"), "ic_cat_all_games.png"),
+            new("Favorites", StormDsLoc.T("CatFavoritesLabel"), "ic_cat_favorites.png"),
+            new("Pokewalker", StormDsLoc.T("CatPokewalkerLabel"), "ic_plat_nds.png"),
+            new("WithAchievements", StormDsLoc.T("CatAchievementsLabel"), "ic_cat_achievements.png"),
+            new("RecentlyPlayed", StormDsLoc.T("CatRecentLabel"), "ic_cat_recent.png"),
+            new("Unplayed", StormDsLoc.T("CatUnplayedLabel"), "ic_cat_unplayed.png"),
+            new("HasSaves", StormDsLoc.T("CatHasSavesLabel"), "ic_cat_saves.png")
+        };
+        int catIdx = uiState.ActiveCategoryFilter switch
+        {
+            RomFilter.Favorites => 1,
+            RomFilter.Pokewalker => 2,
+            RomFilter.WithAchievements => 3,
+            RomFilter.RecentlyPlayed => 4,
+            RomFilter.Unplayed => 5,
+            RomFilter.HasSaves => 6,
+            _ => 0
+        };
+        _categoryDropdownHost.Child = StormPlatformIconDropdown.CreateIconComboBox(categoryItems, catIdx, sel =>
+        {
+            var cf = sel.Id switch
+            {
+                "Favorites" => RomFilter.Favorites,
+                "Pokewalker" => RomFilter.Pokewalker,
+                "WithAchievements" => RomFilter.WithAchievements,
+                "RecentlyPlayed" => RomFilter.RecentlyPlayed,
+                "Unplayed" => RomFilter.Unplayed,
+                "HasSaves" => RomFilter.HasSaves,
+                _ => RomFilter.All
+            };
+            StormDsUiState.Instance.SetCategoryFilter(cf);
+        }, minWidth: 185);
+    }
+
     private void ApplyLocalizedTexts()
     {
-        foreach (var item in _chips)
-        {
-            item.LabelText.Text = StormDsLoc.T(item.LocKey);
-        }
+        RebuildFilterDropdowns();
         foreach (var s in _sortButtons)
         {
             s.LabelText.Text = StormDsLoc.T(s.LocKey);
@@ -382,49 +440,6 @@ public class BentoWorkspaceView : Grid
         _lastModChipsKey = string.Empty;
         UpdateViewModeVisual();
         RebuildModChipsIfNeeded();
-    }
-
-    private void AddChip(RomFilter filter, AuroraIconKind icon, string locKey)
-    {
-        var chip = new Border
-        {
-            Height = 32,
-            Padding = new Thickness(10, 4),
-            Margin = new Thickness(0, 0, 6, 6),
-            CornerRadius = new CornerRadius(16),
-            Background = Brushes.Transparent,
-            BorderBrush = StormThemeBrushes.SubtleBorder,
-            BorderThickness = new Thickness(1),
-            Cursor = new Cursor(StandardCursorType.Hand)
-        };
-
-        var stack = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        stack.Children.Add(new AuroraVectorIcon { Kind = icon, Size = 14, VerticalAlignment = VerticalAlignment.Center });
-        var labelText = new TextBlock
-        {
-            Text = StormDsLoc.T(locKey),
-            FontSize = 11.5,
-            FontWeight = FontWeight.Medium,
-            Foreground = StormThemeBrushes.BodyText,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        stack.Children.Add(labelText);
-        chip.Child = stack;
-
-        chip.PointerPressed += (_, _) =>
-        {
-            AuroraTactileFeedbackService.Instance.PlayClick();
-            StormDsUiState.Instance.SetFilter(filter);
-            UpdateChipStyles();
-        };
-
-        _chipsPanel.Children.Add(chip);
-        _chips.Add((filter, locKey, chip, labelText));
     }
 
     private void AddSortButton(StackPanel parent, SortingMode mode, string locKey)
@@ -579,22 +594,6 @@ public class BentoWorkspaceView : Grid
             s.LabelText.Foreground = sel ? StormThemeBrushes.PrimaryText : StormThemeBrushes.SecondaryText;
         }
 
-        foreach (var item in _chips)
-        {
-            bool isSelected = item.Filter == active && (item.Filter != RomFilter.All || string.IsNullOrEmpty(StormDsUiState.Instance.ActiveModFilter));
-            item.LabelText.Foreground = isSelected ? StormThemeBrushes.PrimaryText : StormThemeBrushes.BodyText;
-            if (isSelected)
-            {
-                item.Chip.Background = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)80 : (byte)42, primary.R, primary.G, primary.B));
-                item.Chip.BorderBrush = new SolidColorBrush(primary);
-            }
-            else
-            {
-                item.Chip.Background = StormThemeBrushes.CardSurface;
-                item.Chip.BorderBrush = StormThemeBrushes.SubtleBorder;
-            }
-        }
-
         string? activeMod = StormDsUiState.Instance.ActiveModFilter;
         foreach (var item in _modChips)
         {
@@ -675,7 +674,7 @@ public class BentoWorkspaceView : Grid
     {
         bool isTable = StormDsUiState.Instance.ActiveViewMode == BentoViewMode.CollectorTable;
         _viewModeLabel.Text = isTable ? StormDsLoc.T("ViewList") : StormDsLoc.T("ViewCards");
-        bool hasAnyRoms = StormDsUiState.Instance.LibraryService.AllRoms.Count > 0;
+        bool hasAnyRoms = StormDsUiState.Instance.LibraryService.AllRoms.Count > 0 || StormDsUiState.Instance.GetFilteredRoms().Count > 0;
         _emptyLibraryCard.IsVisible = !hasAnyRoms;
         _cardsScrollViewer.IsVisible = hasAnyRoms && !isTable;
         _collectorTable.IsVisible = hasAnyRoms && isTable;
@@ -695,7 +694,8 @@ public class BentoWorkspaceView : Grid
         UpdateChipStyles();
         UpdateViewModeVisual();
 
-        if (StormDsUiState.Instance.LibraryService.AllRoms.Count == 0)
+        var roms = StormDsUiState.Instance.GetFilteredRoms();
+        if (roms.Count == 0 && StormDsUiState.Instance.LibraryService.AllRoms.Count == 0)
         {
             _lastRenderKey = string.Empty;
             _romsWrapPanel.Children.Clear();
@@ -704,8 +704,7 @@ public class BentoWorkspaceView : Grid
 
         if (StormDsUiState.Instance.ActiveViewMode == BentoViewMode.BentoCards)
         {
-            var roms = StormDsUiState.Instance.GetFilteredRoms();
-            string renderKey = string.Join("|", roms.Select(r => $"{r.FilePath}:{r.IsFavorite}:{r.TotalPlayTimeSeconds}"));
+            string renderKey = string.Join("|", roms.Select(r => $"{r.FilePath}:{r.IsFavorite}:{r.TotalPlayTimeSeconds}:{r.IsCloudSgw}"));
             if (renderKey == _lastRenderKey && _romsWrapPanel.Children.Count == roms.Count)
             {
                 return;

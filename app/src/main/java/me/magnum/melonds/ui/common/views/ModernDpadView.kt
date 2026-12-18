@@ -104,6 +104,21 @@ class ModernDpadView @JvmOverloads constructor(
     private val holdTimerRunnables = mutableMapOf<Input, Runnable>()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    private var floatingOriginX = 0f
+    private var floatingOriginY = 0f
+    private var floatingThumbX = 0f
+    private var floatingThumbY = 0f
+    private var isFloatingStickActive = false
+
+    fun updateFloatingStickState(active: Boolean, originX: Float, originY: Float, thumbX: Float, thumbY: Float) {
+        isFloatingStickActive = active
+        floatingOriginX = originX
+        floatingOriginY = originY
+        floatingThumbX = thumbX
+        floatingThumbY = thumbY
+        invalidate()
+    }
+
     init {
         dpadInputs.forEach { input ->
             directionScales[input] = 1.0f
@@ -332,8 +347,41 @@ class ModernDpadView @JvmOverloads constructor(
             }
         }
 
-        val isStickMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("pref_touch_dpad_stick_mode", false)
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val controlMode = prefs.getString("left_control_mode", null)
+            ?: if (prefs.getBoolean("pref_touch_dpad_stick_mode", false)) "virtual_stick" else "dpad"
+
+        if (controlMode == "floating_stick") {
+            if (!isFloatingStickActive) {
+                // Invisible at rest: only draw a whisper-subtle corner dot so user knows region is active
+                wellStrokePaint.alpha = 32
+                canvas.drawCircle(cx, cy, armLength * 0.22f, wellStrokePaint)
+                wellStrokePaint.alpha = 255
+                return
+            }
+            val baseCx = floatingOriginX.coerceIn(armLength * 0.3f, width - armLength * 0.3f)
+            val baseCy = floatingOriginY.coerceIn(armLength * 0.3f, height - armLength * 0.3f)
+            val maxTravel = armLength * 0.55f
+            val dx = floatingThumbX - baseCx
+            val dy = floatingThumbY - baseCy
+            val dist = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+            val clampedDist = dist.coerceAtMost(maxTravel)
+            val stickCx = baseCx + (dx / dist) * clampedDist
+            val stickCy = baseCy + (dy / dist) * clampedDist
+            val stickRadius = armLength * 0.48f
+
+            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, wellPaint)
+            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, wellStrokePaint)
+            canvas.drawCircle(stickCx + 2.5f, stickCy + 4.5f, stickRadius, shadowPaint)
+            activeGlowPaint.color = Color.parseColor("#6600E5FF")
+            canvas.drawCircle(stickCx, stickCy, stickRadius * 1.15f, activeGlowPaint)
+            canvas.drawCircle(stickCx, stickCy, stickRadius, bodyPaint)
+            canvas.drawCircle(stickCx, stickCy, stickRadius, bevelLightPaint)
+            canvas.drawCircle(stickCx, stickCy, stickRadius * 0.65f, centerDishPaint)
+            return
+        }
+
+        val isStickMode = controlMode == "virtual_stick"
 
         if (isStickMode) {
             // Draw outer circular track

@@ -70,7 +70,7 @@ public sealed class RomLibraryService
                 lock (_syncLock)
                 {
                     _roms.Clear();
-                    _roms.AddRange(list.Where(r => !string.IsNullOrWhiteSpace(r.FilePath) && File.Exists(r.FilePath)));
+                    _roms.AddRange(list.Where(r => !r.IsCloudSgw && !string.IsNullOrWhiteSpace(r.FilePath) && File.Exists(r.FilePath)));
                 }
             }
         }
@@ -377,7 +377,8 @@ public sealed class RomLibraryService
             Directory.CreateDirectory(StormDsPlatformPaths.CacheDirectory);
             lock (_syncLock)
             {
-                string json = JsonSerializer.Serialize(_roms, StormDsJsonContext.Default.ListRomMetadataRecord);
+                var localOnly = _roms.Where(r => !r.IsCloudSgw).ToList();
+                string json = JsonSerializer.Serialize(localOnly, StormDsJsonContext.Default.ListRomMetadataRecord);
                 File.WriteAllText(cachePath, json);
             }
         }
@@ -385,6 +386,39 @@ public sealed class RomLibraryService
         {
             Console.Error.WriteLine($"[RomLibraryService] Notice: Cache write error: {ex.Message}");
         }
+    }
+
+    public bool DeleteRom(RomMetadataRecord rom, bool deleteFromDisk = true)
+    {
+        if (rom == null || rom.IsCloudSgw || string.IsNullOrWhiteSpace(rom.FilePath))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (deleteFromDisk && File.Exists(rom.FilePath))
+            {
+                File.Delete(rom.FilePath);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[RomLibraryService] Error deleting ROM file '{rom.FilePath}': {ex.Message}");
+            return false;
+        }
+
+        bool removed;
+        lock (_syncLock)
+        {
+            removed = _roms.RemoveAll(r => !r.IsCloudSgw && string.Equals(r.FilePath, rom.FilePath, StringComparison.OrdinalIgnoreCase)) > 0;
+        }
+        if (removed)
+        {
+            SaveCache();
+            LibraryChanged?.Invoke();
+        }
+        return true;
     }
 
     public RomMetadataRecord? ImportSingleRomFile(string filePath)

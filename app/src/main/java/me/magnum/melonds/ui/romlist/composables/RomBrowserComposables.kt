@@ -1,5 +1,12 @@
 package me.magnum.melonds.ui.romlist.composables
 
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.TextButton
+import android.os.Process
+import android.app.Activity
 import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -34,6 +41,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.style.TextAlign
+import me.magnum.melonds.ui.common.StormDropdownOption
+import me.magnum.melonds.ui.common.StormIconDropdown
+import me.magnum.melonds.ui.common.romFilterIconRes
 import me.magnum.melonds.ui.theme.WatermelonColors
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
@@ -46,6 +56,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -131,6 +144,8 @@ fun WatermelonLibraryHeader(
         onSearchQueryChanged(null)
     }
     var overflowOpen by remember { mutableStateOf(false) }
+    var showFullExitConfirm by remember { mutableStateOf(false) }
+    val hostActivity = LocalContext.current as? Activity
     val searchFocusRequester = remember { FocusRequester() }
 
     Column(modifier = modifier.fillMaxWidth().background(colors.bg)) {
@@ -310,6 +325,37 @@ fun WatermelonLibraryHeader(
                 IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.settings), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
+                IconButton(onClick = { showFullExitConfirm = true }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = stringResource(R.string.exit), tint = colors.red, modifier = Modifier.size(19.dp))
+                }
+                if (showFullExitConfirm) {
+                    Dialog(
+                        onDismissRequest = { showFullExitConfirm = false },
+                        properties = DialogProperties(usePlatformDefaultWidth = false),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth(0.86f)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(colors.surface)
+                                .border(1.dp, colors.line, RoundedCornerShape(18.dp))
+                                .padding(20.dp),
+                        ) {
+                            Text(stringResource(R.string.exit), color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(stringResource(R.string.exit) + "?", color = colors.text2, fontSize = 14.sp)
+                            Spacer(Modifier.height(16.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = { showFullExitConfirm = false }) {
+                                    Text(stringResource(R.string.cancel), color = colors.text)
+                                }
+                                TextButton(onClick = { showFullExitConfirm = false; hostActivity?.finishAffinity(); Process.killProcess(Process.myPid()) }) {
+                                    Text(stringResource(R.string.exit), color = colors.red, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
@@ -383,50 +429,60 @@ fun FilterChipsRow(
     onFilterSelected: (RomFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val items = listOf(
-        RomFilter.ALL to R.string.rom_filter_all,
-        RomFilter.FAVORITES to R.string.rom_filter_favorites,
-        RomFilter.RECENTLY_PLAYED to R.string.rom_filter_recently_played,
-        RomFilter.UNPLAYED to R.string.rom_filter_unplayed,
-        RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
-        RomFilter.DS_ONLY to R.string.rom_filter_ds,
-        RomFilter.DSI_ENHANCED_ONLY to R.string.rom_filter_dsi_enhanced,
-        RomFilter.DSI to R.string.rom_filter_dsi,
-        RomFilter.DSIWARE to null,
-        RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
-    )
     val accentColor = Color(me.magnum.melonds.ui.theme.AppThemeManager.getAccentColor())
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 0.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+    val categoryFilters = listOf(
+        RomFilter.ALL to stringResource(R.string.rom_filter_all),
+        RomFilter.FAVORITES to stringResource(R.string.rom_filter_favorites),
+        RomFilter.RECENTLY_PLAYED to stringResource(R.string.rom_filter_recently_played),
+        RomFilter.UNPLAYED to stringResource(R.string.rom_filter_unplayed),
+        RomFilter.HAS_SAVES to stringResource(R.string.rom_filter_has_saves),
+        RomFilter.WITH_RETRO_ACHIEVEMENTS to stringResource(R.string.rom_filter_retro_achievements),
+    )
+    val platformFilters = listOf(
+        RomFilter.ALL to stringResource(R.string.rom_filter_all),
+        RomFilter.DS_ONLY to stringResource(R.string.rom_filter_ds),
+        RomFilter.DSI_ENHANCED_ONLY to stringResource(R.string.rom_filter_dsi_enhanced),
+        RomFilter.DSI to stringResource(R.string.rom_filter_dsi),
+        RomFilter.DSIWARE to "Nintendo DSiWare",
+    )
+
+    val categoryOptions = categoryFilters.map { (filter, label) ->
+        StormDropdownOption(
+            value = filter,
+            label = label,
+            iconRes = romFilterIconRes(filter),
+        )
+    }
+    val platformOptions = platformFilters.map { (filter, label) ->
+        StormDropdownOption(
+            value = filter,
+            label = label,
+            iconRes = if (filter == RomFilter.ALL) R.drawable.ic_plat_all else romFilterIconRes(filter),
+        )
+    }
+
+    val activeCategory = if (categoryFilters.any { it.first == selected } && !hasActiveModFilter) selected else RomFilter.ALL
+    val activePlatform = if (platformFilters.any { it.first == selected && it.first != RomFilter.ALL }) selected else RomFilter.ALL
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 6.dp, end = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        items(items) { (filter, label) ->
-            val titleText = if (label != null) stringResource(label) else "Nintendo DSiWare"
-            val displayText = when (filter) {
-                RomFilter.ALL -> "🎮 $titleText"
-                RomFilter.FAVORITES -> "★ $titleText"
-                RomFilter.RECENTLY_PLAYED -> "🕒 $titleText"
-                RomFilter.UNPLAYED -> "✨ $titleText"
-                RomFilter.HAS_SAVES -> "💾 $titleText"
-                RomFilter.DS_ONLY -> "🎮 $titleText"
-                RomFilter.DSI_ENHANCED_ONLY -> "⚡ $titleText"
-                RomFilter.DSI -> "🕹️ $titleText"
-                RomFilter.DSIWARE -> "📦 Nintendo DSiWare"
-                RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 $titleText"
-            }
-            val isSelected = if (filter == RomFilter.ALL) {
-                selected == RomFilter.ALL && !hasActiveModFilter
-            } else {
-                filter == selected
-            }
-            WatermelonChip(
-                label = displayText,
-                selected = isSelected,
-                selectedBg = accentColor,
-                onClick = { onFilterSelected(filter) },
-            )
-        }
+        StormIconDropdown(
+            options = categoryOptions,
+            selected = activeCategory,
+            onSelected = { onFilterSelected(it) },
+            accentColor = accentColor,
+        )
+        StormIconDropdown(
+            options = platformOptions,
+            selected = activePlatform,
+            onSelected = { onFilterSelected(it) },
+            accentColor = accentColor,
+        )
     }
 }
 
@@ -536,40 +592,31 @@ fun LibrarySectionHeader(
             )
         }
         Spacer(Modifier.width(8.dp))
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        val sortArrow = if (sortingOrder == SortingOrder.ASCENDING) " \u2191" else " \u2193"
+        val sortOptions = listOf(
+            StormDropdownOption(
+                value = SortingMode.ALPHABETICALLY,
+                label = "A-Z" + if (sortingMode == SortingMode.ALPHABETICALLY) sortArrow else "",
+                iconVector = Icons.Filled.SortByAlpha,
+            ),
+            StormDropdownOption(
+                value = SortingMode.RECENTLY_PLAYED,
+                label = stringResource(R.string.rom_sort_recent_chip) + if (sortingMode == SortingMode.RECENTLY_PLAYED) sortArrow else "",
+                iconVector = Icons.Filled.Schedule,
+            ),
+            StormDropdownOption(
+                value = SortingMode.MOST_PLAYED,
+                label = stringResource(R.string.rom_sort_most_played_chip) + if (sortingMode == SortingMode.MOST_PLAYED) sortArrow else "",
+                iconVector = Icons.Filled.BarChart,
+            ),
+        )
+        StormIconDropdown(
+            options = sortOptions,
+            selected = sortingMode,
+            onSelected = onSortSelected,
+            compact = true,
             modifier = Modifier.weight(1f),
-        ) {
-            items(
-                listOf(
-                    SortingMode.ALPHABETICALLY to "A-Z",
-                    SortingMode.RECENTLY_PLAYED to null,
-                    SortingMode.MOST_PLAYED to null,
-                ),
-            ) { (mode, literal) ->
-                val base = literal ?: when (mode) {
-                    SortingMode.RECENTLY_PLAYED -> stringResource(R.string.rom_sort_recent_chip)
-                    SortingMode.MOST_PLAYED -> stringResource(R.string.rom_sort_most_played_chip)
-                    else -> ""
-                }
-                val active = sortingMode == mode
-                val arrow = if (active) {
-                    if (sortingOrder == SortingOrder.ASCENDING) " ↑" else " ↓"
-                } else {
-                    ""
-                }
-                WatermelonChip(
-                    label = base.uppercase() + arrow,
-                    selected = active,
-                    selectedBg = watermelon.green,
-                    onClick = { onSortSelected(mode) },
-                    fontSize = 8.5.sp,
-                    cornerRadius = 12.dp,
-                    horizontalPadding = 8.dp,
-                    verticalPadding = 4.dp,
-                )
-            }
-        }
+        )
         Spacer(Modifier.width(6.dp))
         Text(
             text = stringResource(R.string.rom_games_count, gamesCount),
@@ -810,17 +857,13 @@ private fun ContinuePlayingCard(
             val continueModLabel = remember(rom.fileName, rom.name, rom.config.customName) {
                 RomModTagExtractor.primaryModTag(rom)
             }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 6.dp, top = 6.dp, end = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                PlatformBadge(
-                    text = romPlatformLabel(rom),
-                    fontSize = 8.sp,
-                )
-                if (continueModLabel != null) {
+            if (continueModLabel != null) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 6.dp, top = 6.dp, end = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
                     StormCoverModPill(
                         text = continueModLabel,
                         compact = false,

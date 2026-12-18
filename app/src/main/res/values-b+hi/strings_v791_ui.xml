@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="pref_extended_pause_menu_title">विस्तारित पॉज़ मेनू</string>
+    <string name="pref_extended_pause_menu_summary">पॉज़ मेनू में अतिरिक्त उपकरण दिखाएं (स्क्रीनशॉट, स्लो मोशन, फ़्रेम एडवांस और ऑटोसेव)</string>
+    <string name="extended_pause_menu_toggle">विस्तारित पॉज़ मेनू</string>
+    <string name="frame_advance_paused_status">रोका गया: फ़्रेम अग्रिम</string>
+    <string name="frame_advance_step_btn">+1 फ़्रेम</string>
+    <string name="frame_advance_resume_btn">जारी रखें</string>
+    <string name="slow_motion_title">स्लो मोशन गति</string>
+    <string name="slow_motion_subtitle">प्रीसेट चुनें या मैन्युअल रूप से समायोजित करें</string>
+    <string name="slow_motion_preset_025">0.25× - चौथाई गति</string>
+    <string name="slow_motion_preset_050">0.50× - आधी गति</string>
+    <string name="slow_motion_preset_075">0.75× - सहज मंदी</string>
+    <string name="slow_motion_preset_085">0.85× - हल्की मंदी</string>
+    <string name="slow_motion_preset_100">1.00× - सामान्य गति (बंद)</string>
+    <string name="slow_motion_custom_slider">कस्टम गति: %1$.2f×</string>
+    <string name="slow_motion_turn_off">धीमी गति अक्षम करें</string>
+    <string name="slow_motion_apply">लागू करें</string>
+    <string name="quick_slot_default_slot_header">स्लॉट 0 (डिफ़ॉल्ट)</string>
+    <string name="clean_screenshot">@स्ट्रिंग/टेक_क्लीन_स्क्रीनशॉट</string>
+    <string name="pause_clean_screenshot">@स्ट्रिंग/टेक_क्लीन_स्क्रीनशॉट</string>
+</resources>

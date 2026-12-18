@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="v870_update_available_title">STORM DS Update Available</string>
     <string name="v870_update_whats_new">What\'s new:</string>
@@ -187,7 +187,7 @@
     <string name="v870_submenu_item_layout">Choose and edit touch control layouts</string>
     <string name="v870_submenu_item_dual">External monitor and TV screen presets</string>
     <string name="v870_submenu_item_filter">Shader post-processing and video filters</string>
-    <string name="v870_submenu_item_preset">RetroArch shader file (.slangp / .glslp)</string>
+    <string name="v870_submenu_item_preset">Slang shader file (.slangp / .glslp)</string>
     <string name="v870_submenu_item_param">Custom parameters of active shader</string>
     <string name="v870_submenu_item_mic">Select DS microphone input source</string>
     <string name="v870_submenu_item_rom">Settings for current game</string>

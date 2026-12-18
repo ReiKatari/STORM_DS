@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v820_rom_search_dirs_empty">चयनित नहीं</string>
+    <string name="v820_ra_covers_fallback_gametdb_and_icon">GameTDB या ROM आइकन</string>
+    <string name="v820_ra_covers_fallback_icon_only">ROM आइकन</string>
+    <string name="v820_ra_covers_summary_signed_in">पहले RetroAchievements बॉक्सआर्ट का उपयोग करता है। उपलब्ध न होने पर स्वचालित रूप से %1$s का उपयोग करता है।</string>
+    <string name="v820_ra_covers_summary_not_signed_in">साइन इन होने पर RetroAchievements बॉक्सआर्ट का उपयोग करता है। खाता साइन इन नहीं है (वर्तमान में %1$s का उपयोग हो रहा है)।</string>
+    <string name="v820_auto_load_ra_hardcore_notice">RetroAchievements हार्डकोर मोड सक्रिय होने पर अक्षम।</string>
+    <string name="v820_rewind_summary_enabled_fmt">सक्षम (अंतराल: %1$s, बफ़र: %2$s)</string>
+    <string name="v820_rewind_summary_disabled">अक्षम</string>
+    <string name="v820_general_pause_menu_customize_hint">बटन क्रम और दृश्यता सीधे इन-गेम पॉज़ मेनू के अंदर कस्टमाइज़ किए जाते हैं। यह विकल्प उन्हें डिफ़ॉल्ट पर रीसेट करता है।</string>
+</resources>

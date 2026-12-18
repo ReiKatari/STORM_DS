@@ -79,14 +79,37 @@ class ModernSingleButtonView @JvmOverloads constructor(
     private var buttonGlow = 0.0f
     private var pressDepth = 0.0f
     private var targetDown = false
-    private var isToggledOn: Boolean = true
+    private val isSpeedHotkeyComponent =
+        component == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE || component == LayoutComponent.BUTTON_REWIND
+    private var isToggledOn: Boolean = !isSpeedHotkeyComponent
     private var animator: ValueAnimator? = null
+    private var toggleGlowAnimator: ValueAnimator? = null
 
     fun setToggleState(enabled: Boolean) {
         if (isToggledOn != enabled) {
             isToggledOn = enabled
-            invalidate()
+            if (isSpeedHotkeyComponent) {
+                animateToggleGlow(enabled)
+            } else {
+                invalidate()
+            }
         }
+    }
+
+    private fun animateToggleGlow(enabled: Boolean) {
+        toggleGlowAnimator?.cancel()
+        val startGlow = buttonGlow
+        val endGlow = if (enabled || targetDown || isStickyLocked) 1.0f else 0.0f
+        toggleGlowAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 160L
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { va ->
+                val t = va.animatedValue as Float
+                buttonGlow = (startGlow + (endGlow - startGlow) * t).coerceIn(0f, 1f)
+                invalidate()
+            }
+        }
+        toggleGlowAnimator?.start()
     }
 
     private var isStickyLocked: Boolean = false
@@ -99,7 +122,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
         val startGlow = buttonGlow
         val startDepth = pressDepth
         val endScale = if (down) 0.86f else 1.0f
-        val endGlow = if (down || isStickyLocked) 1.0f else 0.0f
+        val endGlow = if (down || isStickyLocked || (isSpeedHotkeyComponent && isToggledOn)) 1.0f else 0.0f
         val endDepth = if (down) 1.0f else 0.0f
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = if (down) 75L else 165L
@@ -144,6 +167,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator?.cancel()
         animator = null
+        toggleGlowAnimator?.cancel()
+        toggleGlowAnimator = null
         holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
         holdTimerRunnable = null
         super.onDetachedFromWindow()

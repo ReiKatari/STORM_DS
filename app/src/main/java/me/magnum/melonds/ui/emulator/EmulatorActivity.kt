@@ -312,7 +312,14 @@ open class EmulatorActivity : AppCompatActivity() {
     ) { uri ->
         uri ?: return@registerForActivityResult
         runCatching {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        }.onFailure {
+            runCatching {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         }
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
             .putStringSet("video_retroarch_shader_root", setOf(uri.toString()))
@@ -421,6 +428,8 @@ open class EmulatorActivity : AppCompatActivity() {
     private val frontendInputHandler = object : FrontendInputHandler() {
         var fastForwardEnabled = false
             private set
+        var rewindEnabled = false
+            private set
         private var fastForwardHoldPressed = false
         private var fastForwardHoldKeyPressed = false
         var microphoneEnabled = true
@@ -438,6 +447,7 @@ open class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onPausePressed() {
+            stopContinuousRewind()
             viewModel.pauseEmulator(true)
         }
 
@@ -445,6 +455,7 @@ open class EmulatorActivity : AppCompatActivity() {
             if (!viewModel.onFastForwardToggleRequested()) {
                 return
             }
+            stopContinuousRewind()
             if (fastForwardMode == me.magnum.melonds.domain.model.input.FastForwardMode.HOLD) {
                 if (fastForwardHoldKeyPressed) {
                     return
@@ -475,7 +486,10 @@ open class EmulatorActivity : AppCompatActivity() {
             if (fastForwardHoldPressed || !viewModel.onFastForwardToggleRequested()) {
                 return
             }
+            stopContinuousRewind()
             fastForwardHoldPressed = true
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
             updateFastForwardState()
         }
 
@@ -484,7 +498,60 @@ open class EmulatorActivity : AppCompatActivity() {
                 return
             }
             fastForwardHoldPressed = false
+            val active = fastForwardEnabled || fastForwardHoldKeyPressed
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
             updateFastForwardState()
+        }
+
+        override fun isFastForwardActive(): Boolean {
+            return fastForwardEnabled || fastForwardHoldPressed || fastForwardHoldKeyPressed
+        }
+
+        override fun onFastForwardSetActive(active: Boolean) {
+            if (active) {
+                if (!viewModel.onFastForwardToggleRequested()) {
+                    setFastForwardToggleVisual(false)
+                    return
+                }
+                stopContinuousRewind()
+                fastForwardEnabled = true
+                setFastForwardToggleVisual(true)
+                updateFastForwardState()
+            } else {
+                disableFastForward()
+            }
+        }
+
+        override fun isRewindActive(): Boolean = rewindEnabled
+
+        override fun onRewindSetActive(active: Boolean) {
+            if (active) {
+                if (!settingsRepository.isRewindEnabled() || viewModel.isRetroAchievementsHardcoreActive() || MultiplayerSession.active) {
+                    setRewindToggleVisual(false)
+                    viewModel.onOpenRewind()
+                    return
+                }
+                disableFastForward()
+                startContinuousRewind()
+            } else {
+                stopContinuousRewind()
+            }
+        }
+
+        fun setFastForwardToggleVisual(enabled: Boolean) {
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, enabled)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, enabled)
+        }
+
+        fun setRewindToggleVisual(enabled: Boolean) {
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, enabled)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, enabled)
+        }
+
+        fun setRewindEnabledState(enabled: Boolean) {
+            rewindEnabled = enabled
+            setRewindToggleVisual(enabled)
         }
 
         override fun onMicrophonePressed() {
@@ -523,7 +590,11 @@ open class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onRewind() {
-            viewModel.onOpenRewind()
+            startHoldOrModalRewind()
+        }
+
+        override fun onRewindReleased() {
+            stopHoldOrOpenModalRewind()
         }
 
         override fun onCycleLayout() {
@@ -679,6 +750,7 @@ open class EmulatorActivity : AppCompatActivity() {
         if (::nativeInputListener.isInitialized) {
             (nativeInputListener as? InputProcessor)?.refreshPreferences()
         }
+        me.magnum.melonds.ui.emulator.input.PlayerPortManager.refresh(this)
         ViewCompat.requestApplyInsets(binding.root)
         translatorManager.syncOverlaySettings()
         externalDisplayMode = settingsRepository.getExternalDisplayMode()
@@ -784,6 +856,10 @@ open class EmulatorActivity : AppCompatActivity() {
     private var raHardcoreConfirmOpenedFromPauseMenu = false
     private val isExtendedPauseMenuState = mutableStateOf(false)
     private val showSlowMotionSpeedDialog = mutableStateOf(false)
+    private val showRewindRadialMenu = mutableStateOf(false)
+    private val showFastForwardRadialMenu = mutableStateOf(false)
+    private var holdRewindJob: kotlinx.coroutines.Job? = null
+    private var holdRewindSteppedAny = false
     private val isFrameAdvanceHudVisible = mutableStateOf(false)
     private val frameAdvanceCounterState = androidx.compose.runtime.mutableIntStateOf(0)
     private var isSlowMotionActive = false
@@ -815,7 +891,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private val consoleSkinEnabledState = mutableStateOf(false)
     private val consoleSkinThemeState = mutableStateOf(me.magnum.melonds.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
     private val consoleBezelEnabledState = mutableStateOf(false)
-    private val consoleBezelFamilyState = mutableStateOf(me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.DS_LITE)
+    private val consoleBezelFamilyState = mutableStateOf(me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.HARDWARE_ART)
     private val consoleBezelOpacityState = mutableStateOf(0.94f)
     private val activeSlot2AddonState = mutableStateOf(0)
     private val showSlot2PeripheralOverlayState = mutableStateOf(false)
@@ -898,6 +974,7 @@ open class EmulatorActivity : AppCompatActivity() {
             }
         },
         onOverlaysPresent = {
+            stopContinuousRewind()
             enableScreenTimeOut()
             presentation?.setPauseOverlayVisibility(true)
             updateJoystickUnbufferedDispatch()
@@ -1108,6 +1185,18 @@ open class EmulatorActivity : AppCompatActivity() {
             setSystemInputHandler(melonTouchHandler)
             setSlot2AnalogInput(slot2AnalogInput)
             onQuickSlotCarouselRequested = { openQuickSlotCarousel(fromPauseMenu = false) }
+            onRewindRadialMenuRequested = {
+                stopContinuousRewind()
+                viewModel.pauseEmulator(false)
+                showRewindRadialMenu.value = true
+                requestOverlayHostFocus()
+            }
+            onFastForwardRadialMenuRequested = {
+                stopContinuousRewind()
+                viewModel.pauseEmulator(false)
+                showFastForwardRadialMenu.value = true
+                requestOverlayHostFocus()
+            }
         }
         translatorManager.attachOverlay(binding.viewTranslationOverlay)
         translatorManager.requestMediaProjectionPermission = { captureIntent ->
@@ -1265,6 +1354,8 @@ open class EmulatorActivity : AppCompatActivity() {
                     cheatsOverlayRomInfo.value != null ||
                     pauseMenu != null ||
                     showSlowMotionSpeedDialog.value ||
+                    showRewindRadialMenu.value ||
+                    showFastForwardRadialMenu.value ||
                     raHardcoreLoadConfirmTarget.value != null ||
                     raHardcorePeriodicLoadConfirm.value ||
                     showBootAnimation.value ||
@@ -1632,6 +1723,58 @@ open class EmulatorActivity : AppCompatActivity() {
                             activeOverlays.removeActiveOverlay(EmulatorOverlay.SLOW_MOTION_DIALOG)
                             showSlowMotionSpeedDialog.value = false
                             if (!isFrameAdvanceHudVisible.value) {
+                                viewModel.resumeEmulator()
+                            }
+                        },
+                    )
+                }
+
+                if (showRewindRadialMenu.value) {
+                    me.magnum.melonds.ui.emulator.ui.StormRewindRadialMenu(
+                        currentSpeed = settingsRepository.getRewindSpeed(),
+                        isActive = true,
+                        onSelectSpeed = { speed ->
+                            settingsRepository.setRewindSpeed(speed)
+                            showRewindRadialMenu.value = false
+                            if (!hasComposeOverlayOpen()) {
+                                viewModel.resumeEmulator()
+                            }
+                        },
+                        onDismiss = {
+                            showRewindRadialMenu.value = false
+                            if (!hasComposeOverlayOpen()) {
+                                viewModel.resumeEmulator()
+                            }
+                        },
+                    )
+                }
+
+                if (showFastForwardRadialMenu.value) {
+                    val runningRom = (viewModel.emulatorState.value as? EmulatorState.RunningRom)?.rom
+                    val currentMult = runningRom?.config?.fastForwardSpeedMultiplier
+                        ?: settingsRepository.getFastForwardSpeedMultiplier()
+                    me.magnum.melonds.ui.emulator.ui.StormFastForwardRadialMenu(
+                        currentMultiplier = currentMult,
+                        isActive = frontendInputHandler.fastForwardEnabled,
+                        onSelectMultiplier = { mult ->
+                            val multStr = if (mult < 0f) "-1" else if (mult == mult.toInt().toFloat()) mult.toInt().toString() else mult.toString()
+                            if (runningRom != null) {
+                                viewModel.onRunningRomFastForwardSpeedSelected(mult)
+                            } else {
+                                androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
+                                    .edit()
+                                    .putString("fast_forward_speed_multiplier", multStr)
+                                    .apply()
+                                viewModel.onSettingsChanged(resumeWhenFinished = false)
+                            }
+                            showFastForwardRadialMenu.value = false
+                            if (!hasComposeOverlayOpen()) {
+                                viewModel.resumeEmulator()
+                            }
+                        },
+                        onDismiss = {
+                            showFastForwardRadialMenu.value = false
+                            if (!hasComposeOverlayOpen()) {
                                 viewModel.resumeEmulator()
                             }
                         },
@@ -2695,6 +2838,7 @@ open class EmulatorActivity : AppCompatActivity() {
         updateDisplays()
         getSystemService<DisplayManager>()?.registerDisplayListener(displayListener, null)
         getSystemService<InputManager>()?.registerInputDeviceListener(connectedControllerManager, null)
+        connectedControllerManager.setContext(this)
         connectedControllerManager.startTrackingControllers()
         frameRenderCoordinator.addSurface(binding.surfaceMain)
     }
@@ -2763,6 +2907,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     }
 
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                    setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, frontendInputHandler.rewindEnabled)
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
                     setConnectedControllersState(connectedControllerManager.controllersState.value)
                     setHasPhysicalGamepadConnected(connectedControllerManager.hasPhysicalGamepad.value)
@@ -2897,6 +3042,7 @@ open class EmulatorActivity : AppCompatActivity() {
         if (::nativeInputListener.isInitialized) {
             (nativeInputListener as? InputProcessor)?.refreshPreferences()
         }
+        me.magnum.melonds.ui.emulator.input.PlayerPortManager.refresh(this)
         if (!activeOverlays.hasActiveOverlays()) {
             setFrameRendererPaused(false)
             choreographerFrameRenderer.startRendering()
@@ -3254,6 +3400,7 @@ open class EmulatorActivity : AppCompatActivity() {
             with(binding.viewLayoutControls) {
                 instantiateLayout(layoutConfiguration, LayoutTarget.MAIN_SCREEN)
                 setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, frontendInputHandler.rewindEnabled)
                 setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
             }
             applyButtonClusterJob?.cancel()
@@ -3275,6 +3422,7 @@ open class EmulatorActivity : AppCompatActivity() {
             presentation?.apply {
                 updateLayout(layoutConfiguration)
                 layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, frontendInputHandler.rewindEnabled)
                 layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
             }
 
@@ -3953,6 +4101,9 @@ open class EmulatorActivity : AppCompatActivity() {
         if (targetBackend == currentPresentationBackend) {
             return
         }
+        if (bootRomReady.value && viewModel.emulatorState.value.isRunning()) {
+            return
+        }
 
         val wasRendering = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !activeOverlays.hasActiveOverlays()
         choreographerFrameRenderer.stopRendering()
@@ -4364,7 +4515,139 @@ open class EmulatorActivity : AppCompatActivity() {
         )
     }
 
+    private fun startContinuousRewind() {
+        if (!settingsRepository.isRewindEnabled() || viewModel.isRetroAchievementsHardcoreActive() || MultiplayerSession.active) {
+            frontendInputHandler.setRewindEnabledState(false)
+            viewModel.onOpenRewind()
+            return
+        }
+        frontendInputHandler.disableFastForward()
+        holdRewindJob?.cancel()
+        frontendInputHandler.setRewindEnabledState(true)
+        holdRewindJob = lifecycleScope.launch {
+            try {
+                val window = withContext(Dispatchers.Default) {
+                    runCatching { MelonEmulator.getRewindWindow() }.getOrNull()
+                } ?: return@launch
+                val states = window.rewindStates.sortedByDescending { it.frame }
+                if (states.isEmpty()) {
+                    return@launch
+                }
+                MelonEmulator.flushRewindAudio()
+                MelonEmulator.setRewindActive(true)
+                var idx = 0
+                var accum = 0f
+                var lastLoadedIdx = -1
+                while (idx < states.size && !isClosingEmulator && frontendInputHandler.rewindEnabled) {
+                    if (idx != lastLoadedIdx) {
+                        lastLoadedIdx = idx
+                        withContext(Dispatchers.Default) {
+                            MelonEmulator.loadRewindState(states[idx])
+                        }
+                    }
+                    kotlinx.coroutines.delay(me.magnum.melonds.ui.emulator.rewind.RewindSpeedStepper.computeStepDelayMs(true))
+                    accum += me.magnum.melonds.ui.emulator.rewind.RewindSpeedStepper.computeStepRate(
+                        settingsRepository.getRewindSpeed(),
+                        settingsRepository.getRewindPeriodSeconds(),
+                    )
+                    val step = accum.toInt()
+                    if (step > 0) {
+                        accum -= step
+                        idx += step
+                    }
+                }
+            } finally {
+                MelonEmulator.setRewindActive(false)
+                frontendInputHandler.setRewindEnabledState(false)
+                holdRewindJob = null
+            }
+        }
+    }
+
+    private fun stopContinuousRewind() {
+        holdRewindJob?.cancel()
+        holdRewindJob = null
+        MelonEmulator.setRewindActive(false)
+        frontendInputHandler.setRewindEnabledState(false)
+    }
+
+    private fun startHoldOrModalRewind() {
+        if (!settingsRepository.isRewindEnabled() || viewModel.isRetroAchievementsHardcoreActive() || MultiplayerSession.active) {
+            viewModel.onOpenRewind()
+            return
+        }
+        frontendInputHandler.disableFastForward()
+        holdRewindJob?.cancel()
+        holdRewindSteppedAny = false
+        holdRewindJob = lifecycleScope.launch {
+            kotlinx.coroutines.delay(220L)
+            val window = withContext(Dispatchers.Default) {
+                runCatching { MelonEmulator.getRewindWindow() }.getOrNull()
+            } ?: return@launch
+            val states = window.rewindStates.sortedByDescending { it.frame }
+            if (states.isEmpty()) {
+                return@launch
+            }
+            holdRewindSteppedAny = true
+            frontendInputHandler.setRewindEnabledState(true)
+            MelonEmulator.flushRewindAudio()
+            MelonEmulator.setRewindActive(true)
+            var idx = 0
+            var accum = 0f
+            var lastLoadedIdx = -1
+            try {
+                while (idx < states.size && !isClosingEmulator) {
+                    if (idx != lastLoadedIdx) {
+                        lastLoadedIdx = idx
+                        withContext(Dispatchers.Default) {
+                            MelonEmulator.loadRewindState(states[idx])
+                        }
+                    }
+                    kotlinx.coroutines.delay(me.magnum.melonds.ui.emulator.rewind.RewindSpeedStepper.computeStepDelayMs(true))
+                    accum += me.magnum.melonds.ui.emulator.rewind.RewindSpeedStepper.computeStepRate(
+                        settingsRepository.getRewindSpeed(),
+                        settingsRepository.getRewindPeriodSeconds(),
+                    )
+                    val step = accum.toInt()
+                    if (step > 0) {
+                        accum -= step
+                        idx += step
+                    }
+                }
+            } finally {
+                MelonEmulator.setRewindActive(false)
+                frontendInputHandler.setRewindEnabledState(false)
+            }
+        }
+    }
+
+    private fun stopHoldOrOpenModalRewind() {
+        val hadJob = holdRewindJob != null
+        holdRewindJob?.cancel()
+        holdRewindJob = null
+        MelonEmulator.setRewindActive(false)
+        frontendInputHandler.setRewindEnabledState(false)
+        if (hadJob && !holdRewindSteppedAny) {
+            viewModel.onOpenRewind()
+        }
+        holdRewindSteppedAny = false
+    }
+
     private fun handleBackPressed() {
+        if (showRewindRadialMenu.value) {
+            showRewindRadialMenu.value = false
+            if (!hasComposeOverlayOpen()) {
+                viewModel.resumeEmulator()
+            }
+            return
+        }
+        if (showFastForwardRadialMenu.value) {
+            showFastForwardRadialMenu.value = false
+            if (!hasComposeOverlayOpen()) {
+                viewModel.resumeEmulator()
+            }
+            return
+        }
         if (!bootRomReady.value) {
             runCatching { viewModel.abortLaunchAndStopEmulator() }
             finish()
@@ -4644,8 +4927,9 @@ open class EmulatorActivity : AppCompatActivity() {
         }
         val bezelValues = resources.getStringArray(R.array.console_bezel_values)
         val bezelEntries = resources.getStringArray(R.array.console_bezel_entries)
-        val currentKey = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
-        val idx = bezelValues.indexOf(currentKey)
+        val currentKey = prefs.getString("video_bezel_type", "hardware_art") ?: "hardware_art"
+        val normalizedKey = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(currentKey).key
+        val idx = bezelValues.indexOf(normalizedKey)
         return if (idx in bezelEntries.indices) bezelEntries[idx] else bezelEntries.firstOrNull().orEmpty()
     }
 
@@ -4655,11 +4939,12 @@ open class EmulatorActivity : AppCompatActivity() {
         val bezelEntries = resources.getStringArray(R.array.console_bezel_entries)
         val allLabels = listOf(getString(R.string.off)) + bezelEntries.toList()
         val isEnabled = prefs.getBoolean("video_bezel_enabled", false)
-        val currentKey = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        val currentKey = prefs.getString("video_bezel_type", "hardware_art") ?: "hardware_art"
+        val normalizedKey = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(currentKey).key
         val selectedIdx = if (!isEnabled) {
             0
         } else {
-            val found = bezelValues.indexOf(currentKey)
+            val found = bezelValues.indexOf(normalizedKey)
             if (found >= 0) found + 1 else 1
         }
         pushConsoleOverlay(
@@ -4671,7 +4956,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     if (which == 0) {
                         prefs.edit().putBoolean("video_bezel_enabled", false).apply()
                     } else {
-                        val chosenKey = bezelValues.getOrElse(which - 1) { "ds_lite" }
+                        val chosenKey = bezelValues.getOrElse(which - 1) { "hardware_art" }
                         prefs.edit()
                             .putBoolean("video_bezel_enabled", true)
                             .putBoolean("video_console_skin_enabled", false)
@@ -4764,6 +5049,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         if (::nativeInputListener.isInitialized) {
             (nativeInputListener as? InputProcessor)?.refreshPreferences()
         }
+        me.magnum.melonds.ui.emulator.input.PlayerPortManager.refresh(this)
         if (!refreshRomSettingsMenuIfOpen()) {
             if (!isFrameAdvanceHudVisible.value) {
                 viewModel.resumeEmulator()
@@ -6850,6 +7136,13 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val imeVisible = runCatching {
+            androidx.core.view.ViewCompat.getRootWindowInsets(window.decorView)
+                ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+        }.getOrDefault(false)
+        if (imeVisible && event.keyCode != KeyEvent.KEYCODE_BUTTON_B) {
+            return super.dispatchKeyEvent(event)
+        }
         if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 if (event.repeatCount > 0) {
@@ -6974,6 +7267,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             showScreenLayoutDialog.value || showAchievementList.value ||
             cheatsOverlayRomInfo.value != null || showQuickSlotCarousel.value ||
             showSlowMotionSpeedDialog.value ||
+            showRewindRadialMenu.value || showFastForwardRadialMenu.value ||
             rewindOverlayState.value != null || activeOverlays.hasActiveOverlays()
     }
 
@@ -7379,6 +7673,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             showExternalDisplay(null)
         }
         frontendInputHandler.clearFastForwardHold()
+        stopContinuousRewind()
         melonTouchHandler.stopAllTurbo()
         enableScreenTimeOut()
         if (!MultiplayerSession.active) {

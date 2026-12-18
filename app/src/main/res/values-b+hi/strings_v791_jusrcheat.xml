@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v791_jusrcheat_tab_game_cheats">खेल धोखा देती है</string>
+    <string name="v791_jusrcheat_tab_all_games">जूसरचीट (सभी खेल)</string>
+    <string name="v791_jusrcheat_search_hint">गेम या कोड खोजें (उदा. हत्यारा, VACE)...</string>
+    <string name="v791_jusrcheat_filter_all">सभी</string>
+    <string name="v791_jusrcheat_filter_similar">संबंधित क्षेत्र</string>
+    <string name="v791_jusrcheat_filter_usa">USA</string>
+    <string name="v791_jusrcheat_filter_europe">EUR</string>
+    <string name="v791_jusrcheat_filter_japan">JPN</string>
+    <string name="v791_jusrcheat_cross_region_title">क्रॉस-रीजन परिवार धोखा देती है</string>
+    <string name="v791_jusrcheat_cross_region_desc">इस गेम के अन्य क्षेत्रीय रिलीज़ के लिए धोखा मिला (%s)। आप उन्हें एक टैप से सक्षम कर सकते हैं!</string>
+    <string name="v791_jusrcheat_btn_enable_for_rom">इस गेम के लिए सक्षम करें</string>
+    <string name="v791_jusrcheat_btn_attach_folder">फ़ोल्डर संलग्न करें</string>
+    <string name="v791_jusrcheat_attached_success">इस गेम के लिए धोखा सफलतापूर्वक सक्षम किया गया</string>
+    <string name="v791_jusrcheat_no_games_found">कोई गेम नहीं मिला</string>
+    <string name="v791_jusrcheat_browser_title">Jusrcheat - सभी खेल और क्षेत्र (usrcheat.dat)</string>
+    <string name="v791_jusrcheat_edit_cheat_title">चीट संपादित करें</string>
+    <string name="v791_jusrcheat_add_cheat_title">नया धोखा जोड़ें</string>
+    <string name="v791_jusrcheat_cheat_name">चीट का नाम</string>
+    <string name="v791_jusrcheat_cheat_note">टिप्पणी</string>
+    <string name="v791_jusrcheat_cheat_code">एआर कोड (XXXXXXXX YYYYYYYY)</string>
+    <string name="v791_jusrcheat_btn_save">सहेजें</string>
+    <string name="v791_jusrcheat_btn_cancel">रद्द करें</string>
+    <string name="v791_jusrcheat_code_copied">कोड क्लिपबोर्ड पर कॉपी किया गया</string>
+    <string name="v791_jusrcheat_export_success">डेटाबेस usrcheat.dat सफलतापूर्वक सहेजा गया</string>
+    <string name="v791_jusrcheat_one_hot_badge">एक-गर्म</string>
+    <string name="v791_jusrcheat_master_code">मुख्य कोड</string>
+    <string name="v791_jusrcheat_open_browser_btn">सभी खेल और क्षेत्र ब्राउज़ करें (Jusrcheat)</string>
+    <string name="v791_jusrcheat_db_stats">usrcheat.dat में 4,079 खेल और क्षेत्र</string>
+</resources>

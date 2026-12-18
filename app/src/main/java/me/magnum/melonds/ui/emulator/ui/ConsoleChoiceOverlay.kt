@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -51,6 +52,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,12 +97,14 @@ fun ConsoleChoiceOverlay(
             },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Column(
             modifier = Modifier
                 .widthIn(max = 760.dp)
-                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 .navigationBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(top = if (isLandscape) 4.dp else 0.dp, bottom = 6.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -112,9 +116,9 @@ fun ConsoleChoiceOverlay(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .weight(1f, fill = isLandscape)
+                    .fillMaxHeight(if (isLandscape) 1f else 0.85f)
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.dp, colors.line, RoundedCornerShape(20.dp)),
@@ -193,50 +197,71 @@ fun ConsoleChoiceOverlay(
                     )
 
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                     ) {
-                        options.forEachIndexed { index, label ->
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isFocused by interactionSource.collectIsFocusedAsState()
-                            val isSelected = index == selectedIndex
-                            val shape = RoundedCornerShape(12.dp)
+                        options.withIndex().chunked(2).forEach { rowItems ->
                             Row(
-                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 44.dp)
-                                    .clip(shape)
-                                    .background(if (isFocused) colors.surface3 else if (isSelected) colors.greenDim else colors.surface2)
-                                    .border(
-                                        width = if (isFocused) 1.5.dp else 1.dp,
-                                        color = if (isFocused) colors.green else if (isSelected) colors.green.copy(alpha = 0.7f) else colors.line,
-                                        shape = shape,
-                                    )
-                                    .let { if (index == selectedIndex.coerceAtLeast(0)) it.focusRequester(focusRequester) else it }
-                                    .clickable(interactionSource = interactionSource, indication = null) { onOptionSelected(index) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .height(IntrinsicSize.Max),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text(
-                                    text = label,
-                                    color = colors.text,
-                                    fontSize = 13.5.sp,
-                                    lineHeight = 17.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = null,
-                                        tint = colors.green,
-                                        modifier = Modifier.size(20.dp),
-                                    )
+                                rowItems.forEach { (index, label) ->
+                                    val interactionSource = remember { MutableInteractionSource() }
+                                    val isFocused by interactionSource.collectIsFocusedAsState()
+                                    val isSelected = index == selectedIndex
+                                    val shape = RoundedCornerShape(12.dp)
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .heightIn(min = 52.dp)
+                                            .clip(shape)
+                                            .background(if (isFocused) colors.surface3 else if (isSelected) colors.greenDim else colors.surface2)
+                                            .border(
+                                                width = if (isFocused) 1.5.dp else 1.dp,
+                                                color = if (isFocused) colors.green else if (isSelected) colors.green.copy(alpha = 0.7f) else colors.line,
+                                                shape = shape,
+                                            )
+                                            .let { if (index == selectedIndex.coerceAtLeast(0)) it.focusRequester(focusRequester) else it }
+                                            .clickable(interactionSource = interactionSource, indication = null) { onOptionSelected(index) }
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                color = if (isSelected) colors.green else colors.text,
+                                                fontSize = 13.sp,
+                                                lineHeight = 16.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Clip,
+                                                modifier = Modifier.weight(1f, fill = false),
+                                            )
+                                            if (isSelected) {
+                                                Spacer(Modifier.width(6.dp))
+                                                Icon(
+                                                    imageVector = Icons.Filled.Check,
+                                                    contentDescription = null,
+                                                    tint = colors.green,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                if (rowItems.size == 1) {
+                                    Spacer(Modifier.weight(1f))
                                 }
                             }
                         }

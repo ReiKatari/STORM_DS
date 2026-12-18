@@ -1,0 +1,251 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="multiplayer_title">मल्टीप्लेयर</string>
+    <string name="multiplayer_back">वापस</string>
+    <string name="multiplayer_direct_failed">सीधा कमरा नहीं बनाया जा सका. वाई-फ़ाई की जाँच करें और किसी अन्य वाई-फ़ाई डायरेक्ट समूह को बंद करें। इस डिवाइस को 5 गीगाहर्ट्ज़ समूह का समर्थन करना चाहिए।</string>
+    <string name="multiplayer_direct_stop_failed">पुष्टि नहीं हो सकी कि सीधा नेटवर्क बंद हो गया। एंड्रॉइड वाई-फाई सेटिंग्स जांचें।</string>
+    <string name="multiplayer_finish_game">मल्टीप्लेयर कनेक्शन बदलने से पहले गेम से बाहर निकलें।</string>
+    <string name="multiplayer_connection_failed">कनेक्ट नहीं हो सका। जांचें कि वाई-फाई चालू है और डायरेक्ट रूम अभी भी खुला है।</string>
+    <string name="multiplayer_operation_unavailable">स्थानीय मल्टीप्लेयर के दौरान सेवस्टेट्स और फ़ास्ट-फ़ॉरवर्ड अनुपलब्ध हैं।</string>
+    <string name="multiplayer_interrupted_message">गेम 3 सेकंड तक रुकने के बाद मल्टीप्लेयर कनेक्शन बंद हो गया। खेल से बाहर निकलें और फिर से खेलने के लिए कमरे में शामिल हों।</string>
+
+    <string name="mp_create_title">रूम बनाएं</string>
+    <string name="mp_code_title">कोड</string>
+    <string name="mp_nearby">आस-पास के कमरे</string>
+    <string name="mp_searching">खोज रहे हैं...</string>
+    <string name="mp_nearby_empty">अभी तक आस-पास कोई कमरा नहीं है. मेज़बान से कमरे का कोड पूछें, या अपना खुद का कमरा बनाएं।</string>
+    <string name="mp_room_of">%1$s\'s कमरा</string>
+    <string name="mp_invite_title">%1$s ने पास ही एक कमरा खोला</string>
+    <string name="mp_join">शामिल हों</string>
+    <string name="mp_hint_create">बनाएं</string>
+    <string name="mp_hint_library">पुस्तकालय</string>
+    <string name="mp_profile_cd">आपकी डीएस प्रोफ़ाइल: %1$s</string>
+
+    <string name="mp_play_rom">हर कोई खेल के साथ</string>
+    <string name="mp_play_download">डीएस डाउनलोड प्ले</string>
+    <string name="mp_play_chat">पिक्टोचैट</string>
+    <string name="mp_play_rom_desc">प्रत्येक कंसोल उसी गेम की अपनी प्रति खोलता है।</string>
+    <string name="mp_play_download_desc">खेल केवल आपके पास है. दूसरों को यह प्राप्त होता है.</string>
+    <string name="mp_play_chat_desc">चैट करें और ड्रा करें. किसी को खेल की जरूरत नहीं है.</string>
+    <string name="mp_how_play">आप कैसे खेलेंगे?</string>
+    <string name="mp_pick_game">खेल चुनें</string>
+    <string name="mp_no_games">आपकी लाइब्रेरी में अभी तक कोई डीएस गेम नहीं है।</string>
+    <string name="mp_filter_recent">हालिया</string>
+    <string name="mp_filter_all">सभी</string>
+    <string name="mp_net_direct">सीधा कमरा</string>
+    <string name="mp_hint_choose">चुनें</string>
+    <string name="mp_next">अगला</string>
+    <string name="mp_direct_permission">एंड्रॉइड को सीधे कमरा खोलने के लिए आस-पास के डिवाइस की अनुमति की आवश्यकता होती है।</string>
+    <string name="mp_open_room">खुला कमरा</string>
+    <string name="mp_save_game">सहेजें</string>
+
+    <string name="mp_tag_direct">प्रत्यक्ष</string>
+    <string name="mp_tag_wifi">वाईफ़ाई</string>
+    <string name="mp_tag_host">मेज़बान</string>
+    <string name="mp_tag_connecting">कनेक्ट</string>
+    <string name="mp_tag_left">डिस्कनेक्टेड</string>
+    <string name="mp_tag_you">YOU</string>
+    <string name="mp_tag_ping">%1$d एमएस</string>
+    <string name="mp_tag_in_game">खेल में</string>
+    <string name="mp_free">मुक्त</string>
+    <string name="mp_tag_waiting">इंतज़ार में</string>
+    <string name="mp_code_label">कोड</string>
+    <string name="mp_code_for">शामिल होना</string>
+    <string name="mp_game_change">%1$s · परिवर्तन</string>
+    <string name="mp_game_pick">एक खेल चुनें</string>
+    <string name="mp_start">प्रारंभ · %1$d</string>
+    <string name="mp_waiting">इंतज़ार में…</string>
+    <string name="mp_hint_game">खेल</string>
+    <string name="mp_hint_close">बंद करें</string>
+    <string name="mp_hint_details">विवरण</string>
+    <string name="mp_joined">%1$s सम्मिलित हुए</string>
+    <string name="mp_left">%1$s डिस्कनेक्ट हो गया</string>
+    <string name="mp_details">कमरे का विवरण</string>
+    <string name="mp_details_body">यदि कोई कंसोल अपने आप शामिल नहीं हो सकता है, तो इसे एंड्रॉइड वाई-फाई में इस नेटवर्क से कनेक्ट करें और आईपी द्वारा जुड़ें।</string>
+    <string name="mp_close_title">कमरा बंद करें?</string>
+    <string name="mp_close_body">कमरे में मौजूद सभी लोगों का कनेक्शन काट दिया जाएगा.</string>
+    <string name="mp_close_room">कमरा बंद करो</string>
+    <string name="mp_keep_open">इसे खुला रखें</string>
+    <string name="mp_stay">रहना</string>
+    <string name="mp_leave_title">कमरा छोड़ो?</string>
+    <string name="mp_leave_body">कमरा खुला रहने पर आप कोड के साथ दोबारा जुड़ सकते हैं।</string>
+    <string name="mp_leave">छुट्टी</string>
+    <string name="mp_duplicate">वहाँ\'एक और «%1$s» है। अपना डीएस नाम बदलें ताकि कोई भी भ्रमित न हो।</string>
+    <string name="mp_have_game">यह आपके पास है · %1$s प्रारंभ होने पर खुलता है</string>
+    <string name="mp_open_now">अभी खोलें</string>
+    <string name="mp_missing_game">यह गेम आपकी लाइब्रेरी में मौजूद नहीं है।</string>
+    <string name="mp_download_guest">आप इसे डीएस डाउनलोड प्ले के साथ प्राप्त करेंगे</string>
+    <string name="mp_chat_guest">डीएस मेनू से पिक्टोचैट खोलता है</string>
+    <string name="mp_waiting_host">गेम चुनने के लिए %1$s की प्रतीक्षा की जा रही है</string>
+    <string name="mp_pause_warning">3 सेकंड से अधिक रुकने से कनेक्शन समाप्त हो जाता है</string>
+    <string name="mp_host_closed">मेज़बान ने कमरा बंद कर दिया।</string>
+    <string name="mp_hint_open">खुला खेल</string>
+    <string name="mp_hint_leave">छुट्टी</string>
+    <string name="mp_bios_needed">डीएस BIOS और फ़र्मवेयर की आवश्यकता है · सेटअप</string>
+
+    <string name="mp_join_title">एक कमरे से जुड़ें</string>
+    <string name="mp_tab_code">कोड</string>
+    <string name="mp_tab_ip">IP</string>
+    <string name="mp_code_hint">होस्ट\'s रूम में दिखाया गया कोड टाइप करें।</string>
+    <string name="mp_code_missing">आस-पास के किसी भी कमरे में वह कोड नहीं है।</string>
+    <string name="mp_enter">एंटर (ENTER)</string>
+    <string name="mp_ip_hint">यदि कमरा अपने आप दिखाई नहीं देता है तो इसका उपयोग करें। होस्ट अपने आईपी को \"कक्ष विवरण\" में देखता है।</string>
+    <string name="mp_ip_label">होस्ट IP</string>
+    <string name="mp_hint_type">प्रकार</string>
+    <string name="mp_hint_erase">मिटाएं</string>
+
+    <string name="mp_entering">%1$s प्रविष्ट करना</string>
+    <string name="mp_you">You</string>
+    <string name="mp_found">कमरा मिल गया</string>
+    <string name="mp_joining_network">%1$s\'s नेटवर्क से जुड़ना</string>
+    <string name="mp_joining_network_sub">कोई पासवर्ड नहीं. आपका सामान्य वाई-फ़ाई कनेक्ट रहता है.</string>
+    <string name="mp_entering_room">कमरे में प्रवेश</string>
+    <string name="mp_cancel">रद्द करें</string>
+
+    <string name="mp_fail_title">हम स्वयं शामिल नहीं हो सके</string>
+    <string name="mp_fail_closer">%1$s\'s कंसोल के करीब जाएँ।</string>
+    <string name="mp_fail_wifi">जांचें कि वाई-फ़ाई चालू है.</string>
+    <string name="mp_fail_plan_b">कुछ कंसोल अपने आप शामिल नहीं हो सकते। प्लान बी का उपयोग करें.</string>
+    <string name="mp_retry">पुनः प्रयास</string>
+    <string name="mp_plan_b">प्लान बी · मैन्युअल रूप से जुड़ें</string>
+    <string name="mp_plan_b_body">एंड्रॉइड वाई-फाई में इस नेटवर्क को चुनें और पासवर्ड टाइप करें, फिर वापस आएं:</string>
+    <string name="mp_network">नेटवर्क</string>
+    <string name="mp_password">पासवर्ड</string>
+    <string name="mp_open_wifi">एंड्रॉइड वाई-फाई खोलें</string>
+    <string name="mp_join_ip">I\'m कनेक्ट हुआ · जुड़ें</string>
+
+    <string name="mp_perm_title">आस-पास कंसोल के साथ खेलें</string>
+    <string name="mp_perm_body">एंड्रॉइड \"%1$s\" मांगेगा। STORM DS इसका उपयोग केवल कमरों के लिए करता है।</string>
+    <string name="mp_continue">जारी रखें</string>
+    <string name="mp_not_now">अभी नहीं</string>
+    <string name="mp_perm_without">डायरेक्ट रूम में शामिल होने या बनाने के लिए आस-पास के डिवाइस की अनुमति आवश्यक है।</string>
+
+    <string name="mp_profile_title">डीएस प्रोफाइल</string>
+    <string name="mp_profile_sub">कमरे और खेल इसे देखते हैं</string>
+    <string name="mp_message">संदेश</string>
+    <string name="mp_birthday">जन्मदिन</string>
+    <string name="mp_colour">पसंदीदा रंग</string>
+    <string name="mp_symbol">प्रतीक</string>
+    <string name="mp_save">सहेजें</string>
+    <string name="mp_profile_firmware_note">डीएस मेनू और पिक्टोचैट आपके अपने डीएस फर्मवेयर में सहेजे गए नाम का उपयोग करते हैं।</string>
+    <string name="mp_profile_room_note">अगली बार जब आप किसी कमरे में शामिल होते हैं तो एक नया नाम उपयोग किया जाता है।</string>
+    <string name="mp_hint_colour">रंग</string>
+    <string-array name="mp_colour_names">
+        <item>Grey</item>
+        <item>Brown</item>
+        <item>Red</item>
+        <item>Pink</item>
+        <item>Orange</item>
+        <item>Yellow</item>
+        <item>Lime</item>
+        <item>Green</item>
+        <item>Dark green</item>
+        <item>Turquoise</item>
+        <item>Light blue</item>
+        <item>Blue</item>
+        <item>Dark blue</item>
+        <item>Purple</item>
+        <item>Violet</item>
+        <item>Fuchsia</item>
+    </string-array>
+    <string-array name="mp_symbol_names">
+        <item>Initial</item>
+        <item>Star</item>
+        <item>Heart</item>
+        <item>Note</item>
+        <item>Bolt</item>
+        <item>Moon</item>
+        <item>Crown</item>
+        <item>Smile</item>
+        <item>Flower</item>
+        <item>Leaf</item>
+        <item>Diamond</item>
+        <item>Controller</item>
+    </string-array>
+    <string-array name="mp_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="mp_back_room">वापस कमरे में</string>
+    <string name="mp_birthday_value">%1$d %2$s</string>
+    <string name="mp_change_name">नाम परिवर्तन करें</string>
+    <string name="mp_each_needs">प्रत्येक कंसोल को क्या चाहिए</string>
+    <string name="mp_enter_code">कोड दर्ज करें</string>
+    <string name="mp_filter_favorites">★ पसंदीदा</string>
+    <string name="mp_first_time">पहली बार</string>
+    <string name="mp_hint_choose_next">· फिर से चुनें: अगला</string>
+    <string name="mp_hint_code_ip">कोड/आईपी</string>
+    <string name="mp_hint_edit">संपादित करें</string>
+    <string name="mp_hint_letter">पत्र</string>
+    <string name="mp_host_ip">होस्ट IP</string>
+    <string name="mp_max">%1$d मैक्स</string>
+    <string name="mp_meta_chat">16 खिलाड़ियों तक · डीएस मेनू</string>
+    <string name="mp_meta_chat_locked">आपके डीएस BIOS और फ़र्मवेयर की आवश्यकता है · सेटअप</string>
+    <string name="mp_meta_download">अधिकतम 8 खिलाड़ी · मेहमानों को डीएस BIOS की आवश्यकता है</string>
+    <string name="mp_meta_rom">8 खिलाड़ियों तक · किसी BIOS की आवश्यकता नहीं</string>
+    <string name="mp_name">नाम</string>
+    <string name="mp_need_menu">डीएस मेनू</string>
+    <string name="mp_need_receives">प्राप्त करता है</string>
+    <string name="mp_net_wifi">वाई-फ़ाई कक्ष</string>
+    <string name="mp_notice">सचेत</string>
+    <string name="mp_notice_name">एक ही नाम</string>
+    <string name="mp_perm_direct">सीधे कमरा खोलें, कोई पासवर्ड नहीं</string>
+    <string name="mp_perm_direct_sub">आपका वाई-फ़ाई कनेक्ट रहता है</string>
+    <string name="mp_perm_find">अपने आस-पास कमरे खोजें</string>
+    <string name="mp_perm_find_sub">केवल तब जब आप मल्टीप्लेयर में हों</string>
+    <string name="mp_perm_location">जगह</string>
+    <string name="mp_perm_nearby">निकट के उपकरण</string>
+    <string name="mp_perm_private">इंटरनेट की जरूरत नहीं</string>
+    <string name="mp_perm_private_sub">आपका स्थान कभी नहीं पढ़ा जाता</string>
+    <string name="mp_perm_radar">आप · आस-पास सांत्वना देते हैं</string>
+    <string name="mp_plan_step_back">वापस आएँ · आईपी %1$s से जुड़ें</string>
+    <string name="mp_plan_step_pick">%1$s चुनें, पासवर्ड टाइप करें</string>
+    <string name="mp_plan_step_wifi">Android वाई-फ़ाई (Y) खोलें</string>
+    <string name="mp_players_of">%1$d/%2$d खिलाड़ी</string>
+    <string name="mp_search_empty">कोई भी गेम आपकी खोज से मेल नहीं खाता.</string>
+    <string name="mp_search_games">%1$d गेम्स खोजें</string>
+    <string name="mp_step_mode">तरीका</string>
+    <string name="mp_step_of">चरण %1$d/%2$d</string>
+    <string name="mp_tag_download">डाउनलोड</string>
+    <string name="mp_tag_not_connected">कनेक्ट नहीं है</string>
+    <string name="mp_wifi_short">एंड्रॉइड वाई-फ़ाई</string>
+    <plurals name="mp_count_favorites">
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
+    </plurals>
+    <plurals name="mp_count_found">
+        <item quantity="one">%d found</item>
+        <item quantity="other">%d found</item>
+    </plurals>
+    <plurals name="mp_count_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <plurals name="mp_count_recent">
+        <item quantity="one">%d recent</item>
+        <item quantity="other">%d recent</item>
+    </plurals>
+    <plurals name="mp_rooms">
+        <item quantity="one">%d room</item>
+        <item quantity="other">%d rooms</item>
+    </plurals>
+    <string name="mp_hint_symbol">प्रतीक</string>
+    <string name="mp_hint_profile">प्रोफ़ाइल</string>
+    <string name="mp_filter_library">पुस्तकालय</string>
+    <string name="mp_show_all">सब दिखाएं</string>
+    <string name="mp_reading_headers">कार्ट्रिज हेडर पढ़ रहा है...</string>
+    <string name="mp_no_games_for_mode">कोई मेल खाता खेल नहीं. अपनी लाइब्रेरी ब्राउज़ करने के लिए सभी दिखाएँ चुनें।</string>
+    <string name="mp_wfc_mode_unconfirmed">WFC · स्थानीय मोड अपुष्ट</string>
+    <string name="mp_mode_unconfirmed">मोड अपुष्ट</string>
+    <string name="mp_selection_changed">चयनित कार्ट्रिज बदल गया. सूची से एक गेम चुनें.</string>
+</resources>

@@ -1,4 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM DS</string>
     <string name="ok">OK</string>
     <string name="yes">Ja</string>
@@ -22,8 +23,8 @@
     <string name="save">Speichern</string>
     <string name="ellipsis">…</string>
     <string name="navigate_back">Zurück</string>
-    <string name="version_alpha">Alpha</string>
-    <string name="version_beta">Beta</string>
+    <string name="version_alpha">Transparenz</string>
+    <string name="version_beta">Beta-Kanal</string>
     <string name="version_nightly">Nightly</string>
     <string name="console_ds">Nintendo DS</string>
     <string name="console_dsi">Nintendo DSi</string>
@@ -51,10 +52,10 @@
     <string name="action_sort_roms">ROMs sortieren</string>
     <string name="action_boot_firmware_ds">Nintendo DS-Firmware starten</string>
     <string name="action_boot_firmware_dsi">Nintendo DSi-Firmware starten</string>
-    <string name="audio">Audio</string>
+    <string name="audio">Audio &amp; Ton</string>
     <string name="general">Allgemein</string>
     <string name="save_files">Speicherstände</string>
-    <string name="system">System</string>
+    <string name="system">System &amp; Kern</string>
     <string name="video">Grafik</string>
     <string name="action_add">Hinzufügen</string>
     <string name="action_rescan">Erneut scannen</string>
@@ -82,16 +83,16 @@
     <string name="rom_sort_order_descending">Absteigend</string>
     <string name="settings_category_general">Allgemein</string>
     <string name="settings_category_video">Grafik</string>
-    <string name="settings_category_audio">Audio</string>
+    <string name="settings_category_audio">Audio &amp; Ton</string>
     <string name="settings_category_input">Steuerung</string>
-    <string name="settings_category_system">System</string>
+    <string name="settings_category_system">System &amp; Kern</string>
     <string name="settings_category_retroachievements">RetroAchievements</string>
     <string name="pref_cat_appearance">Erscheinungsbild und Themes</string>
     <string name="pref_cat_emulation_speed">Emulationsgeschwindigkeit und Leistung</string>
     <string name="pref_cat_backup_restore">Sicherung und Wiederherstellung</string>
     <string name="pref_cat_renderer_3d">Renderer und 3D-Grafik</string>
     <string name="pref_cat_enhancements">Verbesserungen und Skalierung</string>
-    <string name="pref_cat_retroarch_shaders">RetroArch-Shader (Slang)</string>
+    <string name="pref_cat_retroarch_shaders">Slang-Shader (Slang)</string>
     <string name="pref_cat_display_layout">Anzeige, Skins und HUD</string>
     <string name="pref_cat_audio_output">Audioausgabe und Qualität</string>
     <string name="pref_cat_microphone">Mikrofon und Aufnahme</string>
@@ -189,8 +190,8 @@
     <string name="info_refreshing_retroachievements_title">RetroAchievements werden aktualisiert…</string>
     <string name="info_refreshing_retroachievements_detail">Neuester Erfolgssatz wird abgerufen</string>
     <string name="info_vulkan_compiling_title">Vulkan-Shader werden erstellt…</string>
-    <string name="info_retroarch_compiling_title">RetroArch-Shader werden erstellt…</string>
-    <string name="info_retroarch_compiling_wait">RetroArch-Shader werden erstellt… Der Bildschirm bleibt unverändert, aufwendige Voreinstellungen dauern Minuten</string>
+    <string name="info_retroarch_compiling_title">Slang-Shader werden erstellt…</string>
+    <string name="info_retroarch_compiling_wait">Slang-Shader werden erstellt… Der Bildschirm bleibt unverändert, aufwendige Voreinstellungen dauern Minuten</string>
     <string name="video_retroarch_shader_browser_up">Zurück</string>
     <string name="video_retroarch_shader_browser_empty">Hier ist nichts</string>
     <string name="video_retroarch_shader_browser_slow">LANGSAM</string>
@@ -199,7 +200,7 @@
         <item quantity="other">%1$d Durchgänge</item>
     </plurals>
     <string name="video_retroarch_shader_settings_title">RA-Shader konfigurieren</string>
-    <string name="video_retroarch_shader_settings_summary">Shader-Bibliothek, Voreinstellungsparameter und das librashader-Protokoll</string>
+    <string name="video_retroarch_shader_settings_summary">Shader-Bibliothek, Voreinstellungsparameter und das shader-Protokoll</string>
     <string name="shader_heavy_compile_title">Diese Voreinstellung wird langsam erstellt</string>
     <string name="shader_heavy_compile_estimated">%1$s benötigt beim ersten Mal etwa %2$s zur Erstellung. Der Bildschirm bleibt unverändert, bis der Vorgang abgeschlossen ist.</string>
     <string name="shader_heavy_compile_measured">%1$s benötigte beim letzten Mal %2$s zur Erstellung. Der Bildschirm bleibt unverändert, bis der Vorgang abgeschlossen ist.</string>
@@ -212,7 +213,7 @@
     <string name="info_vulkan_compiling_stage_pipelines">Vulkan-Pipelines werden erstellt</string>
     <string name="info_vulkan_compiling_stage_output">Ausgabe-Pipelines werden erstellt</string>
     <string name="info_vulkan_compiling_stage_warmup">Pipelines werden vorbereitet</string>
-    <string name="info_vulkan_compiling_stage_retroarch">RetroArch-Shader werden kompiliert</string>
+    <string name="info_vulkan_compiling_stage_retroarch">Slang-Shader werden kompiliert</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">Speicherstand konnte nicht gespeichert werden</string>
     <string name="failed_load_state">Speicherstand konnte nicht geladen werden</string>
@@ -300,9 +301,9 @@
     <string name="title_activity_settings">Einstellungen</string>
     <string name="category_general">Allgemein</string>
     <string name="category_general_summary">Theme, allgemeine Einstellungen</string>
-    <string name="category_roms">ROMs</string>
+    <string name="category_roms">ROM-Bibliothek</string>
     <string name="category_roms_summary">Suchverzeichnis, Symbolfilterung, Cache-Einstellungen</string>
-    <string name="category_system">System</string>
+    <string name="category_system">System &amp; Kern</string>
     <string name="category_system_summary">STORM CORE, STORM COMPILER, BIOS und WFC</string>
     <string name="theme">Design</string>
     <string name="fast_forward_max_speed">Max. Geschwindigkeit für Spulvorlauf</string>
@@ -328,8 +329,8 @@
     <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
-    <string name="rom_filter_ds_empty">Keine DS-Spiele gefunden</string>
-    <string name="rom_filter_dsi_empty">Keine Nintendo DSi-Spiele gefunden</string>
+    <string name="rom_filter_ds_empty">Keine Nintendo DS Spiele gefunden</string>
+    <string name="rom_filter_dsi_empty">Keine Nintendo DSi Spiele gefunden</string>
     <string name="rom_filter_retro_achievements_empty">Keine Spiele mit RetroAchievements gefunden</string>
     <string name="rom_continue_playing">Weiterspielen</string>
     <string name="rom_no_results_filter">Keine ROMs entsprechen diesem Filter</string>
@@ -512,9 +513,9 @@
     <string name="debug_3d_clear_magenta_summary">Wenn Risse magentafarben werden, handelt es sich um Abdeckungslücken. Nur für Debugging.</string>
     <string name="category_video">Grafik</string>
     <string name="category_video_summary">Filter, Threaded Rendering, FPS-Zähler</string>
-    <string name="filter">Filter</string>
+    <string name="filter">Bildfilter</string>
     <string name="internal_resolution">Interne Auflösung</string>
-    <string name="renderer">Renderer</string>
+    <string name="renderer">Grafik-Renderer</string>
     <string name="dsi_camera_source">DSi-Kameraquelle</string>
     <string name="external_screen_layout">Externes Bildschirmlayout</string>
     <string name="external_display_screen">Externer Anzeigebildschirm</string>
@@ -525,10 +526,10 @@
     <string name="internal_screen_layout">Internes Bildschirmlayout</string>
     <string name="input_refresh_external_screen">Externen Bildschirm aktualisieren</string>
     <string name="quick_settings">Schnelleinstellungen</string>
-    <string name="category_audio">Audio</string>
+    <string name="category_audio">Audio &amp; Ton</string>
     <string name="category_audio_summary">Lautstärke, Latenz, Mikrofonquelle</string>
     <string name="enable_sound">Ton aktivieren</string>
-    <string name="interpolation">Interpolation</string>
+    <string name="interpolation">Audio-Interpolation</string>
     <string name="bitrate">Bitrate</string>
     <string name="volume">Lautstärke</string>
     <string name="volume_percentage">%1$d%%</string>
@@ -601,7 +602,7 @@
     <string name="show_progress_indicators_summary">Zeigt Bildschirmanzeigen an, wenn Fortschritte bei einem Erfolg erzielt werden</string>
     <string name="show_leaderboard_indicators">Bestenlisten-Anzeigen anzeigen</string>
     <string name="show_leaderboard_indicators_summary">Zeigt Bildschirmanzeigen an, wenn ein Versuch für eine Bestenliste läuft</string>
-    <string name="cheats">Cheats</string>
+    <string name="cheats">Cheat-Codes</string>
     <string name="cheats_summary">Cheat-Codes aktivieren und importieren</string>
     <string name="enable_cheats">Cheats aktivieren</string>
     <string name="cheats_database">Cheat-Datenbank (XML-Format)</string>
@@ -648,9 +649,9 @@
     <string name="label_rom_config_gba_rom_path">GBA-ROM-Pfad</string>
     <string name="label_rom_config_gba_save_path">GBA-Speicherpfad</string>
     <string name="rom_details_configuration_tab">Konfiguration</string>
-    <string name="rom_details_audio_tab">Audio</string>
+    <string name="rom_details_audio_tab">Audio &amp; Ton</string>
     <string name="retro_achievements_tab">RetroAchievements</string>
-    <string name="rom_details_offline_achievements_tab">Offline</string>
+    <string name="rom_details_offline_achievements_tab">Offline-Modus</string>
     <string name="theme_option_light">Hell</string>
     <string name="theme_option_dark">Dunkel</string>
     <string name="theme_option_system_default">Systemstandard</string>
@@ -673,8 +674,8 @@
     <string name="input_down_joy">Stick Unten</string>
     <string name="input_l">L</string>
     <string name="input_r">R</string>
-    <string name="input_start">Start</string>
-    <string name="input_select">Select</string>
+    <string name="input_start">Start-Taste</string>
+    <string name="input_select">Auswahl (Select)</string>
     <string name="input_lid">Deckel umschalten</string>
     <string name="input_pause">Menü öffnen</string>
     <string name="input_fast_forward">Vorspulen</string>
@@ -715,7 +716,7 @@
     <string name="global_controller_mapping">Globale Belegung</string>
     <string name="cannot_change_use_rom_settings">Kann nicht geändert werden, nutze ROM-Einstellungen</string>
     <string name="label_rom_config_video">Grafik</string>
-    <string name="retroarch_shader_root_not_valid">Keine RetroArch-Shader konfiguriert. Installiere sie oder wähle einen Ordner in den Grafik-Einstellungen.</string>
+    <string name="retroarch_shader_root_not_valid">Keine Slang-Shader konfiguriert. Installiere sie oder wähle einen Ordner in den Grafik-Einstellungen.</string>
     <string name="video_setting_cannot_change_ingame">Kann im Spiel nicht geändert werden</string>
     <string name="layout_deleted">Layout gelöscht</string>
     <string name="named_layout_deleted">Layout \"%1$s\" gelöscht</string>
@@ -845,11 +846,12 @@
     <string name="points_abbreviated">Pkt.</string>
     <string name="points">Punkte</string>
     <string name="completed">Abgeschlossen</string>
-    <string name="ra_mode_hardcore">Hardcore</string>
-    <string name="ra_mode_softcore">Softcore</string>
+    <string name="ra_mode_hardcore">Hardcore-Modus</string>
+    <string name="ra_mode_softcore">Softcore-Modus</string>
     <string name="ra_base_set">Basissatz</string>
     <string name="view_achievement">Erfolg anzeigen</string>
-    <string name="completed_achievements"><b>%1$d</b> von <b>%2$d</b> (%3$d%%)</string>
+    <string name="completed_achievements">
+        <b>%1$d</b> von <b>%2$d</b> (%3$d%%)</string>
     <string name="submitting_achievements">RetroAchievements werden übermittelt…</string>
     <string name="offline_ra_pending_title">Ausstehende Offline-Freischaltungen</string>
     <string name="offline_ra_softcore_enabled">Offline-Softcore-RetroAchievements aktivieren</string>
@@ -974,28 +976,28 @@
     <string name="retroachievements_unsynchronized_data_loss_info">Wenn du jetzt beendest, gehen diese Daten verloren!</string>
     <string name="retroachievements_unsynchronized_data_synchronized">Alle Daten wurden synchronisiert!</string>
     <string name="retroachievements_unsynchronized_data_exiting">Der Emulator wird jetzt beendet.</string>
-    <string name="video_retroarch_shader_root_title">RetroArch-Shader-Stammordner</string>
+    <string name="video_retroarch_shader_root_title">Slang-Shader-Stammordner</string>
     <string name="video_retroarch_shader_root_summary">Wähle den übergeordneten Ordner slang-shaders aus, damit Voreinstellungen zugehörige Shader-, Include- und LUT-Ordner finden.</string>
     <string name="video_retroarch_shader_preset_title">Shader</string>
     <string name="video_retroarch_shader_preset_summary">Keiner ausgewählt. Wähle einen aus der Shader-Bibliothek.</string>
-    <string name="video_retroarch_shader_parameters_title">RetroArch-Voreinstellungsparameter</string>
+    <string name="video_retroarch_shader_parameters_title">Slang-Voreinstellungsparameter</string>
     <string name="video_retroarch_shader_parameters_summary">Optionale Überschreibungen, z. B. curvature=0.25,mask_strength=0.6.</string>
-    <string name="video_retroarch_shader_clear_history_title">RetroArch-Shader-Verlauf löschen</string>
+    <string name="video_retroarch_shader_clear_history_title">Slang-Shader-Verlauf löschen</string>
     <string name="video_retroarch_shader_clear_history_summary">Multi-Pass-Verlauf bei der nächsten Konfigurationsänderung zurücksetzen.</string>
     <string name="video_retroarch_shader_source_title">Shader-Quelle</string>
-    <string name="video_retroarch_shader_source_scan_retroarch">Auf dem Gerät suchen (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">Automatisch nach installierten RetroArch-Shadern suchen und in STORM DS importieren.</string>
-    <string name="video_retroarch_shader_scan_found_title">RetroArch-Shader importieren</string>
-    <string name="video_retroarch_shader_scan_found_msg">RetroArch-Shader gefunden in:\n%1$s\n\nIn STORM DS importieren?</string>
-    <string name="video_retroarch_shader_scan_not_found">RetroArch-Shader wurden in den Standardverzeichnissen nicht gefunden. Bitte wähle einen Ordner manuell.</string>
+    <string name="video_retroarch_shader_source_scan_retroarch">Auf dem Gerät suchen (Slang)</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">Automatisch nach installierten Slang-Shadern suchen und in STORM DS importieren.</string>
+    <string name="video_retroarch_shader_scan_found_title">Slang-Shader importieren</string>
+    <string name="video_retroarch_shader_scan_found_msg">Slang-Shader gefunden in:\n%1$s\n\nIn STORM DS importieren?</string>
+    <string name="video_retroarch_shader_scan_not_found">Slang-Shader wurden in den Standardverzeichnissen nicht gefunden. Bitte wähle einen Ordner manuell.</string>
     <string name="video_retroarch_shader_scan_import_success">%1$d Shader-Dateien erfolgreich importiert!</string>
     <string name="video_retroarch_shader_source_internal">Von GitHub herunterladen (empfohlen)</string>
-    <string name="video_retroarch_shader_source_internal_description">Lädt die offiziellen libretro-Shader (~53 MB) herunter. Keine Ordnerberechtigungen erforderlich.</string>
+    <string name="video_retroarch_shader_source_internal_description">Lädt die offiziellen Slang-Shader (~53 MB) herunter. Keine Ordnerberechtigungen erforderlich.</string>
     <string name="video_retroarch_shader_source_folder">Benutzerdefinierter Ordner</string>
     <string name="video_retroarch_shader_source_folder_description">Wähle einen bereits heruntergeladenen Ordner mit slang-Shadern.</string>
     <string name="video_retroarch_shader_install_title">Shader installieren</string>
-    <string name="video_retroarch_shader_install_summary">~53 MB von libretro herunterladen</string>
-    <string name="video_retroarch_shader_install_notification_title">RetroArch-Shader</string>
+    <string name="video_retroarch_shader_install_summary">~53 MB von Slang herunterladen</string>
+    <string name="video_retroarch_shader_install_notification_title">Slang-Shader</string>
     <string name="video_retroarch_shader_installed_title">Shader installiert</string>
     <string name="video_retroarch_shader_installed_summary">Aktualisiert: %1$s · %2$s</string>
     <string name="video_retroarch_shader_check_updates">Nach Updates suchen</string>
@@ -1016,11 +1018,11 @@
     <string name="video_retroarch_shader_retry">Wiederholen</string>
     <string name="shader_compatibility_preset_failed">Shader \"%1$s\" konnte nicht verwendet werden: %2$s</string>
     <string name="shader_compatibility_report_title">libraShader-Schnellprotokoll</string>
-    <string name="shader_compatibility_report_summary">Zeigt das neueste librashader-Protokoll. Durch Speichern wird librashader.log im ROM-Ordner abgelegt.</string>
+    <string name="shader_compatibility_report_summary">Zeigt das neueste shader-Protokoll. Durch Speichern wird shader_diagnostics.log im ROM-Ordner abgelegt.</string>
     <string name="shader_compatibility_report_empty">Bisher wurden keine Voreinstellungen getestet. Wähle eine aus und starte ein Spiel.</string>
-    <string name="shader_compatibility_report_save">Als librashader.log speichern</string>
+    <string name="shader_compatibility_report_save">Als shader_diagnostics.log speichern</string>
     <string name="shader_compatibility_report_saved">Gespeichert in %1$s</string>
-    <string name="shader_compatibility_report_save_failed">librashader.log konnte nicht im ROM-Ordner gespeichert werden.</string>
+    <string name="shader_compatibility_report_save_failed">shader_diagnostics.log konnte nicht im ROM-Ordner gespeichert werden.</string>
     <string name="shader_compatibility_report_no_rom_folder">Kein ROM-Ordner zum Speichern konfiguriert.</string>
     <string name="shader_compatibility_report_clear">Löschen</string>
     <string name="about_app_title">Über die App und Danksagungen</string>
@@ -1028,7 +1030,7 @@
     <string name="about_app_summary">STORM DS, STORM CORE, Autoren und Open-Source-Lizenzen</string>
     <string name="about_fork_info_title">Projektbasis: Fork von STORM CORE</string>
     <string name="about_fork_info_summary">STORM DS ist ein erweiterter Fork von STORM CORE (von SapphireRhodonite, rafaelvcaetano und Mitwirkenden) auf Basis des STORM CORE (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura und Team). Bietet direkten DSiWare-Boot, NAND-Schutz, Offline-RetroAchievements, USB-C/HDMI-Zweitbildschirm, schnellen ROM-Scanner und Designs.</string>
-    <string name="about_version_title">Version</string>
+    <string name="about_version_title">Spielversion</string>
     <string name="about_credits_title">Danksagungen und Anerkennungen</string>
     <string name="about_credits_jpeacekeeper_title">JPeacekeeper (4PDA)</string>
     <string name="about_credits_jpeacekeeper_summary">Unschätzbare Testbeiträge, detaillierte DSi-Fehlerberichte, Bildraten-Standardisierung und kontinuierliche Projektverbesserungen</string>
@@ -1203,7 +1205,7 @@
     <string name="accent_oled_white">⚪ Reines OLED-Weiß</string>
     <string name="rom_card_style_title">Bibliotheks-Kartenstil</string>
     <string name="rom_card_style_summary">Visuelle Kartendarstellung im Spiele-Raster</string>
-    <string name="card_style_glassmorphism">Glassmorphism</string>
+    <string name="card_style_glassmorphism">Glasmorphismus</string>
     <string name="card_style_flat_minimal">Flach minimal</string>
     <string name="card_style_3d_boxart">3D-Boxart</string>
     <string name="arm9_overclock_title">ARM9-CPU-Taktfrequenz</string>
@@ -1268,8 +1270,6 @@
     <string name="settings_sub_about">Über das Projekt STORM DS und die Entwickler</string>
     <string name="settings_sub_main">Emulatorparameter und Konfiguration</string>
     <string name="settings_sub_default">Parameter und Einstellungen</string>
-
-    <!-- Translator Error Strings -->
     <string name="translator_error_mlkit_model">Offline-Übersetzungsmodell nicht verfügbar oder fehlgeschlagen</string>
     <string name="translator_error_network">Netzwerkfehler bei der Übersetzung</string>
     <string name="translator_error_deepl_key_missing">DeepL-API-Schlüssel ist nicht konfiguriert</string>
@@ -1350,7 +1350,6 @@
         <item>12x Nativ (3072x2304)</item>
         <item>16x Nativ (4096x3072)</item>
     </string-array>
-
     <string name="wfc_custom_dns_invalid">Ungültige IPv4-Adresse (Beispiel: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">Zugriff auf alle Dateien ist erforderlich, um Einstellungen in /STORM DS/settings/ zu speichern</string>
     <string name="firmware_colour_dialog_subtitle">Nintendo-DS-Profilfarbe (16 Hardware-Farben)</string>
@@ -1364,7 +1363,6 @@
     <string name="bios_download_dsi_success_msg">DSi-BIOS-Dateien (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) wurden heruntergeladen und eingerichtet.\n\nOrdner: %1$s</string>
     <string name="bios_download_ds_error_msg">DS-BIOS-Dateien konnten nicht heruntergeladen werden: %1$s</string>
     <string name="bios_download_dsi_error_msg">DSi-BIOS-Dateien konnten nicht heruntergeladen werden: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Helligkeit des 3D-Skins</string>
     <string name="video_console_skin_brightness_summary">Helle Gehäuse für angenehmes Spielen im Dunkeln dimmen (%1$d%%)</string>
     <string name="skin_picker_title">3D-Konsolen-Skin auswählen</string>
@@ -1386,7 +1384,7 @@
     <string name="video_ai_upscale_active_preset">Aktives Preset: %1$s</string>
     <string name="video_ai_upscale_no_library">Shader-Bibliothek nicht installiert - tippen zum Herunterladen</string>
     <string name="video_ai_upscale_install_prompt_title">Shader-Bibliothek installieren</string>
-    <string name="video_ai_upscale_install_prompt_msg">KI-Upscaling nutzt RetroArch xBRZ/ScaleFX-Shader. Integrierte Shader-Bibliothek jetzt herunterladen?</string>
+    <string name="video_ai_upscale_install_prompt_msg">KI-Upscaling nutzt Slang xBRZ/ScaleFX-Shader. Integrierte Shader-Bibliothek jetzt herunterladen?</string>
     <string name="video_ai_upscale_install_action">Installieren</string>
     <string name="video_ds_lcd_grid_title">DS LCD-Pixelgitter</string>
     <string name="video_ds_lcd_grid_off">Aus</string>
@@ -1452,7 +1450,7 @@
     <string name="dsi_profile_initial">Aktuelle DSi-Einrichtung</string>
     <string name="emulator_stop_wireless_unsupported">Dieser Drahtlosmodus wird in diesem Mehrspieler-Raum nicht unterstützt.</string>
     <string name="frameskip_manual_value">Zu überspringende Frames</string>
-    <string name="frameskip_mode">Frameskip</string>
+    <string name="frameskip_mode">Bildüberspringung</string>
     <string name="frameskip_mode_disabled_by_drs">DRS ist aktiv; deaktiviere die dynamische interne Auflösung in den Videoeinstellungen, um Frameskip zu nutzen.</string>
     <string name="frameskip_mode_summary">%s. Gilt nur für den Vulkan-Renderer. Bei Spielen, die 3D zwischen den Bildschirmen abwechseln, ist die tatsächliche Kadenz niedriger.</string>
     <string name="freedreno_default">Treiberstandard</string>
@@ -1553,7 +1551,7 @@
     <string name="video_fsr_quality_mode_title">FSR-Qualitätsvoreinstellung</string>
     <string name="video_fsr_sharpness_title">FSR RCAS-Schärfe</string>
     <string name="video_fsr_sharpness_summary">Schärfestärke: %1$d%%</string>
-    <string name="video_frame_gen_enabled_title">Frame Generation (60 -&gt; 120 FPS)</string>
+    <string name="video_frame_gen_enabled_title">Frame-Generierung (60 -&gt; 120 FPS)</string>
     <string name="video_frame_gen_enabled_summary">Optische Zwischenbildberechnung auf 120-Hz-Displays (+~16.7 ms Eingabeverzögerung)</string>
     <string name="video_frame_gen_warning_title">Frame Generation aktivieren?</string>
     <string name="video_frame_gen_warning_message">Die optische Zwischenbildberechnung verdoppelt die Bildrate auf 120-Hz-Displays, fügt jedoch ca. ~16.7 ms Eingabeverzögerung hinzu.</string>
@@ -1578,12 +1576,12 @@
     <string name="sgw_banner_updates_available">%1$d Spiel-Updates auf STORM GAMES WORLD verfügbar</string>
     <string name="sgw_banner_open_updates">Ansehen</string>
     <string name="sgw_badge_update">Aktualisieren</string>
-    <string name="sgw_badge_rus">RUS</string>
+    <string name="sgw_badge_rus">RU-Übers.</string>
     <string name="sgw_err_file_missing_on_server">Datei fehlt auf dem Server oder ist vorübergehend nicht verfügbar (HTTP 404)</string>
-    <string name="sgw_meta_region">Region</string>
-    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_meta_region">Spielregion</string>
+    <string name="sgw_meta_version">Spielversion</string>
     <string name="sgw_meta_codename">Codename</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">Titel-ID</string>
     <string name="sgw_meta_translator">Übersetzer</string>
     <string name="sgw_meta_translation_version">Übersetzungsversion</string>
     <string name="sgw_meta_size">Dateigröße</string>
@@ -1591,8 +1589,8 @@
     <string name="sgw_meta_notes_hide">Hinweise zur Übersetzung ausblenden</string>
     <string name="storm_compiler_block_size_title">STORM COMPILER Blockgroesse</string>
     <string name="storm_compiler_block_size_summary">Steuert die Blockgroesse des Recompilers (%s)</string>
-    <string name="rom_filter_dsi_enhanced">DSi-optimiert</string>
-    <string name="rom_filter_dsi_enhanced_empty">Keine DSi Enhanced-Spiele gefunden</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced_empty">Keine Nintendo DSi Enhanced Spiele gefunden</string>
     <string name="v870_comp_desc_screenshot">Sauberen Screenshot ohne Touch-Overlay aufnehmen</string>
     <string name="storm_compiler_profile_title">STORM COMPILER Profil</string>
     <string name="storm_compiler_profile_summary">Steuert ARMJIT-Blockgroesse, FastMem, Branch-/Literal-Optimierung und Turbo (%s)</string>
@@ -1600,10 +1598,48 @@
     <string name="storm_compiler_profile_compatibility">Kompatibilitaet (Sicher)</string>
     <string name="storm_compiler_profile_balanced">Ausgewogen</string>
     <string name="storm_compiler_profile_performance">Leistung (Turbo)</string>
-    <string name="storm_compiler_profile_ultra">Ultra (STORM COMPILER Max)</string>
+    <string name="storm_compiler_profile_ultra">Ultra (STORM COMPILER Maximum)</string>
     <string name="storm_compiler_profile_auto_desc">Waehlt automatisch Kompatibilitaet, Ausgewogen oder Leistung passend zu CPU und RAM.</string>
     <string name="storm_compiler_profile_compatibility_desc">32-Befehlsbloecke ohne FastMem fuer hoechste Kompatibilitaet und Stabilitaet.</string>
     <string name="storm_compiler_profile_balanced_desc">64-Befehlsbloecke mit FastMem sowie Literal- und Branch-Optimierungen (Standard).</string>
     <string name="storm_compiler_profile_performance_desc">96-Befehlsbloecke mit FastMem, allen IR-Optimierungen und Audio/Video-Turbo.</string>
     <string name="storm_compiler_profile_ultra_desc">Maximale 128-Befehlsbloecke mit FastMem, allen IR-Optimierungen und Audio/Video-Turbo.</string>
+    <string name="left_control_mode_title">Linker Touch-Steuerungsmodus</string>
+    <string name="left_control_mode_dpad">Steuerkreuz (D-Pad)</string>
+    <string name="left_control_mode_virtual_stick">Virtueller Analogstick</string>
+    <string name="left_control_mode_floating_stick">Unsichtbarer schwebender Stick</string>
+    <string name="swap_dpad_and_stick_title">Linkshaender-Tausch</string>
+    <string name="swap_dpad_and_stick_summary">Steuerkreuz/Stick und A/B/X/Y tauschen</string>
+    <string name="rewind_speed_title">Ruecklaufgeschwindigkeit</string>
+    <string name="input_players_title">Controller-Ports (1P / 2P)</string>
+    <string name="input_player_1_label">Spieler 1</string>
+    <string name="input_player_2_label">Spieler 2</string>
+    <string name="input_swap_ports">1P &lt;-&gt; 2P</string>
+    <string name="input_no_controller_slot">Kein Controller zugewiesen</string>
+    <string name="input_connected_devices_title">Verbundene Bluetooth- / USB-Controller</string>
+    <string name="rom_delete_game_action">Spiel loeschen</string>
+    <string name="rom_delete_confirm_title">Spieldatei loeschen?</string>
+    <string name="rom_delete_confirm_message">%1$s (%2$s) wird aus der Bibliothek entfernt und die ROM-Datei dauerhaft geloescht.</string>
+    <string name="rom_delete_success">Geloescht: %1$s</string>
+    <string name="rom_delete_failed">Loeschen fehlgeschlagen: %1$s</string>
+    <string name="sgw_direct_play_title">STORM GAMES WORLD Spiele in Bibliothek anzeigen</string>
+    <string name="sgw_direct_play_summary">Katalogspiele von STORM GAMES WORLD direkt ueber den Stream-Cache starten</string>
+    <string name="sgw_direct_play_badge">SGW</string>
+    <string name="sgw_direct_play_streaming">Cloud-Spiel wird vorbereitet...</string>
+    <string name="sgw_direct_play_failed">Spiel konnte nicht von STORM GAMES WORLD gestreamt werden</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="input_assigned_controller">Zugewiesener Controller</string>
+    <string name="perf_mode_title">Optimierungsprofil</string>
+    <string name="opt_lite">Leicht (Aeltere Geraete)</string>
+    <string name="opt_lite_desc">Minimale Last: deaktiviert schwere Shader, FSR 3 und Frame-Generierung auf aelteren Geraeten</string>
+    <string name="opt_balanced">Ausgewogen</string>
+    <string name="opt_balanced_desc">Optimale Balance aus 60 FPS, Rueckspulpuffer und klarer Dual-LCD-Grafik</string>
+    <string name="opt_performance">Leistung</string>
+    <string name="opt_performance_desc">Maximale Reaktionszeit, asynchrone Shader-Pipeline und volle GPU-Skalierung</string>
+    <string name="opt_accuracy">Maximale Genauigkeit</string>
+    <string name="opt_accuracy_desc">Praezises Hardware-Timing, akkurates SPU-Audio und erweiterter Rueckspulpuffer</string>
 </resources>

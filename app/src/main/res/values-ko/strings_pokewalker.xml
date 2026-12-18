@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="pokewalker_title">닌텐도 포켓워커</string>
+    <string name="pokewalker_wearables_badge">웨어러블</string>
+    <string name="pokewalker_model_code">NTR-032</string>
+    <string name="pokewalker_pause_menu">포켓워커 (NTR-032)</string>
+    <string name="pokewalker_layout_button">Pokewalker</string>
+    <string name="pokewalker_input_toggle">포크워커 전환</string>
+    <string name="pokewalker_rom_settings_summary_enabled">활성 · %1$d 단계 · %2$d W · %3$s</string>
+    <string name="pokewalker_rom_settings_summary_disabled">장애인 · IR 보수계</string>
+    <string name="pokewalker_open_overlay">오픈 포켓워커 웨어러블</string>
+    <string name="pokewalker_apply_official_profile">공식 Pokewalker 프로필 적용</string>
+    <string name="pokewalker_apply_profile_done">공식 Pokewalker 프로필이 적용되었습니다.</string>
+    <string name="pokewalker_enable_ir">Pokewalker IR 트랜시버 활성화</string>
+    <string name="pokewalker_disable_ir">Pokewalker IR 트랜시버 비활성화</string>
+    <string name="pokewalker_ir_connect">IR 연결</string>
+    <string name="pokewalker_ir_stop">IR 중지</string>
+    <string name="pokewalker_ir_state_off">IR 꺼짐</string>
+    <string name="pokewalker_ir_state_idle">IR 준비</string>
+    <string name="pokewalker_ir_state_advertising">검색 중</string>
+    <string name="pokewalker_ir_state_connected">연결됨</string>
+    <string name="pokewalker_ir_state_synced">동기화됨</string>
+    <string name="pokewalker_steps_label">%1$d 단계</string>
+    <string name="pokewalker_watts_label">%1$d 여</string>
+    <string name="pokewalker_caught_label">적발됨: %1$d</string>
+    <string name="pokewalker_items_label">항목: %1$d</string>
+    <string name="pokewalker_packets_label">IR 패킷: %1$d</string>
+    <string name="pokewalker_edition_classic">클래식</string>
+    <string name="pokewalker_edition_heartgold">하트골드</string>
+    <string name="pokewalker_edition_soulsilver">소울실버</string>
+    <string name="pokewalker_mode_home">산책</string>
+    <string name="pokewalker_mode_radar">포커라다르(10W)</string>
+    <string name="pokewalker_mode_dowsing">다우징(3W)</string>
+    <string name="pokewalker_mode_connect">IR 링크</string>
+    <string name="pokewalker_mode_trainer">트레이너 카드</string>
+    <string name="pokewalker_add_steps_100">+100걸음</string>
+    <string name="pokewalker_add_steps_500">+500걸음</string>
+    <string name="pokewalker_add_steps_1000">+1000걸음</string>
+    <string name="pokewalker_add_steps_5000">+5000걸음</string>
+    <string name="pokewalker_sensor_start">휴대전화 만보기 센서 시작</string>
+    <string name="pokewalker_sensor_stop">휴대전화 만보기 센서 중지</string>
+    <string name="pokewalker_reset">포크워커 재설정</string>
+    <string name="pokewalker_pref_category">웨어러블 액세서리(WEARABLES)</string>
+    <string name="pokewalker_pref_enabled">Nintendo Pokewalker 활성화(NTR-032)</string>
+    <string name="pokewalker_pref_enabled_summary">공식 Pokewalker IR 트랜시버 및 64KB EEPROM을 에뮬레이트합니다.</string>
+    <string name="pokewalker_pref_skin_title">공식 Pokewalker 에디션</string>
+    <string-array name="pokewalker_edition_entries">
+        <item>NTR-032 Classic</item>
+        <item>HeartGold Edition</item>
+        <item>SoulSilver Edition</item>
+    </string-array>
+    <string-array name="pokewalker_edition_values">
+        <item>pokewalker_classic</item>
+        <item>pokewalker_heartgold</item>
+        <item>pokewalker_soulsilver</item>
+    </string-array>
+</resources>

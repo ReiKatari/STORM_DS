@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="undo_overwrite_button">덮어쓰기 실행 취소</string>
+    <string name="undo_overwrite_success">백업에서 복원된 슬롯 %d</string>
+    <string name="undo_overwrite_badge">슬롯 %d에 대해 실행 취소 가능</string>
+    <string name="relative_time_just_now">방금 전</string>
+    <string name="relative_time_minutes_ago">%d분 전</string>
+    <string name="relative_time_hours_ago">%d시간 전</string>
+    <string name="relative_time_yesterday">어제</string>
+    <string name="relative_time_days_ago">%d 일 전</string>
+    <string name="pause_session_duration_format">세션: %1$s</string>
+    <string name="pause_session_less_than_minute">1분 미만</string>
+    <string name="pause_session_minutes">%d 분</string>
+    <string name="pause_session_hours_minutes">%1$d 시간 %2$d 분</string>
+    <string name="battery_format">%d%%</string>
+    <string name="fast_forward_speed_unlimited">무제한(최대)</string>
+    <string name="solar_preset_0" formatted="false">0% 그림자</string>
+    <string name="solar_preset_35" formatted="false">35% 흐림</string>
+    <string name="solar_preset_70" formatted="false">70% 클리어</string>
+    <string name="solar_preset_100" formatted="false">100% 제니스</string>
+    <string name="solar_sensor_slider_label">일사량(복타이)</string>
+    <string name="translator_copy_last">마지막 번역 복사</string>
+    <string name="translator_copied_to_clipboard">번역이 클립보드에 복사되었습니다</string>
+    <string name="translator_no_translation_to_copy">복사할 번역이 없습니다</string>
+    <string name="translator_copy_action">복사</string>
+    <string name="pause_resume_button">계속하기</string>
+</resources>

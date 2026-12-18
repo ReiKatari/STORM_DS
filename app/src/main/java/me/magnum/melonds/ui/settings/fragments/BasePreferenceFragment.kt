@@ -218,9 +218,24 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         super.onResume()
         me.magnum.melonds.ui.theme.AppThemeManager.addAccentChangeListener(accentListener)
         view?.post { applyAccentColorToViews() }
-        val key = lastActivatedKey ?: return
+        // REQ-F4_INITIAL_FOCUS: always focus first preference on gamepad/TV when entering any settings page
         val recyclerView = listView ?: return
-        recyclerView.post { restoreFocusToPreference(recyclerView, key) }
+        val key = lastActivatedKey
+        if (key != null) {
+            recyclerView.post { restoreFocusToPreference(recyclerView, key) }
+        } else {
+            recyclerView.post {
+                if (!recyclerView.isInTouchMode && recyclerView.childCount > 0) {
+                    for (i in 0 until recyclerView.childCount) {
+                        val child = recyclerView.getChildAt(i)
+                        if (child != null && child.isFocusable) {
+                            child.requestFocus()
+                            break
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onPause() {

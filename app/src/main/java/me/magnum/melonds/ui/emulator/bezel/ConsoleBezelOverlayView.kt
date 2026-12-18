@@ -31,21 +31,23 @@ import androidx.compose.ui.platform.LocalDensity
 import me.magnum.melonds.domain.model.Rect
 
 enum class ConsoleBezelFamily(val key: String, val displayTitle: String) {
-    NINTENDO_DS("nintendo_ds", "Nintendo DS"),
-    DS_LITE("ds_lite", "DS Lite"),
-    DSI("dsi", "DSi"),
-    DSI_XL("dsi_xl", "DSi XL"),
-    POKEWALKER("pokewalker", "Pokewalker");
+    HARDWARE_ART("hardware_art", "Hardware Art Studio"),
+    CLASSIC_CARTRIDGE("classic_cartridge", "Classic Cartridge Edition"),
+    SUPER_BORDER("super_border", "Super Border Display"),
+    CYBER_ARCADE("cyber_arcade", "Cyber Arcade Neon"),
+    MUSEUM_DARK("museum_dark", "Obsidian Carbon Dark"),
+    RETRO_MAGAZINE("retro_magazine", "Retro Heritage Edition");
 
     companion object {
         fun fromKey(key: String?): ConsoleBezelFamily {
             return when (key?.lowercase()?.trim()) {
-                "nintendo_ds", "ds" -> NINTENDO_DS
-                "ds_lite", "dslite" -> DS_LITE
-                "dsi" -> DSI
-                "dsi_xl", "dsixl" -> DSI_XL
-                "pokewalker", "ntr_032" -> POKEWALKER
-                else -> DS_LITE
+                "hardware_art", "ds_lite", "dslite" -> HARDWARE_ART
+                "classic_cartridge", "nintendo_ds", "ds" -> CLASSIC_CARTRIDGE
+                "super_border", "dsi" -> SUPER_BORDER
+                "cyber_arcade", "pokewalker", "ntr_032" -> CYBER_ARCADE
+                "museum_dark" -> MUSEUM_DARK
+                "retro_magazine", "dsi_xl", "dsixl" -> RETRO_MAGAZINE
+                else -> HARDWARE_ART
             }
         }
     }
@@ -64,26 +66,26 @@ private data class BezelPalette(
 
 private fun resolveBezelPalette(family: ConsoleBezelFamily): BezelPalette {
     return when (family) {
-        ConsoleBezelFamily.NINTENDO_DS -> BezelPalette(
-            outerBase = Color(0xFF9EA6B2),
-            outerShade = Color(0xFF6B7280),
-            rimLight = Color(0xCCFFFFFF),
-            rimDark = Color(0x88111827),
-            screenFrame = Color(0xFF1E222A),
-            ledColor = Color(0xFF22C55E),
-            badgeLabel = "NINTENDO DS",
-            isLight = true,
-        )
-        ConsoleBezelFamily.DS_LITE -> BezelPalette(
+        ConsoleBezelFamily.HARDWARE_ART -> BezelPalette(
             outerBase = Color(0xFF1F242D),
             outerShade = Color(0xFF11141B),
             rimLight = Color(0x44CBD5E1),
             rimDark = Color(0xCC000000),
             screenFrame = Color(0xFF0A0C10),
-            ledColor = Color(0xFF10B981),
-            badgeLabel = "NINTENDO DS LITE",
+            ledColor = Color(0xFF38BDF8),
+            badgeLabel = "NINTENDO DS",
         )
-        ConsoleBezelFamily.DSI -> BezelPalette(
+        ConsoleBezelFamily.CLASSIC_CARTRIDGE -> BezelPalette(
+            outerBase = Color(0xFF9EA6B2),
+            outerShade = Color(0xFF6B7280),
+            rimLight = Color(0xCCFFFFFF),
+            rimDark = Color(0x88111827),
+            screenFrame = Color(0xFF1E222A),
+            ledColor = Color(0xFF22D3EE),
+            badgeLabel = "NINTENDO DS",
+            isLight = true,
+        )
+        ConsoleBezelFamily.SUPER_BORDER -> BezelPalette(
             outerBase = Color(0xFF1E293B),
             outerShade = Color(0xFF0F172A),
             rimLight = Color(0x5538BDF8),
@@ -92,23 +94,32 @@ private fun resolveBezelPalette(family: ConsoleBezelFamily): BezelPalette {
             ledColor = Color(0xFF38BDF8),
             badgeLabel = "NINTENDO DSi",
         )
-        ConsoleBezelFamily.DSI_XL -> BezelPalette(
+        ConsoleBezelFamily.CYBER_ARCADE -> BezelPalette(
+            outerBase = Color(0xFF1E1B4B),
+            outerShade = Color(0xFF09081A),
+            rimLight = Color(0x77A855F7),
+            rimDark = Color(0xCC05040D),
+            screenFrame = Color(0xFF0C0A1D),
+            ledColor = Color(0xFFA855F7),
+            badgeLabel = "NINTENDO DS",
+        )
+        ConsoleBezelFamily.MUSEUM_DARK -> BezelPalette(
+            outerBase = Color(0xFF18181B),
+            outerShade = Color(0xFF09090B),
+            rimLight = Color(0x4494A3B8),
+            rimDark = Color(0xCC000000),
+            screenFrame = Color(0xFF050507),
+            ledColor = Color(0xFF64748B),
+            badgeLabel = "NINTENDO DS",
+        )
+        ConsoleBezelFamily.RETRO_MAGAZINE -> BezelPalette(
             outerBase = Color(0xFF4C1D24),
             outerShade = Color(0xFF290D12),
-            rimLight = Color(0x55FCA5A5),
+            rimLight = Color(0x55F59E0B),
             rimDark = Color(0xCC090406),
             screenFrame = Color(0xFF12080A),
-            ledColor = Color(0xFF38BDF8),
-            badgeLabel = "NINTENDO DSi XL",
-        )
-        ConsoleBezelFamily.POKEWALKER -> BezelPalette(
-            outerBase = Color(0xFFD92B2B),
-            outerShade = Color(0xFF881313),
-            rimLight = Color(0x99FFFFFF),
-            rimDark = Color(0xBB18181B),
-            screenFrame = Color(0xFF1C2028),
-            ledColor = Color(0xFFFF3B5C),
-            badgeLabel = "POKEWALKER NTR-032",
+            ledColor = Color(0xFFF59E0B),
+            badgeLabel = "NINTENDO DSi",
         )
     }
 }
@@ -127,29 +138,15 @@ fun ConsoleBezelOverlayView(
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val studioDsBezelBmp = remember(family) {
-        val styleKey = when (family) {
-            ConsoleBezelFamily.NINTENDO_DS -> "classic_cartridge"
-            ConsoleBezelFamily.DSI -> "super_border"
-            ConsoleBezelFamily.DSI_XL -> "retro_magazine"
-            ConsoleBezelFamily.POKEWALKER -> "cyber_arcade"
-            else -> "hardware_art"
-        }
         runCatching {
-            ctx.assets.open("bezels/${styleKey}.webp").use {
+            ctx.assets.open("bezels/${family.key}.webp").use {
                 android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
             }
         }.getOrNull()
     }
     val studioDsPortBmp = remember(family) {
-        val styleKey = when (family) {
-            ConsoleBezelFamily.NINTENDO_DS -> "classic_cartridge"
-            ConsoleBezelFamily.DSI -> "super_border"
-            ConsoleBezelFamily.DSI_XL -> "retro_magazine"
-            ConsoleBezelFamily.POKEWALKER -> "cyber_arcade"
-            else -> "hardware_art"
-        }
         runCatching {
-            ctx.assets.open("bezels/${styleKey}_portrait.webp").use {
+            ctx.assets.open("bezels/${family.key}_portrait.webp").use {
                 android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
             }
         }.getOrNull()
@@ -196,13 +193,18 @@ fun ConsoleBezelOverlayView(
         val cutoutRects = if (activeRects.isNotEmpty()) {
             activeRects
         } else {
+            val isPortrait = h > w
             val plan = BezelLayoutMath.computePlan(
                 containerW = w,
                 containerH = h,
-                imgW = 1920,
-                imgH = 1080,
-                cutout = NormalizedRect(0.14f, 0.06f, 0.86f, 0.94f),
-                hasDedicatedPortrait = false,
+                imgW = if (isPortrait) 720 else 1600,
+                imgH = if (isPortrait) 1600 else 900,
+                cutout = if (isPortrait) {
+                    NormalizedRect(0.0597f, 0.1700f, 0.9403f, 0.4675f)
+                } else {
+                    NormalizedRect(0.1719f, 0.0622f, 0.8281f, 0.9378f)
+                },
+                hasDedicatedPortrait = true,
                 portraitAutoAdapt = portraitAutoAdapt,
                 showVirtualControls = showVirtualControls,
                 nativeW = 256,
@@ -254,21 +256,6 @@ fun ConsoleBezelOverlayView(
                 cornerRadius = CornerRadius(12f * density, 12f * density),
                 style = Stroke(width = 1.6f * density),
             )
-
-            // Pokewalker lower white hemisphere band in bezel mode
-            if (family == ConsoleBezelFamily.POKEWALKER) {
-                val equatorY = h * 0.50f
-                drawRect(
-                    color = Color(0xFFF1F5F9).copy(alpha = alpha * 0.92f),
-                    topLeft = Offset(0f, equatorY),
-                    size = Size(w, h - equatorY),
-                )
-                drawRect(
-                    color = Color(0xFF1C2028).copy(alpha = alpha),
-                    topLeft = Offset(0f, equatorY - 3f * density),
-                    size = Size(w, 6f * density),
-                )
-            }
         }
 
         // Screen cutout inner molded frames + speaker grilles + LED

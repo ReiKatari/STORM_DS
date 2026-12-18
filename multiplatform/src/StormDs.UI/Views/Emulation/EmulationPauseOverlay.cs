@@ -18,7 +18,7 @@ namespace StormDs.UI.Views.Emulation;
 
 /// <summary>
 /// Translucent Aurora Pause & Live-Tuning Overlay (ESC).
-/// Supports Save/Load per slot, lid hinge toggle, mic blow, rewind, AI translation, and cheats.
+/// Supports Save/Load per slot, lid hinge toggle, mic blow, rewind + speed, 1P/2P swap, AI translation, and cheats.
 /// </summary>
 public class EmulationPauseOverlay : Border
 {
@@ -34,6 +34,7 @@ public class EmulationPauseOverlay : Border
     public event Action<int>? SaveSlotRequested;
     public event Action<int>? LoadSlotRequested;
     public event Action? RewindRequested;
+    public event Action? OpenRewindWheelRequested;
 
     public EmulationPauseOverlay()
     {
@@ -41,9 +42,17 @@ public class EmulationPauseOverlay : Border
         HorizontalAlignment = HorizontalAlignment.Stretch;
         VerticalAlignment = VerticalAlignment.Stretch;
 
+        BuildContent();
+        StormDsLoc.LanguageChanged += _ => BuildContent();
+        StormDsUiState.Instance.DisplayConfigChanged += BuildContent;
+    }
+
+    private void BuildContent()
+    {
+        var cfg = StormDsUiState.Instance.AppConfig;
         var centerCard = new AuroraGlassCard
         {
-            Width = 540,
+            Width = 560,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Padding = new Thickness(24, 20),
@@ -54,28 +63,26 @@ public class EmulationPauseOverlay : Border
 
         var headerRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var titleStack = new StackPanel { Spacing = 2 };
-        var titleBlock = new TextBlock
+        titleStack.Children.Add(new TextBlock
         {
-            Text = "ПАУЗА ЭМУЛЯЦИИ",
+            Text = StormDsLoc.T("PauseTitle"),
             FontSize = 16,
             FontWeight = FontWeight.Bold,
             Foreground = StormThemeBrushes.Accent
-        };
-        var subBlock = new TextBlock
+        });
+        titleStack.Children.Add(new TextBlock
         {
-            Text = "Нажмите ESC для быстрого возврата в игру",
+            Text = StormDsLoc.T("PauseSubtitle"),
             FontSize = 11,
             Foreground = StormThemeBrushes.SecondaryText
-        };
-        titleStack.Children.Add(titleBlock);
-        titleStack.Children.Add(subBlock);
+        });
         headerRow.Children.Add(titleStack);
 
         var resumeBtn = new AuroraVolumetricButton
         {
             IsHero = true,
             Height = 36,
-            Width = 140
+            MinWidth = 140
         };
         var resContent = new StackPanel
         {
@@ -85,23 +92,22 @@ public class EmulationPauseOverlay : Border
             VerticalAlignment = VerticalAlignment.Center
         };
         resContent.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.PlayPrism, Size = 14, VerticalAlignment = VerticalAlignment.Center });
-        resContent.Children.Add(new TextBlock { Text = "Продолжить", FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
+        resContent.Children.Add(new TextBlock { Text = StormDsLoc.T("ResumeBtn"), FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
         resumeBtn.Content = resContent;
-        resumeBtn.Click += (s, e) => ResumeRequested?.Invoke();
+        resumeBtn.Click += (_, _) => ResumeRequested?.Invoke();
         headerRow.Children.Add(resumeBtn);
         Grid.SetColumn(resumeBtn, 1);
 
         stack.Children.Add(headerRow);
         stack.Children.Add(new Border { Height = 1, Background = StormThemeBrushes.SubtleBorder });
 
-        var slotsLabel = new TextBlock
+        stack.Children.Add(new TextBlock
         {
-            Text = "БЫСТРЫЕ СОХРАНЕНИЯ И ЗАГРУЗКА (СЛОТЫ 1..4)",
+            Text = StormDsLoc.T("SaveSlotsHeader"),
             FontSize = 10,
             FontWeight = FontWeight.Bold,
             Foreground = StormThemeBrushes.BodyText
-        };
-        stack.Children.Add(slotsLabel);
+        });
 
         var slotsGrid = new UniformGrid { Columns = 4 };
         for (int i = 0; i < 4; i++)
@@ -120,7 +126,7 @@ public class EmulationPauseOverlay : Border
             var sPanel = new StackPanel { Spacing = 4 };
             sPanel.Children.Add(new TextBlock
             {
-                Text = $"Слот {slot + 1}",
+                Text = string.Format(StormDsLoc.T("ModalSlotLabelFormat"), slot + 1),
                 FontSize = 11,
                 FontWeight = FontWeight.Bold,
                 Foreground = StormThemeBrushes.PrimaryText,
@@ -128,16 +134,16 @@ public class EmulationPauseOverlay : Border
             });
 
             var btnRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 4 };
-            var saveBtn = CreateMiniSlotButton("Сохр.", Color.Parse("#10B981"), () =>
+            var saveBtn = CreateMiniSlotButton(StormDsLoc.T("ActionSave"), Color.Parse("#10B981"), () =>
             {
                 if (SaveSlotRequested != null) SaveSlotRequested(slot);
                 else StormDsUiState.Instance.EngineService.SaveState(slot);
             });
-            var loadBtn = CreateMiniSlotButton("Загр.", Color.Parse("#38BDF8"), () =>
+            var loadBtn = CreateMiniSlotButton(StormDsLoc.T("ActionLaunch"), Color.Parse("#38BDF8"), () =>
             {
                 if (!StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("loadstate"))
                 {
-                    StormDsUiState.Instance.NotifyStatus("Загрузка состояний заблокирована в Hardcore-режиме");
+                    StormDsUiState.Instance.NotifyStatus("Hardcore");
                     return;
                 }
                 if (LoadSlotRequested != null) LoadSlotRequested(slot);
@@ -154,18 +160,17 @@ public class EmulationPauseOverlay : Border
         stack.Children.Add(slotsGrid);
 
         var tuningGrid = new UniformGrid { Columns = 2 };
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.SwapScreens, "Сменить экраны (Tab)", "Поменять местами верх и низ", () => SwapScreensRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.SwapScreens, StormDsLoc.T("SwapScreensBtn"), StormDsLoc.T("SwapScreensSub"), () => SwapScreensRequested?.Invoke()));
         tuningGrid.Children.Add(CreateActionTile(
             AuroraIconKind.TouchStylus,
             StormDsLoc.T("DisableTouchControlsLabel"),
-            StormDsUiState.Instance.AppConfig.DisableTouchControls ? StormDsLoc.T("off") : StormDsLoc.T("on"),
+            cfg.DisableTouchControls ? StormDsLoc.T("on") : StormDsLoc.T("off"),
             () =>
             {
-                var c = StormDsUiState.Instance.AppConfig;
-                c.DisableTouchControls = !c.DisableTouchControls;
-                if (!c.DisableTouchControls && !OperatingSystem.IsAndroid())
+                cfg.DisableTouchControls = !cfg.DisableTouchControls;
+                if (!cfg.DisableTouchControls && !OperatingSystem.IsAndroid())
                 {
-                    c.ShowTouchOverlayOnDesktop = true;
+                    cfg.ShowTouchOverlayOnDesktop = true;
                 }
                 StormDsUiState.Instance.SaveConfig();
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
@@ -173,49 +178,48 @@ public class EmulationPauseOverlay : Border
         tuningGrid.Children.Add(CreateActionTile(
             AuroraIconKind.GamepadController,
             StormDsLoc.T("HideTouchOnGamepadLabel"),
-            StormDsUiState.Instance.AppConfig.HideTouchOnGamepad ? StormDsLoc.T("on") : StormDsLoc.T("off"),
+            cfg.HideTouchOnGamepad ? StormDsLoc.T("on") : StormDsLoc.T("off"),
             () =>
             {
-                var c = StormDsUiState.Instance.AppConfig;
-                c.HideTouchOnGamepad = !c.HideTouchOnGamepad;
+                cfg.HideTouchOnGamepad = !cfg.HideTouchOnGamepad;
                 StormDsUiState.Instance.SaveConfig();
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
         tuningGrid.Children.Add(CreateActionTile(
             AuroraIconKind.LockHardcore,
             StormDsLoc.T("ScreenViewLockLabel"),
-            "F2",
+            cfg.ScreenViewLocked ? StormDsLoc.T("on") : StormDsLoc.T("off"),
             () =>
             {
-                var c = StormDsUiState.Instance.AppConfig;
-                c.ScreenViewLocked = !c.ScreenViewLocked;
+                cfg.ScreenViewLocked = !cfg.ScreenViewLocked;
                 StormDsUiState.Instance.SaveConfig();
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
         tuningGrid.Children.Add(CreateActionTile(
             AuroraIconKind.DualScreenLayout,
             StormDsLoc.T("ConsoleBezelEnableLabel"),
-            "Bezel",
+            cfg.BezelEnabled ? StormDsLoc.T("on") : StormDsLoc.T("off"),
             () =>
             {
-                var c = StormDsUiState.Instance.AppConfig;
-                c.BezelEnabled = !c.BezelEnabled;
+                cfg.BezelEnabled = !cfg.BezelEnabled;
                 StormDsUiState.Instance.SaveConfig();
                 StormDsUiState.Instance.NotifyDisplayConfigChanged();
             }));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.DetachWindow, "Открепить 2-й экран", "Полноэкранный сенсор в окно", () => DetachScreenRequested?.Invoke()));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.MicPulse, "Дунуть в микрофон", "Имитировать поток воздуха (M)", () =>
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.DetachWindow, StormDsLoc.T("DetachScreenBtn"), StormDsLoc.T("DetachScreenSub"), () => DetachScreenRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.MicPulse, StormDsLoc.T("MicBlowBtn"), StormDsLoc.T("MicBlowSub"), () =>
         {
             if (MicBlowRequested != null) MicBlowRequested();
             else StormDsUiState.Instance.EngineService.TriggerMicBlowBurst();
         }));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.LidHinge, "Закрыть/открыть крышку", "Спящий режим NDS (L)", () =>
-        {
-            ToggleLidRequested?.Invoke();
-        }));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.AiTranslatorSpark, "ИИ-перевод кадра", "Захват экрана и перевод (T)", () => TranslateFrameRequested?.Invoke()));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.CheatMatrix, "Читы ActionReplay", "Активация чит-кодов", () => CheatsRequested?.Invoke()));
-        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.Pokewalker, "Nintendo Pokewalker", "NTR-032 (WEARABLES · ИК)", () => PokewalkerRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.LidHinge, StormDsLoc.T("ToggleLidBtn"), StormDsLoc.T("ToggleLidSub"), () => ToggleLidRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.AiTranslatorSpark, StormDsLoc.T("AiTranslator"), StormDsLoc.T("AiTranslateSub"), () => TranslateFrameRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.CheatMatrix, StormDsLoc.T("CheatsBtn"), StormDsLoc.T("CheatsSub"), () => CheatsRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(AuroraIconKind.Pokewalker, "Nintendo Pokewalker", StormDsLoc.T("PokewalkerSub"), () => PokewalkerRequested?.Invoke()));
+        tuningGrid.Children.Add(CreateActionTile(
+            AuroraIconKind.RewindVortex,
+            StormDsLoc.T("RewindWheelTitle"),
+            $"{cfg.RewindSpeed:0.#}x",
+            () => OpenRewindWheelRequested?.Invoke()));
 
         stack.Children.Add(tuningGrid);
 
@@ -233,13 +237,12 @@ public class EmulationPauseOverlay : Border
         };
         var rwStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         rwStack.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.RewindVortex, Size = 15, VerticalAlignment = VerticalAlignment.Center });
-        rwStack.Children.Add(new TextBlock { Text = "Перемотка назад", FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")), VerticalAlignment = VerticalAlignment.Center });
+        rwStack.Children.Add(new TextBlock { Text = $"{StormDsLoc.T("ActionRewind")} ({cfg.RewindSpeed:0.#}x)", FontSize = 11, Foreground = new SolidColorBrush(Color.Parse("#94A3B8")), VerticalAlignment = VerticalAlignment.Center });
         rewindBtn.Content = rwStack;
-        rewindBtn.Click += (s, e) =>
+        rewindBtn.Click += (_, _) =>
         {
             if (!StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("rewind"))
             {
-                StormDsUiState.Instance.NotifyStatus("Перемотка недоступна в Hardcore-режиме");
                 return;
             }
             if (RewindRequested != null) RewindRequested();
@@ -250,8 +253,8 @@ public class EmulationPauseOverlay : Border
         var exitBtn = new AuroraVolumetricButton
         {
             Height = 32,
-            Width = 160,
-            Padding = new Thickness(8, 2)
+            MinWidth = 170,
+            Padding = new Thickness(10, 2)
         };
         var exStack = new StackPanel
         {
@@ -261,9 +264,9 @@ public class EmulationPauseOverlay : Border
             VerticalAlignment = VerticalAlignment.Center
         };
         exStack.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.StopOctagon, Size = 13, VerticalAlignment = VerticalAlignment.Center });
-        exStack.Children.Add(new TextBlock { Text = "Выйти в библиотеку", FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#EF4444")), VerticalAlignment = VerticalAlignment.Center });
+        exStack.Children.Add(new TextBlock { Text = StormDsLoc.T("ExitToLibraryBtn"), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#EF4444")), VerticalAlignment = VerticalAlignment.Center });
         exitBtn.Content = exStack;
-        exitBtn.Click += (s, e) => StopEmulationRequested?.Invoke();
+        exitBtn.Click += (_, _) => StopEmulationRequested?.Invoke();
         bottomRow.Children.Add(exitBtn);
         Grid.SetColumn(exitBtn, 1);
 
@@ -287,9 +290,9 @@ public class EmulationPauseOverlay : Border
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
-            Content = new TextBlock { Text = text, FontSize = 9.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText }
+            Content = new TextBlock { Text = text, FontSize = 9.5, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText, TextTrimming = TextTrimming.CharacterEllipsis }
         };
-        btn.Click += (s, e) =>
+        btn.Click += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             onClick();
@@ -320,13 +323,13 @@ public class EmulationPauseOverlay : Border
         });
 
         var textStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        textStack.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText });
+        textStack.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeight.Bold, Foreground = StormThemeBrushes.PrimaryText, TextTrimming = TextTrimming.CharacterEllipsis });
         textStack.Children.Add(new TextBlock { Text = sub, FontSize = 9.5, Foreground = StormThemeBrushes.SecondaryText, TextTrimming = TextTrimming.CharacterEllipsis });
         row.Children.Add(textStack);
         Grid.SetColumn(textStack, 1);
 
         border.Child = row;
-        border.PointerPressed += (s, e) =>
+        border.PointerPressed += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();
             onClick();

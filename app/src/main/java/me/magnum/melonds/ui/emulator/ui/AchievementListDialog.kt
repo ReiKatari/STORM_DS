@@ -83,12 +83,14 @@ fun AchievementListDialog(
             },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Column(
             modifier = Modifier
                 .widthIn(max = 840.dp)
-                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 .navigationBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(top = if (isLandscape) 4.dp else 0.dp, bottom = 6.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -101,9 +103,9 @@ fun AchievementListDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .weight(1f, fill = isLandscape)
+                    .fillMaxHeight(if (isLandscape) 1f else 0.85f)
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.dp, colors.line, RoundedCornerShape(20.dp)),

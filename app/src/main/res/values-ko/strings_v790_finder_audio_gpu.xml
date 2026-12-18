@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v790_ram_cheat_finder_tab">RAM 검색</string>
+    <string name="v790_ram_finder_title">메모리 스캐너</string>
+    <string name="v790_ram_bitness_8">8비트 (1바이트)</string>
+    <string name="v790_ram_bitness_16">16비트 (2바이트)</string>
+    <string name="v790_ram_bitness_32">32비트 (4바이트)</string>
+    <string name="v790_ram_mode_exact">정확한 값</string>
+    <string name="v790_ram_mode_increased">증가함</string>
+    <string name="v790_ram_mode_decreased">감소함</string>
+    <string name="v790_ram_mode_changed">변경됨</string>
+    <string name="v790_ram_mode_unchanged">변화 없음</string>
+    <string name="v790_ram_new_search">새 검색</string>
+    <string name="v790_ram_filter">필터</string>
+    <string name="v790_ram_results_count">발견된 주소: %1$d</string>
+    <string name="v790_ram_results_showing_top">상위 %1$d개 결과 표시 중</string>
+    <string name="v790_ram_no_results">일치하는 주소를 찾을 수 없습니다</string>
+    <string name="v790_ram_current_val">현재: %1$s</string>
+    <string name="v790_ram_prev_val">이전: %1$s</string>
+    <string name="v790_ram_btn_test">테스트</string>
+    <string name="v790_ram_btn_create_cheat">치트 만들기</string>
+    <string name="v790_ram_test_success">RAM이 작성됨</string>
+    <string name="v790_ram_test_fail">쓰기 실패</string>
+    <string name="v790_ram_cheat_created">치트가 생성되어 클립보드에 복사되었습니다!</string>
+    <string name="v790_ram_value_required">값을 입력해야 합니다</string>
+    <string name="v790_ram_enter_value">값 입력...</string>
+    <string name="v790_ram_cheat_name">RAM 0x%1$08X</string>
+    <string name="v790_ram_hex_input">HEX</string>
+    <string name="v790_ram_dec_input">DEC</string>
+    <string name="v790_ram_not_ready">에뮬레이터 RAM 스냅샷을 사용할 수 없습니다</string>
+    <string name="v790_ram_searching">메모리 스캔 중...</string>
+    <string name="mic_agc_noise_gate_title">적응형 노이즈 게이트 및 마이크 AGC</string>
+    <string name="mic_agc_noise_gate_summary">DC 럼블 필터, 실내 배경 소음 게이트 및 부드러운 음성 정규화</string>
+    <string name="v790_vulkan_pipeline_cache_status">Vulkan 셰이더 파이프라인 캐시가 활성화되었습니다.</string>
+</resources>

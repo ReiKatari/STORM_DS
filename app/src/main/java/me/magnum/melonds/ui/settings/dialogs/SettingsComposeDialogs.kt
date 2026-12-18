@@ -576,6 +576,11 @@ fun SettingsRewindDialogContent(
     var rewindWindow by remember {
         mutableIntStateOf(sharedPreferences.getInt("rewind_window", 6).coerceIn(1, 30))
     }
+    var rewindSpeed by remember {
+        mutableFloatStateOf(
+            runCatching { sharedPreferences.getFloat("rewind_speed", 1.0f) }.getOrDefault(1.0f).coerceIn(0.5f, 4.0f)
+        )
+    }
 
     val maxStates = (rewindWindow * 10) / rewindPeriod
     val approxMemoryMb = maxStates * 20
@@ -725,6 +730,54 @@ fun SettingsRewindDialogContent(
                         ),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+
+                // Rewind Speed Selector (0.5x .. 4x)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.rewind_speed_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf(0.5f to "0.5x", 1.0f to "1x", 2.0f to "2x", 3.0f to "3x", 4.0f to "4x").forEach { (speedVal, label) ->
+                            val selected = kotlin.math.abs(rewindSpeed - speedVal) < 0.05f
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(34.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (selected) colors.green else colors.surface3)
+                                    .border(1.dp, if (selected) colors.green else colors.line, RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        rewindSpeed = speedVal
+                                        sharedPreferences.edit().putFloat("rewind_speed", speedVal).apply()
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = label,
+                                    color = if (selected) colors.bg else colors.text,
+                                    fontFamily = WatermelonMono,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
                 }
 
                 // Memory Info Card

@@ -49,6 +49,7 @@ public class StormDsMainView : Grid
     private readonly NavDockView _navDock;
     private readonly BentoWorkspaceView _bentoWorkspace;
     private readonly AchievementsView _achievementsView;
+    private readonly StormGamesWorldView _sgwView;
     private readonly NetplayView _netplayView;
     private readonly AiTranslatorView _aiTranslatorView;
     private readonly PlayerStatsView _playerStatsView;
@@ -119,6 +120,7 @@ public class StormDsMainView : Grid
         _settingsView = new SettingsView { IsVisible = false };
         _nandManagerView = new DsiNandManagerView { IsVisible = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         _achievementsView = new AchievementsView { IsVisible = false };
+        _sgwView = new StormGamesWorldView { IsVisible = false };
         _netplayView = new NetplayView { IsVisible = false };
         _aiTranslatorView = new AiTranslatorView { IsVisible = false };
         _playerStatsView = new PlayerStatsView { IsVisible = false };
@@ -130,6 +132,7 @@ public class StormDsMainView : Grid
         _centerContentGrid.Children.Add(_settingsView);
         _centerContentGrid.Children.Add(_nandManagerView);
         _centerContentGrid.Children.Add(_achievementsView);
+        _centerContentGrid.Children.Add(_sgwView);
         _centerContentGrid.Children.Add(_netplayView);
         _centerContentGrid.Children.Add(_aiTranslatorView);
         _centerContentGrid.Children.Add(_playerStatsView);
@@ -200,6 +203,7 @@ public class StormDsMainView : Grid
             _modalHost.IsOpen = true;
         };
         StormDsUiState.Instance.RomModalRequested += ShowRomModal;
+        StormDsUiState.Instance.DeleteRomRequested += ShowDeleteConfirmModal;
         StormDsLoc.LanguageChanged += _ => ApplyHeaderTextsAndTheme();
         StormThemeBrushes.BindTheme(this, ApplyHeaderTextsAndTheme);
 
@@ -601,7 +605,7 @@ public class StormDsMainView : Grid
         {
             var curVer = AuroraDualMirrorUpdater.TryParseSemanticVersion(StormDsLoc.AppVersion, out var parsed)
                 ? parsed
-                : new Version(8, 9, 0);
+                : new Version(9, 8, 0);
 
             var updater = new AuroraDualMirrorUpdater();
             var res = await updater.CheckForUpdateAsync(
@@ -661,7 +665,7 @@ public class StormDsMainView : Grid
             {
                 var curVer = AuroraDualMirrorUpdater.TryParseSemanticVersion(StormDsLoc.AppVersion, out var parsed)
                     ? parsed
-                    : new Version(8, 9, 0);
+                    : new Version(9, 8, 0);
                 var errRes = new AuroraUpdateCheckResult(
                     IsUpdateAvailable: false,
                     CurrentVersion: curVer,
@@ -700,6 +704,50 @@ public class StormDsMainView : Grid
         _modalHost.IsOpen = true;
     }
 
+    private void ShowDeleteConfirmModal(RomMetadataRecord rom)
+    {
+        if (rom.IsCloudSgw) return;
+        var card = new AuroraGlassCard
+        {
+            Width = 440,
+            Padding = new Thickness(22),
+            SpotlightEnabled = true
+        };
+        var sp = new StackPanel { Spacing = 12 };
+        sp.Children.Add(new TextBlock
+        {
+            Text = StormDsLoc.T("DeleteConfirmTitle"),
+            FontSize = 15,
+            FontWeight = FontWeight.Bold,
+            Foreground = new SolidColorBrush(Color.Parse("#EF4444"))
+        });
+        sp.Children.Add(new TextBlock
+        {
+            Text = $"{StormDsLoc.T("DeleteConfirmBody")}\n{rom.GetDisplayTitle(StormDsUiState.Instance.AppConfig.Language)}\n({rom.FileName})",
+            FontSize = 12,
+            Foreground = StormThemeBrushes.BodyText,
+            TextWrapping = TextWrapping.Wrap
+        });
+        var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Right };
+        var cancelBtn = new AuroraVolumetricButton { Height = 32, MinWidth = 100 };
+        cancelBtn.Content = new TextBlock { Text = StormDsLoc.T("ActionCancel"), FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        cancelBtn.Click += (_, _) => _modalHost.Dismiss();
+
+        var confirmBtn = new AuroraVolumetricButton { Height = 32, MinWidth = 120 };
+        confirmBtn.Content = new TextBlock { Text = StormDsLoc.T("ActionDelete"), FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse("#EF4444")), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        confirmBtn.Click += (_, _) =>
+        {
+            StormDsUiState.Instance.ConfirmDeleteRom(rom);
+            _modalHost.Dismiss();
+        };
+        btns.Children.Add(cancelBtn);
+        btns.Children.Add(confirmBtn);
+        sp.Children.Add(btns);
+        card.Content = sp;
+        _modalHost.Content = card;
+        _modalHost.IsOpen = true;
+    }
+
     private void ShowRomModal(RomMetadataRecord rom, int tabIdx)
     {
         var modal = new RomDetailsModal(rom, tabIdx);
@@ -716,12 +764,14 @@ public class StormDsMainView : Grid
         _settingsView.IsVisible = section == NavSectionKind.Settings;
         _nandManagerView.IsVisible = section == NavSectionKind.DsiNand;
         _achievementsView.IsVisible = section == NavSectionKind.Achievements;
+        _sgwView.IsVisible = section == NavSectionKind.StormGamesWorld;
         _netplayView.IsVisible = section == NavSectionKind.Netplay;
         _aiTranslatorView.IsVisible = section == NavSectionKind.AiTranslator;
         _playerStatsView.IsVisible = section == NavSectionKind.PlayerStats;
 
         if (_nandManagerView.IsVisible) _nandManagerView.RefreshNandList();
         if (_achievementsView.IsVisible) _achievementsView.RefreshData();
+        if (_sgwView.IsVisible) _sgwView.RefreshData();
         if (_netplayView.IsVisible) _netplayView.RefreshData();
         if (_aiTranslatorView.IsVisible) _aiTranslatorView.RefreshConfig();
         if (_playerStatsView.IsVisible) _playerStatsView.RefreshData();
@@ -747,6 +797,7 @@ public class StormDsMainView : Grid
         _settingsView.IsVisible = !active && sec == NavSectionKind.Settings;
         _nandManagerView.IsVisible = !active && sec == NavSectionKind.DsiNand;
         _achievementsView.IsVisible = !active && sec == NavSectionKind.Achievements;
+        _sgwView.IsVisible = !active && sec == NavSectionKind.StormGamesWorld;
         _netplayView.IsVisible = !active && sec == NavSectionKind.Netplay;
         _aiTranslatorView.IsVisible = !active && sec == NavSectionKind.AiTranslator;
         _playerStatsView.IsVisible = !active && sec == NavSectionKind.PlayerStats;

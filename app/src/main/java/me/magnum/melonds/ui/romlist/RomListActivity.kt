@@ -207,7 +207,7 @@ class RomListActivity : AppCompatActivity() {
                         is ManualUpdateResult.UpToDate -> {
                             val curVer = (runCatching {
                                 packageManager.getPackageInfo(packageName, 0).versionName
-                            }.getOrNull() ?: "9.3.0").removePrefix("v").removePrefix("V")
+                            }.getOrNull() ?: "9.8.0").removePrefix("v").removePrefix("V")
                             activeUpdateDialog?.dismiss()
                             activeUpdateDialog = showStormUpdateInfoDialog(
                                 context = this@RomListActivity,
@@ -499,8 +499,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.3.0"
-        }.getOrDefault("9.3.0")
+            pInfo.versionName ?: "9.8.0"
+        }.getOrDefault("9.8.0")
 
         val newVersionStr = getReadableVersionString(update.newVersion)
         val rawDescription = update.description.ifBlank {
@@ -537,8 +537,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.3.0"
-        }.getOrDefault("9.3.0")
+            pInfo.versionName ?: "9.8.0"
+        }.getOrDefault("9.8.0")
 
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(
@@ -623,6 +623,18 @@ class RomListActivity : AppCompatActivity() {
     }
 
     private fun launchRom(rom: Rom) {
+        if (rom.isCloudSgw) {
+            Toast.makeText(this, R.string.sgw_direct_play_streaming, Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                val cachedRom = viewModel.resolveCloudRomForLaunch(rom)
+                if (cachedRom != null) {
+                    emulatorLauncherValidatorDelegate.validateRom(cachedRom)
+                } else {
+                    Toast.makeText(this@RomListActivity, R.string.sgw_direct_play_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+            return
+        }
         emulatorLauncherValidatorDelegate.validateRom(rom)
     }
 

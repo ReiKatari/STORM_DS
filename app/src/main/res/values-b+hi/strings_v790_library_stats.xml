@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="custom_cover_pick">कस्टम कवर चुनें</string>
+    <string name="custom_cover_reset">कस्टम कवर रीसेट करें</string>
+    <string name="custom_cover_error">छवि लोड करने में विफल</string>
+    <string name="rom_config_overclock_arm9">ARM9 CPU आवृत्ति</string>
+    <string name="rom_config_overclock_default">डिफ़ॉल्ट</string>
+    <string name="rom_config_speed_multiplier">तेज़ गति की रफ़्तार</string>
+    <string name="rom_config_speed_unlimited">असीमित</string>
+    <string name="rom_config_vulkan_driver">Vulkan GPU ड्राइवर</string>
+    <string name="rom_config_vulkan_driver_global">वैश्विक चालक</string>
+    <string name="rom_config_vulkan_driver_system">सिस्टम GPU ड्राइवर</string>
+    <string name="rom_filter_unplayed">कभी नहीं खेले गए</string>
+    <string name="rom_filter_recently_played">हाल ही में खेले गए</string>
+    <string name="rom_filter_has_saves">सेव के साथ</string>
+    <string name="feature_stats_tab_overview">सारांश</string>
+    <string name="feature_stats_tab_daily_log">दैनिक लॉग</string>
+    <string name="feature_stats_export_json">JSON निर्यात</string>
+    <string name="feature_stats_export_csv">CSV निर्यात करें</string>
+    <string name="feature_stats_export_success">आंकड़े यहाँ निर्यात किए गए: %s</string>
+    <string name="feature_stats_export_error">आंकड़े निर्यात करने में विफल</string>
+    <string name="feature_stats_no_sessions">कोई रिकॉर्डेड गेमिंग सत्र नहीं</string>
+    <string name="feature_stats_sessions_count">%d सत्र</string>
+    <string name="feature_stats_session_single">%d सत्र</string>
+</resources>

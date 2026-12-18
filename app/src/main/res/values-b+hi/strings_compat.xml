@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="compat_reset_safe_mode">सुरक्षित मोड रीसेट करें</string>
+    <string name="compat_safe_mode_applied_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल, JIT बंद)</string>
+    <string name="compat_safe_mode_reset_toast">सुरक्षित मोड को डिफ़ॉल्ट सेटिंग्स पर रीसेट करें</string>
+    <string name="compat_load_fallback_retry_toast">%1$s प्रारंभ करने में विफल रहा, %2$s के साथ पुनः प्रयास किया जा रहा है</string>
+    <string name="compat_capability_fallback_toast">%1$s इस डिवाइस पर समर्थित नहीं है, %2$s पर स्विच किया गया है</string>
+    <string name="compat_touch_stick_mode_enabled">मिनी-स्टिक मोड सक्षम</string>
+    <string name="compat_touch_dpad_mode_enabled">दिशात्मक बटन मोड सक्षम किया गया</string>
+    <string name="compat_slot2_addon_title">Slot-2 एक्सेसरी (GBA)</string>
+    <string name="compat_slot2_addon_disabled">अक्षम</string>
+    <string name="compat_slot2_addon_rumble_pak">रंबल पाक (डीएस कंपन पैक)</string>
+    <string name="compat_slot2_addon_memory_expansion">मेमोरी एक्सपेंशन पाक (8 एमबी रैम)</string>
+    <string name="compat_slot2_addon_solar_sensor">सौर सेंसर (बोक्टाई लाइट सेंसर)</string>
+    <string name="compat_slot2_addon_motion_pak">मोशन पाक (जाइरोस्कोप और एक्सेलेरोमीटर)</string>
+    <string name="compat_slot2_addon_guitar_grip">गिटार ग्रिप (4 गिटार हीरो फ़्रीट्स)</string>
+    <string name="compat_slot2_addon_paddle_controller">पैडल नियंत्रक (अर्कानॉइड डायल)</string>
+    <string name="compat_solar_sensor_title">सौर सेंसर (बोक्टाई/लूनर नाइट्स)</string>
+    <string name="compat_solar_sensor_auto_short">ऑटो (फ़ोन सेंसर)</string>
+    <string name="compat_solar_sensor_level_bars">%1$d / 10 बार</string>
+    <string name="compat_solar_sensor_auto_full">ऑटो (फ़ोन परिवेश प्रकाश सेंसर)</string>
+    <string name="compat_solar_sensor_level_0">0/10 (घना अंधेरा)</string>
+    <string name="compat_solar_sensor_level_2">2/10 (गोधूलि)</string>
+    <string name="compat_solar_sensor_level_4">4/10 (छाया या बादल)</string>
+    <string name="compat_solar_sensor_level_6">6/10 (स्पष्ट दिन)</string>
+    <string name="compat_solar_sensor_level_8">8/10 (उज्ज्वल सूरज)</string>
+    <string name="compat_solar_sensor_level_10">10 / 10 (अंचल सूर्य)</string>
+    <string name="compat_ir_pedometer_title">पोकेवॉकर आईआर पेडोमीटर (पोकेमॉन एचजी/एसएस)</string>
+    <string name="compat_ir_pedometer_add_100">+100 कदम</string>
+    <string name="compat_ir_pedometer_add_500">+500 कदम</string>
+    <string name="compat_ir_pedometer_add_1000">+1000 कदम</string>
+    <string name="compat_ir_pedometer_add_5000">+5000 कदम</string>
+    <string name="compat_ir_pedometer_reset">काउंटर रीसेट करें (0 चरण)</string>
+</resources>

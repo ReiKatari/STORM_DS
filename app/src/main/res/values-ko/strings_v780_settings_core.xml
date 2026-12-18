@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v780_search_settings_title">설정 검색</string>
+    <string name="v780_search_settings_hint">설정 및 옵션 검색…</string>
+    <string name="v780_search_no_results">검색된 설정 없음</string>
+    <string name="v780_search_results_count">검색 결과: %1$d</string>
+    <string name="v780_rewind_summary_title">되감기 버퍼 예상치</string>
+    <string name="v780_rewind_summary_detail">창: %1$d초(%2$s). 예상 RAM 버퍼: ~%3$s(피크 로드 시 최대 %4$s).</string>
+    <string name="v780_settings_maintenance_title">설정 유지 관리 및 백업</string>
+    <string name="v780_settings_export_json_title">설정을 JSON 파일로 내보내기</string>
+    <string name="v780_settings_export_json_summary">현재 설정을 휴대용 JSON 파일에 저장</string>
+    <string name="v780_settings_import_json_title">JSON 파일에서 설정 가져오기</string>
+    <string name="v780_settings_import_json_summary">JSON 파일에서 설정 로드 및 적용</string>
+    <string name="v780_settings_reset_defaults_title">기본 설정을 초기값으로 재설정</string>
+    <string name="v780_settings_reset_defaults_summary">게임 디렉터리나 RetroAchievements를 건드리지 않고 일반, 비디오 및 오디오 설정을 초기화합니다</string>
+    <string name="v780_settings_reset_confirm_title">설정 초기화</string>
+    <string name="v780_settings_reset_confirm_message">일반 환경설정을 기본값으로 초기화하시겠습니까? 게임 디렉터리, 저장 경로 및 RetroAchievements 자격 증명은 유지됩니다.</string>
+    <string name="v780_settings_export_success">설정이 JSON으로 성공적으로 내보내졌습니다</string>
+    <string name="v780_settings_export_error">설정 내보내기에 실패했습니다</string>
+    <string name="v780_settings_import_success">설정을 성공적으로 가져왔습니다 (%1$d개 항목 적용됨)</string>
+    <string name="v780_settings_import_error">설정 가져오기에 실패했습니다: 잘못된 JSON 파일</string>
+    <string name="v780_clear_rom_cache_confirm_title">ROM 캐시 비우기</string>
+    <string name="v780_clear_rom_cache_confirm_message">ROM 및 아이콘 캐시를 지우시겠습니까? 다음 라이브러리 스캔 시 데이터가 다시 추출됩니다.</string>
+    <string name="v780_clear_rom_cache_success">ROM 캐시가 성공적으로 삭제되었습니다</string>
+    <string name="v780_bios_ready_status">DS: %1$s, DSi: %2$s</string>
+    <string name="v780_bios_status_ready">준비됨</string>
+    <string name="v780_bios_status_not_ready">구성되지 않음</string>
+    <string name="v780_bios_size_valid">유효</string>
+    <string name="v780_bios_size_invalid">잘못된 크기</string>
+    <string name="v780_internal_randomize_mac_title">Nintendo MAC 주소 생성</string>
+    <string name="v780_internal_randomize_mac_summary">Nintendo 접두사 00:09:BF를 사용하여 무작위 MAC 주소 생성</string>
+    <string name="v780_mac_generated">생성된 Nintendo MAC 주소: %1$s</string>
+    <string name="v780_mac_invalid_format">잘못된 MAC 주소 형식(XX:XX:XX:XX:XX:XX여야 함)</string>
+    <plurals name="v780_rom_folders_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="v780_rewind_snapshots_count">
+        <item quantity="one">%1$d snapshot</item>
+        <item quantity="other">%1$d snapshots</item>
+    </plurals>
+</resources>

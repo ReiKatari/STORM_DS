@@ -31,4 +31,5 @@ interface RomsRepository {
     fun rescanRoms()
     fun scanForChanges() = rescanRoms()
     fun invalidateRoms()
+    suspend fun deleteRom(rom: Rom): Boolean = false
 }

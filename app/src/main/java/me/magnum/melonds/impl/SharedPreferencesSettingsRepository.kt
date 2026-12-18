@@ -863,6 +863,16 @@ class SharedPreferencesSettingsRepository(
         }
     }
 
+    override fun isSgwDirectPlayEnabled(): Boolean {
+        return preferences.getBoolean("sgw_direct_play_enabled", false)
+    }
+
+    override fun observeSgwDirectPlayEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("sgw_direct_play_enabled") {
+            isSgwDirectPlayEnabled()
+        }
+    }
+
 
     override fun getDefaultConsoleType(): ConsoleType {
         return getEnumPreference("console_type", ConsoleType.DS)
@@ -2159,6 +2169,10 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("sound_enabled", true)
     }
 
+    override fun getRewindPeriodSeconds(): Int {
+        return getRewindPeriod().coerceIn(1, 30)
+    }
+
     private fun getRewindPeriod(): Int {
         return preferences.getInt("rewind_period", 10)
     }
@@ -3366,7 +3380,7 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun getBezelType(): String {
-        return preferences.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        return preferences.getString("video_bezel_type", "hardware_art") ?: "hardware_art"
     }
 
     override fun setBezelType(type: String) {
@@ -3381,5 +3395,45 @@ class SharedPreferencesSettingsRepository(
 
     override fun setBezelOpacity(opacity: Int) {
         preferences.edit { putInt("video_bezel_opacity", opacity.coerceIn(25, 100)) }
+    }
+
+    override fun getLeftControlMode(): me.magnum.melonds.domain.model.input.LeftControlMode {
+        val raw = preferences.getString("left_control_mode", null)
+        if (!raw.isNullOrBlank()) {
+            return me.magnum.melonds.domain.model.input.LeftControlMode.fromPrefValue(raw)
+        }
+        return if (preferences.getBoolean("pref_touch_dpad_stick_mode", false)) {
+            me.magnum.melonds.domain.model.input.LeftControlMode.VIRTUAL_STICK
+        } else {
+            me.magnum.melonds.domain.model.input.LeftControlMode.DPAD
+        }
+    }
+
+    override fun setLeftControlMode(mode: me.magnum.melonds.domain.model.input.LeftControlMode) {
+        preferences.edit {
+            putString("left_control_mode", mode.prefValue)
+            putBoolean("pref_touch_dpad_stick_mode", mode != me.magnum.melonds.domain.model.input.LeftControlMode.DPAD)
+        }
+    }
+
+    override fun isSwapDpadAndStickEnabled(): Boolean {
+        return preferences.getBoolean("swap_dpad_and_stick", false)
+    }
+
+    override fun setSwapDpadAndStickEnabled(enabled: Boolean) {
+        preferences.edit { putBoolean("swap_dpad_and_stick", enabled) }
+    }
+
+    override fun getRewindSpeed(): Float {
+        val raw = if (preferences.contains("rewind_speed")) {
+            preferences.getFloatCompat("rewind_speed", 1.0f)
+        } else {
+            1.0f
+        }
+        return raw.coerceIn(0.5f, 4.0f)
+    }
+
+    override fun setRewindSpeed(speed: Float) {
+        preferences.edit { putFloat("rewind_speed", speed.coerceIn(0.5f, 4.0f)) }
     }
 }

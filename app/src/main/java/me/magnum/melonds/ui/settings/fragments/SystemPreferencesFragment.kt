@@ -50,12 +50,27 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         performanceModePreference?.let { pref ->
             updatePerformanceModeSummary()
             pref.setOnPreferenceChangeListener { _, newValue ->
+                if (isLaunchedInGame()) {
+                    Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                    return@setOnPreferenceChangeListener false
+                }
                 val modeValue = newValue as? String
                 val newMode = me.magnum.melonds.domain.model.PerformanceMode.fromPrefValue(modeValue)
                 settingsRepository.setPerformanceMode(newMode)
                 pref.value = newMode.prefValue
                 refreshPerformanceModeDependentControls(newMode.prefValue)
                 false
+            }
+        }
+
+        findPreference<ListPreference>("ds_optimization_profile")?.let { optPref ->
+            val descs = resources.getStringArray(R.array.opt_profile_descriptions)
+            val vals = resources.getStringArray(R.array.opt_profile_values)
+            optPref.summaryProvider = Preference.SummaryProvider<ListPreference> { pref ->
+                val idx = vals.indexOf(pref.value ?: "balanced").coerceIn(0, descs.lastIndex)
+                val title = pref.entry?.toString().orEmpty()
+                val desc = descs[idx]
+                if (title.isNotBlank()) "$title\n$desc" else desc
             }
         }
 
@@ -267,6 +282,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         }
 
         if (isLaunchedInGame()) {
+            lockPreferenceInGame("performance_mode")
             lockPreferenceInGame("enable_storm_compiler")
             lockPreferenceInGame("storm_compiler_profile")
             lockPreferenceInGame("arm9_overclock")
@@ -443,6 +459,9 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
 
         val liteActive = settingsRepository.isLiteModeActive()
         val inGame = isLaunchedInGame()
+        if (inGame) {
+            lockPreferenceInGame("performance_mode")
+        }
 
         if (arm9Pref != null) {
             if (liteActive) {

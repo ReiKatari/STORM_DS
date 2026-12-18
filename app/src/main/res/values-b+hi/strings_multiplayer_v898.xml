@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mp_searching_rooms">कमरों की तलाश की जा रही है</string>
+    <string name="mp_wfc_section_title">नेटवर्क और निंटेंडो डब्ल्यूएफसी</string>
+    <string name="mp_wfc_server_label">डब्ल्यूएफसी सर्वर</string>
+    <string name="mp_wfc_dns_label">प्राथमिक डीएनएस</string>
+    <string name="mp_wfc_mac_label">डीएस मैक पता</string>
+    <string name="mp_wfc_mac_random_value">लॉन्च पर यादृच्छिक</string>
+    <string name="mp_wfc_status_disabled">अक्षम</string>
+    <string name="mp_wfc_status_active">सक्रिय</string>
+    <string name="mp_wfc_preset_disabled">अक्षम</string>
+    <string name="mp_wfc_preset_wiimmfi">वाईमफ़ी</string>
+    <string name="mp_wfc_preset_kaeru">केरू डब्ल्यूएफसी</string>
+    <string name="mp_wfc_preset_altwfc">AltWFC</string>
+    <string name="mp_wfc_preset_custom">कस्टम DNS</string>
+    <string name="mp_wfc_edit_dns">डीएनएस संपादित करें</string>
+    <string name="mp_wfc_test_button">कनेक्शन जाँचें</string>
+    <string name="mp_wfc_testing">जाँच हो रही है %1$s...</string>
+    <string name="mp_wfc_test_ok">पहुँच योग्य (%1$d ms)</string>
+    <string name="mp_wfc_test_fail">पहुँच से बाहर: %1$s</string>
+    <string name="mp_wfc_open_profile">डीएस प्रोफाइल</string>
+    <string name="mp_wfc_open_bios">BIOS और फर्मवेयर</string>
+    <string name="mp_profile_sub_full">कमरों और Nintendo DS गेम्स में दिखाया गया है</string>
+    <string name="mp_ds_firmware_language">डीएस फर्मवेयर भाषा</string>
+    <string name="mp_ds_mac_address">डीएस मैक पता</string>
+    <string name="mp_generate_mac">उत्पन्न</string>
+    <string name="mp_avatar_symbol">अवतार चिन्ह</string>
+    <string name="mp_settings_open_hub_title">मल्टीप्लेयर और डीएस प्रोफाइल</string>
+    <string name="mp_settings_open_hub_summary">स्थानीय कमरे, Nintendo DS प्रोफ़ाइल और WFC नेटवर्क प्रबंधित करें</string>
+    <string name="mp_dialog_apply">लागू करें</string>
+</resources>

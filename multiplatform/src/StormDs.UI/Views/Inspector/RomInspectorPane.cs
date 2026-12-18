@@ -39,6 +39,8 @@ public class RomInspectorPane : Border
     private readonly Border _raBadge;
     private readonly AuroraVolumetricButton _playBtn;
     private readonly AuroraVolumetricButton _biosBtn;
+    private readonly AuroraVolumetricButton _deleteBtn;
+    private readonly TextBlock _deleteBtnText;
     private readonly UniformGrid _saveSlotsGrid;
     private readonly TextBlock _headerLabel;
     private readonly TextBlock _playBtnText;
@@ -287,6 +289,34 @@ public class RomInspectorPane : Border
         tabsRow.Children.Add(CreateTabButton(AuroraIconKind.TrophyCrown, StormDs.Core.Localization.StormDsLoc.T("AwardsBtn"), 2));
         stack.Children.Add(tabsRow);
 
+        _deleteBtn = new AuroraVolumetricButton
+        {
+            Height = 32,
+            Margin = new Thickness(0, 6, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            IsVisible = false
+        };
+        var delStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        delStack.Children.Add(new AuroraVectorIcon { Kind = AuroraIconKind.TrashClean, Size = 13, VerticalAlignment = VerticalAlignment.Center });
+        _deleteBtnText = new TextBlock
+        {
+            Text = StormDs.Core.Localization.StormDsLoc.T("DeleteGameBtn"),
+            FontSize = 11.5,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = new SolidColorBrush(Color.Parse("#EF4444")),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        delStack.Children.Add(_deleteBtnText);
+        _deleteBtn.Content = delStack;
+        _deleteBtn.Click += (_, _) =>
+        {
+            if (_currentRom != null && !_currentRom.IsCloudSgw)
+            {
+                StormDsUiState.Instance.RequestDeleteRom(_currentRom);
+            }
+        };
+        stack.Children.Add(_deleteBtn);
+
         scroll.Content = stack;
         Child = scroll;
 
@@ -322,6 +352,7 @@ public class RomInspectorPane : Border
         _saveHeaderText.Text = StormDs.Core.Localization.StormDsLoc.T("SaveSlotsHeader");
         _controlsHeaderText.Foreground = StormThemeBrushes.SecondaryText;
         _controlsHeaderText.Text = StormDs.Core.Localization.StormDsLoc.T("CartridgeProfile");
+        _deleteBtnText.Text = StormDs.Core.Localization.StormDsLoc.T("DeleteGameBtn");
         _rendererValText.Foreground = StormThemeBrushes.BodyText;
         _scaleValText.Foreground = StormThemeBrushes.BodyText;
         _compositorValText.Foreground = StormThemeBrushes.BodyText;
@@ -518,6 +549,7 @@ public class RomInspectorPane : Border
         }
 
         _currentRom = rom;
+        _deleteBtn.IsVisible = rom != null && !rom.IsCloudSgw;
         _raBadge.IsVisible = rom != null && !string.IsNullOrWhiteSpace(rom.GameCode);
         var cfg = StormDsUiState.Instance.AppConfig;
         var profile = rom != null ? StormDsUiState.Instance.LoadRomProfile(rom.GameCode) : null;

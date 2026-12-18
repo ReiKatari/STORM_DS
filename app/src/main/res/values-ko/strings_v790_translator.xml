@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="translator_backlog_and_glossary_title">대화 기록 및 사용자 용어집</string>
+    <string name="translator_backlog_title">대화 기록</string>
+    <string name="translator_glossary_title">사용자 용어집</string>
+    <string name="translator_backlog_tab_history">대화 기록 (최대 50개)</string>
+    <string name="translator_backlog_tab_glossary">이름 및 용어집</string>
+    <string name="translator_backlog_action_speak">음성으로 듣기</string>
+    <string name="translator_backlog_action_copy">복사</string>
+    <string name="translator_backlog_action_add_to_glossary">용어집에 추가</string>
+    <string name="translator_backlog_clear_history">기록 지우기</string>
+    <string name="translator_backlog_empty_prompt">아직 기록된 대화가 없습니다. 게임에 대화가 표시될 때 번역을 실행하세요.</string>
+    <string name="translator_backlog_copied_toast">클립보드에 복사되었습니다</string>
+    <string name="translator_glossary_add_term">용어 추가</string>
+    <string name="translator_glossary_edit_term">용어 편집</string>
+    <string name="translator_glossary_delete_term">삭제</string>
+    <string name="translator_glossary_export_path">사전 파일</string>
+    <string name="translator_glossary_path_copied">사전 경로 복사됨: %s</string>
+    <string name="translator_glossary_empty_prompt">용어집이 비어 있습니다. 일관된 번역을 위해 캐릭터 이름과 용어를 추가하세요.</string>
+    <string name="translator_glossary_source_label">원본 용어 (게임 내)</string>
+    <string name="translator_glossary_target_label">번역 결과</string>
+    <string name="translator_glossary_case_sensitive">대소문자 구분</string>
+    <string name="translator_glossary_game_specific">이 게임에만 적용</string>
+    <string name="translator_glossary_saved_toast">\'%s\' 용어가 용어집에 저장되었습니다</string>
+    <string name="translator_glossary_deleted_toast">용어집에서 용어가 삭제되었습니다</string>
+    <string name="translator_glossary_scope_global">전역</string>
+    <string name="translator_glossary_scope_game">게임 전용</string>
+</resources>

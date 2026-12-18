@@ -55,7 +55,7 @@ class SingleButtonInputHandler(
                         }
                     }
                     longPressRunnable = runnable
-                    handler.postDelayed(runnable, 500L)
+                    handler.postDelayed(runnable, 320L)
                 } else {
                     setPressed(v, if (mode == VirtualButtonMode.TOGGLE) !pressed else true)
                     val turboAllowed = (inputListener as? MelonTouchHandler)?.isTurboAllowed() ?: true

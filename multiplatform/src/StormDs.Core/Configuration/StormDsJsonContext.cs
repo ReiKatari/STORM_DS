@@ -39,6 +39,10 @@ namespace StormDs.Core.Configuration;
 [JsonSerializable(typeof(ShaderCatalogDocument))]
 [JsonSerializable(typeof(ShaderCatalogEntry))]
 [JsonSerializable(typeof(List<ShaderCatalogEntry>))]
+[JsonSerializable(typeof(BezelCatalogEntry))]
+[JsonSerializable(typeof(List<BezelCatalogEntry>))]
+[JsonSerializable(typeof(SgwCatalogEntry))]
+[JsonSerializable(typeof(List<SgwCatalogEntry>))]
 [JsonSerializable(typeof(List<string>))]
 public partial class StormDsJsonContext : JsonSerializerContext
 {

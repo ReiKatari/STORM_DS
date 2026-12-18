@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
+    <string name="cheats_download_mirror_title">दर्पण डाउनलोड करें</string>
+    <string name="cheats_mirror_auto">स्वतः (सभी मिरर क्रम से)</string>
+    <string name="cheats_mirror_github_raw">GitHub (डेडस्कल्ज़ जूनियर)</string>
+    <string name="cheats_mirror_jsdelivr">जेएसडेलिवर सीडीएन</string>
+    <string name="cheats_mirror_ghproxy">GitHub मिरर (ghfast/gh-proxy)</string>
+    <string name="cheats_search_database_title">चीट डेटाबेस खोजें</string>
+    <string name="cheats_search_database_summary">नाम या गेम ID के अनुसार आयातित गेम ब्राउज़ करें</string>
+    <string name="cheats_db_search_hint">गेम का नाम या गेम ID (जैसे Pokemon या CPUE)</string>
+    <string name="cheats_search_games_available">डेटाबेस में गेम: %1$d</string>
+    <string name="cheats_search_results_count">दिखाए गए परिणाम: %1$d</string>
+    <string name="cheats_search_cheats_count">चीट: %1$d</string>
+    <string name="cheats_search_db_empty">धोखा डेटाबेस खाली है. usrcheat.dat को ऑनलाइन डाउनलोड करें या पहले एक स्थानीय फ़ाइल आयात करें।</string>
+    <string name="cheats_search_no_results">आपकी खोज से कोई गेम मेल नहीं खाया।</string>
+    <string name="cheats_clear_database_title">चीट डेटाबेस साफ़ करें</string>
+    <string name="cheats_clear_database_summary">सभी आयातित डेटाबेस, गेम, फ़ोल्डर और चीट हटाएं</string>
+    <string name="cheats_clear_database_confirm_title">चीट डेटाबेस साफ़ करें?</string>
+    <string name="cheats_clear_database_confirm_message">सभी आयातित चीट डेटाबेस, गेम, फ़ोल्डर और चीट स्थायी रूप से हटा दिए जाएंगे। इस कार्रवाई को पूर्ववत नहीं किया जा सकता।</string>
+    <string name="cheats_clear_database_confirm_action">साफ़ करें</string>
+    <string name="cheats_clear_database_success">चीट डेटाबेस साफ़ कर दिया गया</string>
+    <string name="cheats_db_status_loaded_with_date">गेम: %1$d · चीट: %2$d · अपडेट: %3$s</string>
+</resources>

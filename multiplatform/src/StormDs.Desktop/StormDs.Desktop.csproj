@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>STORM DS</AssemblyName>
     <RootNamespace>StormDs.Desktop</RootNamespace>
-    <Version>9.7.0</Version>
-    <AssemblyVersion>9.5.1.0</AssemblyVersion>
-    <FileVersion>9.5.1.0</FileVersion>
+    <Version>9.8.2</Version>
+    <AssemblyVersion>9.8.2.0</AssemblyVersion>
+    <FileVersion>9.8.2.0</FileVersion>
     <Company>STORM TEAM</Company>
     <Product>STORM DS</Product>
     <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>
@@ -39,6 +39,7 @@
     <None Include="..\..\assets\vulkan_compat.json" Link="assets\vulkan_compat.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\vulkan_compat.json')" />
     <None Include="..\..\assets\AppIcon.ico" Link="assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\AppIcon.ico')" />
     <None Include="..\..\assets\shaders\**" Link="assets\shaders\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\shaders')" />
+    <None Include="..\..\assets\bezels\**" Link="assets\bezels\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\bezels')" />
     <None Include="..\..\assets\bios\**" Link="assets\bios\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\bios')" />
   </ItemGroup>
 

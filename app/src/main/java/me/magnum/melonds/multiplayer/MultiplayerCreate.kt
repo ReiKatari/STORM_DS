@@ -617,7 +617,6 @@ private fun GameStep(
                             label = name,
                         ) {
                             GameArt(item, name, Modifier.fillMaxSize(), initials = 30.sp)
-                            PlatformBadge(romPlatformLabel(item), Modifier.align(Alignment.TopStart).padding(start = 6.dp, top = 6.dp))
                             Column(
                                 Modifier.align(Alignment.TopEnd).padding(6.dp),
                                 horizontalAlignment = Alignment.End,

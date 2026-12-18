@@ -149,6 +149,7 @@ public class SettingsView : Grid
         AddTabHeader(5, AuroraIconKind.LanMesh, StormDsLoc.T("SettingsTabMultiplayer"));
         AddTabHeader(6, AuroraIconKind.TrophyCrown, StormDsLoc.T("SettingsTabRetroAchievements"));
         AddTabHeader(7, AuroraIconKind.ThemePalette, StormDsLoc.T("SettingsTabThemes"));
+        AddTabHeader(8, AuroraIconKind.FolderVault, StormDsLoc.T("SettingsTabFolders"));
 
         tabsScroll.Content = _tabsRail;
         Children.Add(tabsScroll);
@@ -278,6 +279,7 @@ public class SettingsView : Grid
             BuildMultiplayerTab(allItems);
             BuildRetroAchievementsTab(allItems);
             BuildThemesTab(allItems);
+            BuildFoldersAndGamesTab(allItems);
 
             var list = allItems.Children.ToList();
             allItems.Children.Clear();
@@ -311,6 +313,7 @@ public class SettingsView : Grid
                 case 5: BuildMultiplayerTab(container); break;
                 case 6: BuildRetroAchievementsTab(container); break;
                 case 7: BuildThemesTab(container); break;
+                case 8: BuildFoldersAndGamesTab(container); break;
             }
         }
 
@@ -509,29 +512,41 @@ public class SettingsView : Grid
 
         List<DesktopShaderGalleryItem> BuildAllItems()
         {
+            var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var list = new List<DesktopShaderGalleryItem>
             {
                 new("builtin_off", isRu ? "Выключен (Оригинал)" : "Off (None)", "builtin", string.Empty,
                     isRu ? "Исходное изображение без постобработки" : "Original unfiltered image", true, true, false)
             };
+            seenIds.Add("builtin_off");
             foreach (var entry in ShaderCatalogLoader.LoadCatalog())
             {
                 string desc = isRu ? entry.DescRu : entry.DescEn;
+                string effPath = entry.GetEffectivePath();
+                string normPath = ShaderCatalogLoader.NormalizePresetPath(effPath);
+                if (!seenIds.Add(entry.Id)) continue;
+                if (!string.IsNullOrEmpty(normPath) && !seenPaths.Add(normPath)) continue;
+                string cat = !string.IsNullOrWhiteSpace(entry.Category) ? entry.Category : entry.Group;
                 list.Add(new DesktopShaderGalleryItem(
                     entry.Id,
                     entry.Name,
-                    entry.Category,
-                    entry.File,
-                    desc,
+                    cat,
+                    effPath,
+                    string.IsNullOrWhiteSpace(desc) ? effPath : desc,
                     entry.Featured,
-                    entry.File.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase),
+                    effPath.StartsWith("builtin:", StringComparison.OrdinalIgnoreCase),
                     false));
             }
             foreach (string customPath in RetroArchSkslShaderEngine.DiscoverCustomShaders())
             {
+                string normPath = ShaderCatalogLoader.NormalizePresetPath(customPath);
+                if (!string.IsNullOrEmpty(normPath) && !seenPaths.Add(normPath)) continue;
                 string name = Path.GetFileNameWithoutExtension(customPath);
+                string customId = "custom_" + customPath;
+                if (!seenIds.Add(customId)) continue;
                 list.Add(new DesktopShaderGalleryItem(
-                    "custom_" + customPath,
+                    customId,
                     name,
                     "custom",
                     customPath,
@@ -543,10 +558,25 @@ public class SettingsView : Grid
             return list;
         }
 
+        string ResolveSelectedItemId(IReadOnlyList<DesktopShaderGalleryItem> items, string? presetPath, bool slangActive)
+        {
+            if (slangActive && !string.IsNullOrWhiteSpace(presetPath))
+            {
+                string norm = ShaderCatalogLoader.NormalizePresetPath(presetPath);
+                var match = items.FirstOrDefault(x =>
+                    !string.IsNullOrEmpty(x.FileOrPath) &&
+                    string.Equals(ShaderCatalogLoader.NormalizePresetPath(x.FileOrPath), norm, StringComparison.OrdinalIgnoreCase));
+                if (match != null) return match.Id;
+            }
+            return "builtin_off";
+        }
+
         var allItems = BuildAllItems();
         string selectedCategory = "all";
         string searchQuery = string.Empty;
-        string pendingPreset = cfg.ActiveSlangPreset ?? string.Empty;
+        bool initialSlangActive = cfg.ScreenFilter == ScreenFilter.SlangShader && !string.IsNullOrWhiteSpace(cfg.ActiveSlangPreset);
+        string pendingPreset = initialSlangActive ? cfg.ActiveSlangPreset! : string.Empty;
+        string selectedItemId = ResolveSelectedItemId(allItems, pendingPreset, initialSlangActive);
         int previewMode = 0; // 0=Split, 1=After, 2=Before
         double splitRatio = 0.5;
 
@@ -667,7 +697,7 @@ public class SettingsView : Grid
                 Buffer.BlockCopy(originalScaledBgra, 0, effectScaledBgra, 0, originalScaledBgra.Length);
             }
 
-            var currentItem = allItems.FirstOrDefault(x => string.Equals(x.FileOrPath, pendingPreset, StringComparison.OrdinalIgnoreCase));
+            var currentItem = allItems.FirstOrDefault(x => string.Equals(x.Id, selectedItemId, StringComparison.Ordinal));
             shaderDescText.Text = currentItem?.Description ?? (string.IsNullOrWhiteSpace(pendingPreset) ? StormDsLoc.T("SlangShader") : pendingPreset);
             RefreshComposite();
         }
@@ -819,7 +849,7 @@ public class SettingsView : Grid
 
             foreach (var item in filtered)
             {
-                bool isSel = string.Equals(item.FileOrPath, pendingPreset, StringComparison.OrdinalIgnoreCase);
+                bool isSel = string.Equals(item.Id, selectedItemId, StringComparison.Ordinal);
                 var rowBtn = new Button
                 {
                     HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -838,6 +868,7 @@ public class SettingsView : Grid
                 };
                 rowBtn.Click += (_, _) =>
                 {
+                    selectedItemId = item.Id;
                     pendingPreset = item.FileOrPath;
                     RenderPendingEffect();
                     RebuildShaderItems();
@@ -895,6 +926,7 @@ public class SettingsView : Grid
                 allItems = BuildAllItems();
                 selectedCategory = "custom";
                 pendingPreset = imported;
+                selectedItemId = ResolveSelectedItemId(allItems, imported, true);
                 UpdateCategoryPillStyles();
                 RenderPendingEffect();
                 RebuildShaderItems();
@@ -936,7 +968,9 @@ public class SettingsView : Grid
         };
         cancelBtn.Click += (_, _) =>
         {
-            pendingPreset = cfg.ActiveSlangPreset ?? string.Empty;
+            bool slangActive = cfg.ScreenFilter == ScreenFilter.SlangShader && !string.IsNullOrWhiteSpace(cfg.ActiveSlangPreset);
+            pendingPreset = slangActive ? cfg.ActiveSlangPreset! : string.Empty;
+            selectedItemId = ResolveSelectedItemId(allItems, pendingPreset, slangActive);
             RenderPendingEffect();
             RebuildShaderItems();
         };
@@ -1068,27 +1102,81 @@ public class SettingsView : Grid
     private void BuildInputTab(StackPanel p)
     {
         var cfg = StormDsUiState.Instance.AppConfig;
-        p.Children.Add(CreateSectionTitle("Геймпад XInput и управление с клавиатуры"));
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("P1P2PortsTitle")));
 
-        bool padConnected = new XInputGamepadService().IsControllerConnected(0);
-        p.Children.Add(new Border
+        var xinput = new XInputGamepadService();
+        var connectedPorts = xinput.GetConnectedPortIndices();
+        bool p1Connected = xinput.IsControllerConnected(cfg.XInputP2Swapped ? 1u : 0u);
+        bool p2Connected = xinput.IsControllerConnected(cfg.XInputP2Swapped ? 0u : 1u);
+
+        var portsGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 10, Margin = new Thickness(0, 0, 0, 6) };
+        Border MakePortCard(string title, Color accent, bool isConn, uint physPort)
         {
-            Padding = new Thickness(12, 8),
-            CornerRadius = new CornerRadius(8),
-            Background = StormThemeBrushes.BadgeFill(padConnected ? Color.Parse("#10B981") : Color.Parse("#64748B")),
-            BorderBrush = StormThemeBrushes.BadgeBorder(padConnected ? Color.Parse("#10B981") : Color.Parse("#64748B")),
-            BorderThickness = new Thickness(1),
-            Child = new TextBlock
+            var st = new StackPanel { Spacing = 3 };
+            st.Children.Add(new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(accent) });
+            st.Children.Add(new TextBlock
             {
-                Text = padConnected
-                    ? "Геймпад XInput (контроллер 0): подключен и готов (схема Nintendo A/B/X/Y)"
-                    : "Геймпад XInput: не обнаружен (подключите Xbox/XInput геймпад или используйте клавиатуру)",
-                FontSize = 11.5,
-                FontWeight = FontWeight.Medium,
-                Foreground = StormThemeBrushes.PrimaryText,
-                TextWrapping = TextWrapping.Wrap
-            }
-        });
+                Text = isConn ? $"XInput Port {physPort} ({StormDsLoc.T("on")})" : $"XInput Port {physPort} ({StormDsLoc.T("off")})",
+                FontSize = 11,
+                Foreground = StormThemeBrushes.BodyText
+            });
+            return new Border
+            {
+                Padding = new Thickness(12, 8),
+                CornerRadius = new CornerRadius(10),
+                Background = StormThemeBrushes.BadgeFill(isConn ? accent : Color.Parse("#64748B")),
+                BorderBrush = new SolidColorBrush(isConn ? accent : Color.Parse("#64748B")),
+                BorderThickness = new Thickness(1),
+                Child = st
+            };
+        }
+        var p1Card = MakePortCard(StormDsLoc.T("Player1Label"), Color.Parse("#38BDF8"), p1Connected, cfg.XInputP2Swapped ? 1u : 0u);
+        var p2Card = MakePortCard(StormDsLoc.T("Player2Label"), Color.Parse("#10B981"), p2Connected, cfg.XInputP2Swapped ? 0u : 1u);
+        portsGrid.Children.Add(p1Card);
+        portsGrid.Children.Add(p2Card);
+        Grid.SetColumn(p2Card, 1);
+        p.Children.Add(portsGrid);
+
+        var portBar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Center };
+        var swapPortsBtn = new AuroraVolumetricButton { Height = 30, Padding = new Thickness(12, 0) };
+        swapPortsBtn.Content = new TextBlock { Text = StormDsLoc.T("SwapPortsBtn"), FontSize = 11, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center };
+        swapPortsBtn.Click += (_, _) =>
+        {
+            cfg.XInputP2Swapped = !cfg.XInputP2Swapped;
+            CommitSave(showBanner: true);
+            LoadTab(_activeTabIndex);
+        };
+        portBar.Children.Add(swapPortsBtn);
+        string portsListText = connectedPorts.Count > 0
+            ? $"{StormDsLoc.T("ConnectedControllersLabel")} {string.Join(", ", connectedPorts.Select(idx => $"XInput #{idx}"))}"
+            : StormDsLoc.T("NoControllersDetected");
+        portBar.Children.Add(new TextBlock { Text = portsListText, FontSize = 11, Foreground = StormThemeBrushes.SecondaryText, VerticalAlignment = VerticalAlignment.Center });
+        p.Children.Add(portBar);
+
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("XInputHotkeysTitle")));
+        cfg.XInputHotkeyBindings ??= StormDsAppConfig.GetDefaultXInputHotkeyBindings();
+        var xhActions = new (string Id, string Label)[]
+        {
+            ("PauseResume", StormDsLoc.T("HotkeyPauseOpenMenu")),
+            ("FastForward", StormDsLoc.T("ActionFastForward")),
+            ("Rewind", StormDsLoc.T("ActionRewind")),
+            ("QuickSave", StormDsLoc.T("ActionQuickSave")),
+            ("QuickLoad", StormDsLoc.T("ActionQuickLoad")),
+            ("SwapScreens", StormDsLoc.T("SwapScreensBtn")),
+            ("TakeScreenshot", StormDsLoc.T("MenuScreenshot")),
+            ("MuteVolume", "Mute / Unmute")
+        };
+        foreach (var (actionId, lbl) in xhActions)
+        {
+            string curToken = cfg.XInputHotkeyBindings.TryGetValue(actionId, out var tok) ? tok : "None";
+            int tokIdx = Array.FindIndex(XInputGamepadService.AvailableHotkeyTokens, t => string.Equals(t, curToken, StringComparison.OrdinalIgnoreCase));
+            if (tokIdx < 0) tokIdx = 0;
+            p.Children.Add(CreateComboBoxRow(
+                lbl,
+                XInputGamepadService.AvailableHotkeyTokens,
+                tokIdx,
+                idx => cfg.XInputHotkeyBindings[actionId] = XInputGamepadService.AvailableHotkeyTokens[Math.Clamp(idx, 0, XInputGamepadService.AvailableHotkeyTokens.Length - 1)]));
+        }
 
         p.Children.Add(CreateSectionTitle("Назначение кнопок Nintendo DS (нажмите и выберите клавишу)"));
         var dsGrid = new UniformGrid { Columns = 2 };
@@ -1114,6 +1202,7 @@ public class SettingsView : Grid
             ("PauseResume", StormDsLoc.T("HotkeyPauseOpenMenu")),
             ("FastForward", StormDsLoc.T("ActionFastForward")),
             ("HoldFastForward", StormDsLoc.T("HotkeyHoldFastForward")),
+            ("Rewind", StormDsLoc.T("ActionRewind")),
             ("ScreenViewLock", StormDsLoc.T("ScreenViewLockLabel")),
             ("QuickSave", StormDsLoc.T("ActionQuickSave")),
             ("QuickLoad", StormDsLoc.T("ActionQuickLoad")),
@@ -1166,6 +1255,27 @@ public class SettingsView : Grid
             new[] { StormDsLoc.T("FastForwardToggleMode"), StormDsLoc.T("FastForwardHoldMode") },
             ffModeIdx,
             (idx) => cfg.FastForwardMode = idx == 1 ? "hold" : "toggle"));
+
+        float[] ffSpeeds = [1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f];
+        string[] ffSpeedLabels = ["1.5x", "2x", "3x", "4x", "6x", "8x"];
+        int ffSpdIdx = Array.FindIndex(ffSpeeds, s => Math.Abs(s - cfg.FastForwardSpeedMultiplier) < 0.25f);
+        if (ffSpdIdx < 0) ffSpdIdx = 2;
+        p.Children.Add(CreateComboBoxRow(
+            StormDsLoc.T("FastForwardSpeedLabel"),
+            ffSpeedLabels,
+            ffSpdIdx,
+            idx => cfg.FastForwardSpeedMultiplier = ffSpeeds[Math.Clamp(idx, 0, ffSpeeds.Length - 1)]));
+
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("RewindEnabledLabel"), cfg.RewindEnabled, v => cfg.RewindEnabled = v));
+        float[] rwSpeeds = [0.5f, 1.0f, 2.0f, 3.0f, 4.0f];
+        string[] rwSpeedLabels = ["0.5x", "1x", "2x", "3x", "4x"];
+        int rwSpdIdx = Array.FindIndex(rwSpeeds, s => Math.Abs(s - cfg.RewindSpeed) < 0.2f);
+        if (rwSpdIdx < 0) rwSpdIdx = 1;
+        p.Children.Add(CreateComboBoxRow(
+            StormDsLoc.T("RewindSpeedLabel"),
+            rwSpeedLabels,
+            rwSpdIdx,
+            idx => cfg.RewindSpeed = rwSpeeds[Math.Clamp(idx, 0, rwSpeeds.Length - 1)]));
 
         p.Children.Add(CreateComboBoxRow(
             "Стиль экранных кнопок:",
@@ -1402,12 +1512,19 @@ public class SettingsView : Grid
             StormDsUiState.Instance.NotifyDisplayConfigChanged();
         }));
 
-        string[] bezelIds = ["nintendo_ds", "ds_lite", "dsi", "dsi_xl", "pokewalker"];
-        int bezelIdx = Array.IndexOf(bezelIds, cfg.BezelStyle);
-        if (bezelIdx < 0) bezelIdx = 1;
+        var bezelCatalog = BezelCatalogLoader.LoadCatalog();
+        string[] bezelIds = bezelCatalog.Count > 0
+            ? bezelCatalog.Select(b => b.Id).ToArray()
+            : ["hardware_art", "classic_cartridge", "super_border", "cyber_arcade", "museum_dark", "retro_magazine"];
+        string[] bezelTitles = bezelCatalog.Count > 0
+            ? bezelCatalog.Select(b => b.Title).ToArray()
+            : ["Hardware Art Studio", "Classic Cartridge Edition", "Super Border Display", "Cyber Arcade Neon", "Museum Dark Frame", "Retro Magazine Edition"];
+        string normalizedStyle = StormDsAppConfig.NormalizeBezelStyle(cfg.BezelStyle);
+        int bezelIdx = Array.FindIndex(bezelIds, id => string.Equals(id, normalizedStyle, StringComparison.OrdinalIgnoreCase));
+        if (bezelIdx < 0) bezelIdx = 0;
         p.Children.Add(CreateComboBoxRow(
             StormDsLoc.T("ConsoleBezelStyleLabel"),
-            new[] { "Nintendo DS", "DS Lite", "DSi", "DSi XL", "Pokewalker" },
+            bezelTitles,
             bezelIdx,
             (idx) =>
             {
@@ -1545,6 +1662,7 @@ public class SettingsView : Grid
             StormDsUiState.Instance.SetHardcoreModeEnabled(v);
         }));
         p.Children.Add(CreateCheckBoxRow("Rich Presence статус активности в профиле", cfg.RetroAchievementsRichPresence, (v) => cfg.RetroAchievementsRichPresence = v));
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("RetroAchievementsBadgesLabel"), cfg.RetroAchievementsBadgesEnabled, (v) => cfg.RetroAchievementsBadgesEnabled = v));
 
         p.Children.Add(CreateSectionTitle(StormDsLoc.T("AiTranslator")));
 
@@ -1771,6 +1889,138 @@ public class SettingsView : Grid
         uStack.Children.Add(checkBtn);
         updateCard.Child = uStack;
         p.Children.Add(updateCard);
+    }
+
+    // --- Tab 9: Folders, Removable Drives & SGW Direct Play ---
+    private void BuildFoldersAndGamesTab(StackPanel p)
+    {
+        var cfg = StormDsUiState.Instance.AppConfig;
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("FoldersDrivesTitle")));
+
+        p.Children.Add(CreateCheckBoxRow(StormDsLoc.T("SgwDirectPlayLabel"), cfg.SgwDirectPlayEnabled, v =>
+        {
+            cfg.SgwDirectPlayEnabled = v;
+            CommitSave();
+            if (v) _ = StormDsUiState.Instance.RefreshSgwCatalogAsync();
+            StormDsUiState.Instance.NotifyDisplayConfigChanged();
+        }));
+        p.Children.Add(new TextBlock
+        {
+            Text = StormDsLoc.T("SgwDirectPlayDesc"),
+            FontSize = 11,
+            Foreground = StormThemeBrushes.SecondaryText,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, -2, 0, 8)
+        });
+
+        var addFolderBtn = new AuroraVolumetricButton { Height = 32, Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
+        addFolderBtn.Content = new TextBlock { Text = StormDsLoc.T("AddRomFolderBtn"), FontSize = 11.5, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        addFolderBtn.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(this);
+            if (top?.StorageProvider == null) return;
+            var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = StormDsLoc.T("AddRomFolderBtn"),
+                AllowMultiple = false
+            });
+            string? folderPath = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+            if (!string.IsNullOrWhiteSpace(folderPath) && Directory.Exists(folderPath))
+            {
+                if (!cfg.RomDirectories.Contains(folderPath, StringComparer.OrdinalIgnoreCase))
+                {
+                    cfg.RomDirectories.Add(folderPath);
+                    CommitSave(showBanner: true);
+                    _ = StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(cfg.RomDirectories);
+                    LoadTab(_activeTabIndex);
+                }
+            }
+        };
+        p.Children.Add(addFolderBtn);
+
+        foreach (string dir in cfg.RomDirectories.ToList())
+        {
+            var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 2) };
+            row.Children.Add(new TextBlock { Text = dir, FontSize = 11.5, Foreground = StormThemeBrushes.PrimaryText, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            var rmBtn = new Button
+            {
+                Content = StormDsLoc.T("RemoveFolderBtn"),
+                Height = 26,
+                Padding = new Thickness(10, 2),
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            string target = dir;
+            rmBtn.Click += (_, _) =>
+            {
+                cfg.RomDirectories.RemoveAll(d => string.Equals(d, target, StringComparison.OrdinalIgnoreCase));
+                CommitSave();
+                _ = StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(cfg.RomDirectories);
+                LoadTab(_activeTabIndex);
+            };
+            row.Children.Add(rmBtn);
+            Grid.SetColumn(rmBtn, 1);
+            p.Children.Add(new Border
+            {
+                Padding = new Thickness(10, 6),
+                CornerRadius = new CornerRadius(8),
+                Background = StormThemeBrushes.RowSurface,
+                BorderBrush = StormThemeBrushes.SubtleBorder,
+                BorderThickness = new Thickness(1),
+                Child = row
+            });
+        }
+
+        p.Children.Add(CreateSectionTitle(StormDsLoc.T("RemovableDrivesHeader")));
+        var drivesWrap = new WrapPanel { Orientation = Orientation.Horizontal };
+        try
+        {
+            foreach (var drv in DriveInfo.GetDrives().Where(d => d.IsReady && (d.DriveType == DriveType.Removable || d.DriveType == DriveType.Fixed)))
+            {
+                string root = drv.RootDirectory.FullName;
+                string tag = drv.DriveType == DriveType.Removable ? "USB / SD" : "DRIVE";
+                string label = string.IsNullOrWhiteSpace(drv.VolumeLabel) ? root.TrimEnd('\\') : $"{root.TrimEnd('\\')} ({drv.VolumeLabel})";
+                var drvBtn = new Button
+                {
+                    Margin = new Thickness(0, 0, 8, 8),
+                    Padding = new Thickness(12, 8),
+                    CornerRadius = new CornerRadius(8),
+                    Background = StormThemeBrushes.CardSurface,
+                    BorderBrush = StormThemeBrushes.SubtleBorder,
+                    BorderThickness = new Thickness(1),
+                    Cursor = new Cursor(StandardCursorType.Hand),
+                    Content = new TextBlock { Text = $"{label} [{tag}]", FontSize = 11, Foreground = StormThemeBrushes.PrimaryText }
+                };
+                drvBtn.Click += async (_, _) =>
+                {
+                    var top = TopLevel.GetTopLevel(this);
+                    if (top?.StorageProvider == null) return;
+                    IStorageFolder? startFolder = null;
+                    try { startFolder = await top.StorageProvider.TryGetFolderFromPathAsync(root); } catch { }
+                    var picked = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+                    {
+                        Title = label,
+                        AllowMultiple = false,
+                        SuggestedStartLocation = startFolder
+                    });
+                    string? fp = picked.Count > 0 ? picked[0].TryGetLocalPath() : null;
+                    if (!string.IsNullOrWhiteSpace(fp) && Directory.Exists(fp))
+                    {
+                        if (!cfg.RomDirectories.Contains(fp, StringComparer.OrdinalIgnoreCase))
+                        {
+                            cfg.RomDirectories.Add(fp);
+                            CommitSave(showBanner: true);
+                        }
+                        await StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(new[] { fp });
+                        LoadTab(_activeTabIndex);
+                    }
+                };
+                drivesWrap.Children.Add(drvBtn);
+            }
+        }
+        catch
+        {
+        }
+        p.Children.Add(drivesWrap);
     }
 
     // Helper Builder Methods

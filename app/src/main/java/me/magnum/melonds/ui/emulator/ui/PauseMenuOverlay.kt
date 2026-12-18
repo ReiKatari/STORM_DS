@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Upload
@@ -76,6 +77,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -282,15 +284,35 @@ fun PauseMenuOverlay(
     val defaultPrefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
     var isScreenViewLocked by remember(context) { mutableStateOf(defaultPrefs.getBoolean("screen_view_locked", false)) }
     var isBezelEnabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("video_bezel_enabled", false)) }
-    var bezelTypeKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite") }
+    var bezelTypeKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_type", "hardware_art") ?: "hardware_art") }
     var isTouchControlsDisabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_disable_touch_controls", false)) }
     var isHideTouchOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)) }
     var isKeepHotkeysOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)) }
+    var leftControlMode by remember(context) {
+        mutableStateOf(
+            defaultPrefs.getString("left_control_mode", null)
+                ?: if (defaultPrefs.getBoolean("pref_touch_dpad_stick_mode", false)) "virtual_stick" else "dpad"
+        )
+    }
+    var isSwapDpadAndStick by remember(context) { mutableStateOf(defaultPrefs.getBoolean("swap_dpad_and_stick", false)) }
     androidx.compose.runtime.DisposableEffect(context) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key.startsWith("pause_menu_") || key.startsWith("firmware_pause_menu_")) {
-                customizationVersion++
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { shared, key ->
+            when {
+                key == null || key.startsWith("pause_menu_") || key.startsWith("firmware_pause_menu_") -> {
+                    customizationVersion++
+                }
+                key == "screen_view_locked" -> isScreenViewLocked = shared.getBoolean(key, false)
+                key == "video_bezel_enabled" -> isBezelEnabled = shared.getBoolean(key, false)
+                key == "video_bezel_type" -> bezelTypeKey = shared.getString(key, "hardware_art") ?: "hardware_art"
+                key == "input_disable_touch_controls" -> isTouchControlsDisabled = shared.getBoolean(key, false)
+                key == "input_hide_touch_on_gamepad" -> isHideTouchOnGamepad = shared.getBoolean(key, true)
+                key == "input_keep_hotkeys_on_gamepad" -> isKeepHotkeysOnGamepad = shared.getBoolean(key, false)
+                key == "left_control_mode" -> leftControlMode = shared.getString(key, "dpad") ?: "dpad"
+                key == "pref_touch_dpad_stick_mode" -> if (!shared.contains("left_control_mode")) {
+                    leftControlMode = if (shared.getBoolean(key, false)) "virtual_stick" else "dpad"
+                }
+                key == "swap_dpad_and_stick" -> isSwapDpadAndStick = shared.getBoolean(key, false)
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -388,15 +410,16 @@ fun PauseMenuOverlay(
         Column(
             modifier = Modifier
                 .widthIn(max = panelMaxWidth)
-                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 .navigationBarsPadding()
-                .padding(bottom = if (isLandscape) 4.dp else 12.dp)
+                .padding(top = if (isLandscape) 4.dp else 0.dp, bottom = if (isLandscape) 4.dp else 8.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { /* consume clicks inside panel */ },
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = if (isLandscape) Arrangement.SpaceBetween else Arrangement.Bottom,
         ) {
             val horizontalEdge = if (isLandscape) 16.dp else 12.dp
 
@@ -927,6 +950,93 @@ fun PauseMenuOverlay(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                }
+            }
+
+            // Quick Left-Control Mode + Left-Handed Swap + 1P/2P Port Swap
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalEdge, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val leftModeLabel = when (leftControlMode) {
+                    "virtual_stick" -> stringResource(R.string.left_control_mode_virtual_stick)
+                    "floating_stick" -> stringResource(R.string.left_control_mode_floating_stick)
+                    else -> stringResource(R.string.left_control_mode_dpad)
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1.3f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (leftControlMode != "dpad") colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .border(1.dp, if (leftControlMode != "dpad") colors.green else colors.line, RoundedCornerShape(10.dp))
+                        .bouncingClickable {
+                            val next = when (leftControlMode) {
+                                "dpad" -> "virtual_stick"
+                                "virtual_stick" -> "floating_stick"
+                                else -> "dpad"
+                            }
+                            leftControlMode = next
+                            defaultPrefs.edit()
+                                .putString("left_control_mode", next)
+                                .putBoolean("pref_touch_dpad_stick_mode", next != "dpad")
+                                .apply()
+                        }
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Gamepad,
+                        contentDescription = null,
+                        tint = if (leftControlMode != "dpad") colors.green else colors.text2,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = leftModeLabel,
+                        color = if (leftControlMode != "dpad") colors.green else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isSwapDpadAndStick) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .border(1.dp, if (isSwapDpadAndStick) colors.green else colors.line, RoundedCornerShape(10.dp))
+                        .bouncingClickable {
+                            val next = !isSwapDpadAndStick
+                            isSwapDpadAndStick = next
+                            defaultPrefs.edit().putBoolean("swap_dpad_and_stick", next).apply()
+                        }
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SwapHoriz,
+                        contentDescription = null,
+                        tint = if (isSwapDpadAndStick) colors.green else colors.text2,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.swap_dpad_and_stick_title),
+                        color = if (isSwapDpadAndStick) colors.green else colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
 

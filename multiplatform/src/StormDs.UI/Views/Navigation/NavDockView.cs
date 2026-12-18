@@ -51,7 +51,8 @@ public class NavDockView : Border
         AddItem(stack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "NavDockRecent");
         AddItem(stack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NavShortNand");
         AddItem(stack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "NavShortAwards");
-        AddItem(stack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "NavShortNet");
+        AddItem(stack, NavSectionKind.StormGamesWorld, AuroraIconKind.WifiGlobe, "NavShortSgw");
+        AddItem(stack, NavSectionKind.Netplay, AuroraIconKind.LanMesh, "NavShortNet");
         AddItem(stack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "NavShortAi");
         AddItem(stack, NavSectionKind.PlayerStats, AuroraIconKind.TimelineFilm, "NavShortStats");
         AddItem(stack, NavSectionKind.Settings, AuroraIconKind.SettingsCore, "NavShortSettings");

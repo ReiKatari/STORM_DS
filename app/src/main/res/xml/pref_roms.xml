@@ -19,6 +19,13 @@
             app:iconSpaceReserved="false"
             android:persistent="false" />
 
+    <SwitchPreference
+            android:key="sgw_direct_play_enabled"
+            android:title="@string/sgw_direct_play_title"
+            android:summary="@string/sgw_direct_play_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
     <ListPreference
             android:key="rom_icon_filtering"
             android:title="@string/rom_icon_filtering"

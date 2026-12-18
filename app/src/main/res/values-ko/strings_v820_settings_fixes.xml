@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="v820_rom_search_dirs_empty">선택되지 않음</string>
+    <string name="v820_ra_covers_fallback_gametdb_and_icon">GameTDB 또는 ROM 아이콘</string>
+    <string name="v820_ra_covers_fallback_icon_only">ROM 아이콘</string>
+    <string name="v820_ra_covers_summary_signed_in">RetroAchievements 박스아트를 우선 사용합니다. 사용할 수 없을 때 자동으로 %1$s(으)로 대체됩니다.</string>
+    <string name="v820_ra_covers_summary_not_signed_in">로그인 시 RetroAchievements 박스아트를 사용합니다. 계정에 로그인되어 있지 않습니다 (현재 %1$s 사용 중).</string>
+    <string name="v820_auto_load_ra_hardcore_notice">RetroAchievements 하드코어 모드가 활성화되어 있는 동안 비활성화됩니다.</string>
+    <string name="v820_rewind_summary_enabled_fmt">활성화됨 (간격: %1$s, 버퍼: %2$s)</string>
+    <string name="v820_rewind_summary_disabled">꺼짐</string>
+    <string name="v820_general_pause_menu_customize_hint">버튼 순서와 표시 여부는 게임 내 일시정지 메뉴에서 직접 사용자 지정할 수 있습니다. 이 옵션은 이를 기본값으로 초기화합니다.</string>
+</resources>

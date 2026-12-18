@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_orientation_title">화면 방향</string>
+    <string name="app_orientation_summary">앱과 게임 전반에 걸친 잠금 화면 방향</string>
+    <string-array name="app_orientation_options">
+        <item>Auto</item>
+        <item>Always vertical</item>
+        <item>Always horizontal</item>
+    </string-array>
+</resources>

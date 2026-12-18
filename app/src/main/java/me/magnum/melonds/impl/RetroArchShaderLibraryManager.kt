@@ -37,6 +37,7 @@ class RetroArchShaderLibraryManager @Inject constructor(
         private const val SPACE_HEADROOM_BYTES = 32L * 1024 * 1024
 
         private const val EXTRACTED_SIZE_FACTOR = 4L
+        private const val BUNDLED_SHADER_REVISION = 2
     }
 
     class ShaderInstallException(val reason: Reason, val requiredBytes: Long = 0) : Exception(reason.name) {
@@ -120,16 +121,20 @@ class RetroArchShaderLibraryManager @Inject constructor(
 
     fun ensureBundledShadersExtracted(): File {
         val target = bundledRoot
-        if (bundledExtracted && target.isDirectory) {
+        val revFile = File(target, ".bundled_revision")
+        val revMatches = revFile.isFile && runCatching { revFile.readText().trim().toInt() }.getOrNull() == BUNDLED_SHADER_REVISION
+        if (bundledExtracted && target.isDirectory && revMatches) {
             return target
         }
         synchronized(bundledExtractLock) {
-            if (bundledExtracted && target.isDirectory) {
+            val lockedRevMatches = revFile.isFile && runCatching { revFile.readText().trim().toInt() }.getOrNull() == BUNDLED_SHADER_REVISION
+            if (bundledExtracted && target.isDirectory && lockedRevMatches) {
                 return target
             }
             runCatching {
                 target.mkdirs()
-                extractAssetTree("shaders", target)
+                extractAssetTree("shaders", target, forceOverwrite = !lockedRevMatches)
+                revFile.writeText(BUNDLED_SHADER_REVISION.toString())
                 bundledExtracted = true
             }.onFailure {
                 Log.w(TAG, "Failed to extract bundled shaders", it)
@@ -148,14 +153,14 @@ class RetroArchShaderLibraryManager @Inject constructor(
         return ensureBundledShadersExtracted()
     }
 
-    private fun extractAssetTree(assetPath: String, destFile: File) {
+    private fun extractAssetTree(assetPath: String, destFile: File, forceOverwrite: Boolean = false) {
         val children = runCatching { context.assets.list(assetPath) }.getOrNull()
         if (!children.isNullOrEmpty()) {
             if (!destFile.exists()) {
                 destFile.mkdirs()
             }
             for (child in children) {
-                extractAssetTree("$assetPath/$child", File(destFile, child))
+                extractAssetTree("$assetPath/$child", File(destFile, child), forceOverwrite)
             }
             return
         }
@@ -163,7 +168,7 @@ class RetroArchShaderLibraryManager @Inject constructor(
         runCatching {
             context.assets.open(assetPath).use { input ->
                 val bytes = input.readBytes()
-                if (destFile.isFile && destFile.length() == bytes.size.toLong()) {
+                if (!forceOverwrite && destFile.isFile && destFile.length() == bytes.size.toLong()) {
                     return@runCatching
                 }
                 destFile.parentFile?.mkdirs()

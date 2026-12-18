@@ -52,7 +52,8 @@ public class NavRailView : Border
         AddItem(topStack, NavSectionKind.Recent, AuroraIconKind.RecentClock, "NavShortRecent");
         AddItem(topStack, NavSectionKind.DsiNand, AuroraIconKind.DsiNandChip, "NavShortNand");
         AddItem(topStack, NavSectionKind.Achievements, AuroraIconKind.TrophyCrown, "NavShortAwards");
-        AddItem(topStack, NavSectionKind.Netplay, AuroraIconKind.WifiGlobe, "NavShortNet");
+        AddItem(topStack, NavSectionKind.StormGamesWorld, AuroraIconKind.WifiGlobe, "NavShortSgw");
+        AddItem(topStack, NavSectionKind.Netplay, AuroraIconKind.LanMesh, "NavShortNet");
         AddItem(topStack, NavSectionKind.AiTranslator, AuroraIconKind.AiTranslatorSpark, "NavShortAi");
         AddItem(topStack, NavSectionKind.PlayerStats, AuroraIconKind.TimelineFilm, "NavShortStats");
 

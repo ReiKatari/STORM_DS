@@ -90,20 +90,45 @@ data class ConsoleSubmenuEntry(
     val category: ConsoleSubmenuCategory = ConsoleSubmenuCategory.SYSTEM,
 )
 
-private fun getCategoryForSetting(title: String): ConsoleSubmenuCategory {
+private fun getCategoryForSetting(title: String, context: android.content.Context): ConsoleSubmenuCategory {
     val lower = title.lowercase()
+    fun matches(vararg resIds: Int): Boolean = resIds.any { id ->
+        val s = context.getString(id).trim().lowercase()
+        s.isNotEmpty() && (lower.contains(s) || s.contains(lower))
+    }
     return when {
+        matches(
+            R.string.input,
+            R.string.layouts,
+            R.string.input_microphone,
+            R.string.category_audio,
+            R.string.key_mapping,
+        ) ||
         lower.contains("mapping") || lower.contains("назнач") || lower.contains("клавиш") ||
         lower.contains("layout") || lower.contains("макет") || lower.contains("расклад") ||
         lower.contains("mic") || lower.contains("микрофон") || lower.contains("звук") || lower.contains("audio") ||
         lower.contains("input") || lower.contains("управлен") ->
             ConsoleSubmenuCategory.CONTROLS
 
+        matches(
+            R.string.dual_screen_presets,
+            R.string.video_console_skin_type_title,
+            R.string.video_bezel_title,
+            R.string.video_ds_color_profile_title,
+            R.string.video_ds_hinge_gap_title,
+        ) ||
         lower.contains("dual") || lower.contains("двух") || lower.contains("экран") || lower.contains("screen") ||
         lower.contains("skin") || lower.contains("корпус") || lower.contains("color profile") || lower.contains("цвета ds") ||
+        lower.contains("bezel") || lower.contains("безел") ||
         lower.contains("hinge") || lower.contains("стык") || lower.contains("зазор") ->
             ConsoleSubmenuCategory.SCREENS
 
+        matches(
+            R.string.video_internal_resolution,
+            R.string.video_filtering,
+            R.string.video_renderer,
+            R.string.video_vulkan_3d_depth_mode_title,
+        ) ||
         lower.contains("resolution") || lower.contains("разрешен") ||
         lower.contains("filter") || lower.contains("фильтр") ||
         lower.contains("preset") || lower.contains("пресет") ||
@@ -131,8 +156,8 @@ fun ConsoleSubmenuOverlay(
             val parts = entry.split(": ", limit = 2)
             val itemTitle = parts[0]
             val itemValue = if (parts.size == 2) parts[1] else null
-            val (icon, descRes) = getMetadataForSetting(itemTitle)
-            val category = getCategoryForSetting(itemTitle)
+            val (icon, descRes) = getMetadataForSetting(itemTitle, context)
+            val category = getCategoryForSetting(itemTitle, context)
             ConsoleSubmenuEntry(
                 originalIndex = index,
                 title = itemTitle,
@@ -191,12 +216,14 @@ fun ConsoleSubmenuOverlayDetailed(
             },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Column(
             modifier = Modifier
                 .widthIn(max = 760.dp)
-                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                 .navigationBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(top = if (isLandscape) 4.dp else 0.dp, bottom = 6.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -208,9 +235,9 @@ fun ConsoleSubmenuOverlayDetailed(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .weight(1f, fill = isLandscape)
+                    .fillMaxHeight(if (isLandscape) 1f else 0.85f)
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.dp, colors.line, RoundedCornerShape(20.dp)),
@@ -219,7 +246,8 @@ fun ConsoleSubmenuOverlayDetailed(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     var selectedCategory by remember { mutableStateOf(ConsoleSubmenuCategory.ALL) }
-                    val (headerIcon, headerSubtitleRes) = getHeaderMetadata(title)
+                    val submenuCtx = LocalContext.current
+                    val (headerIcon, headerSubtitleRes) = getHeaderMetadata(title, submenuCtx)
 
                     // Header Bar
                     Row(
@@ -457,8 +485,12 @@ fun ConsoleSubmenuOverlayDetailed(
                                         if (item.value != null) {
                                             Spacer(Modifier.height(3.dp))
                                             val valLower = item.value.trim().lowercase()
-                                            val isToggleOn = valLower == "вкл" || valLower == "on" || valLower == "true" || valLower == "да" || valLower == "yes" || valLower == "включено" || valLower == "enabled"
-                                            val isToggleOff = valLower == "выкл" || valLower == "off" || valLower == "false" || valLower == "нет" || valLower == "no" || valLower == "выключено" || valLower == "disabled"
+                                            val locOn = submenuCtx.getString(R.string.on).trim().lowercase()
+                                            val locOff = submenuCtx.getString(R.string.off).trim().lowercase()
+                                            val locToggleOn = submenuCtx.getString(R.string.v870_toggle_on).trim().lowercase()
+                                            val locToggleOff = submenuCtx.getString(R.string.v870_toggle_off).trim().lowercase()
+                                            val isToggleOn = valLower == locOn || valLower == locToggleOn || valLower == "вкл" || valLower == "on" || valLower == "true" || valLower == "да" || valLower == "yes" || valLower == "включено" || valLower == "enabled"
+                                            val isToggleOff = valLower == locOff || valLower == locToggleOff || valLower == "выкл" || valLower == "off" || valLower == "false" || valLower == "нет" || valLower == "no" || valLower == "выключено" || valLower == "disabled"
 
                                             if (isToggleOn) {
                                                 Box(
@@ -549,40 +581,48 @@ fun ConsoleSubmenuOverlayDetailed(
     }
 }
 
-private fun getHeaderMetadata(title: String): Pair<ImageVector, Int> {
+private fun getHeaderMetadata(title: String, context: android.content.Context): Pair<ImageVector, Int> {
     val lower = title.lowercase()
+    fun matches(vararg resIds: Int): Boolean = resIds.any { id ->
+        val s = context.getString(id).trim().lowercase()
+        s.isNotEmpty() && (lower.contains(s) || s.contains(lower))
+    }
     return when {
-        lower.contains("настройки игры") || lower.contains("rom settings") || lower.contains("game settings") ->
+        matches(R.string.rom_settings) || lower.contains("настройки игры") || lower.contains("rom settings") || lower.contains("game settings") ->
             Icons.Filled.Tune to R.string.v870_submenu_desc_rom
-        lower.contains("видео") || lower.contains("video") || lower.contains("фильтр") ->
+        matches(R.string.category_video) || lower.contains("видео") || lower.contains("video") || lower.contains("фильтр") ->
             Icons.Filled.AutoAwesome to R.string.v870_submenu_desc_video
-        lower.contains("звук") || lower.contains("audio") || lower.contains("микрофон") ->
+        matches(R.string.category_audio, R.string.input_microphone) || lower.contains("звук") || lower.contains("audio") || lower.contains("микрофон") ->
             Icons.Filled.Mic to R.string.v870_submenu_desc_audio
-        lower.contains("управлен") || lower.contains("input") || lower.contains("клавиш") ->
+        matches(R.string.input) || lower.contains("управлен") || lower.contains("input") || lower.contains("клавиш") ->
             Icons.Filled.SportsEsports to R.string.v870_submenu_desc_input
-        lower.contains("экран") || lower.contains("расклад") || lower.contains("preset") || lower.contains("пресет") ->
+        matches(R.string.layouts, R.string.dual_screen_presets) || lower.contains("экран") || lower.contains("расклад") || lower.contains("preset") || lower.contains("пресет") ->
             Icons.Filled.Tv to R.string.v870_submenu_desc_screens
         else ->
             Icons.Filled.Tune to R.string.v870_submenu_desc_default
     }
 }
 
-private fun getMetadataForSetting(title: String): Pair<ImageVector, Int> {
+private fun getMetadataForSetting(title: String, context: android.content.Context): Pair<ImageVector, Int> {
     val lower = title.lowercase()
+    fun matches(vararg resIds: Int): Boolean = resIds.any { id ->
+        val s = context.getString(id).trim().lowercase()
+        s.isNotEmpty() && (lower.contains(s) || s.contains(lower))
+    }
     return when {
-        lower.contains("mapping") || lower.contains("назнач") || lower.contains("клавиш") ->
+        matches(R.string.key_mapping) || lower.contains("mapping") || lower.contains("назнач") || lower.contains("клавиш") ->
             Icons.Filled.SportsEsports to R.string.v870_submenu_item_mapping
-        lower.contains("layout") || lower.contains("макет") || lower.contains("расклад") ->
+        matches(R.string.layouts) || lower.contains("layout") || lower.contains("макет") || lower.contains("расклад") ->
             Icons.Filled.TouchApp to R.string.v870_submenu_item_layout
-        lower.contains("dual") || lower.contains("двух") || lower.contains("экран") ->
+        matches(R.string.dual_screen_presets) || lower.contains("dual") || lower.contains("двух") || lower.contains("экран") ->
             Icons.Filled.Tv to R.string.v870_submenu_item_dual
-        lower.contains("filter") || lower.contains("фильтр") ->
+        matches(R.string.video_filtering) || lower.contains("filter") || lower.contains("фильтр") ->
             Icons.Filled.Filter to R.string.v870_submenu_item_filter
         lower.contains("preset") || lower.contains("пресет") ->
             Icons.Filled.AutoAwesome to R.string.v870_submenu_item_preset
         lower.contains("parameter") || lower.contains("параметр") ->
             Icons.Filled.Tune to R.string.v870_submenu_item_param
-        lower.contains("mic") || lower.contains("микрофон") ->
+        matches(R.string.input_microphone) || lower.contains("mic") || lower.contains("микрофон") ->
             Icons.Filled.Mic to R.string.v870_submenu_item_mic
         else ->
             Icons.Filled.Tune to R.string.v870_submenu_item_rom

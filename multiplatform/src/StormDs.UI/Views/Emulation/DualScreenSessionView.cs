@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -60,8 +61,21 @@ public class DualScreenSessionView : Grid
     private double _skinAnimPhase;
     private bool _isHoldFastForwardKey;
     private bool _isModeHoldFastForwardKey;
+    private bool _isHoldRewindKey;
+    private bool _isLatchedRewind;
+    private readonly Button _rwBarBtn;
+    private readonly Button _ffBarBtn;
+    private readonly SpeedHotkeyGestureController _rwGestureController;
+    private readonly SpeedHotkeyGestureController _ffGestureController;
+    private float _rewindAccumulator;
     private bool _lastGamepadConnected;
     private float _depthTiltX;
+    private readonly Image _bezelWebpImage;
+    private Bitmap? _loadedBezelBitmap;
+    private string? _loadedBezelPath;
+    private readonly Border _speedWheelOverlay;
+    private readonly HashSet<string> _prevXInputActions = new(StringComparer.OrdinalIgnoreCase);
+    private int _xinputTicks;
 
     private static readonly SKRuntimeEffect? s_depth3dEffect = CompileDepth3dEffect();
     private const string Depth3dSksl = """
@@ -259,16 +273,72 @@ public class DualScreenSessionView : Grid
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        var ffBtn = CreateBarPill(AuroraIconKind.FastForwardBolt, "Ускорить", Color.Parse("#F59E0B"), ToggleFastForward).Btn;
-        var fsBtn = CreateBarPill(AuroraIconKind.WindowMaximize, "Полный экран (F11)", Color.Parse("#22D3EE"), () => StormDsUiState.Instance.RequestToggleFullscreen()).Btn;
-        var savePair = CreateBarPill(AuroraIconKind.SaveSlotRibbon, "Сохр. 1 (F5)", Color.Parse("#10B981"), () => PerformQuickSave(_activeSaveSlot));
-        _slotPillText = savePair.Label;
-        var loadBtn = CreateBarPill(AuroraIconKind.LoadSlotArrow, "Загр. (F8)", Color.Parse("#38BDF8"), () => PerformQuickLoad(_activeSaveSlot)).Btn;
-        var shotBtn = CreateBarPill(AuroraIconKind.ScreenshotCamera, "Скрин (F12)", Color.Parse("#EC4899"), TakeScreenshot).Btn;
-        var pauseBtn = CreateBarPill(AuroraIconKind.PauseTwin, "Пауза (Esc)", Color.Parse("#F59E0B"), TogglePauseMenu).Btn;
-        var stopBtn = CreateBarPill(AuroraIconKind.StopOctagon, "Стоп", Color.Parse("#EF4444"), () => StormDsUiState.Instance.StopEmulation()).Btn;
+        var rewindPair = CreateBarPill(AuroraIconKind.RewindVortex, StormDsLoc.T("ActionRewind"), Color.Parse("#EC4899"), () => { });
+        _rwBarBtn = rewindPair.Btn;
+        _rwGestureController = new SpeedHotkeyGestureController(
+            isActive: () => _isLatchedRewind,
+            onSetActive: SetRewindActive,
+            onOpenRadialWheel: () => ShowSpeedWheelOverlay(isRewind: true));
+        _rwBarBtn.AddHandler(PointerPressedEvent, (_, ptrArgs) =>
+        {
+            if (ptrArgs.GetCurrentPoint(_rwBarBtn).Properties.IsRightButtonPressed)
+            {
+                ptrArgs.Handled = true;
+                ShowSpeedWheelOverlay(isRewind: true);
+                return;
+            }
+            if (ptrArgs.GetCurrentPoint(_rwBarBtn).Properties.IsLeftButtonPressed)
+            {
+                AuroraTactileFeedbackService.Instance.PlayClick();
+                _rwGestureController.OnPointerDown();
+                ptrArgs.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
+        _rwBarBtn.AddHandler(PointerReleasedEvent, (_, ptrArgs) =>
+        {
+            _rwGestureController.OnPointerUp();
+            ptrArgs.Handled = true;
+        }, RoutingStrategies.Tunnel);
+        _rwBarBtn.PointerCaptureLost += (_, _) => _rwGestureController.OnCancel();
 
-        rightControls.Children.Add(ffBtn);
+        var ffPair = CreateBarPill(AuroraIconKind.FastForwardBolt, StormDsLoc.T("ActionFastForward"), Color.Parse("#F59E0B"), () => { });
+        _ffBarBtn = ffPair.Btn;
+        _ffGestureController = new SpeedHotkeyGestureController(
+            isActive: () => StormDsUiState.Instance.IsFastForward,
+            onSetActive: SetFastForwardActive,
+            onOpenRadialWheel: () => ShowSpeedWheelOverlay(isRewind: false));
+        _ffBarBtn.AddHandler(PointerPressedEvent, (_, ptrArgs) =>
+        {
+            if (ptrArgs.GetCurrentPoint(_ffBarBtn).Properties.IsRightButtonPressed)
+            {
+                ptrArgs.Handled = true;
+                ShowSpeedWheelOverlay(isRewind: false);
+                return;
+            }
+            if (ptrArgs.GetCurrentPoint(_ffBarBtn).Properties.IsLeftButtonPressed)
+            {
+                AuroraTactileFeedbackService.Instance.PlayClick();
+                _ffGestureController.OnPointerDown();
+                ptrArgs.Handled = true;
+            }
+        }, RoutingStrategies.Tunnel);
+        _ffBarBtn.AddHandler(PointerReleasedEvent, (_, ptrArgs) =>
+        {
+            _ffGestureController.OnPointerUp();
+            ptrArgs.Handled = true;
+        }, RoutingStrategies.Tunnel);
+        _ffBarBtn.PointerCaptureLost += (_, _) => _ffGestureController.OnCancel();
+
+        var fsBtn = CreateBarPill(AuroraIconKind.WindowMaximize, "F11", Color.Parse("#22D3EE"), () => StormDsUiState.Instance.RequestToggleFullscreen()).Btn;
+        var savePair = CreateBarPill(AuroraIconKind.SaveSlotRibbon, "1 (F5)", Color.Parse("#10B981"), () => PerformQuickSave(_activeSaveSlot));
+        _slotPillText = savePair.Label;
+        var loadBtn = CreateBarPill(AuroraIconKind.LoadSlotArrow, "F8", Color.Parse("#38BDF8"), () => PerformQuickLoad(_activeSaveSlot)).Btn;
+        var shotBtn = CreateBarPill(AuroraIconKind.ScreenshotCamera, "F12", Color.Parse("#EC4899"), TakeScreenshot).Btn;
+        var pauseBtn = CreateBarPill(AuroraIconKind.PauseTwin, "Esc", Color.Parse("#F59E0B"), TogglePauseMenu).Btn;
+        var stopBtn = CreateBarPill(AuroraIconKind.StopOctagon, StormDsLoc.T("ActionClose"), Color.Parse("#EF4444"), () => StormDsUiState.Instance.StopEmulation()).Btn;
+
+        rightControls.Children.Add(_rwBarBtn);
+        rightControls.Children.Add(_ffBarBtn);
         rightControls.Children.Add(fsBtn);
         rightControls.Children.Add(savePair.Btn);
         rightControls.Children.Add(loadBtn);
@@ -435,9 +505,19 @@ public class DualScreenSessionView : Grid
         {
             if (ch.Property == BoundsProperty) RecalculateScreenLayout();
         };
+        _bezelWebpImage = new Image
+        {
+            IsVisible = false,
+            IsHitTestVisible = false,
+            Stretch = Stretch.Fill,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch
+        };
+
         viewportHost.Children.Add(_bezelOuterBorder);
         viewportHost.Children.Add(_skinChassisBorder);
         viewportHost.Children.Add(_viewportCanvas);
+        viewportHost.Children.Add(_bezelWebpImage);
 
         _skinAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(45) };
         _skinAnimTimer.Tick += (_, _) =>
@@ -539,6 +619,11 @@ public class DualScreenSessionView : Grid
         _pauseOverlay.SaveSlotRequested += PerformQuickSave;
         _pauseOverlay.LoadSlotRequested += PerformQuickLoad;
         _pauseOverlay.RewindRequested += PerformRewind;
+        _pauseOverlay.OpenRewindWheelRequested += () =>
+        {
+            ResumeFromPause();
+            ShowSpeedWheelOverlay(isRewind: true);
+        };
         _pauseOverlay.ToggleLidRequested += PerformToggleLid;
         _pauseOverlay.MicBlowRequested += PerformMicBlow;
         _pauseOverlay.PokewalkerRequested += () =>
@@ -562,6 +647,25 @@ public class DualScreenSessionView : Grid
         Children.Add(_pauseOverlay);
         Grid.SetRow(_pauseOverlay, 0);
         Grid.SetRowSpan(_pauseOverlay, 2);
+
+        _speedWheelOverlay = new Border
+        {
+            IsVisible = false,
+            Background = new SolidColorBrush(Color.FromArgb(185, 8, 12, 22)),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Stretch
+        };
+        _speedWheelOverlay.PointerPressed += (_, e) =>
+        {
+            if (ReferenceEquals(e.Source, _speedWheelOverlay))
+            {
+                _speedWheelOverlay.IsVisible = false;
+                Focus();
+            }
+        };
+        Children.Add(_speedWheelOverlay);
+        Grid.SetRow(_speedWheelOverlay, 0);
+        Grid.SetRowSpan(_speedWheelOverlay, 2);
 
         StormDsUiState.Instance.DisplayConfigChanged += RefreshDisplayConfig;
         StormDsUiState.Instance.FullscreenChanged += isFs =>
@@ -787,14 +891,81 @@ public class DualScreenSessionView : Grid
 
     private void ToggleFastForward()
     {
-        StormDsUiState.Instance.IsFastForward = !StormDsUiState.Instance.IsFastForward;
+        SetFastForwardActive(!StormDsUiState.Instance.IsFastForward);
         Focus();
+    }
+
+    private void SetFastForwardActive(bool active)
+    {
+        if (active)
+        {
+            if (_isLatchedRewind)
+            {
+                SetRewindActive(false);
+            }
+            StormDsUiState.Instance.IsFastForward = true;
+        }
+        else
+        {
+            StormDsUiState.Instance.IsFastForward = false;
+        }
+        UpdateSpeedPillVisuals();
+    }
+
+    private void SetRewindActive(bool active)
+    {
+        if (active)
+        {
+            var cfg = StormDsUiState.Instance.AppConfig;
+            if (!cfg.RewindEnabled ||
+                !StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("rewind"))
+            {
+                _isLatchedRewind = false;
+                UpdateSpeedPillVisuals();
+                StormDsUiState.Instance.NotifyStatus("Перемотка отключена");
+                return;
+            }
+            if (StormDsUiState.Instance.IsFastForward)
+            {
+                StormDsUiState.Instance.IsFastForward = false;
+            }
+            _isLatchedRewind = true;
+        }
+        else
+        {
+            _isLatchedRewind = false;
+        }
+        UpdateSpeedPillVisuals();
+    }
+
+    private void UpdateSpeedPillVisuals()
+    {
+        Color rwAccent = Color.Parse("#EC4899");
+        _rwBarBtn.Background = new SolidColorBrush(_isLatchedRewind
+            ? Color.FromArgb(145, rwAccent.R, rwAccent.G, rwAccent.B)
+            : Color.FromArgb(40, rwAccent.R, rwAccent.G, rwAccent.B));
+        _rwBarBtn.BorderBrush = new SolidColorBrush(_isLatchedRewind
+            ? Colors.White
+            : Color.FromArgb(95, rwAccent.R, rwAccent.G, rwAccent.B));
+
+        bool ffOn = StormDsUiState.Instance.IsFastForward;
+        Color ffAccent = Color.Parse("#F59E0B");
+        _ffBarBtn.Background = new SolidColorBrush(ffOn
+            ? Color.FromArgb(145, ffAccent.R, ffAccent.G, ffAccent.B)
+            : Color.FromArgb(40, ffAccent.R, ffAccent.G, ffAccent.B));
+        _ffBarBtn.BorderBrush = new SolidColorBrush(ffOn
+            ? Colors.White
+            : Color.FromArgb(95, ffAccent.R, ffAccent.G, ffAccent.B));
     }
 
     private void TogglePauseMenu()
     {
         StormDsUiState.Instance.TogglePause();
-        if (!StormDsUiState.Instance.IsPaused)
+        if (StormDsUiState.Instance.IsPaused)
+        {
+            SetRewindActive(false);
+        }
+        else
         {
             Focus();
         }
@@ -815,18 +986,37 @@ public class DualScreenSessionView : Grid
             (OperatingSystem.IsAndroid() || cfg.ShowTouchOverlayOnDesktop);
         _touchControls.ApplyConfig(cfg);
 
-        _bezelOuterBorder.IsVisible = cfg.BezelEnabled;
+        _bezelOuterBorder.IsVisible = false;
+        _bezelWebpImage.IsVisible = false;
         if (cfg.BezelEnabled)
         {
-            _bezelOuterBorder.Opacity = Math.Clamp(cfg.BezelOpacity, 20, 100) / 100.0;
-            (_bezelOuterBorder.BorderBrush, _bezelOuterBorder.Background, _bezelBadgeText.Text) = cfg.BezelStyle switch
+            double opacity = Math.Clamp(cfg.BezelOpacity, 20, 100) / 100.0;
+            var entry = BezelCatalogLoader.FindById(cfg.BezelStyle);
+            bool portrait = _viewportCanvas.Bounds.Height > _viewportCanvas.Bounds.Width && _viewportCanvas.Bounds.Width > 10;
+            string? assetRel = entry != null
+                ? (portrait && !string.IsNullOrWhiteSpace(entry.PortraitAssetFile) ? entry.PortraitAssetFile : entry.AssetFile)
+                : null;
+            string? resolved = BezelCatalogLoader.ResolveBezelAssetPath(assetRel);
+            if (!string.IsNullOrWhiteSpace(resolved))
             {
-                "nintendo_ds" => (new SolidColorBrush(Color.Parse("#64748B")), new SolidColorBrush(Color.FromArgb(40, 100, 116, 139)), "NINTENDO DS"),
-                "dsi" => (new SolidColorBrush(Color.Parse("#0EA5E9")), new SolidColorBrush(Color.FromArgb(30, 14, 165, 233)), "NINTENDO DSi"),
-                "dsi_xl" => (new SolidColorBrush(Color.Parse("#A855F7")), new SolidColorBrush(Color.FromArgb(30, 168, 85, 247)), "NINTENDO DSi XL"),
-                "pokewalker" => (new SolidColorBrush(Color.Parse("#EF4444")), new SolidColorBrush(Color.FromArgb(35, 239, 68, 68)), "POKEWALKER NTR-032"),
-                _ => (new SolidColorBrush(Color.Parse("#E2E8F0")), new SolidColorBrush(Color.FromArgb(25, 226, 232, 240)), "NINTENDO DS LITE")
-            };
+                if (!string.Equals(_loadedBezelPath, resolved, StringComparison.OrdinalIgnoreCase))
+                {
+                    _loadedBezelBitmap?.Dispose();
+                    _loadedBezelBitmap = new Bitmap(resolved);
+                    _loadedBezelPath = resolved;
+                    _bezelWebpImage.Source = _loadedBezelBitmap;
+                }
+                _bezelWebpImage.Opacity = opacity;
+                _bezelWebpImage.IsVisible = true;
+            }
+            else
+            {
+                _bezelOuterBorder.IsVisible = true;
+                _bezelOuterBorder.Opacity = opacity;
+                _bezelOuterBorder.BorderBrush = new SolidColorBrush(Color.Parse(entry?.AccentHex ?? "#38BDF8"));
+                _bezelOuterBorder.Background = new SolidColorBrush(Color.FromArgb(25, 56, 189, 248));
+                _bezelBadgeText.Text = entry?.Title ?? "NINTENDO DS";
+            }
         }
 
         _skinChassisBorder.IsVisible = cfg.ConsoleSkinEnabled;
@@ -945,9 +1135,28 @@ public class DualScreenSessionView : Grid
         if (vw <= 10 || vh <= 10) return;
 
         var cfg = StormDsUiState.Instance.AppConfig;
-        double pad = 8;
-        double availW = Math.Max(64, vw - pad * 2);
-        double availH = Math.Max(64, vh - pad * 2);
+        double minX = 8, minY = 8;
+        double availW = Math.Max(64, vw - 16);
+        double availH = Math.Max(64, vh - 16);
+
+        if (cfg.BezelEnabled && _bezelWebpImage.IsVisible)
+        {
+            var bezel = BezelCatalogLoader.FindById(cfg.BezelStyle);
+            if (bezel != null)
+            {
+                bool portrait = vh > vw;
+                double cw = portrait ? Math.Max(1, bezel.PortraitCanvasW) : Math.Max(1, bezel.CanvasW);
+                double ch = portrait ? Math.Max(1, bezel.PortraitCanvasH) : Math.Max(1, bezel.CanvasH);
+                double cl = portrait ? bezel.PortraitCutLeft : bezel.CutLeft;
+                double ct = portrait ? bezel.PortraitCutTop : bezel.CutTop;
+                double cr = portrait ? bezel.PortraitCutRight : bezel.CutRight;
+                double cb = portrait ? bezel.PortraitCutBottom : bezel.CutBottom;
+                minX = vw * (cl / cw);
+                minY = vh * (ct / ch);
+                availW = Math.Max(64, vw * ((cr - cl) / cw));
+                availH = Math.Max(64, vh * ((cb - ct) / ch));
+            }
+        }
         double gap = Math.Clamp(cfg.ScreenGap, 0, 64);
         var scaleMode = cfg.ScreenScaleMode;
 
@@ -962,7 +1171,7 @@ public class DualScreenSessionView : Grid
                 _topScreenContainer.IsVisible = true;
                 _bottomScreenContainer.IsVisible = false;
                 var sz = FitScreenBox(availW, availH, scaleMode);
-                PlaceScreen(_topScreenContainer, Math.Round((vw - sz.Width) / 2.0), Math.Round((vh - sz.Height) / 2.0), sz);
+                PlaceScreen(_topScreenContainer, Math.Round(minX + (availW - sz.Width) / 2.0), Math.Round(minY + (availH - sz.Height) / 2.0), sz);
                 break;
             }
             case ScreenLayoutMode.BottomScreenOnly:
@@ -970,7 +1179,7 @@ public class DualScreenSessionView : Grid
                 _topScreenContainer.IsVisible = false;
                 _bottomScreenContainer.IsVisible = true;
                 var sz = FitScreenBox(availW, availH, scaleMode);
-                PlaceScreen(_bottomScreenContainer, Math.Round((vw - sz.Width) / 2.0), Math.Round((vh - sz.Height) / 2.0), sz);
+                PlaceScreen(_bottomScreenContainer, Math.Round(minX + (availW - sz.Width) / 2.0), Math.Round(minY + (availH - sz.Height) / 2.0), sz);
                 break;
             }
             case ScreenLayoutMode.HorizontalSideBySide:
@@ -980,8 +1189,8 @@ public class DualScreenSessionView : Grid
                 double eachMaxW = Math.Max(64, (availW - gap) / 2.0);
                 var sz = FitScreenBox(eachMaxW, availH, scaleMode);
                 double totalW = sz.Width * 2 + gap;
-                double startX = Math.Round((vw - totalW) / 2.0);
-                double y = Math.Round((vh - sz.Height) / 2.0);
+                double startX = Math.Round(minX + (availW - totalW) / 2.0);
+                double y = Math.Round(minY + (availH - sz.Height) / 2.0);
                 PlaceScreen(_topScreenContainer, startX, y, sz);
                 PlaceScreen(_bottomScreenContainer, startX + sz.Width + gap, y, sz);
                 break;
@@ -998,9 +1207,9 @@ public class DualScreenSessionView : Grid
                     ? new Size(Math.Round(rightBoxW), Math.Round(availH * 0.55))
                     : FitScreenBox(rightBoxW, availH, scaleMode);
                 double totalW = bigSz.Width + gap + smallSz.Width;
-                double startX = Math.Round((vw - totalW) / 2.0);
-                double bigY = Math.Round((vh - bigSz.Height) / 2.0);
-                double smallY = Math.Round((vh - smallSz.Height) / 2.0);
+                double startX = Math.Round(minX + (availW - totalW) / 2.0);
+                double bigY = Math.Round(minY + (availH - bigSz.Height) / 2.0);
+                double smallY = Math.Round(minY + (availH - smallSz.Height) / 2.0);
                 PlaceScreen(_topScreenContainer, startX, bigY, bigSz);
                 PlaceScreen(_bottomScreenContainer, startX + bigSz.Width + gap, smallY, smallSz);
                 break;
@@ -1012,9 +1221,9 @@ public class DualScreenSessionView : Grid
                 _bottomScreenContainer.IsVisible = true;
                 double eachMaxH = Math.Max(48, (availH - gap) / 2.0);
                 var sz = FitScreenBox(availW, eachMaxH, scaleMode);
-                double x = Math.Round((vw - sz.Width) / 2.0);
+                double x = Math.Round(minX + (availW - sz.Width) / 2.0);
                 double totalH = sz.Height * 2 + gap;
-                double startY = Math.Round((vh - totalH) / 2.0);
+                double startY = Math.Round(minY + (availH - totalH) / 2.0);
                 PlaceScreen(_topScreenContainer, x, startY, sz);
                 PlaceScreen(_bottomScreenContainer, x, startY + sz.Height + gap, sz);
                 break;
@@ -1058,14 +1267,68 @@ public class DualScreenSessionView : Grid
                 paceWatch.Restart();
                 accumulatorMs = Math.Min(accumulatorMs + elapsed, TargetFrameMs * 2.5);
 
-                int steps;
-                if (StormDsUiState.Instance.IsFastForward)
+                bool xinputFfHold = _gamepad.IsHotkeyActionActive("FastForward", cfg.XInputP2Swapped, cfg.XInputHotkeyBindings);
+                bool xinputRewindHold = _gamepad.IsHotkeyActionActive("Rewind", cfg.XInputP2Swapped, cfg.XInputHotkeyBindings);
+                bool activeRewindHold = (_isLatchedRewind || _isHoldRewindKey || xinputRewindHold) &&
+                    cfg.RewindEnabled &&
+                    StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("rewind");
+
+                if ((++_xinputTicks % 2) == 0)
                 {
-                    steps = 3;
+                    PollXInputEdgeHotkeys(cfg);
+                }
+
+                int steps;
+                if (activeRewindHold)
+                {
+                    steps = 0;
+                    float rwSpeed = Math.Clamp(cfg.RewindSpeed, 0.5f, 4.0f);
+                    float rwBaseRate = rwSpeed <= 0.55f ? 0.10f
+                        : rwSpeed <= 1.05f ? 0.25f
+                        : rwSpeed <= 1.55f ? 0.50f
+                        : rwSpeed <= 2.05f ? 1.00f
+                        : rwSpeed <= 3.05f ? 2.00f
+                        : 3.50f;
+                    _rewindAccumulator += rwBaseRate;
+                    if (_rewindAccumulator >= 1.0f)
+                    {
+                        var engRw = StormDsUiState.Instance.EngineService;
+                        int pops = 0;
+                        bool bufferEmpty = false;
+                        while (_rewindAccumulator >= 1.0f && pops < 4)
+                        {
+                            _rewindAccumulator -= 1.0f;
+                            if (engRw.PopRewind()) pops++;
+                            else
+                            {
+                                bufferEmpty = true;
+                                break;
+                            }
+                        }
+                        if (bufferEmpty && _isLatchedRewind)
+                        {
+                            _isLatchedRewind = false;
+                            Dispatcher.UIThread.Post(() => UpdateSpeedPillVisuals());
+                        }
+                        if (pops > 0)
+                        {
+                            Dispatcher.UIThread.Post(() =>
+                            {
+                                ResetPostProcessBuffers();
+                                RefreshRenderedBitmaps();
+                            });
+                        }
+                    }
+                    accumulatorMs = 0;
+                }
+                else if (StormDsUiState.Instance.IsFastForward || xinputFfHold)
+                {
+                    steps = Math.Clamp((int)MathF.Round(cfg.FastForwardSpeedMultiplier), 2, 8);
                     accumulatorMs = 0;
                 }
                 else
                 {
+                    _rewindAccumulator = 0f;
                     steps = 0;
                     while (accumulatorMs >= TargetFrameMs && steps < 2)
                     {
@@ -1097,7 +1360,7 @@ public class DualScreenSessionView : Grid
                 }
                 else
                 {
-                    bool gpConn = _gamepad.IsControllerConnected(0);
+                    bool gpConn = _gamepad.IsControllerConnected(0) || _gamepad.IsControllerConnected(1);
                     if (gpConn != _lastGamepadConnected)
                     {
                         _lastGamepadConnected = gpConn;
@@ -1109,7 +1372,7 @@ public class DualScreenSessionView : Grid
                                 (OperatingSystem.IsAndroid() || c.ShowTouchOverlayOnDesktop);
                         });
                     }
-                    uint padMask = _gamepad.PollNdsButtonMask();
+                    uint padMask = _gamepad.PollCombinedNdsButtonMask(cfg.XInputP2Swapped, cfg.XInputHotkeyBindings);
                     lock (_inputLock)
                     {
                         _gamepadButtonsMask = padMask;
@@ -1844,7 +2107,11 @@ public class DualScreenSessionView : Grid
 
         if (MatchesHotkey(e.Key, "Rewind") || e.Key == Key.Back)
         {
-            PerformRewind();
+            if (!_isHoldRewindKey)
+            {
+                _isHoldRewindKey = true;
+                PerformRewind();
+            }
             e.Handled = true;
             return;
         }
@@ -2020,6 +2287,13 @@ public class DualScreenSessionView : Grid
 
     private void HandleKeyUp(object? sender, KeyEventArgs e)
     {
+        if (MatchesHotkey(e.Key, "Rewind") || e.Key == Key.Back)
+        {
+            _isHoldRewindKey = false;
+            e.Handled = true;
+            return;
+        }
+
         if (MatchesHotkey(e.Key, "HoldFastForward"))
         {
             _isHoldFastForwardKey = false;
@@ -2067,6 +2341,171 @@ public class DualScreenSessionView : Grid
         if (MatchesMappedKey(key, km, "X", Key.S)) return 1u << 10;
         if (MatchesMappedKey(key, km, "Y", Key.A)) return 1u << 11;
         return 0u;
+    }
+
+    private void PollXInputEdgeHotkeys(StormDsAppConfig cfg)
+    {
+        var bindings = cfg.XInputHotkeyBindings;
+        if (bindings == null) return;
+        foreach (string action in new[] { "PauseResume", "QuickSave", "QuickLoad", "SwapScreens", "TakeScreenshot", "MuteVolume", "FastForward" })
+        {
+            bool active = _gamepad.IsHotkeyActionActive(action, cfg.XInputP2Swapped, bindings);
+            bool wasActive = _prevXInputActions.Contains(action);
+            if (active && !wasActive)
+            {
+                _prevXInputActions.Add(action);
+                if (action == "FastForward" && !StormDsUiState.Instance.IsFastForwardHoldMode)
+                {
+                    Dispatcher.UIThread.Post(ToggleFastForward);
+                }
+                else if (action == "PauseResume")
+                {
+                    Dispatcher.UIThread.Post(TogglePauseMenu);
+                }
+                else if (action == "QuickSave")
+                {
+                    Dispatcher.UIThread.Post(() => PerformQuickSave(_activeSaveSlot));
+                }
+                else if (action == "QuickLoad")
+                {
+                    Dispatcher.UIThread.Post(() => PerformQuickLoad(_activeSaveSlot));
+                }
+                else if (action == "SwapScreens")
+                {
+                    Dispatcher.UIThread.Post(SwapScreens);
+                }
+                else if (action == "TakeScreenshot")
+                {
+                    Dispatcher.UIThread.Post(TakeScreenshot);
+                }
+                else if (action == "MuteVolume")
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        var eng = StormDsUiState.Instance.EngineService;
+                        eng.IsMuted = !eng.IsMuted;
+                    });
+                }
+            }
+            else if (!active && wasActive)
+            {
+                _prevXInputActions.Remove(action);
+            }
+        }
+    }
+
+    private void ShowSpeedWheelOverlay(bool isRewind)
+    {
+        var cfg = StormDsUiState.Instance.AppConfig;
+        float[] speeds = isRewind ? [0.5f, 1.0f, 2.0f, 3.0f, 4.0f] : [1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f];
+        float current = isRewind ? cfg.RewindSpeed : cfg.FastForwardSpeedMultiplier;
+        Color accent = isRewind ? Color.Parse("#EC4899") : Color.Parse("#F59E0B");
+
+        var wheelCanvas = new Canvas { Width = 320, Height = 320 };
+        var ringBorder = new Border
+        {
+            Width = 300,
+            Height = 300,
+            CornerRadius = new CornerRadius(150),
+            Background = new SolidColorBrush(Color.FromArgb(220, 14, 19, 34)),
+            BorderBrush = new SolidColorBrush(accent),
+            BorderThickness = new Thickness(3)
+        };
+        Canvas.SetLeft(ringBorder, 10);
+        Canvas.SetTop(ringBorder, 10);
+        wheelCanvas.Children.Add(ringBorder);
+
+        var centerTitle = new Border
+        {
+            Width = 128,
+            Height = 72,
+            CornerRadius = new CornerRadius(36),
+            Background = new SolidColorBrush(Color.FromArgb(230, 22, 30, 52)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(140, accent.R, accent.G, accent.B)),
+            BorderThickness = new Thickness(1),
+            Child = new StackPanel
+            {
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = isRewind ? StormDsLoc.T("RewindWheelTitle") : StormDsLoc.T("FastForwardWheelTitle"),
+                        FontSize = 10,
+                        FontWeight = FontWeight.Bold,
+                        Foreground = new SolidColorBrush(accent),
+                        TextAlignment = TextAlignment.Center,
+                        TextWrapping = TextWrapping.Wrap,
+                        MaxWidth = 110
+                    },
+                    new TextBlock
+                    {
+                        Text = $"{current:0.#}x",
+                        FontSize = 16,
+                        FontWeight = FontWeight.Black,
+                        Foreground = Brushes.White,
+                        HorizontalAlignment = HorizontalAlignment.Center
+                    }
+                }
+            }
+        };
+        Canvas.SetLeft(centerTitle, 160 - 64);
+        Canvas.SetTop(centerTitle, 160 - 36);
+        wheelCanvas.Children.Add(centerTitle);
+
+        for (int i = 0; i < speeds.Length; i++)
+        {
+            float spd = speeds[i];
+            bool selected = Math.Abs(spd - current) < 0.2f;
+            double angle = -Math.PI / 2.0 + (2.0 * Math.PI * i / speeds.Length);
+            double r = 106.0;
+            double cx = 160.0 + Math.Cos(angle) * r;
+            double cy = 160.0 + Math.Sin(angle) * r;
+
+            var pill = new Button
+            {
+                Width = 64,
+                Height = 40,
+                CornerRadius = new CornerRadius(20),
+                Background = selected ? new SolidColorBrush(accent) : new SolidColorBrush(Color.FromArgb(220, 30, 41, 59)),
+                BorderBrush = new SolidColorBrush(selected ? Colors.White : accent),
+                BorderThickness = new Thickness(selected ? 2 : 1),
+                Cursor = new Cursor(StandardCursorType.Hand),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Content = new TextBlock
+                {
+                    Text = $"{spd:0.#}x",
+                    FontSize = 12.5,
+                    FontWeight = FontWeight.Bold,
+                    Foreground = Brushes.White
+                }
+            };
+            pill.Click += (_, _) =>
+            {
+                AuroraTactileFeedbackService.Instance.PlayClick();
+                if (isRewind)
+                {
+                    cfg.RewindSpeed = spd;
+                    cfg.RewindEnabled = true;
+                }
+                else
+                {
+                    cfg.FastForwardSpeedMultiplier = spd;
+                }
+                StormDsUiState.Instance.SaveConfig();
+                _speedWheelOverlay.IsVisible = false;
+                StormDsUiState.Instance.NotifyStatus($"{(isRewind ? StormDsLoc.T("RewindWheelTitle") : StormDsLoc.T("FastForwardWheelTitle"))}: {spd:0.#}x");
+                Focus();
+            };
+            Canvas.SetLeft(pill, cx - 32);
+            Canvas.SetTop(pill, cy - 20);
+            wheelCanvas.Children.Add(pill);
+        }
+
+        _speedWheelOverlay.Child = wheelCanvas;
+        _speedWheelOverlay.IsVisible = true;
     }
 
     private static bool MatchesMappedKey(Key pressed, Dictionary<string, string>? keyMap, string action, Key fallback)

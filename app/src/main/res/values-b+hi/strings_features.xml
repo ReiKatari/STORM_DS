@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="feature_quick_resume_continue">जारी रखें</string>
+    <string name="feature_quick_resume_continue_game">जारी रखें: %1$s</string>
+    <string name="feature_quick_resume_shortcut_short">जारी रखें</string>
+    <string name="feature_quick_resume_from_save">त्वरित सेव · %1$s</string>
+    <string name="feature_quick_resume_from_save_ready">त्वरित सेव से जारी रखें</string>
+    <string name="feature_quick_resume_last_played">अंतिम बार · %1$s</string>
+    <string name="feature_quick_resume_no_save_hint">सामान्य रूप से शुरू होता है - अभी कोई त्वरित सेव नहीं</string>
+    <string name="feature_quick_resume_tile_label">गेम जारी रखें</string>
+    <string name="feature_quick_resume_no_recent_game">कोई हालिया गेम नहीं</string>
+    <string name="feature_quick_resume_not_found">अंतिम खेला गया गेम नहीं मिला</string>
+    <string name="feature_stats_menu_title">खिलाड़ी सांख्यिकी</string>
+    <string name="feature_stats_title">खिलाड़ी सांख्यिकी</string>
+    <string name="feature_stats_subtitle">खेलने का समय, लॉन्च और दैनिक गतिविधि</string>
+    <string name="feature_stats_total_play_time">कुल खेलने का समय</string>
+    <string name="feature_stats_games_played">खेल खेले गए</string>
+    <string name="feature_stats_total_launches">कुल लॉन्च</string>
+    <string name="feature_stats_daily_chart_title">दैनिक खेल का समय (पिछले 7 दिन)</string>
+    <string name="feature_stats_top_by_time">खेलने के समय के अनुसार शीर्ष खेल</string>
+    <string name="feature_stats_top_by_launches">लॉन्च के अनुसार शीर्ष गेम</string>
+    <string name="feature_stats_launches_count">लॉन्च: %1$d</string>
+    <string name="feature_stats_time_hm">%1$d घं %2$d मि</string>
+    <string name="feature_stats_time_m">%1$d मि</string>
+    <string name="feature_stats_time_less_than_min">&lt;1मि</string>
+    <string name="feature_stats_empty_title">अभी कोई आंकड़े नहीं</string>
+    <string name="feature_stats_empty_desc">खेलने का समय और दैनिक गतिविधि ट्रैक करने के लिए कोई भी गेम शुरू करें</string>
+    <string name="feature_problem_report_menu_title">समस्या की रिपोर्ट करें</string>
+    <string name="feature_problem_report_dialog_title">समस्या रिपोर्ट बनाएं</string>
+    <string name="feature_problem_report_dialog_message">यह एक निदान ZIP संग्रह बनाता है जिसमें ऐप संस्करण, डिवाइस और GPU जानकारी, Android संस्करण, एमुलेटर और रेंडरर सेटिंग्स (खातों या टोकन के बिना), अंतिम खेले गए गेम का कोड और हाल के लॉग शामिल होते हैं। कुछ भी अपने आप नहीं भेजा जाता - आप स्वयं चुनते हैं कि फ़ाइल कहाँ साझा करनी है।</string>
+    <string name="feature_problem_report_create_action">बनाएं और साझा करें</string>
+    <string name="feature_problem_report_generating">निदान रिपोर्ट एकत्र की जा रही है…</string>
+    <string name="feature_problem_report_share_chooser">समस्या रिपोर्ट साझा करें</string>
+    <string name="feature_problem_report_failed">समस्या रिपोर्ट बनाने में विफल</string>
+</resources>

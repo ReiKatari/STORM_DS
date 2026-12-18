@@ -344,6 +344,10 @@ object MelonEmulator {
     @JvmStatic
     external fun stopAndGetBootDiagnostic(): String
 
+    fun flushRewindAudio() {
+        runCatching { setRewindActive(true) }
+    }
+
     external fun setRewindActive(active: Boolean)
 
     external fun flushPendingSaveStateWrites()

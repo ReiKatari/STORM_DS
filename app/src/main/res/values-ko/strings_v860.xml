@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="decrypt_rom_replace_description">이 DSi ROM은 Modcrypt 암호화를 사용합니다. 암호 해독은 디스크의 파일을 암호 해독된 복사본으로 대체합니다.</string>
+    <string name="decrypt_rom_replace_confirm">암호 해독 및 교체</string>
+    <string name="decrypt_rom_result_success_title">ROM 복호화됨</string>
+    <string name="decrypt_rom_result_success_message">DSi ROM이 성공적으로 해독되었으며 재생할 준비가 되었습니다.</string>
+    <string name="decrypt_rom_launch_now">지금 시작하세요</string>
+    <string name="decrypt_rom_result_error_title">복호화 오류</string>
+    <string name="decrypt_rom_result_error_message">ROM을 해독할 수 없습니다: %1$s</string>
+    <string name="decrypt_rom_err_read">ROM 파일을 읽지 못했습니다.</string>
+    <string name="decrypt_rom_err_write">해독된 ROM 파일을 쓰지 못했습니다.</string>
+    <string name="decrypt_rom_err_not_dsi">이 파일은 유효한 Nintendo DSi ROM이 아닙니다.</string>
+    <string name="decrypt_rom_err_too_small">ROM 파일이 너무 작거나 손상되었습니다.</string>
+    <string name="decrypt_rom_err_bounds">Modcrypt 영역이 ROM 파일 경계를 초과합니다.</string>
+    <string name="decrypt_rom_err_validation">해독된 ROM 헤더 검증에 실패했습니다.</string>
+    <string name="rom_list_random_rom">무작위 게임</string>
+    <string name="rom_list_check_updates">업데이트 확인</string>
+    <string name="ra_offline_status_not_logged_in">RetroAchievements에 로그인되어 있지 않습니다</string>
+    <string name="ra_offline_status_no_cache">오프라인 모드용 캐시된 도전 과제 데이터가 없습니다</string>
+    <string name="stats_export_share_chooser">통계 공유</string>
+    <string name="wfc_lobby_activated_toast">WFC 로비 %1$s 활성화됨(DNS: %2$s)</string>
+    <string name="ram_finder_invalid_number">올바른 숫자를 입력하세요</string>
+</resources>

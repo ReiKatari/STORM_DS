@@ -1489,6 +1489,36 @@ class FileSystemRomsRepository(
         }
     }
 
+    override suspend fun deleteRom(rom: Rom): Boolean = withContext(Dispatchers.IO) {
+        if (rom.isCloudSgw || rom.isInstalledDsiWareShortcut) {
+            return@withContext false
+        }
+        val deletedPhysical = runCatching {
+            val direct = FileUtils.resolveDirectFileFromExternalStorageUri(rom.uri)
+            if (direct != null && direct.exists()) {
+                direct.delete()
+            } else if (rom.uri.scheme == "file" || rom.uri.scheme == null) {
+                rom.uri.path?.let { File(it) }?.takeIf { it.exists() }?.delete() ?: false
+            } else {
+                val singleDeleted = DocumentFile.fromSingleUri(context, rom.uri)?.delete() == true
+                if (singleDeleted) {
+                    true
+                } else if (rom.parentTreeUri != null) {
+                    DocumentFile.fromTreeUri(context, rom.parentTreeUri)?.findFile(rom.fileName)?.delete() == true
+                } else {
+                    false
+                }
+            }
+        }.getOrDefault(false)
+
+        if (!deletedPhysical && doesRomFileExist(rom)) {
+            return@withContext false
+        }
+        deleteRomOptions(rom)
+        removeRomsByUriStrings(setOf(rom.uri.toString()))
+        true
+    }
+
     private fun removeStaleDirectoryStates(validDirectoryUris: Set<String>) {
         var hasChanged = false
         synchronized(directoryStatesLock) {

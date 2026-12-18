@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="pref_extended_pause_menu_title">확장된 일시정지 메뉴</string>
+    <string name="pref_extended_pause_menu_summary">일시정지 메뉴에 추가 도구 표시 (스크린샷, 슬로우 모션, 프레임 전진, 자동 저장)</string>
+    <string name="extended_pause_menu_toggle">확장된 일시정지 메뉴</string>
+    <string name="frame_advance_paused_status">일시중지됨: 프레임 진행</string>
+    <string name="frame_advance_step_btn">+1 프레임</string>
+    <string name="frame_advance_resume_btn">계속하기</string>
+    <string name="slow_motion_title">슬로우 모션 속도</string>
+    <string name="slow_motion_subtitle">사전 설정을 선택하거나 수동으로 조정하세요.</string>
+    <string name="slow_motion_preset_025">0.25× - 1/4 속도</string>
+    <string name="slow_motion_preset_050">0.50× - 절반 속도</string>
+    <string name="slow_motion_preset_075">0.75× - 부드러운 감속</string>
+    <string name="slow_motion_preset_085">0.85× - 약간의 감속</string>
+    <string name="slow_motion_preset_100">1.00× - 정상 속도(꺼짐)</string>
+    <string name="slow_motion_custom_slider">사용자 정의 속도: %1$.2f×</string>
+    <string name="slow_motion_turn_off">슬로우 모션 비활성화</string>
+    <string name="slow_motion_apply">적용</string>
+    <string name="quick_slot_default_slot_header">슬롯 0(기본값)</string>
+    <string name="clean_screenshot">@string/take_clean_screenshot</string>
+    <string name="pause_clean_screenshot">@string/take_clean_screenshot</string>
+</resources>

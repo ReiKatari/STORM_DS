@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="phantom_title">임시 클론으로 플레이</string>
+    <string name="phantom_ds_only">DLDI 카드와 GBA 카트리지가 분리된 DS 모드에서 DS 카트리지를 선택합니다.</string>
+    <string name="phantom_conflict">이 세션 외부에서 저장 내용이 변경되었습니다. 두 사본 모두 보존되었습니다.</string>
+    <string name="phantom_busy">복제 세션을 열거나 저장하기 전에 실행 중인 게임을 닫으세요.</string>
+    <string name="phantom_save_failed">작성된 저장을 확인할 수 없습니다. 이전에 저장한 내용과 결과를 복구할 수 있습니다.</string>
+    <string name="phantom_link_error">두 플레이어를 연결할 수 없습니다(코드 %1$d).</string>
+    <string name="phantom_to_peer">메인 → 클론</string>
+    <string name="phantom_to_primary">클론 → 메인</string>
+    <string name="phantom_playing_main">메인에서 플레이 중</string>
+    <string name="phantom_playing_clone">클론에서 재생 중</string>
+    <string name="phantom_unavailable">세션이 끝나기 전에 플레이어의 연결이 끊어졌습니다.</string>
+    <string name="phantom_result_title">저장한 내용을 유지하시겠습니까?</string>
+    <string name="phantom_result_body">원본 저장 내용은 아직 변경되지 않았습니다. 메인 플레이어의 게임 내 저장으로 덮어쓰려면 메인 게임 유지를 선택하세요. 클론의 저장 내용은 항상 삭제됩니다.</string>
+    <string name="phantom_keep">메인 게임 유지</string>
+    <string name="phantom_discard">세션 삭제</string>
+    <string name="phantom_kept">메인세이브 확인됨</string>
+    <string name="phantom_discarded">세션이 삭제되었습니다.</string>
+</resources>

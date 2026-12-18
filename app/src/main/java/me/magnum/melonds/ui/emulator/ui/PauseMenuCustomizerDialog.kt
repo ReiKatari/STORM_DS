@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.R
 import me.magnum.melonds.ui.common.RequestInitialFocus
+import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.ui.common.bouncingClickable
 import me.magnum.melonds.ui.emulator.PauseMenuOption
 import me.magnum.melonds.ui.emulator.firmware.FirmwarePauseMenuOption
@@ -117,12 +119,28 @@ fun PauseMenuCustomizerDialog(
                     true
                 } else false
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.BottomCenter,
     ) {
+        val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Column(
             modifier = Modifier
-                .widthIn(max = 520.dp)
-                .padding(16.dp)
+                .widthIn(max = 560.dp)
+                .then(if (isLandscape) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                .navigationBarsPadding()
+                .padding(top = if (isLandscape) 4.dp else 0.dp, bottom = if (isLandscape) 6.dp else 8.dp)
+                .focusProperties { canFocus = false }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = isLandscape)
+                .padding(horizontal = 12.dp, vertical = if (isLandscape) 4.dp else 10.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(colors.surface)
                 .border(1.dp, colors.line, RoundedCornerShape(22.dp))
@@ -131,7 +149,7 @@ fun PauseMenuCustomizerDialog(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { /* consume clicks */ }
-                .padding(top = 18.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
+                .padding(top = if (isLandscape) 10.dp else 18.dp, bottom = if (isLandscape) 10.dp else 16.dp, start = 16.dp, end = 16.dp),
         ) {
             // Header
             Row(
@@ -292,6 +310,9 @@ fun PauseMenuCustomizerDialog(
                                     list[index] = list[index - 1]
                                     list[index - 1] = temp
                                     currentOptions = list
+                                    val orderNames = list.map { (it as? Enum<*>)?.name ?: it.toString() }
+                                    store.saveCustomOrder(orderNames)
+                                    onApplied()
                                 }
                             },
                             enabled = index > 0,
@@ -313,6 +334,9 @@ fun PauseMenuCustomizerDialog(
                                     list[index] = list[index + 1]
                                     list[index + 1] = temp
                                     currentOptions = list
+                                    val orderNames = list.map { (it as? Enum<*>)?.name ?: it.toString() }
+                                    store.saveCustomOrder(orderNames)
+                                    onApplied()
                                 }
                             },
                             enabled = index < currentOptions.size - 1,
@@ -354,6 +378,11 @@ fun PauseMenuCustomizerDialog(
                                             hiddenItems + optName
                                         }
                                     }
+                                    val orderNames = currentOptions.map { (it as? Enum<*>)?.name ?: it.toString() }
+                                    store.saveCustomOrder(orderNames)
+                                    store.saveHiddenItems(hiddenItems)
+                                    store.saveIndividuallyPinned(pinnedItems)
+                                    onApplied()
                                 }
                             },
                             colors = SwitchDefaults.colors(
@@ -390,6 +419,8 @@ fun PauseMenuCustomizerDialog(
                             currentOptions = availableOptions.toList()
                             hiddenItems = emptySet()
                             pinnedItems = emptySet()
+                            store.resetToDefaults()
+                            onApplied()
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -444,6 +475,12 @@ fun PauseMenuCustomizerDialog(
                     )
                 }
             }
+        }
+
+        UnifiedBackButton(
+            onClick = onDismiss,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
         }
 
         RequestInitialFocus(doneFocusRequester)

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="phantom_title">एक अस्थायी क्लोन के साथ खेलें</string>
+    <string name="phantom_ds_only">डीएलडीआई कार्ड और जीबीए कार्ट्रिज को डिस्कनेक्ट करके डीएस मोड में एक डीएस कार्ट्रिज चुनें।</string>
+    <string name="phantom_conflict">इस सत्र के बाहर सेव बदल गया। दोनों प्रतियाँ संरक्षित कर ली गई हैं।</string>
+    <string name="phantom_busy">क्लोन सत्र खोलने या सहेजने से पहले चल रहे गेम को बंद कर दें।</string>
+    <string name="phantom_save_failed">लिखित सहेजें को सत्यापित नहीं किया जा सका. पिछली बचत और परिणाम पुनर्प्राप्ति के लिए उपलब्ध हैं।</string>
+    <string name="phantom_link_error">दो खिलाड़ियों को कनेक्ट नहीं किया जा सका (कोड %1$d)।</string>
+    <string name="phantom_to_peer">मुख्य → क्लोन</string>
+    <string name="phantom_to_primary">क्लोन → मुख्य</string>
+    <string name="phantom_playing_main">मुख्य पर चल रहा है</string>
+    <string name="phantom_playing_clone">क्लोन पर खेल रहा हूँ</string>
+    <string name="phantom_unavailable">सत्र समाप्त होने से पहले एक खिलाड़ी डिस्कनेक्ट हो गया।</string>
+    <string name="phantom_result_title">क्या आप बचत रखना चाहते हैं?</string>
+    <string name="phantom_result_body">आपका मूल सेव अभी तक नहीं बदला गया है. मुख्य खिलाड़ी के इन-गेम सेव के साथ इसे अधिलेखित करने के लिए मुख्य गेम रखें चुनें। क्लोन का सेव हमेशा खारिज कर दिया जाता है।</string>
+    <string name="phantom_keep">मुख्य खेल रखें</string>
+    <string name="phantom_discard">सत्र त्यागें</string>
+    <string name="phantom_kept">मुख्य सहेजें सत्यापित</string>
+    <string name="phantom_discarded">सत्र खारिज कर दिया गया</string>
+</resources>

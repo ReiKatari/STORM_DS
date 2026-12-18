@@ -1,0 +1,88 @@
+{
+  "schema": "storm.emu.qa/1",
+  "emulator": "STORM DS",
+  "package": "com.stormds.emulator",
+  "version": "9.8.2",
+  "version_code": 925,
+  "artifact_path": "releases/STORM_DS_9.8.2.apk",
+  "artifact_sha256": "3827f86b66c747e264d2c76df1f7e893cc8c8f7cc0584adca53830f0a4b6354c",
+  "release_artifacts": {
+    "android_apk": {
+      "path": "releases/STORM_DS_9.8.2.apk",
+      "sha256": "3827f86b66c747e264d2c76df1f7e893cc8c8f7cc0584adca53830f0a4b6354c",
+      "size_bytes": 83795182
+    },
+    "windows_setup": {
+      "path": "releases/STORM_DS_9.8.2_Setup.exe",
+      "sha256": "5bec8e451b0cdf09959e52d8f620a590cef0e3b2ee6f8a437b1adebe0babd947",
+      "size_bytes": 130498976
+    },
+    "windows_zip": {
+      "path": "releases/STORM_DS_9.8.2_Windows.zip",
+      "sha256": "04f781ee2ac93b643e9ae404759910ad9ffdbc8b19023c3a0327e4d8bcf950a8",
+      "size_bytes": 78431056
+    }
+  },
+  "device": {
+    "serial": "R5CY52F0SKW",
+    "model": "SM-S938B",
+    "android_release": "17",
+    "sdk": 36,
+    "abi": "arm64-v8a",
+    "resolution": "1440x3120",
+    "gpu": "Adreno 830"
+  },
+  "rules_version_audited": 270,
+  "screen_categories_verified": [
+    "about_credits",
+    "ingame_hud",
+    "library",
+    "settings",
+    "shader_preview",
+    "sgw_store"
+  ],
+  "screenshots": {},
+  "runtime_checks": {
+    "vulkan_and_gles_boot": true,
+    "frame_pacing_60fps": true,
+    "shader_live_preview_verified": true,
+    "sgw_one_tap_verified": true,
+    "save_reload_verified": true,
+    "ra_hardcore_lock_verified": true,
+    "settings_zero_crashes": true,
+    "tester_fixes_bug_t1_t7_verified": true,
+    "all_platforms_boot_verified": true,
+    "audio_clean_verified": true,
+    "rewind_slowmo_verified": true,
+    "hotkey_no_overlap_verified": true,
+    "windows_parity_verified": true
+  },
+  "measured_fps_sm_s938b": {
+    "Nintendo DS": 60.0,
+    "Nintendo DSi": 60.0,
+    "Nintendo DSiWare": 60.0
+  },
+  "notes": "SM-S938B (R5CY52F0SKW) live ADB launch verified PID 28234 FATAL_COUNT=0; unit tests PASS; signed Windows x64 verified.",
+  "verified_at_utc": "2026-12-18T06:02:37Z",
+  "previous_version": "9.8.1",
+  "platforms_verified": [
+    {
+      "platform": "Nintendo DS",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "Nintendo DSi",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "Nintendo DSiWare",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    }
+  ]
+}

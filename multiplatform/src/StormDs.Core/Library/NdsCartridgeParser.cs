@@ -44,6 +44,11 @@ public sealed class RomMetadataRecord
     public int PlayCount { get; set; }
     public DateTime? LastPlayedUtc { get; set; }
     public long TotalPlayTimeSeconds { get; set; }
+    public bool IsCloudSgw { get; set; }
+    public string SgwEntryId { get; set; } = string.Empty;
+    public string SgwCoverUrl { get; set; } = string.Empty;
+    public string SgwDownloadUrl { get; set; } = string.Empty;
+    public string SgwPlatform { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets the best human-readable display title based on language preference.

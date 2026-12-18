@@ -325,7 +325,7 @@
                 app:iconSpaceReserved="false"
                 android:entries="@array/console_bezel_entries"
                 android:entryValues="@array/console_bezel_values"
-                android:defaultValue="ds_lite"
+                android:defaultValue="hardware_art"
                 android:dependency="video_bezel_enabled" />
 
         <SeekBarPreference

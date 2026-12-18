@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="export_data_bundle_button">데이터 번들 내보내기(.zip)</string>
+    <string name="export_data_bundle_success">저장된 게임 데이터 번들: %s</string>
+    <string name="export_data_bundle_error">데이터 번들을 내보내지 못했습니다: %s</string>
+    <string name="export_data_bundle_in_progress">데이터 번들을 내보내는 중...</string>
+    <string name="undo_overwrite_multi_step">실행 취소 슬롯 %1$s(%2$s)</string>
+    <string name="undo_step_count_format">%d 단계</string>
+    <string name="ra_sync_queue_button">지금 동기화</string>
+    <string name="ra_sync_queue_success">오프라인 도전 과제 대기열이 서버에 성공적으로 제출되었습니다</string>
+    <string name="ra_sync_queue_error">도전 과제 대기열 동기화 오류: %s</string>
+    <string name="ra_sync_queue_empty">제출할 대기 중인 오프라인 도전 과제가 없습니다</string>
+    <string name="ra_sync_queue_syncing">대기열 동기화 중...</string>
+    <string name="cheat_import_dat_success">DAT 치트 데이터베이스를 성공적으로 가져왔습니다.</string>
+    <string name="cheat_import_supported_formats">XML, DAT(usrcheat.dat) 및 ZIP 아카이브 지원</string>
+</resources>

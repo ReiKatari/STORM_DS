@@ -97,7 +97,7 @@ class VulkanDriverSupportTest {
             assertEquals(it, MaliArchFamily.UNSUPPORTED_MIDGARD_OR_V6, AdrenoVulkanDriverSupport.classifyMaliArchFamily(it))
         }
         listOf("Mali-G925", "Immortalis-G925 MC12").forEach {
-            assertEquals(it, MaliArchFamily.UNSUPPORTED_V13_PLUS, AdrenoVulkanDriverSupport.classifyMaliArchFamily(it))
+            assertEquals(it, MaliArchFamily.V13_FIFTH_GEN, AdrenoVulkanDriverSupport.classifyMaliArchFamily(it))
         }
         assertEquals(MaliArchFamily.NON_MALI, AdrenoVulkanDriverSupport.classifyMaliArchFamily("Adreno (TM) 750"))
     }
@@ -110,15 +110,16 @@ class VulkanDriverSupportTest {
             MaliArchFamily.V10_VALHALL,
             MaliArchFamily.V11_VALHALL,
             MaliArchFamily.V12_FIFTH_GEN,
+            MaliArchFamily.V13_FIFTH_GEN,
         )
         supportedFamilies.forEach { family ->
             assertTrue(
                 "Supported family $family",
-                AdrenoVulkanDriverSupport.isMalisx2Supported(family, sdkInt = 29, is64BitProcess = true, hasKbaseKernel = true),
+                AdrenoVulkanDriverSupport.isMalisx2Supported(family, sdkInt = 28, is64BitProcess = true, hasKbaseKernel = true),
             )
             assertFalse(
-                "API < 29 rejected for $family",
-                AdrenoVulkanDriverSupport.isMalisx2Supported(family, sdkInt = 28, is64BitProcess = true, hasKbaseKernel = true),
+                "API < 28 rejected for $family",
+                AdrenoVulkanDriverSupport.isMalisx2Supported(family, sdkInt = 27, is64BitProcess = true, hasKbaseKernel = true),
             )
             assertFalse(
                 "32-bit rejected for $family",

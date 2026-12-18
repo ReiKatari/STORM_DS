@@ -16,6 +16,14 @@
                 android:entries="@array/performance_mode_options"
                 android:entryValues="@array/performance_mode_values" />
 
+        <ListPreference
+                android:key="ds_optimization_profile"
+                android:title="@string/perf_mode_title"
+                app:iconSpaceReserved="false"
+                android:defaultValue="balanced"
+                android:entries="@array/opt_profile_options"
+                android:entryValues="@array/opt_profile_values" />
+
         <SwitchPreference
                 android:key="enable_storm_compiler"
                 android:title="@string/enable_storm_compiler"

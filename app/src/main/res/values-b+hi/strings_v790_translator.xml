@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="translator_backlog_and_glossary_title">संवाद इतिहास और उपयोगकर्ता शब्दावली</string>
+    <string name="translator_backlog_title">संवाद इतिहास</string>
+    <string name="translator_glossary_title">उपयोगकर्ता शब्दावली</string>
+    <string name="translator_backlog_tab_history">संवाद इतिहास (50 तक)</string>
+    <string name="translator_backlog_tab_glossary">नाम और शब्द शब्दावली</string>
+    <string name="translator_backlog_action_speak">बोलें</string>
+    <string name="translator_backlog_action_copy">कॉपी करें</string>
+    <string name="translator_backlog_action_add_to_glossary">शब्दावली में जोड़ें</string>
+    <string name="translator_backlog_clear_history">इतिहास साफ़ करें</string>
+    <string name="translator_backlog_empty_prompt">अभी तक कोई संवाद दर्ज नहीं हुआ है। गेम में संवाद दिखने पर अनुवाद शुरू करें।</string>
+    <string name="translator_backlog_copied_toast">क्लिपबोर्ड पर कॉपी किया गया</string>
+    <string name="translator_glossary_add_term">शब्द जोड़ें</string>
+    <string name="translator_glossary_edit_term">शब्द संपादित करें</string>
+    <string name="translator_glossary_delete_term">हटाएँ</string>
+    <string name="translator_glossary_export_path">शब्दकोश फ़ाइल</string>
+    <string name="translator_glossary_path_copied">शब्दकोश पथ कॉपी किया गया: %s</string>
+    <string name="translator_glossary_empty_prompt">शब्दावली खाली है। एकसमान अनुवाद के लिए पात्रों के नाम और शब्द जोड़ें।</string>
+    <string name="translator_glossary_source_label">मूल शब्द (गेम में)</string>
+    <string name="translator_glossary_target_label">लक्षित अनुवाद</string>
+    <string name="translator_glossary_case_sensitive">केस-संवेदनशील</string>
+    <string name="translator_glossary_game_specific">केवल इस गेम के लिए</string>
+    <string name="translator_glossary_saved_toast">शब्द \'%s\' शब्दावली में सहेजा गया</string>
+    <string name="translator_glossary_deleted_toast">शब्द शब्दावली से हटा दिया गया</string>
+    <string name="translator_glossary_scope_global">वैश्विक</string>
+    <string name="translator_glossary_scope_game">गेम विशिष्ट</string>
+</resources>

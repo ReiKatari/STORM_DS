@@ -192,12 +192,17 @@ public sealed class StormDsAppConfig
     public bool ConsoleSkinEnabled { get; set; } = false;
     public string ConsoleSkinTheme { get; set; } = "aurora_auto_theme";
     public bool BezelEnabled { get; set; } = false;
-    public string BezelStyle { get; set; } = "ds_lite";
+    public string BezelStyle { get; set; } = "hardware_art";
     public int BezelOpacity { get; set; } = 94;
     public bool ScreenViewLocked { get; set; } = false;
     public bool DisableTouchControls { get; set; } = false;
     public bool HideTouchOnGamepad { get; set; } = true;
     public string FastForwardMode { get; set; } = "toggle";
+    public float FastForwardSpeedMultiplier { get; set; } = 3.0f;
+    public bool RewindEnabled { get; set; } = true;
+    public float RewindSpeed { get; set; } = 1.0f;
+    public bool XInputP2Swapped { get; set; } = false;
+    public Dictionary<string, string> XInputHotkeyBindings { get; set; } = GetDefaultXInputHotkeyBindings();
     public Dictionary<string, string> Hotkeys { get; set; } = GetDefaultHotkeys();
 
     // System and BIOS
@@ -231,6 +236,7 @@ public sealed class StormDsAppConfig
     public string RetroAchievementsToken { get; set; } = string.Empty;
     public bool RetroAchievementsHardcoreMode { get; set; }
     public bool RetroAchievementsRichPresence { get; set; } = true;
+    public bool RetroAchievementsBadgesEnabled { get; set; } = true;
 
     // Network and WFC
     public WfcDnsPreset WfcDnsPreset { get; set; } = WfcDnsPreset.Wiimmfi;
@@ -256,6 +262,7 @@ public sealed class StormDsAppConfig
     public string SkippedUpdateVersion { get; set; } = string.Empty;
     public bool FirstRomAutoSelect { get; set; } = true;
     public bool MinimizeToTrayOnClose { get; set; } = false;
+    public bool SgwDirectPlayEnabled { get; set; } = false;
     public Dictionary<string, string> KeyMap { get; set; } = GetDefaultKeyMap();
     public List<string> RecentRoms { get; set; } = [];
     public List<string> FavoriteRoms { get; set; } = [];
@@ -277,6 +284,40 @@ public sealed class StormDsAppConfig
             ["R"] = "W",
             ["Start"] = "Return",
             ["Select"] = "RightShift"
+        };
+    }
+
+    public static Dictionary<string, string> GetDefaultXInputHotkeyBindings()
+    {
+        return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["PauseResume"] = "Back+Start",
+            ["FastForward"] = "R3",
+            ["Rewind"] = "L3",
+            ["QuickSave"] = "None",
+            ["QuickLoad"] = "None",
+            ["SwapScreens"] = "None",
+            ["TakeScreenshot"] = "None",
+            ["MuteVolume"] = "None"
+        };
+    }
+
+    public static string NormalizeBezelStyle(string? style)
+    {
+        return style?.Trim().ToLowerInvariant() switch
+        {
+            "hardware_art" => "hardware_art",
+            "classic_cartridge" => "classic_cartridge",
+            "super_border" => "super_border",
+            "cyber_arcade" => "cyber_arcade",
+            "museum_dark" => "museum_dark",
+            "retro_magazine" => "retro_magazine",
+            "nintendo_ds" => "hardware_art",
+            "ds_lite" => "classic_cartridge",
+            "dsi" => "super_border",
+            "dsi_xl" => "cyber_arcade",
+            "pokewalker" => "retro_magazine",
+            _ => "hardware_art"
         };
     }
 

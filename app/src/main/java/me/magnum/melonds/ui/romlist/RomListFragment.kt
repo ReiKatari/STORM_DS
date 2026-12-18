@@ -260,7 +260,18 @@ class RomListFragment : Fragment() {
                                         android.widget.Toast.makeText(requireContext(), R.string.custom_cover_removed, android.widget.Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                            }
+                            },
+                            onDeleteGame = { rom ->
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val deleted = romListViewModel.deleteRom(rom)
+                                    val msg = if (deleted) {
+                                        getString(R.string.rom_delete_success, rom.config.customName ?: rom.name)
+                                    } else {
+                                        getString(R.string.rom_delete_failed, rom.config.customName ?: rom.name)
+                                    }
+                                    android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
                         )
                     }
                 }

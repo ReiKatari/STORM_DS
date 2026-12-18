@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="sgw_status_installed">설치됨</string>
+    <string name="sgw_trans_type_text_and_textures">텍스트 및 텍스처</string>
+    <string name="sgw_trans_type_text_only">텍스트</string>
+    <string name="sgw_trans_type_text_and_voice">텍스트 및 음성</string>
+    <string name="sgw_trans_type_voice">음성</string>
+    <string name="sgw_trans_type_full">완전 번역</string>
+    <string name="sgw_trans_type_subtitles">자막</string>
+    <string name="sgw_filter_all">전체</string>
+    <string name="sgw_filter_translations">RUS 번역</string>
+    <string name="sgw_filter_installed">설치됨</string>
+    <string name="sgw_filter_all_regions">모든 지역</string>
+    <string name="sgw_filter_reset">초기화</string>
+    <string name="sgw_sort_dialog_title">카탈로그 정렬</string>
+    <string name="sgw_sort_title_asc">이름 (A-Z)</string>
+    <string name="sgw_sort_title_desc">이름 (Z-A)</string>
+    <string name="sgw_sort_translations_first">번역 우선</string>
+    <string name="sgw_sort_installed_first">설치됨 우선</string>
+    <string name="sgw_sort_size_desc">크기 (큰 순)</string>
+    <string name="sgw_sort_size_asc">크기 (작은 순)</string>
+    <string name="sgw_catalog_count_summary">합계: %1$d (Nintendo DS: %2$d, Nintendo DSi: %3$d)</string>
+    <string name="sgw_shown_count_fmt">표시: %1$d / %2$d</string>
+    <string name="sgw_copy_id">복사</string>
+    <string name="sgw_copied">복사됨</string>
+    <string name="sgw_select_game_hint">목록에서 게임을 선택하면 상세 정보와 번역 노트가 표시됩니다</string>
+    <string name="sgw_details_description_title">번역 노트 및 상세 정보</string>
+    <string name="sgw_downloading_short">다운로드 중...</string>
+    <string name="sgw_save_preserve_hint">이전 파일은 삭제되며 세이브와 상태 저장이 그대로 유지됩니다.</string>
+    <string name="sgw_translation_ver_short">번역: %1$s</string>
+</resources>
