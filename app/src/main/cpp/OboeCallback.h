@@ -3,6 +3,7 @@
 
 #include "AudioOutputCapture.h"
 #include "MelonInstance.h"
+#include "StormAudioStereoPanorama.hpp"
 
 #include <oboe/Oboe.h>
 #include <atomic>
@@ -26,6 +27,9 @@ private:
     float outputMuteGain = 1.0f;
     melonDS::s16 lastOutputSampleL = 0;
     melonDS::s16 lastOutputSampleR = 0;
+    storm::audio::StormStereoPanoramaState stereoPanoramaState{};
+    storm::audio::StormOboeUnderrunGuard underrunGuard{};
+    std::uint64_t callbackTick = 0;
 
     static inline melonDS::s16 applySoftLimit(melonDS::s32 sample, bool softLimiter);
 
@@ -37,6 +41,8 @@ public:
     std::atomic<int> bassBoostStrength{5};
     std::atomic<bool> spatialAudioEnabled{false};
     std::atomic<bool> reverbEnabled{false};
+    std::atomic<int> stereoPanoramaLevel{0};
+    std::atomic<int> audioLatencyMs{24};
 
     OboeCallback(
         int volume,

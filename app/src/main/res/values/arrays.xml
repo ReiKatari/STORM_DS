@@ -224,6 +224,8 @@
     </string-array>
 
     <string-array name="audio_latency_values">
+        <item>ultra_low_6ms</item>
+        <item>super_low_12ms</item>
         <item>low</item>
         <item>medium</item>
         <item>high</item>
@@ -737,5 +739,35 @@
         <item>@string/opt_balanced_desc</item>
         <item>@string/opt_performance_desc</item>
         <item>@string/opt_accuracy_desc</item>
+    </string-array>
+    <string-array name="audio_stereo_panorama_options">
+        <item>@string/audio_stereo_panorama_off</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+    </string-array>
+    <string-array name="audio_stereo_panorama_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
     </string-array>
 </resources>

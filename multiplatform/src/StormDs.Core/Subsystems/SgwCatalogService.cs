@@ -66,7 +66,7 @@ public sealed class SgwCatalogService
 
     static SgwCatalogService()
     {
-        s_http.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-DS/9.8.2");
+        s_http.DefaultRequestHeaders.UserAgent.ParseAdd("STORM-DS/9.8.3");
     }
 
     public IReadOnlyList<SgwCatalogEntry> CachedEntries => _cachedEntries;

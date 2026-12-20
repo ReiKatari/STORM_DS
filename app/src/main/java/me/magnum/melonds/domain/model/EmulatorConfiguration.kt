@@ -57,4 +57,5 @@ data class EmulatorConfiguration(
         val compilerBranchOptimizations: Boolean = true,
         val compilerFastMemory: Boolean = true,
         val compilerTurboAudioVideo: Boolean = false,
+        val audioStereoPanorama: Int = 0,
 )

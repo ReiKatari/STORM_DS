@@ -405,11 +405,11 @@
     <string name="randomize_mac_address_summary">Bei jedem Start wird eine zufällige MAC-Adresse verwendet. Manche Spiele erkennen dadurch ein anderes System, was zeitbasierte Ereignisse beeinträchtigen kann.</string>
     <string name="generate_new_mac_address">Neu generieren</string>
     <string name="generate_new_mac_address_description">Das Generieren einer neuen MAC-Adresse lässt Spiele annehmen, dass sie auf einem anderen System laufen.</string>
-    <string name="enable_jit">JIT aktivieren</string>
+    <string name="enable_jit">STORM COMPILER aktivieren</string>
     <string name="enable_jit_summary">Verbessert die Leistung, kann jedoch zu Abstürzen oder Einfrieren führen.</string>
     <string name="enable_storm_compiler">STORM COMPILER aktivieren</string>
     <string name="enable_storm_compiler_summary">Einheitlicher STORM CORE Recompiler (ARM64 und x64) mit schneller Speicherpipeline</string>
-    <string name="jit_not_supported">JIT wird nur auf 64-Bit-Geräten unterstützt.</string>
+    <string name="jit_not_supported">STORM COMPILER wird nur auf 64-Bit-Geräten unterstützt.</string>
     <string name="save_internal_config_as_file">Interne Konfiguration als Datei speichern</string>
     <string name="save_internal_config_as_file_summary">Hält STORM DS.opts im Speicherstandsverzeichnis bzw. im ROM-Verzeichnis synchron, falls kein Speicherstandsverzeichnis konfiguriert ist.</string>
     <string name="system_app_log_file_enabled">App-Protokoll in ROM-Ordner schreiben</string>
@@ -1041,7 +1041,7 @@
     <string name="about_credits_drastic_title">Inspirationen von DraStic und fastDS</string>
     <string name="about_credits_drastic_summary">Exophase sowie die Schöpfer von DraStic und fastDS - Bildschirmlayout-Inspirationen, Schnellanzeigen und ergonomische Touch-Konzepte</string>
     <string name="about_credits_libraries_title">Open-Source-Bibliotheken und Tools</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Tastenfarbstil</string>
@@ -1526,8 +1526,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK und bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader und Libretro-Shader</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader), Libretro Slang Shaders und Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">JIT, DSi DSP und Dateisystem</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS und ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Recompiler, DSi DSP und Dateisystem</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS und ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi und Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe, ENet, libslirp, Wiimmfi, Kaeru WFC und AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Erfolge, Cheats und Cover</string>
@@ -1593,7 +1593,7 @@
     <string name="rom_filter_dsi_enhanced_empty">Keine Nintendo DSi Enhanced Spiele gefunden</string>
     <string name="v870_comp_desc_screenshot">Sauberen Screenshot ohne Touch-Overlay aufnehmen</string>
     <string name="storm_compiler_profile_title">STORM COMPILER Profil</string>
-    <string name="storm_compiler_profile_summary">Steuert ARMJIT-Blockgroesse, FastMem, Branch-/Literal-Optimierung und Turbo (%s)</string>
+    <string name="storm_compiler_profile_summary">Steuert STORM COMPILER-Blockgroesse, FastMem, Branch-/Literal-Optimierung und Turbo (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adaptiv)</string>
     <string name="storm_compiler_profile_compatibility">Kompatibilitaet (Sicher)</string>
     <string name="storm_compiler_profile_balanced">Ausgewogen</string>
@@ -1642,4 +1642,14 @@
     <string name="opt_performance_desc">Maximale Reaktionszeit, asynchrone Shader-Pipeline und volle GPU-Skalierung</string>
     <string name="opt_accuracy">Maximale Genauigkeit</string>
     <string name="opt_accuracy_desc">Praezises Hardware-Timing, akkurates SPU-Audio und erweiterter Rueckspulpuffer</string>
+    <string name="library_sort_label">Sortieren</string>
+    <string name="library_sort_platform_chip">Nach Plattform</string>
+    <string name="platform_filter_all">Plattform: Alle</string>
+    <string name="skin_3d_classic">3D Klassik Original</string>
+    <string name="skin_3d_pearl_white">3D Perlweiss Keramik</string>
+    <string name="skin_3d_cobalt_matte">3D Kobalt Matt</string>
+    <string name="skin_3d_obsidian">3D Obsidian Carbon</string>
+    <string name="skin_3d_atomic_smoke">3D Rauch Transparent</string>
+    <string name="auto_skin_bezel_title">Auto: 3D-Skin (Hoch) / Bezel (Quer)</string>
+    <string name="auto_skin_bezel_sub">Wechselt automatisch zwischen 3D-Gehaeuse im Hochformat und Studio-Bezel im Querformat</string>
 </resources>

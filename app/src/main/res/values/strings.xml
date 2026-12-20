@@ -442,11 +442,11 @@
     <string name="randomize_mac_address_summary">When enabled, a random MAC address is used at every boot. This may cause some games to think its running on a different system and can break time based events.</string>
     <string name="generate_new_mac_address">Generate new</string>
     <string name="generate_new_mac_address_description">Generating a new MAC address will make games think they are running on a different system.</string>
-    <string name="enable_jit">Enable JIT</string>
+    <string name="enable_jit">Enable STORM COMPILER</string>
     <string name="enable_jit_summary">Improves performance but may cause freezes or crashes.</string>
     <string name="enable_storm_compiler">Enable STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">Unified STORM CORE dynamic recompiler (ARM64 and x64) with fast memory decode pipeline</string>
-    <string name="jit_not_supported">JIT is only supported in 64 bit devices.</string>
+    <string name="jit_not_supported">STORM COMPILER is only supported in 64 bit devices.</string>
     <string name="save_internal_config_as_file">Save internal config as a file</string>
     <string name="save_internal_config_as_file_summary">Keeps STORM DS.opts synchronized in the save-file directory, or in a ROM directory when no save-file directory is configured.</string>
     <string name="system_app_log_file_enabled">Write app log to ROM folder</string>
@@ -1235,6 +1235,8 @@
     </string-array>
 
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Low (Slower)</item>
         <item>Medium</item>
         <item>High (Faster)</item>
@@ -1298,7 +1300,7 @@
     <string name="about_credits_drastic_title">DraStic and fastDS inspirations</string>
     <string name="about_credits_drastic_summary">Exophase and DraStic / fastDS creators - screen preset inspirations, quick display layouts, and touch ergonomic concepts</string>
     <string name="about_credits_libraries_title">Open source libraries and tools</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, Dolphin ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button color style</string>
@@ -1855,8 +1857,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK and bylaws (libadrenotools custom driver loader)</string>
     <string name="about_credits_shaders_title">librashader and Libretro Shaders</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader Rust pipeline), Libretro Slang Shaders team and Zenju (xBRZ scaling concepts)</string>
-    <string name="about_credits_core_engines_title">Core JIT, DSi DSP and storage engines</string>
-    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (ARM64/x64 JIT emitters), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS and ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Core Recompiler, DSi DSP and storage engines</string>
+    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS and ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi and Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES), ENet, libslirp, Wiimmfi, Kaeru WFC and AltWFC / WFCZwei communities</string>
     <string name="about_credits_achievements_cheats_title">Achievements, cheats and box art</string>
@@ -1930,7 +1932,7 @@
     <string name="rom_filter_dsi_enhanced_empty">No Nintendo DSi Enhanced games found</string>
     <string name="v870_comp_desc_screenshot">Capture a clean screenshot without touch overlay</string>
     <string name="storm_compiler_profile_title">STORM COMPILER profile</string>
-    <string name="storm_compiler_profile_summary">Selects ARMJIT block size, FastMem, literal/branch folding and audio-video optimization profile (%s)</string>
+    <string name="storm_compiler_profile_summary">Selects STORM COMPILER block size, FastMem, literal/branch folding and audio-video optimization profile (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adaptive)</string>
     <string name="storm_compiler_profile_compatibility">Compatibility (Accurate)</string>
     <string name="storm_compiler_profile_balanced">Balanced</string>
@@ -1974,4 +1976,14 @@
     <string name="opt_performance_desc">Maximum responsiveness, async shader pipeline and full GPU scaling for powerful devices</string>
     <string name="opt_accuracy">Maximum Accuracy</string>
     <string name="opt_accuracy_desc">Strict hardware timing, accurate SPU audio and extended rewind buffer for maximum precision</string>
+    <string name="library_sort_label">Sort</string>
+    <string name="library_sort_platform_chip">By platform</string>
+    <string name="platform_filter_all">Platform: All</string>
+    <string name="skin_3d_classic">3D Classic Factory</string>
+    <string name="skin_3d_pearl_white">3D Pearl Ceramic White</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalt Matte</string>
+    <string name="skin_3d_obsidian">3D Obsidian Carbon</string>
+    <string name="skin_3d_atomic_smoke">3D Atomic Translucent</string>
+    <string name="auto_skin_bezel_title">Auto: 3D Skin (Portrait) / Bezel (Landscape)</string>
+    <string name="auto_skin_bezel_sub">Automatically switches between 3D console shell in portrait and studio bezel in landscape</string>
 </resources>

@@ -738,6 +738,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     surfaceWidth = surfW,
                     surfaceHeight = surfH,
                     opacity = consoleBezelOpacityState.value,
+                    platformDir = resolveActivePlatformDir(),
                     modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 )
             }
@@ -829,6 +830,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private val bootRomReady = mutableStateOf(false)
     private val bootRomTitle = mutableStateOf<String?>(null)
     private val bootIsDsi = mutableStateOf(false)
+    private val bootIsDsiEnhanced = mutableStateOf(false)
     private val bootRom = mutableStateOf<Rom?>(null)
     private val bootBoxArtUrl = mutableStateOf<String?>(null)
 
@@ -1245,6 +1247,7 @@ open class EmulatorActivity : AppCompatActivity() {
                     hybridBottomScreenRect = areas?.hybridBottomScreenRect,
                     surfaceWidth = surfW,
                     surfaceHeight = surfH,
+                    platformDir = resolveActivePlatformDir(),
                     modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 )
             }
@@ -2398,6 +2401,7 @@ open class EmulatorActivity : AppCompatActivity() {
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null
                             bootIsDsi.value = it.consoleType == me.magnum.melonds.domain.model.ConsoleType.DSi
+                            bootIsDsiEnhanced.value = false
                             bootRomTitle.value = if (it.consoleType == me.magnum.melonds.domain.model.ConsoleType.DSi) "Nintendo DSi" else "Nintendo DS"
                             showLoadingState()
                             emulatorLaunchValidatorDelegate.validateFirmware(it.consoleType)
@@ -2409,6 +2413,7 @@ open class EmulatorActivity : AppCompatActivity() {
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null
                             bootIsDsi.value = it.rom.isDsiWareTitle
+                            bootIsDsiEnhanced.value = it.rom.isDsiEnhanced
                             bootRomTitle.value = it.rom.config.customName ?: it.rom.name
                             applyVulkanCompatibilityProfileForRom(it.rom)
                             prepareBootExternalInfo(it.rom)
@@ -2432,11 +2437,13 @@ open class EmulatorActivity : AppCompatActivity() {
                             scheduleOpenGlShaderPrewarm()
                             (it as? EmulatorState.RunningRom)?.let { running ->
                                 bootIsDsi.value = running.rom.isDsiWareTitle
+                                bootIsDsiEnhanced.value = running.rom.isDsiEnhanced
                                 bootRomTitle.value = running.rom.config.customName ?: running.rom.name
                                 applyVulkanCompatibilityProfileForRom(running.rom)
                             }
                             (it as? EmulatorState.RunningFirmware)?.let { running ->
                                 bootIsDsi.value = running.console == me.magnum.melonds.domain.model.ConsoleType.DSi
+                                bootIsDsiEnhanced.value = false
                                 bootRomTitle.value = if (running.console == me.magnum.melonds.domain.model.ConsoleType.DSi) "Nintendo DSi" else "Nintendo DS"
                             }
                             bootRomReady.value = true
@@ -4832,6 +4839,23 @@ open class EmulatorActivity : AppCompatActivity() {
             add(romSettingsMenuLabel(getString(R.string.video_bezel_title), currentConsoleBezelLabel(prefs)) to {
                 showConsoleBezelChoiceOverlay()
             })
+            val autoSkinBezelOn = prefs.getBoolean("auto_skin_bezel_orientation", false)
+            add(romSettingsMenuLabel(getString(R.string.auto_skin_bezel_title), if (autoSkinBezelOn) getString(R.string.on) else getString(R.string.off)) to {
+                val nextAuto = !autoSkinBezelOn
+                val editor = prefs.edit().putBoolean("auto_skin_bezel_orientation", nextAuto)
+                if (nextAuto) {
+                    editor.putBoolean("video_console_skin_enabled", true)
+                    editor.putBoolean("video_bezel_enabled", true)
+                    editor.putBoolean("video_oled_battery_saver", false)
+                    if (prefs.getString("video_bezel_type", null).isNullOrBlank()) {
+                        editor.putString("video_bezel_type", "hardware_art")
+                    }
+                }
+                editor.apply()
+                setupConsoleSkin()
+                updateRendererScreenAreas()
+                handler.post { refreshRomSettingsMenuIfOpen() }
+            })
             add(romSettingsMenuLabel(getString(R.string.rom_settings_slot2_addon_title), slot2AddonLabel(activeSlot2AddonState.value)) to {
                 showSlot2AddonChoiceOverlay()
             })
@@ -4906,12 +4930,15 @@ open class EmulatorActivity : AppCompatActivity() {
                         prefs.edit().putBoolean("video_console_skin_enabled", false).apply()
                     } else {
                         val chosenKey = skinValues.getOrElse(which - 1) { "aurora_auto_theme" }
-                        prefs.edit()
+                        val autoOn = prefs.getBoolean("auto_skin_bezel_orientation", false)
+                        val editor = prefs.edit()
                             .putBoolean("video_console_skin_enabled", true)
-                            .putBoolean("video_bezel_enabled", false)
                             .putBoolean("video_oled_battery_saver", false)
                             .putString("video_console_skin_type", chosenKey)
-                            .apply()
+                        if (!autoOn) {
+                            editor.putBoolean("video_bezel_enabled", false)
+                        }
+                        editor.apply()
                     }
                     setupConsoleSkin()
                     updateRendererScreenAreas()
@@ -4957,12 +4984,15 @@ open class EmulatorActivity : AppCompatActivity() {
                         prefs.edit().putBoolean("video_bezel_enabled", false).apply()
                     } else {
                         val chosenKey = bezelValues.getOrElse(which - 1) { "hardware_art" }
-                        prefs.edit()
+                        val autoOn = prefs.getBoolean("auto_skin_bezel_orientation", false)
+                        val editor = prefs.edit()
                             .putBoolean("video_bezel_enabled", true)
-                            .putBoolean("video_console_skin_enabled", false)
                             .putBoolean("video_oled_battery_saver", false)
                             .putString("video_bezel_type", chosenKey)
-                            .apply()
+                        if (!autoOn) {
+                            editor.putBoolean("video_console_skin_enabled", false)
+                        }
+                        editor.apply()
                     }
                     setupConsoleSkin()
                     updateRendererScreenAreas()
@@ -5059,17 +5089,43 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
     }
 
+    private fun isCurrentOrientationLandscape(): Boolean {
+        return resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
+    private fun resolveActivePlatformDir(): String {
+        return when {
+            showPokewalkerOverlayState.value -> "pokewalker"
+            bootIsDsi.value -> "dsi"
+            bootIsDsiEnhanced.value -> "dsi_enhanced"
+            else -> "ds"
+        }
+    }
+
     private fun isConsoleSkinActive(): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (prefs.getBoolean("auto_skin_bezel_orientation", false)) {
+            return !isCurrentOrientationLandscape()
+        }
         return prefs.getBoolean("video_console_skin_enabled", false)
+    }
+
+    private fun isConsoleBezelActive(): Boolean {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        if (prefs.getBoolean("auto_skin_bezel_orientation", false)) {
+            return isCurrentOrientationLandscape()
+        }
+        return !isConsoleSkinActive() && prefs.getBoolean("video_bezel_enabled", false)
     }
 
     fun isConsoleSkinEnabled(): Boolean = isConsoleSkinActive()
 
     private fun setupConsoleSkin() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val autoSkinBezel = prefs.getBoolean("auto_skin_bezel_orientation", false)
         val skinEnabled = isConsoleSkinActive()
-        val oledBatterySaver = prefs.getBoolean("video_oled_battery_saver", false) && !skinEnabled
+        val bezelEnabled = isConsoleBezelActive()
+        val oledBatterySaver = prefs.getBoolean("video_oled_battery_saver", false) && !skinEnabled && !bezelEnabled
         val bgColor = if (oledBatterySaver) {
             android.graphics.Color.BLACK
         } else {
@@ -5077,13 +5133,13 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
         binding.layoutRoot.setBackgroundColor(bgColor)
         window.decorView.setBackgroundColor(bgColor)
-        val skinType = prefs.getString("video_console_skin_type", "aurora_auto_theme") ?: "aurora_auto_theme"
+        val defaultSkin = if (autoSkinBezel) "classic_3d" else "aurora_auto_theme"
+        val skinType = prefs.getString("video_console_skin_type", null)?.takeIf { it.isNotBlank() } ?: defaultSkin
         consoleSkinThemeState.value = me.magnum.melonds.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
         consoleSkinEnabledState.value = skinEnabled
         binding.layoutConsoleSkin.visibility = if (skinEnabled) View.VISIBLE else View.GONE
 
-        val bezelEnabled = !skinEnabled && prefs.getBoolean("video_bezel_enabled", false)
-        val bezelType = prefs.getString("video_bezel_type", "ds_lite") ?: "ds_lite"
+        val bezelType = prefs.getString("video_bezel_type", "hardware_art")?.takeIf { it.isNotBlank() } ?: "hardware_art"
         val bezelOpacity = (prefs.getInt("video_bezel_opacity", 94).coerceIn(25, 100) / 100f)
         consoleBezelEnabledState.value = bezelEnabled
         consoleBezelFamilyState.value = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(bezelType)
@@ -7227,6 +7283,9 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (me.magnum.melonds.ui.common.StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(event)
+        }
         if (activeOverlays.hasActiveOverlays()) {
             if (hasComposeOverlayOpen() && event.action == MotionEvent.ACTION_MOVE) {
                 val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
@@ -7689,6 +7748,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         lastKnownGoodTopRect = null
         lastKnownGoodBottomRect = null
         updateOrientation(newConfig)
+        setupConsoleSkin()
         val isNewLandscape = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
         val curW = binding.viewLayoutControls.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val curH = binding.viewLayoutControls.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels

@@ -238,6 +238,9 @@ class RomListFragment : Fragment() {
                         onDpadDownGateChanged = { gate ->
                             (activity as? RomListActivity)?.setRomBrowserDpadDownGate(gate)
                         },
+                        onBlockFocusCycleChanged = { cycler ->
+                            (activity as? RomListActivity)?.setRomBrowserFocusBlockCycler(cycler)
+                        },
                     )
 
                     if (!isShortcutPickerMode) {

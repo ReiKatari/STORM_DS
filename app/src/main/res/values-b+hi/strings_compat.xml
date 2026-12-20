@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">सुरक्षित मोड रीसेट करें</string>
     <string name="compat_safe_mode_applied_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल, JIT बंद)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल, STORM COMPILER बंद)</string>
     <string name="compat_safe_mode_reset_toast">सुरक्षित मोड को डिफ़ॉल्ट सेटिंग्स पर रीसेट करें</string>
     <string name="compat_load_fallback_retry_toast">%1$s प्रारंभ करने में विफल रहा, %2$s के साथ पुनः प्रयास किया जा रहा है</string>
     <string name="compat_capability_fallback_toast">%1$s इस डिवाइस पर समर्थित नहीं है, %2$s पर स्विच किया गया है</string>

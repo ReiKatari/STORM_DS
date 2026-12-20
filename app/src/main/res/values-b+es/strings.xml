@@ -185,9 +185,9 @@
     <string name="randomize_mac_address_summary">Cuando está habilitado, se usa una dirección MAC aleatoria en cada arranque. Algunos juegos pensarán que se están ejecutando en un sistema diferente y puede romper eventos basados en el tiempo.</string>
     <string name="generate_new_mac_address">Generar nueva</string>
     <string name="generate_new_mac_address_description">Generar una nueva dirección MAC hará que los juegos piensen que se están ejecutando en un sistema diferente.</string>
-    <string name="enable_jit">Habilitar JIT</string>
+    <string name="enable_jit">Habilitar STORM COMPILER</string>
     <string name="enable_jit_summary">Mejora el rendimiento, pero puede provocar bloqueos o crasheos</string>
-    <string name="jit_not_supported">JIT solamente es compatible con dispositivos de 64 bits.</string>
+    <string name="jit_not_supported">STORM COMPILER solamente es compatible con dispositivos de 64 bits.</string>
     <string name="save_internal_config_as_file">Guardar configuración interna como archivo</string>
     <string name="save_internal_config_as_file_summary">Mantiene STORM DS.opts sincronizado en el directorio de archivos de guardado, o en una ruta de ROMs si no hay directorio de guardado configurado.</string>
     <string name="system_app_log_file_enabled">Escribir log de la app en la carpeta de ROMs</string>
@@ -517,6 +517,8 @@
         <item>16-bits</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Bajo (más lento)</item>
         <item>Medio</item>
         <item>Alto (más rápido)</item>
@@ -1168,7 +1170,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="about_credits_drastic_title">Inspiraciones de DraStic y fastDS</string>
     <string name="about_credits_drastic_summary">Exophase y creadores de DraStic / fastDS - inspiración para ajustes de pantalla, diseños rápidos y ergonomía táctil</string>
     <string name="about_credits_libraries_title">Bibliotecas y herramientas de código abierto</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button Color Style</string>
@@ -1657,8 +1659,8 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK y bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader y Shaders Libretro</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader), Libretro Slang Shaders y Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">Motores JIT, DSi DSP y almacenamiento</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS y ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Motores Recompiler, DSi DSP y almacenamiento</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS y ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi y Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe, ENet, libslirp, Wiimmfi, Kaeru WFC y AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Logros, trucos y carátulas</string>
@@ -1732,7 +1734,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="rom_filter_dsi_enhanced_empty">No se encontraron juegos de Nintendo DSi Enhanced</string>
     <string name="v870_comp_desc_screenshot">Capturar pantalla limpia sin controles táctiles</string>
     <string name="storm_compiler_profile_title">Perfil de STORM COMPILER</string>
-    <string name="storm_compiler_profile_summary">Configura el tamaño de bloque ARMJIT, FastMem, optimizaciones y modo turbo (%s)</string>
+    <string name="storm_compiler_profile_summary">Configura el tamaño de bloque STORM COMPILER, FastMem, optimizaciones y modo turbo (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adaptativo)</string>
     <string name="storm_compiler_profile_compatibility">Compatibilidad (Seguro)</string>
     <string name="storm_compiler_profile_balanced">Equilibrado</string>
@@ -1781,4 +1783,14 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="opt_performance_desc">Maxima respuesta, shaders asincronos y escalado GPU completo</string>
     <string name="opt_accuracy">Maxima precision</string>
     <string name="opt_accuracy_desc">Sincronizacion exacta de hardware, audio SPU preciso y bufer ampliado</string>
+    <string name="library_sort_label">Ordenar</string>
+    <string name="library_sort_platform_chip">Por plataforma</string>
+    <string name="platform_filter_all">Plataforma: Todas</string>
+    <string name="skin_3d_classic">3D Clasico Original</string>
+    <string name="skin_3d_pearl_white">3D Blanco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Mate</string>
+    <string name="skin_3d_obsidian">3D Obsidiana Carbono</string>
+    <string name="skin_3d_atomic_smoke">3D Humo Translucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Vertical) / Bisel (Horizontal)</string>
+    <string name="auto_skin_bezel_sub">Cambia automaticamente entre carcasa 3D en vertical y bisel de estudio en horizontal</string>
 </resources>

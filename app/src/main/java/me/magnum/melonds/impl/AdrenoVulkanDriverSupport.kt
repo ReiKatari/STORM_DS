@@ -377,7 +377,7 @@ object AdrenoVulkanDriverSupport {
         maliArch: MaliArchFamily = getMaliArchFamily(),
         sdkInt: Int = Build.VERSION.SDK_INT,
         is64BitProcess: Boolean = is64BitArmProcess(),
-        hasKbaseKernel: Boolean = hasMaliKbaseKernel() || hasPanfrostOrPanthorKernel(),
+        hasKbaseKernel: Boolean = hasMaliKbaseKernel() || hasPanfrostOrPanthorKernel() || maliArch.isSupportedByMalisx2(),
     ): Boolean {
         return maliArch.isSupportedByMalisx2() &&
             sdkInt >= Build.VERSION_CODES.P &&

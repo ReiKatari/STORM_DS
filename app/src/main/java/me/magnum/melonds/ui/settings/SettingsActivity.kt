@@ -4,6 +4,15 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.MenuItem
+import android.content.SharedPreferences
+import android.view.KeyEvent
+import android.view.MotionEvent
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.preference.PreferenceManager
+import androidx.recyclerview.widget.RecyclerView
+import me.magnum.melonds.ui.common.StormBlockFocusCycle
+import me.magnum.melonds.ui.common.StormTvCalibrationOverlayView
+import me.magnum.melonds.ui.common.TvCalibrationMode
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -115,18 +124,28 @@ class SettingsActivity :
 
     private lateinit var binding: ActivitySettingsBinding
     private var accentChangeListener: ((String) -> Unit)? = null
+    private var tvCalibrationOverlayView: StormTvCalibrationOverlayView? = null
+    private var tvCalibrationPrefs: SharedPreferences? = null
+    private var currentThemeBgInt: Int = android.graphics.Color.BLACK
+    private val tvCalibrationPrefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "tv_calibration_background" || key == "tv_calibration_mode") {
+            refreshTvCalibrationBackground()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         me.magnum.melonds.ui.theme.AppThemeManager.applyEdgeToEdgeTheme(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupTvCalibrationOverlay()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(false)
 
         val updateThemeStyles: (String) -> Unit = { _ ->
             val colors = me.magnum.melonds.ui.theme.AppThemeManager.getCurrentWatermelonColors(this)
             val bgInt = colors.bg.toArgb()
+            currentThemeBgInt = bgInt
             val surface2Int = colors.surface2.toArgb()
             val accentInt = colors.green.toArgb()
             val textInt = colors.text.toArgb()
@@ -137,6 +156,7 @@ class SettingsActivity :
             binding.root.setBackgroundColor(bgInt)
             binding.viewStatusBarBackground.setBackgroundColor(bgInt)
             binding.toolbar.setBackgroundColor(bgInt)
+            refreshTvCalibrationBackground()
             binding.toolbarDivider.setBackgroundColor(lineInt)
             binding.textSettingsTitle.setTextColor(textInt)
             binding.textSettingsSubtitle.setTextColor(text2Int)
@@ -228,6 +248,7 @@ class SettingsActivity :
     override fun onResume() {
         super.onResume()
         applyImmersiveMode()
+        refreshTvCalibrationBackground()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -238,11 +259,106 @@ class SettingsActivity :
     }
 
     override fun onDestroy() {
+        tvCalibrationPrefs?.unregisterOnSharedPreferenceChangeListener(tvCalibrationPrefListener)
+        tvCalibrationPrefs = null
         accentChangeListener?.let {
             me.magnum.melonds.ui.theme.AppThemeManager.removeAccentChangeListener(it)
         }
         accentChangeListener = null
         super.onDestroy()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView) &&
+            event.action == KeyEvent.ACTION_DOWN &&
+            event.repeatCount == 0
+        ) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_BUTTON_L1 -> if (cycleFocusBlock(forward = false)) return true
+                KeyEvent.KEYCODE_BUTTON_R1 -> if (cycleFocusBlock(forward = true)) return true
+                KeyEvent.KEYCODE_TAB -> if (cycleFocusBlock(forward = !event.isShiftPressed)) return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(ev)
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    private fun cycleFocusBlock(forward: Boolean): Boolean {
+        val returnBtn = binding.btnReturnToGame.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
+        val listBlock: View? = findFirstRecyclerView(binding.settingsContainer) ?: binding.settingsContainer
+        val backBtn = binding.settingsFooter.btnSettingsBack.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
+        val blocks = listOfNotNull(returnBtn, listBlock, backBtn)
+        if (blocks.size <= 1) return false
+        val focused = currentFocus
+        val curIdx = blocks.indexOfFirst { block -> focused != null && isViewDescendant(block, focused) }
+        val nextIdx = if (curIdx < 0) 0 else (curIdx + (if (forward) 1 else -1) + blocks.size) % blocks.size
+        val target = blocks[nextIdx]
+        if (target is RecyclerView) {
+            val child = target.focusedChild ?: target.getChildAt(0)
+            if (child?.requestFocus() == true) return true
+        }
+        return target.requestFocus()
+    }
+
+    private fun findFirstRecyclerView(root: View): RecyclerView? {
+        if (root is RecyclerView) return root
+        if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                val found = findFirstRecyclerView(root.getChildAt(i))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
+    private fun isViewDescendant(ancestor: View, candidate: View): Boolean {
+        var current: View? = candidate
+        while (current != null) {
+            if (current === ancestor) return true
+            current = current.parent as? View
+        }
+        return false
+    }
+
+    private fun setupTvCalibrationOverlay() {
+        val root = binding.root as? ViewGroup ?: return
+        val overlay = StormTvCalibrationOverlayView(this).apply {
+            layoutParams = ConstraintLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            isFocusable = false
+            isClickable = false
+            visibility = View.GONE
+        }
+        root.addView(overlay, 0)
+        tvCalibrationOverlayView = overlay
+        tvCalibrationPrefs = PreferenceManager.getDefaultSharedPreferences(this).also {
+            it.registerOnSharedPreferenceChangeListener(tvCalibrationPrefListener)
+        }
+        refreshTvCalibrationBackground()
+    }
+
+    private fun refreshTvCalibrationBackground() {
+        val prefs = tvCalibrationPrefs ?: PreferenceManager.getDefaultSharedPreferences(this)
+        val bgEnabled = prefs.getBoolean("tv_calibration_background", false)
+        val mode = TvCalibrationMode.fromId(prefs.getString("tv_calibration_mode", "off"))
+        val active = bgEnabled && mode != TvCalibrationMode.OFF
+        tvCalibrationOverlayView?.let { overlay ->
+            overlay.mode = mode
+            overlay.overlayEnabled = active
+            overlay.isDarkTheme = me.magnum.melonds.ui.theme.AppThemeManager.isDarkTheme(this)
+            overlay.visibility = if (active) View.VISIBLE else View.GONE
+        }
+        val barBg = if (active) android.graphics.Color.TRANSPARENT else currentThemeBgInt
+        binding.viewStatusBarBackground.setBackgroundColor(barBg)
+        binding.toolbar.setBackgroundColor(barBg)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

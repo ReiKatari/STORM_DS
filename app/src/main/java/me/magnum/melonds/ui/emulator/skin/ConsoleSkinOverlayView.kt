@@ -1,8 +1,12 @@
 package me.magnum.melonds.ui.emulator.skin
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.util.LruCache
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -20,7 +24,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -30,7 +36,10 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.preference.PreferenceManager
+import org.json.JSONObject
 import me.magnum.melonds.domain.model.Rect
 import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.ui.theme.WatermelonColors
@@ -47,6 +56,7 @@ enum class ConsoleSkinTheme(
     val displayName: String,
     val platform: ConsoleSkinPlatform,
     val isStormStyle: Boolean = false,
+    val isPhotorealistic3d: Boolean = false,
 ) {
     // Flagship STORM AURORA FLUID Series (Nintendo DS / Adaptive)
     AURORA_AUTO_THEME("aurora_auto_theme", "STORM AURORA FLUID (Adaptive theme)", ConsoleSkinPlatform.NINTENDO_DS, true),
@@ -115,7 +125,14 @@ enum class ConsoleSkinTheme(
     POKEWALKER_LUGIA_PEARL("pokewalker_lugia_pearl", "Nintendo Pokewalker (Lugia Pearl)", ConsoleSkinPlatform.NINTENDO_POKEWALKER),
     POKEWALKER_STORM_CYBER("pokewalker_storm_cyber", "STORM STYLE Pokewalker (Cyber IR)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true),
     POKEWALKER_STORM_MIDNIGHT("pokewalker_storm_midnight", "STORM STYLE Pokewalker (Midnight Violet)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true),
-    POKEWALKER_STORM_IMPERIAL("pokewalker_storm_imperial", "STORM STYLE Pokewalker (Imperial Gold)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true);
+    POKEWALKER_STORM_IMPERIAL("pokewalker_storm_imperial", "STORM STYLE Pokewalker (Imperial Gold)", ConsoleSkinPlatform.NINTENDO_POKEWALKER, true),
+
+    // Photorealistic 3D Portrait WebP Shell Series (E283)
+    CLASSIC_3D("classic_3d", "3D Classic Factory", ConsoleSkinPlatform.NINTENDO_DS, isStormStyle = true, isPhotorealistic3d = true),
+    PEARL_WHITE_3D("pearl_white_3d", "3D Pearl Ceramic White", ConsoleSkinPlatform.NINTENDO_DS, isStormStyle = true, isPhotorealistic3d = true),
+    COBALT_MATTE_3D("cobalt_matte_3d", "3D Cobalt Matte", ConsoleSkinPlatform.NINTENDO_DS, isStormStyle = true, isPhotorealistic3d = true),
+    OBSIDIAN_3D("obsidian_3d", "3D Obsidian Carbon", ConsoleSkinPlatform.NINTENDO_DS, isStormStyle = true, isPhotorealistic3d = true),
+    ATOMIC_SMOKE_3D("atomic_smoke_3d", "3D Atomic Translucent", ConsoleSkinPlatform.NINTENDO_DS, isStormStyle = true, isPhotorealistic3d = true);
 
     companion object {
         fun fromKey(key: String?): ConsoleSkinTheme {
@@ -126,6 +143,111 @@ enum class ConsoleSkinTheme(
         fun skinsForPlatform(platform: ConsoleSkinPlatform): List<ConsoleSkinTheme> {
             return entries.filter { it.platform == platform }
         }
+    }
+}
+
+
+data class Skin3DCutout(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+)
+
+data class Skin3DSpec(
+    val id: String,
+    val platform: String,
+    val style: String,
+    val assetFile: String,
+    val dual: Boolean,
+    val cutouts: List<Skin3DCutout>,
+)
+
+object Skin3DRepository {
+    private val bitmapCache = LruCache<String, Bitmap>(6)
+
+    @Volatile
+    private var manifestCache: List<Skin3DSpec>? = null
+
+    fun getManifest(context: Context): List<Skin3DSpec> {
+        manifestCache?.let { return it }
+        synchronized(this) {
+            manifestCache?.let { return it }
+            val parsed = runCatching {
+                val jsonText = context.assets.open("skins3d/skins3d_manifest.json").bufferedReader().use { it.readText() }
+                val root = JSONObject(jsonText)
+                val arr = root.optJSONArray("skins") ?: return@runCatching emptyList()
+                buildList {
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        val id = obj.optString("id")
+                        val platform = obj.optString("platform", "ds")
+                        val style = obj.optString("style")
+                        val assetFile = obj.optString("assetFile")
+                        val dual = obj.optBoolean("dual", true)
+                        val cutoutsArr = obj.optJSONArray("cutouts")
+                        val cutouts = buildList {
+                            if (cutoutsArr != null) {
+                                for (j in 0 until cutoutsArr.length()) {
+                                    val c = cutoutsArr.optJSONObject(j) ?: continue
+                                    add(
+                                        Skin3DCutout(
+                                            left = c.optDouble("left", 0.0).toFloat(),
+                                            top = c.optDouble("top", 0.0).toFloat(),
+                                            right = c.optDouble("right", 1.0).toFloat(),
+                                            bottom = c.optDouble("bottom", 1.0).toFloat(),
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                        if (style.isNotBlank() && assetFile.isNotBlank()) {
+                            add(Skin3DSpec(id, platform, style, assetFile, dual, cutouts))
+                        }
+                    }
+                }
+            }.getOrElse { emptyList() }
+            manifestCache = parsed
+            return parsed
+        }
+    }
+
+    fun resolveSpec(context: Context, platform: String, style: String): Skin3DSpec? {
+        val cleanPlat = platform.trim().lowercase().ifBlank { "ds" }
+        val cleanStyle = style.trim().lowercase()
+        val manifest = getManifest(context)
+        return manifest.firstOrNull {
+            it.platform.equals(cleanPlat, ignoreCase = true) && it.style.equals(cleanStyle, ignoreCase = true)
+        } ?: manifest.firstOrNull {
+            it.platform.equals("ds", ignoreCase = true) && it.style.equals(cleanStyle, ignoreCase = true)
+        }
+    }
+
+    fun loadBitmap(context: Context, platform: String, style: String): Pair<Skin3DSpec?, Bitmap?> {
+        val cleanPlat = platform.trim().lowercase().ifBlank { "ds" }
+        val cleanStyle = style.trim().lowercase()
+        val spec = resolveSpec(context, cleanPlat, cleanStyle)
+        val candidatePaths = listOfNotNull(
+            spec?.assetFile?.let { "skins3d/$it" },
+            "skins3d/$cleanPlat/$cleanStyle.webp",
+            "skins3d/ds/$cleanStyle.webp",
+        ).distinct()
+
+        for (assetPath in candidatePaths) {
+            bitmapCache.get(assetPath)?.let { cached ->
+                if (!cached.isRecycled) return spec to cached
+            }
+            val decoded = runCatching {
+                context.assets.open(assetPath).use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                }
+            }.getOrNull()
+            if (decoded != null) {
+                bitmapCache.put(assetPath, decoded)
+                return spec to decoded
+            }
+        }
+        return spec to null
     }
 }
 
@@ -989,6 +1111,74 @@ private fun resolveSkinPalette(
             screenRimColor = Color(0xFFD4AF37),
             controlsColor = Color(0xFF2B2418)
         )
+        ConsoleSkinTheme.CLASSIC_3D -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF9EA6B2),
+            secondaryBody = Color(0xFF6B7280),
+            bezelAccent = Color(0xFFCBD5E1),
+            innerBevelDark = Color(0x99111827),
+            innerBevelLight = Color(0xDDFFFFFF),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            isLightSkin = true,
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFF1E293B),
+            screenRimColor = Color(0xFF1E293B),
+            controlsColor = Color(0xFF475569)
+        )
+        ConsoleSkinTheme.PEARL_WHITE_3D -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF4F6F9),
+            secondaryBody = Color(0xFFE2E8F0),
+            bezelAccent = Color(0xFFCBD5E1),
+            innerBevelDark = Color(0x4464748B),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            isLightSkin = true,
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFF334155),
+            hingeShadow = Color(0x4464748B),
+            screenRimColor = Color(0xFF94A3B8),
+            controlsColor = Color(0xFFE2E8F0)
+        )
+        ConsoleSkinTheme.COBALT_MATTE_3D -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF1E3A8A),
+            secondaryBody = Color(0xFF172554),
+            bezelAccent = Color(0xFF3B82F6),
+            innerBevelDark = Color(0xCC090D16),
+            innerBevelLight = Color(0x8860A5FA),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            accentGlow = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFFDBEAFE),
+            screenRimColor = Color(0xFF0F172A),
+            controlsColor = Color(0xFF1E40AF)
+        )
+        ConsoleSkinTheme.OBSIDIAN_3D -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF14161D),
+            secondaryBody = Color(0xFF0B0D12),
+            bezelAccent = Color(0xFF334155),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x6694A3B8),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            accentGlow = Color(0xFF00E5FF),
+            brandTextColor = Color(0xFFE2E8F0),
+            screenRimColor = Color(0xFF05070B),
+            controlsColor = Color(0xFF1E293B)
+        )
+        ConsoleSkinTheme.ATOMIC_SMOKE_3D -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF272236),
+            secondaryBody = Color(0xFF191524),
+            bezelAccent = Color(0xFF8B5CF6),
+            innerBevelDark = Color(0xCC090710),
+            innerBevelLight = Color(0x88C084FC),
+            brandTitle = "Nintendo DS",
+            family = ConsoleSkinFamily.DS_LITE,
+            accentGlow = Color(0xFFA855F7),
+            brandTextColor = Color(0xFFEDE9FE),
+            screenRimColor = Color(0xFF1E1B4B),
+            controlsColor = Color(0xFF3B2F56)
+        )
     }
 }
 
@@ -1004,6 +1194,7 @@ fun ConsoleSkinFullFrame(
     hybridBottomScreenRect: Rect? = null,
     surfaceWidth: Int = 0,
     surfaceHeight: Int = 0,
+    platformDir: String = "ds",
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
@@ -1099,6 +1290,25 @@ fun ConsoleSkinFullFrame(
         screenRimColor = animRim,
     )
 
+    val effectivePlatform = remember(activeTheme, platformDir) {
+        when (activeTheme.platform) {
+            ConsoleSkinPlatform.NINTENDO_DSI -> "dsi"
+            ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED -> "dsi_enhanced"
+            ConsoleSkinPlatform.NINTENDO_POKEWALKER -> "pokewalker"
+            else -> platformDir.trim().lowercase().ifBlank { "ds" }
+        }
+    }
+    val photo3dAsset = remember(activeTheme, effectivePlatform) {
+        if (activeTheme.isPhotorealistic3d) {
+            val (spec, bmp) = Skin3DRepository.loadBitmap(context, effectivePlatform, activeTheme.key)
+            spec to bmp?.asImageBitmap()
+        } else {
+            null to null
+        }
+    }
+    val photo3dSpec = photo3dAsset.first
+    val photo3dImage: ImageBitmap? = photo3dAsset.second
+
     val density = LocalDensity.current
 
     Canvas(modifier = modifier.fillMaxSize()) {
@@ -1170,7 +1380,37 @@ fun ConsoleSkinFullFrame(
         // 3. Draw All Chassis Elements Wrapped Inside ClipOp.Difference
         // Guarantees the 3D skin NEVER draws on top of game pixels
         clipPath(screenCutoutPath, clipOp = ClipOp.Difference) {
-            if (isDualScreen && !isVertical) {
+            val canDrawPhoto3d = (isVertical || !isDualScreen) && photo3dImage != null
+            if (canDrawPhoto3d) {
+                drawRect(color = palette.primaryBody)
+                val imgW = photo3dImage!!.width.toFloat().coerceAtLeast(1f)
+                val imgH = photo3dImage.height.toFloat().coerceAtLeast(1f)
+                val cutouts = photo3dSpec?.cutouts.orEmpty()
+                val upperTarget = if (primaryA != null && primaryB != null) {
+                    if (primaryA.y <= primaryB.y) primaryA else primaryB
+                } else {
+                    primaryA
+                }
+                if (upperTarget != null && cutouts.isNotEmpty()) {
+                    // Draw full photorealistic 3D chassis scaled cleanly to viewport; cutouts stay 100% open via ClipOp.Difference
+                    drawImage(
+                        image = photo3dImage,
+                        dstOffset = IntOffset.Zero,
+                        dstSize = IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+                    )
+                } else {
+                    val scale = maxOf(w / imgW, h / imgH)
+                    val dw = (imgW * scale).toInt().coerceAtLeast(1)
+                    val dh = (imgH * scale).toInt().coerceAtLeast(1)
+                    val dx = ((w - dw) * 0.5f).toInt()
+                    val dy = ((h - dh) * 0.5f).toInt()
+                    drawImage(
+                        image = photo3dImage,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(dw, dh),
+                    )
+                }
+            } else if (isDualScreen && !isVertical) {
                 drawLandscapeLayout(
                     s1 = primaryA!!,
                     s2 = primaryB!!,

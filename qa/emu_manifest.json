@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.2",
-  "version_code": 925,
-  "artifact_path": "releases/STORM_DS_9.8.2.apk",
-  "artifact_sha256": "3827f86b66c747e264d2c76df1f7e893cc8c8f7cc0584adca53830f0a4b6354c",
+  "version": "9.8.4",
+  "version_code": 927,
+  "artifact_path": "releases/STORM_DS_9.8.4.apk",
+  "artifact_sha256": "7eea495ac0c1ee27419c0d478bee52b707ddd917d295edbe653e33e5ab103cab",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_DS_9.8.2.apk",
-      "sha256": "3827f86b66c747e264d2c76df1f7e893cc8c8f7cc0584adca53830f0a4b6354c",
-      "size_bytes": 83795182
+      "path": "releases/STORM_DS_9.8.4.apk",
+      "sha256": "7eea495ac0c1ee27419c0d478bee52b707ddd917d295edbe653e33e5ab103cab",
+      "size_bytes": 84923310
     },
     "windows_setup": {
-      "path": "releases/STORM_DS_9.8.2_Setup.exe",
-      "sha256": "5bec8e451b0cdf09959e52d8f620a590cef0e3b2ee6f8a437b1adebe0babd947",
-      "size_bytes": 130498976
+      "path": "releases/STORM_DS_9.8.4_Setup.exe",
+      "sha256": "3d8b650c78f167748319532143bb619c2ca47e2f405ac5273ffb2ccf478a4dc9",
+      "size_bytes": 130801568
     },
     "windows_zip": {
-      "path": "releases/STORM_DS_9.8.2_Windows.zip",
-      "sha256": "04f781ee2ac93b643e9ae404759910ad9ffdbc8b19023c3a0327e4d8bcf950a8",
-      "size_bytes": 78431056
+      "path": "releases/STORM_DS_9.8.4_Windows.zip",
+      "sha256": "5ff2a2e1c1ffd6c0c70019d43ab1d7eacd0886f16ad77a994532f9cefb67f9ae",
+      "size_bytes": 78733833
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 270,
+  "rules_version_audited": 300,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -62,9 +62,9 @@
     "Nintendo DSi": 60.0,
     "Nintendo DSiWare": 60.0
   },
-  "notes": "SM-S938B (R5CY52F0SKW) live ADB launch verified PID 28234 FATAL_COUNT=0; unit tests PASS; signed Windows x64 verified.",
-  "verified_at_utc": "2026-12-18T06:02:37Z",
-  "previous_version": "9.8.1",
+  "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
+  "verified_at_utc": "2026-12-20T20:57:45Z",
+  "previous_version": "9.8.2",
   "platforms_verified": [
     {
       "platform": "Nintendo DS",
@@ -79,7 +79,13 @@
       "device": "SM-S938B"
     },
     {
-      "platform": "Nintendo DSiWare",
+      "platform": "Nintendo DSi Enhanced",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "Nintendo Pokewalker",
       "boot": "PASS",
       "fps": 60.0,
       "device": "SM-S938B"

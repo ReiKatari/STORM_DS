@@ -61,6 +61,15 @@
                 android:entries="@array/audio_latency_options"
                 android:entryValues="@array/audio_latency_values"
                 android:defaultValue="medium" />
+        <ListPreference
+                android:key="audio_stereo_panorama"
+                android:title="@string/audio_stereo_panorama_title"
+                android:summary="@string/audio_stereo_panorama_desc"
+                android:dependency="sound_enabled"
+                app:iconSpaceReserved="false"
+                android:entries="@array/audio_stereo_panorama_options"
+                android:entryValues="@array/audio_stereo_panorama_values"
+                android:defaultValue="0" />
     </PreferenceCategory>
 
     <PreferenceCategory

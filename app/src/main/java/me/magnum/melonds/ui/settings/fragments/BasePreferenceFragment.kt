@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material.icons.filled.*
@@ -29,6 +30,7 @@ import me.magnum.melonds.ui.settings.dialogs.SettingsChoiceDialogContent
 import me.magnum.melonds.ui.settings.dialogs.SettingsEditTextDialogContent
 import me.magnum.melonds.ui.settings.dialogs.SettingsMultiChoiceDialogContent
 import me.magnum.melonds.ui.settings.dialogs.SettingsSeekBarDialogContent
+import me.magnum.melonds.ui.common.settingsPreferenceKeyAccent
 import me.magnum.melonds.ui.settings.dialogs.showSettingsComposeDialog
 
 abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
@@ -150,8 +152,23 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
     }
 
     private var lastActivatedKey: String? = null
+    private var lastFocusedSettingKey: String? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        (lastFocusedSettingKey ?: lastActivatedKey)?.let {
+            outState.putString("storm_last_focused_setting_key", it)
+        }
+    }
 
     override fun onCreateRecyclerView(inflater: LayoutInflater, parent: ViewGroup, savedInstanceState: Bundle?): RecyclerView {
+        if (savedInstanceState != null) {
+            val savedKey = savedInstanceState.getString("storm_last_focused_setting_key")
+            if (!savedKey.isNullOrBlank()) {
+                lastFocusedSettingKey = savedKey
+                lastActivatedKey = savedKey
+            }
+        }
         return super.onCreateRecyclerView(inflater, parent, savedInstanceState).apply {
             clipToPadding = false
 
@@ -168,12 +185,12 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                     val adapter = recyclerView.adapter as? PreferenceGroupAdapter
                     val pos = recyclerView.getChildAdapterPosition(view)
                     val pref = if (pos != RecyclerView.NO_POSITION) adapter?.getItem(pos) else null
-                    applyThemeToPreferenceView(view, pref is androidx.preference.PreferenceCategory)
+                    applyThemeToPreferenceView(view, pref is androidx.preference.PreferenceCategory, pref?.key)
                     view.post {
                         if (view.isAttachedToWindow) {
                             val postPos = recyclerView.getChildAdapterPosition(view)
                             val postPref = if (postPos != RecyclerView.NO_POSITION) adapter?.getItem(postPos) else pref
-                            applyThemeToPreferenceView(view, postPref is androidx.preference.PreferenceCategory)
+                            applyThemeToPreferenceView(view, postPref is androidx.preference.PreferenceCategory, postPref?.key)
                         }
                     }
                     view.setOnFocusChangeListener { v, hasFocus ->
@@ -182,6 +199,10 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                             val adapter = recyclerView.adapter as? PreferenceGroupAdapter
                             if (pos != RecyclerView.NO_POSITION && adapter != null) {
                                 (adapter.getItem(pos) as? Preference)?.let { pref ->
+                                    if (!pref.key.isNullOrBlank()) {
+                                        lastFocusedSettingKey = pref.key
+                                        lastActivatedKey = pref.key
+                                    }
                                     (activity as? me.magnum.melonds.ui.settings.SettingsActivity)?.onPreferenceFocused(pref)
                                 }
                             }
@@ -198,11 +219,32 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         lastActivatedKey = preference.key
+        lastFocusedSettingKey = preference.key
         if (preference is SeekBarPreference) {
             showStyledSeekBarPreferenceDialog(preference)
             return true
         }
         return super.onPreferenceTreeClick(preference)
+    }
+
+    private fun wrapPreferenceClickListeners(group: androidx.preference.PreferenceGroup?) {
+        if (group == null) return
+        for (i in 0 until group.preferenceCount) {
+            val child = group.getPreference(i)
+            if (child is androidx.preference.PreferenceGroup) {
+                wrapPreferenceClickListeners(child)
+            } else {
+                val existing = child.onPreferenceClickListener
+                if (existing != null && child.extras.getBoolean("storm_click_wrapped", false).not()) {
+                    child.extras.putBoolean("storm_click_wrapped", true)
+                    child.setOnPreferenceClickListener { pref ->
+                        lastActivatedKey = pref.key
+                        lastFocusedSettingKey = pref.key
+                        existing.onPreferenceClick(pref)
+                    }
+                }
+            }
+        }
     }
 
     private val accentListener: (String) -> Unit = {
@@ -217,10 +259,11 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
     override fun onResume() {
         super.onResume()
         me.magnum.melonds.ui.theme.AppThemeManager.addAccentChangeListener(accentListener)
+        wrapPreferenceClickListeners(preferenceScreen)
         view?.post { applyAccentColorToViews() }
         // REQ-F4_INITIAL_FOCUS: always focus first preference on gamepad/TV when entering any settings page
         val recyclerView = listView ?: return
-        val key = lastActivatedKey
+        val key = lastFocusedSettingKey ?: lastActivatedKey
         if (key != null) {
             recyclerView.post { restoreFocusToPreference(recyclerView, key) }
         } else {
@@ -271,7 +314,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun applyThemeToPreferenceView(view: View, isCategory: Boolean) {
+    private fun applyThemeToPreferenceView(view: View, isCategory: Boolean, prefKey: String? = null) {
         val ctx = context ?: view.context ?: return
         val colors = me.magnum.melonds.ui.theme.AppThemeManager.getCurrentWatermelonColors(ctx)
         val accent = colors.green.toArgb()
@@ -300,7 +343,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 card.background = createPreferenceCardDrawable(colors, radiusDp)
             }
         }
-        tintChildControls(view, colors, thumbCsl, trackCsl, titleCsl, summaryCsl)
+        tintChildControls(view, colors, thumbCsl, trackCsl, titleCsl, summaryCsl, prefKey)
     }
 
     protected fun applyAccentColorToViews() {
@@ -317,7 +360,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 val child = rv.getChildAt(i)
                 val pos = rv.getChildAdapterPosition(child)
                 val pref = if (pos != RecyclerView.NO_POSITION) adapter?.getItem(pos) else null
-                applyThemeToPreferenceView(child, pref is androidx.preference.PreferenceCategory)
+                applyThemeToPreferenceView(child, pref is androidx.preference.PreferenceCategory, pref?.key)
             }
         }
     }
@@ -329,6 +372,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         track: ColorStateList,
         titleCsl: ColorStateList,
         summaryCsl: ColorStateList,
+        prefKey: String? = null,
     ) {
         val accent = colors.green.toArgb()
         if (view is androidx.appcompat.widget.SwitchCompat) {
@@ -345,7 +389,34 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             view.progressBackgroundTintList = ColorStateList.valueOf(colors.switchOff.toArgb())
         } else if (view is android.widget.ImageView) {
             val id = view.id
-            if (id == android.R.id.icon || id == me.magnum.melonds.R.id.buttonResetDefault || view.tag == "tint_accent") {
+            if (id == android.R.id.icon) {
+                val badgeAccent = settingsPreferenceKeyAccent(prefKey)?.toArgb() ?: accent
+                androidx.core.widget.ImageViewCompat.setImageTintList(view, ColorStateList.valueOf(badgeAccent))
+                val density = view.resources.displayMetrics.density
+                val lpWidth = view.layoutParams?.width ?: 0
+                if (lpWidth >= (36 * density).toInt()) {
+                    val pad = (9f * density).toInt()
+                    view.setPadding(pad, pad, pad, pad)
+                    view.background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 11f * density
+                        setColor((badgeAccent and 0x00FFFFFF) or 0x24000000)
+                        setStroke((1f * density).toInt().coerceAtLeast(1), (badgeAccent and 0x00FFFFFF) or 0x6B000000)
+                    }
+                } else {
+                    val parentGroup = view.parent as? ViewGroup
+                    if (parentGroup != null && parentGroup.id == androidx.preference.R.id.icon_frame) {
+                        val pad = (6f * density).toInt()
+                        parentGroup.setPadding(pad, pad, pad, pad)
+                        parentGroup.background = GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = 10f * density
+                            setColor((badgeAccent and 0x00FFFFFF) or 0x24000000)
+                            setStroke((1f * density).toInt().coerceAtLeast(1), (badgeAccent and 0x00FFFFFF) or 0x6B000000)
+                        }
+                    }
+                }
+            } else if (id == me.magnum.melonds.R.id.buttonResetDefault || view.tag == "tint_accent") {
                 androidx.core.widget.ImageViewCompat.setImageTintList(view, ColorStateList.valueOf(accent))
             }
         } else if (view is android.widget.TextView) {
@@ -363,7 +434,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         }
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
-                tintChildControls(view.getChildAt(i), colors, thumb, track, titleCsl, summaryCsl)
+                tintChildControls(view.getChildAt(i), colors, thumb, track, titleCsl, summaryCsl, prefKey)
             }
         }
     }
@@ -525,11 +596,14 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     private fun restoreFocusToPreference(recyclerView: RecyclerView, key: String) {
         val adapter = recyclerView.adapter as? PreferenceGroupAdapter ?: return
-        for (i in 0 until adapter.itemCount) {
-            val item = adapter.getItem(i)
+        for (pos in 0 until adapter.itemCount) {
+            val item = adapter.getItem(pos)
             if (item?.key == key) {
-                val viewHolder = recyclerView.findViewHolderForAdapterPosition(i)
-                viewHolder?.itemView?.requestFocus()
+                recyclerView.scrollToPosition(pos)
+                recyclerView.post {
+                    val viewHolder = recyclerView.findViewHolderForAdapterPosition(pos)
+                    viewHolder?.itemView?.requestFocus()
+                }
                 break
             }
         }

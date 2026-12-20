@@ -185,7 +185,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 .setMessage(
                     "• Open-Source NDS/DSi Core Authors (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +
                     "• FreeBIOS (DraStic Open-Source Replacement BIOS)\n" +
-                    "• Dolphin Emulator Team (ARM64 & x64 JIT Emitters / ARMJIT)\n" +
+                    "• Dolphin Emulator Team (ARM64 & x64 Recompiler)\n" +
                     "• Teakra (Nintendo DSi DSP Engine)\n" +
                     "• SoundTouch, blip_buf & FAAD2 Audio Processing\n" +
                     "• Khronos Vulkan, OpenGL ES, SPIR-V & PanVK\n" +

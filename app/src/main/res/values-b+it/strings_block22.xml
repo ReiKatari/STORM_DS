@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (Ultra-bassa)</string>
+    <string name="audio_latency_12ms">12 ms (Bassa)</string>
+    <string name="audio_stereo_panorama_title">Panorama stereo</string>
+    <string name="audio_stereo_panorama_desc">Ampiezza stereo calibrata con ancoraggio mono sulle basse frequenze</string>
+    <string name="audio_stereo_panorama_off">Disattivato</string>
+    <string name="audio_stereo_panorama_level">Livello %d / 12</string>
+    <string name="skin_bezel_unified_title">Skin 3D e cornici</string>
+    <string name="skin_bezel_unified_desc">Configurazione unificata per skin 3D, cornici e rotazione automatica</string>
+    <string name="skin_bezel_auto_cascade_hint">Disattivando la rotazione automatica si disattivano tutte le skin 3D e cornici</string>
+    <string name="tv_calibration_title">Calibrazione TV</string>
+    <string name="tv_calibration_desc">Neve bianca analogica CRT e monoscopi televisivi classici</string>
+    <string name="tv_calibration_open_viewer">Apri schermata calibrazione</string>
+    <string name="tv_calibration_bg_toggle">Attiva come sfondo emulatore</string>
+    <string name="tv_calibration_bg_desc">Mostra neve CRT tenue o un monoscopio dietro i menu</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 o Sinistra/Destra - monoscopio | A/OK - nascondi HUD | B/Indietro - esci</string>
+    <string name="tv_mode_off">Disattivato</string>
+    <string name="tv_mode_white_snow">Neve bianca (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">Barre EBU</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Indian Head</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 o Tab - passa tra i blocchi del menu</string>
+    <string name="pause_landscape_panels_header">Pannelli e calibrazione</string>
+    <string name="pause_landscape_actions_header">Azioni sessione</string>
+</resources>

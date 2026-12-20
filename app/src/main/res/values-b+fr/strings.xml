@@ -382,6 +382,8 @@
         <item>16 bits</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Basse (plus lente)</item>
         <item>Moyenne</item>
         <item>Haute (plus rapide)</item>
@@ -1132,7 +1134,7 @@ Les importer dans STORM DS ?</string>
     <string name="about_credits_drastic_title">DraStic et fastDS Inspirations</string>
     <string name="about_credits_drastic_summary">Exophase et DraStic / fastDS creators - screen preset inspirations, quick display layouts, and touch ergonomic concepts</string>
     <string name="about_credits_libraries_title">Open Source Libraries et Tools</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button Color Style</string>
@@ -1643,8 +1645,8 @@ Les importer dans STORM DS ?</string>
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK et bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader et Shaders Libretro</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader), Libretro Slang Shaders et Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">Moteurs JIT, DSi DSP et stockage</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS et ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Moteurs Recompiler, DSi DSP et stockage</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS et ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi et Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe, ENet, libslirp, Wiimmfi, Kaeru WFC et AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Succès, codes et jaquettes</string>
@@ -1718,7 +1720,7 @@ Les importer dans STORM DS ?</string>
     <string name="rom_filter_dsi_enhanced_empty">Aucun jeu Nintendo DSi Enhanced trouve</string>
     <string name="v870_comp_desc_screenshot">Prendre une capture d\'écran propre sans superposition tactile</string>
     <string name="storm_compiler_profile_title">Profil STORM COMPILER</string>
-    <string name="storm_compiler_profile_summary">Configure la taille de bloc ARMJIT, FastMem, les optimisations et le mode turbo (%s)</string>
+    <string name="storm_compiler_profile_summary">Configure la taille de bloc STORM COMPILER, FastMem, les optimisations et le mode turbo (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adaptatif)</string>
     <string name="storm_compiler_profile_compatibility">Compatibilité (Sûr)</string>
     <string name="storm_compiler_profile_balanced">Équilibré</string>
@@ -1767,4 +1769,14 @@ Les importer dans STORM DS ?</string>
     <string name="opt_performance_desc">Reactivite maximale, shaders asynchrones et mise a l echelle GPU complete</string>
     <string name="opt_accuracy">Precision maximale</string>
     <string name="opt_accuracy_desc">Synchronisation materielle stricte, audio SPU precis et tampon etendu</string>
+    <string name="library_sort_label">Tri</string>
+    <string name="library_sort_platform_chip">Par plateforme</string>
+    <string name="platform_filter_all">Plateforme : Toutes</string>
+    <string name="skin_3d_classic">3D Classique Origine</string>
+    <string name="skin_3d_pearl_white">3D Blanc Perle</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalt Mat</string>
+    <string name="skin_3d_obsidian">3D Obsidienne Carbone</string>
+    <string name="skin_3d_atomic_smoke">3D Fume Translucide</string>
+    <string name="auto_skin_bezel_title">Auto: Coque 3D (Portrait) / Bordure (Paysage)</string>
+    <string name="auto_skin_bezel_sub">Bascule automatiquement entre la coque 3D en portrait et la bordure studio en paysage</string>
 </resources>

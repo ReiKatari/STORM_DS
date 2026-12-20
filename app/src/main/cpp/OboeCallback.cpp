@@ -1,5 +1,6 @@
 #include "OboeCallback.h"
 #include "MelonDS.h"
+#include "StormAudioStereoPanorama.hpp"
 #include "types.h"
 #include <algorithm>
 #include <chrono>
@@ -212,8 +213,44 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
                 }
             }
 
+            const int panoLevel = stereoPanoramaLevel.load(std::memory_order_relaxed);
+            if (panoLevel > 0 && readFrames > 0)
+            {
+                storm::audio::storm_apply_stereo_panorama_s16(
+                    samples,
+                    static_cast<size_t>(numFrames),
+                    panoLevel,
+                    stereoPanoramaState,
+                    static_cast<float>(stream ? stream->getSampleRate() : 48000),
+                    true
+                );
+            }
+
             lastOutputSampleL = samples[(numFrames - 1) * 2];
             lastOutputSampleR = samples[(numFrames - 1) * 2 + 1];
+        }
+    }
+
+    if (stream && ((++callbackTick & 63ULL) == 0ULL) && stream->isXRunCountSupported())
+    {
+        const auto xruns = stream->getXRunCount();
+        if (xruns)
+        {
+            const int prevBump = underrunGuard.active_bump_bursts;
+            const int safeFrames = underrunGuard.update_and_compute_frames(
+                audioLatencyMs.load(std::memory_order_relaxed),
+                stream->getSampleRate(),
+                stream->getFramesPerBurst(),
+                false,
+                xruns.value()
+            );
+            if (underrunGuard.active_bump_bursts > prevBump)
+            {
+                const int32_t cap = stream->getBufferCapacityInFrames();
+                if (cap > 0) {
+                    stream->setBufferSizeInFrames(std::min(cap, safeFrames));
+                }
+            }
         }
     }
 

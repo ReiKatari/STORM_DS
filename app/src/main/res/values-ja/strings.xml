@@ -1037,7 +1037,7 @@
     <string name="about_credits_drastic_title">DraSticとfastDSの着想</string>
     <string name="about_credits_drastic_summary">ExophaseおよびDraStic / fastDS開発者 - 画面プリセットの着想、クイックディスプレイレイアウト、エルゴノミクスタッチコンセプト</string>
     <string name="about_credits_libraries_title">オープンソースライブラリとツール</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS リポジトリ</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">ボタンの配色スタイル</string>
@@ -1405,6 +1405,8 @@
         <item>16ビット</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>低 (遅延小 / 負荷高)</item>
         <item>中</item>
         <item>高 (遅延大 / 軽快)</item>
@@ -1744,8 +1746,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V)、Mesa Freedreno / Turnip、malisx2 PanVK、bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader・Libretroシェーダー</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader Rust実装)、Libretro Slang Shaders、Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">JIT・DSi DSP・ストレージエンジン</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT)、Teakra (DSi DSP)、SoundTouch、blip_buf、FreeBIOS、ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Recompiler・DSi DSP・ストレージエンジン</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler)、Teakra (DSi DSP)、SoundTouch、blip_buf、FreeBIOS、ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">オーディオ・LAN NiFi・Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES)、ENet、libslirp、Wiimmfi、Kaeru WFC、AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">実績・チート・カバー画像</string>
@@ -1819,7 +1821,7 @@
     <string name="rom_filter_dsi_enhanced_empty">Nintendo DSi Enhancedのゲームが見つかりません</string>
     <string name="v870_comp_desc_screenshot">タッチボタンなしでクリーンなスクリーンショットを撮影</string>
     <string name="storm_compiler_profile_title">STORM COMPILER プロファイル</string>
-    <string name="storm_compiler_profile_summary">ARMJITブロック長、FastMem、最適化、ターボ処理を設定します (%s)</string>
+    <string name="storm_compiler_profile_summary">STORM COMPILERブロック長、FastMem、最適化、ターボ処理を設定します (%s)</string>
     <string name="storm_compiler_profile_auto">自動 (適応型)</string>
     <string name="storm_compiler_profile_compatibility">互換性 (安全)</string>
     <string name="storm_compiler_profile_balanced">バランス</string>
@@ -1868,4 +1870,14 @@
     <string name="opt_performance_desc">最高応答性、非同期シェーダー、高性能端末向けフルGPUスケーリング</string>
     <string name="opt_accuracy">最高精度</string>
     <string name="opt_accuracy_desc">厳密なハードウェア同期、高精度SPU音声、拡張巻き戻しバッファ</string>
+    <string name="library_sort_label">並び替え</string>
+    <string name="library_sort_platform_chip">プラットフォーム別</string>
+    <string name="platform_filter_all">プラットフォーム: すべて</string>
+    <string name="skin_3d_classic">3D クラシック本体</string>
+    <string name="skin_3d_pearl_white">3D パールホワイト</string>
+    <string name="skin_3d_cobalt_matte">3D コバルトマット</string>
+    <string name="skin_3d_obsidian">3D オブシディアン</string>
+    <string name="skin_3d_atomic_smoke">3D スモーククリア</string>
+    <string name="auto_skin_bezel_title">自動切替: 縦3Dスキン / 横ベゼル</string>
+    <string name="auto_skin_bezel_sub">縦画面では3D本体スキン、横画面ではスタジオベゼルに自動で切り替えます</string>
 </resources>

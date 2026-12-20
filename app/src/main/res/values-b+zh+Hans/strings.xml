@@ -236,9 +236,9 @@
     <string name="randomize_mac_address_summary">启用后，每次启动时都会使用随机 MAC 地址。这可能会使某些游戏认为它们在不同的系统上运行，并可能打断基于时间的事件。</string>
     <string name="generate_new_mac_address">重新生成</string>
     <string name="generate_new_mac_address_description">生成新的 MAC 地址将使游戏认为它们在不同的系统上运行。</string>
-    <string name="enable_jit">启用 JIT</string>
+    <string name="enable_jit">启用 STORM COMPILER</string>
     <string name="enable_jit_summary">提高性能，但可能会导致定格或崩溃。</string>
-    <string name="jit_not_supported">JIT 仅支持64位设备。</string>
+    <string name="jit_not_supported">STORM COMPILER 仅支持64位设备。</string>
     <string name="save_internal_config_as_file">将内部配置保存为文件</string>
     <string name="save_internal_config_as_file_summary">使 STORM DS.opts 与存档文件目录保持同步；未配置存档文件目录时，则与 ROM 目录保持同步。</string>
     <string name="system_app_log_file_enabled">将应用日志写入 ROM 文件夹</string>
@@ -783,6 +783,8 @@
         <item>16比特</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>低（更慢）</item>
         <item>适中</item>
         <item>高（更快）</item>
@@ -1187,7 +1189,7 @@
     <string name="about_credits_drastic_title">DraStic 与 fastDS Inspirations</string>
     <string name="about_credits_drastic_summary">Exophase 与 DraStic / fastDS creators - screen preset inspirations, quick display layouts, and touch ergonomic concepts</string>
     <string name="about_credits_libraries_title">开源库与工具</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button Color Style</string>
@@ -1685,8 +1687,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V)、Mesa Freedreno / Turnip、malisx2 PanVK 与 bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader 与 Libretro 着色器</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader)、Libretro Slang Shaders 与 Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">JIT、DSi DSP 与存储引擎</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT)、Teakra (DSi DSP)、SoundTouch、blip_buf、FreeBIOS 与 ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Recompiler、DSi DSP 与存储引擎</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler)、Teakra (DSi DSP)、SoundTouch、blip_buf、FreeBIOS 与 ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">音频、LAN NiFi 与 Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe、ENet、libslirp、Wiimmfi、Kaeru WFC 与 AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">成就、金手指与封面库</string>
@@ -1760,7 +1762,7 @@
     <string name="rom_filter_dsi_enhanced_empty">未找到 Nintendo DSi Enhanced 游戏</string>
     <string name="v870_comp_desc_screenshot">截取不含触控按钮的纯净游戏画面</string>
     <string name="storm_compiler_profile_title">STORM COMPILER 配置文件</string>
-    <string name="storm_compiler_profile_summary">控制 ARMJIT 块大小、FastMem、分支/常量优化与加速模式 (%s)</string>
+    <string name="storm_compiler_profile_summary">控制 STORM COMPILER 块大小、FastMem、分支/常量优化与加速模式 (%s)</string>
     <string name="storm_compiler_profile_auto">自动 (自适应)</string>
     <string name="storm_compiler_profile_compatibility">兼容 (安全)</string>
     <string name="storm_compiler_profile_balanced">均衡</string>
@@ -1809,4 +1811,14 @@
     <string name="opt_performance_desc">最高响应速度、异步着色器管线与高性能设备全 GPU 缩放</string>
     <string name="opt_accuracy">最高精度</string>
     <string name="opt_accuracy_desc">严格硬件同步、高精度 SPU 音频与扩展倒带缓存</string>
+    <string name="library_sort_label">排序</string>
+    <string name="library_sort_platform_chip">按平台</string>
+    <string name="platform_filter_all">平台: 全部</string>
+    <string name="skin_3d_classic">3D 经典原厂外壳</string>
+    <string name="skin_3d_pearl_white">3D 珍珠陶瓷白</string>
+    <string name="skin_3d_cobalt_matte">3D 钴蓝磨砂</string>
+    <string name="skin_3d_obsidian">3D 黑曜石碳纤</string>
+    <string name="skin_3d_atomic_smoke">3D 烟熏半透明</string>
+    <string name="auto_skin_bezel_title">自动切换: 竖屏3D皮肤 / 横屏边框</string>
+    <string name="auto_skin_bezel_sub">竖屏自动启用3D机身皮肤，横屏自动切换工作室边框</string>
 </resources>

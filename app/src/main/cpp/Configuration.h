@@ -75,6 +75,7 @@ struct AudioSettings
     int bassBoostStrength = 5;
     bool spatialAudioEnabled = false;
     bool reverbEnabled = false;
+    int stereoPanoramaLevel = 0;
 };
 
 struct SdCardSettings

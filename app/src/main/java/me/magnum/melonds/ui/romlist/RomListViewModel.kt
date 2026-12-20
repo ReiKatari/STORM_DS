@@ -877,10 +877,28 @@ class RomListViewModel @Inject constructor(
                 SortingMode.ALPHABETICALLY -> buildAlphabeticalRomComparator(sortingOrder)
                 SortingMode.RECENTLY_PLAYED -> buildRecentlyPlayedRomComparator(sortingOrder)
                 SortingMode.MOST_PLAYED -> buildMostPlayedRomComparator(sortingOrder)
+                SortingMode.PLATFORM -> buildPlatformRomComparator(sortingOrder)
             }
             roms.sortedWith { o1, o2 -> comparator.compare(o1.rom, o2.rom) }
         }.getOrElse {
             roms
+        }
+    }
+
+    private fun buildPlatformRomComparator(sortingOrder: SortingOrder): Comparator<Rom> {
+        val nameComparator = buildAlphabeticalRomComparator(SortingOrder.ASCENDING)
+        fun rank(r: Rom): Int = when {
+            isDsiLibraryRom(r) -> 2
+            r.isDsiEnhanced -> 1
+            else -> 0
+        }
+        return Comparator { o1, o2 ->
+            val cmp = if (sortingOrder == SortingOrder.ASCENDING) {
+                rank(o1).compareTo(rank(o2))
+            } else {
+                rank(o2).compareTo(rank(o1))
+            }
+            if (cmp != 0) cmp else nameComparator.compare(o1, o2)
         }
     }
 

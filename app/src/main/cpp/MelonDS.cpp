@@ -1604,7 +1604,10 @@ namespace MelonDSAndroid
 
     void setFastForwardActive(bool enabled)
     {
-        fastForwardActive.store(enabled, std::memory_order_release);
+        const bool wasActive = fastForwardActive.exchange(enabled, std::memory_order_acq_rel);
+        if (wasActive && !enabled) {
+            flushAudioOnFastForwardExit();
+        }
     }
 
     bool isFastForwardActive()

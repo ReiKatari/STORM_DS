@@ -13,17 +13,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.ui.common.bouncingClickable
+import me.magnum.melonds.ui.common.rememberStormBlockFocusCycle
+import me.magnum.melonds.ui.common.stormBlockFocusCycle
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -75,6 +82,7 @@ import androidx.compose.material.icons.filled.VolumeMute
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -131,6 +139,25 @@ import me.magnum.melonds.ui.theme.WatermelonColors
 import me.magnum.melonds.ui.theme.WatermelonMono
 import me.magnum.melonds.ui.theme.watermelon
 import kotlin.time.Duration
+
+internal fun pauseTileKey(option: PauseMenuOption): String = when (option) {
+    RomPauseMenuOption.SAVE_STATE -> "save_state"
+    RomPauseMenuOption.LOAD_STATE, RomPauseMenuOption.LOAD_PERIODIC_AUTOSAVE -> "load_state"
+    RomPauseMenuOption.QUICK_SLOT_CAROUSEL -> "saves"
+    RomPauseMenuOption.REWIND -> "rewind"
+    RomPauseMenuOption.SLOW_MOTION, RomPauseMenuOption.FRAME_ADVANCE -> "fast_forward"
+    RomPauseMenuOption.TAKE_SCREENSHOT -> "screenshot"
+    RomPauseMenuOption.CHEATS -> "cheats"
+    RomPauseMenuOption.VIEW_ACHIEVEMENTS, RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS -> "achievements"
+    RomPauseMenuOption.CALIBRATE_GYRO, RomPauseMenuOption.POKEWALKER -> "sensors"
+    RomPauseMenuOption.PRESETS -> "overlay"
+    RomPauseMenuOption.SCREEN_LAYOUT, FirmwarePauseMenuOption.SCREEN_LAYOUT -> "screen"
+    RomPauseMenuOption.ROM_SETTINGS, RomPauseMenuOption.RENDERER_DEBUG -> "hardware"
+    RomPauseMenuOption.SETTINGS, FirmwarePauseMenuOption.SETTINGS -> "settings"
+    RomPauseMenuOption.RESET_COMPATIBILITY, RomPauseMenuOption.RESET, FirmwarePauseMenuOption.RESET -> "reset"
+    RomPauseMenuOption.EXIT, FirmwarePauseMenuOption.EXIT -> "exit"
+    else -> "settings"
+}
 
 internal fun pauseOptionIcon(option: PauseMenuOption): ImageVector {
     return when (option) {
@@ -276,6 +303,10 @@ fun PauseMenuOverlay(
     val resumeFocusRequester = remember { FocusRequester() }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+    val isLandscapePauseSplit = isLandscape
+    val excludeSpeedTiles = isLandscapePauseSplit
+    val leftPaneWeight = 0.42f
+    val pauseFocusCycle = rememberStormBlockFocusCycle(if (isLandscapePauseSplit) 2 else 1)
     val context = LocalContext.current
     val isFirmwareMode = rom == null || pauseMenu.options.any { it is FirmwarePauseMenuOption }
     val store = remember(context, isFirmwareMode) { PauseMenuCustomizationStore(context, isFirmwareMode) }
@@ -285,6 +316,7 @@ fun PauseMenuOverlay(
     var isScreenViewLocked by remember(context) { mutableStateOf(defaultPrefs.getBoolean("screen_view_locked", false)) }
     var isBezelEnabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("video_bezel_enabled", false)) }
     var bezelTypeKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_type", "hardware_art") ?: "hardware_art") }
+    var autoSkinBezelOrientation by remember(context) { mutableStateOf(defaultPrefs.getBoolean("auto_skin_bezel_orientation", false)) }
     var isTouchControlsDisabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_disable_touch_controls", false)) }
     var isHideTouchOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)) }
     var isKeepHotkeysOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_keep_hotkeys_on_gamepad", false)) }
@@ -295,6 +327,17 @@ fun PauseMenuOverlay(
         )
     }
     var isSwapDpadAndStick by remember(context) { mutableStateOf(defaultPrefs.getBoolean("swap_dpad_and_stick", false)) }
+    var ffSpeedPref by remember(context) {
+        mutableStateOf(defaultPrefs.getString("fast_forward_speed_multiplier", "-1") ?: "-1")
+    }
+    var rwSpeedPref by remember(context) {
+        mutableStateOf(
+            runCatching { defaultPrefs.getFloat("rewind_speed", 1.0f) }.getOrDefault(1.0f)
+        )
+    }
+    var perfModePref by remember(context) {
+        mutableStateOf(defaultPrefs.getString("performance_mode", "auto") ?: "auto")
+    }
     androidx.compose.runtime.DisposableEffect(context) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { shared, key ->
@@ -305,6 +348,7 @@ fun PauseMenuOverlay(
                 key == "screen_view_locked" -> isScreenViewLocked = shared.getBoolean(key, false)
                 key == "video_bezel_enabled" -> isBezelEnabled = shared.getBoolean(key, false)
                 key == "video_bezel_type" -> bezelTypeKey = shared.getString(key, "hardware_art") ?: "hardware_art"
+                key == "auto_skin_bezel_orientation" -> autoSkinBezelOrientation = shared.getBoolean(key, false)
                 key == "input_disable_touch_controls" -> isTouchControlsDisabled = shared.getBoolean(key, false)
                 key == "input_hide_touch_on_gamepad" -> isHideTouchOnGamepad = shared.getBoolean(key, true)
                 key == "input_keep_hotkeys_on_gamepad" -> isKeepHotkeysOnGamepad = shared.getBoolean(key, false)
@@ -367,6 +411,7 @@ fun PauseMenuOverlay(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = if (colors.isDark) 0.82f else 0.65f))
+            .stormBlockFocusCycle(pauseFocusCycle)
             .focusProperties { canFocus = false }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -386,8 +431,15 @@ fun PauseMenuOverlay(
             },
         contentAlignment = if (isLandscape) Alignment.Center else Alignment.BottomCenter,
     ) {
-        val displayedOptions = remember(pauseMenu.options, isExtendedPauseMenuEnabled, customizationVersion) {
-            store.getVisibleOrderedOptions(pauseMenu.options, isExtendedPauseMenuEnabled)
+        val displayedOptions = remember(pauseMenu.options, isExtendedPauseMenuEnabled, customizationVersion, excludeSpeedTiles) {
+            val ordered = store.getVisibleOrderedOptions(pauseMenu.options, isExtendedPauseMenuEnabled)
+            if (excludeSpeedTiles) {
+                ordered.filterNot { option ->
+                    option == RomPauseMenuOption.REWIND || (pauseTileKey(option) == "fast_forward" && option != RomPauseMenuOption.SLOW_MOTION && option != RomPauseMenuOption.FRAME_ADVANCE)
+                }
+            } else {
+                ordered
+            }
         }
         val gridColumns = if (isLandscape) {
             when {
@@ -407,6 +459,369 @@ fun PauseMenuOverlay(
         } else {
             460.dp
         }
+        if (isLandscapePauseSplit) {
+            PauseLandscapeTwoColumn(
+                leftPaneWeight = leftPaneWeight,
+                leftBlockFocusRequester = pauseFocusCycle.blocks[0],
+                rightBlockFocusRequester = pauseFocusCycle.blocks[1],
+                headerContent = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(colors.surface)
+                            .border(1.dp, colors.line, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colors.surface2)
+                                    .border(1.dp, colors.line, RoundedCornerShape(8.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (rom != null) {
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(context).data(rom).build(),
+                                        contentDescription = null,
+                                        filterQuality = FilterQuality.None,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.VideogameAsset,
+                                        contentDescription = null,
+                                        tint = colors.green,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = rom?.let { it.config.customName ?: it.name } ?: stringResource(R.string.pause),
+                                    color = colors.text,
+                                    fontFamily = Manrope,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = buildString {
+                                        append(currentTimeStr)
+                                        if (batteryLevel != null) {
+                                            append(" - ")
+                                            append(stringResource(R.string.battery_format, batteryLevel))
+                                        }
+                                        append(" - ")
+                                        append(formattedSession)
+                                    },
+                                    color = colors.text2,
+                                    fontFamily = Manrope,
+                                    fontSize = 9.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(colors.surface2)
+                                    .border(1.5.dp, colors.green.copy(alpha = 0.75f), RoundedCornerShape(10.dp))
+                                    .bouncingClickable(onClick = onResume)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.PlayArrow,
+                                        contentDescription = stringResource(R.string.pause_resume),
+                                        tint = colors.green,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.pause_resume_button),
+                                        color = colors.green,
+                                        fontFamily = Manrope,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                perfLockBanner = {
+                    val perfLabel = when (perfModePref.lowercase()) {
+                        "lite" -> "PerfLock: Lite"
+                        "standard" -> "PerfLock: Standard"
+                        else -> "PerfLock: Auto"
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.green.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                            .clickable {
+                                val next = when (perfModePref.lowercase()) {
+                                    "auto" -> "standard"
+                                    "standard" -> "lite"
+                                    else -> "auto"
+                                }
+                                perfModePref = next
+                                defaultPrefs.edit().putString("performance_mode", next).apply()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Bolt,
+                            contentDescription = null,
+                            tint = colors.green,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = perfLabel,
+                            color = colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                },
+                multiplayerCard = {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                            .clickable { onOptionSelected(RomPauseMenuOption.SETTINGS) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Wifi,
+                            contentDescription = null,
+                            tint = Color(0xFF6366F1),
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.multiplayer_title),
+                            color = colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.text2,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                            .clickable {
+                                me.magnum.melonds.ui.settings.dialogs.showUnifiedSkinBezelDialog(context)
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Palette,
+                            contentDescription = null,
+                            tint = Color(0xFF14B8A6),
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.skin_bezel_unified_title),
+                            color = colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.text2,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
+                },
+                speedBarsContent = {
+                    StormPauseSpeedBarRow(
+                        title = stringResource(R.string.fast_forward_speed),
+                        icon = Icons.Filled.FastForward,
+                        accent = Color(0xFFEF4444),
+                        options = listOf("1.5" to "1.5x", "2.0" to "2x", "4.0" to "4x", "-1" to "MAX"),
+                        selectedValue = ffSpeedPref,
+                        onSelect = { valStr ->
+                            ffSpeedPref = valStr
+                            defaultPrefs.edit().putString("fast_forward_speed_multiplier", valStr).apply()
+                        },
+                        onTrigger = { },
+                    )
+                    StormPauseSpeedBarRow(
+                        title = stringResource(R.string.rewind_speed_title),
+                        icon = Icons.Filled.History,
+                        accent = Color(0xFFA855F7),
+                        options = listOf("0.5" to "0.5x", "1.0" to "1x", "2.0" to "2x", "4.0" to "4x"),
+                        selectedValue = rwSpeedPref.toString(),
+                        onSelect = { valStr ->
+                            val parsed = valStr.toFloatOrNull()?.coerceIn(0.5f, 4.0f) ?: 1.0f
+                            rwSpeedPref = parsed
+                            defaultPrefs.edit().putFloat("rewind_speed", parsed).apply()
+                        },
+                        onTrigger = { onOptionSelected(RomPauseMenuOption.REWIND) },
+                    )
+                },
+                bottomControls = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        UnifiedBackButton(onClick = onResume, size = 36.dp, iconSize = 18.dp)
+                        if (rom != null) {
+                            Box(
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(colors.surface2)
+                                    .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        if (onQuickSlotCarouselClick != null) {
+                                            onQuickSlotCarouselClick()
+                                        } else {
+                                            onOptionSelected(RomPauseMenuOption.QUICK_SLOT_CAROUSEL)
+                                        }
+                                    }
+                                    .padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = if (activeQuickSlot in 1..8) "#$activeQuickSlot" else "#",
+                                    color = colors.green,
+                                    fontFamily = Manrope,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        if (onToggleExtendedPauseMenu != null) {
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(colors.surface2)
+                                    .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                                    .clickable { onToggleExtendedPauseMenu(!isExtendedPauseMenuEnabled) }
+                                    .padding(horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.extended_pause_menu_toggle),
+                                    color = colors.text,
+                                    fontFamily = Manrope,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Switch(
+                                    checked = isExtendedPauseMenuEnabled,
+                                    onCheckedChange = { onToggleExtendedPauseMenu(it) },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = colors.green,
+                                        checkedTrackColor = colors.greenDim,
+                                        uncheckedThumbColor = colors.surface3,
+                                        uncheckedTrackColor = colors.line,
+                                    ),
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.surface2)
+                                .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                                .bouncingClickable { showCustomizer = true }
+                                .padding(horizontal = 9.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Tune,
+                                contentDescription = stringResource(R.string.v792_pause_customizer_btn),
+                                tint = colors.green,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                },
+                rightPaneContent = {
+                    val compactHeight = displayedOptions.size > 12
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 102.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(displayedOptions, key = { it.toString() }) { option ->
+                            val slowMoBadge = if (option == RomPauseMenuOption.SLOW_MOTION) {
+                                val formatted = String.format(java.util.Locale.US, "%.2f", slowMotionSpeed).trimEnd('0').trimEnd('.')
+                                "${formatted}x"
+                            } else null
+                            PauseOptionTile(
+                                label = pauseMenu.labelOverride(option) ?: stringResource(option.textResource),
+                                icon = pauseOptionIcon(option),
+                                tileKey = pauseTileKey(option),
+                                badge = slowMoBadge,
+                                isLandscape = true,
+                                compactHeight = compactHeight,
+                                destructive = isDestructive(option),
+                                focusRequester = if (option == displayedOptions.firstOrNull()) resumeFocusRequester else null,
+                                onClick = {
+                                    if (needsConfirmation(option)) {
+                                        confirmingOption = option
+                                    } else {
+                                        onOptionSelected(option)
+                                    }
+                                },
+                            )
+                        }
+                    }
+                },
+            )
+        } else {
         Column(
             modifier = Modifier
                 .widthIn(max = panelMaxWidth)
@@ -710,6 +1125,7 @@ fun PauseMenuOverlay(
                     PauseOptionTile(
                         label = pauseMenu.labelOverride(option) ?: stringResource(option.textResource),
                         icon = pauseOptionIcon(option),
+                        tileKey = pauseTileKey(option),
                         badge = slowMoBadge,
                         isLandscape = isLandscape,
                         compactHeight = compactHeight,
@@ -726,318 +1142,127 @@ fun PauseMenuOverlay(
                 }
             }
 
-            // Quick Display Controls: Screen View Lock + Auto-Adapting Bezel
+            // Sleek Uniform Colored Quick-Hotkey Icon Strip
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = horizontalEdge, vertical = 3.dp),
+                    .padding(horizontal = horizontalEdge, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isScreenViewLocked) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isScreenViewLocked) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val next = !isScreenViewLocked
-                            isScreenViewLocked = next
-                            defaultPrefs.edit().putBoolean("screen_view_locked", next).apply()
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                        contentDescription = null,
-                        tint = if (isScreenViewLocked) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.screen_view_lock_title),
-                        color = if (isScreenViewLocked) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
                 val bezelFamilies = remember { me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.entries }
                 val activeBezelFamily = me.magnum.melonds.ui.emulator.bezel.ConsoleBezelFamily.fromKey(bezelTypeKey)
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isBezelEnabled) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isBezelEnabled) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            if (!isBezelEnabled) {
-                                isBezelEnabled = true
-                                defaultPrefs.edit()
-                                    .putBoolean("video_bezel_enabled", true)
-                                    .putBoolean("video_console_skin_enabled", false)
-                                    .putBoolean("video_oled_battery_saver", false)
-                                    .apply()
-                            } else {
-                                val nextIdx = (bezelFamilies.indexOf(activeBezelFamily) + 1)
-                                if (nextIdx >= bezelFamilies.size) {
-                                    isBezelEnabled = false
-                                    defaultPrefs.edit().putBoolean("video_bezel_enabled", false).apply()
-                                } else {
-                                    val nextKey = bezelFamilies[nextIdx].key
-                                    bezelTypeKey = nextKey
-                                    defaultPrefs.edit().putString("video_bezel_type", nextKey).apply()
-                                }
+                PauseQuickHotkeyIconTile(
+                    icon = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                    contentDesc = stringResource(R.string.screen_view_lock_title),
+                    active = isScreenViewLocked,
+                    accentColor = Color(0xFFF59E0B),
+                    onClick = {
+                        val next = !isScreenViewLocked
+                        isScreenViewLocked = next
+                        defaultPrefs.edit().putBoolean("screen_view_locked", next).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.Palette,
+                    contentDesc = stringResource(R.string.video_bezel_short),
+                    active = isBezelEnabled,
+                    accentColor = Color(0xFF14B8A6),
+                    onClick = {
+                        if (!isBezelEnabled) {
+                            isBezelEnabled = true
+                            val editor = defaultPrefs.edit()
+                                .putBoolean("video_bezel_enabled", true)
+                                .putBoolean("video_oled_battery_saver", false)
+                            if (!autoSkinBezelOrientation) {
+                                editor.putBoolean("video_console_skin_enabled", false)
                             }
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Palette,
-                        contentDescription = null,
-                        tint = if (isBezelEnabled) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = if (isBezelEnabled) {
-                            "${stringResource(R.string.video_bezel_short)}: ${activeBezelFamily.displayTitle}"
+                            editor.apply()
                         } else {
-                            "${stringResource(R.string.video_bezel_short)}: ${stringResource(R.string.off)}"
-                        },
-                        color = if (isBezelEnabled) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            // Quick Touch Input Controls: Disable Touch Controls + Auto-Hide on Gamepad
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalEdge, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val touchVisible = !isTouchControlsDisabled
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isTouchControlsDisabled) colors.red.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isTouchControlsDisabled) colors.red else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val nextDisabled = !isTouchControlsDisabled
-                            isTouchControlsDisabled = nextDisabled
-                            defaultPrefs.edit().putBoolean("input_disable_touch_controls", nextDisabled).apply()
+                            val nextIdx = bezelFamilies.indexOf(activeBezelFamily) + 1
+                            if (nextIdx >= bezelFamilies.size) {
+                                isBezelEnabled = false
+                                defaultPrefs.edit().putBoolean("video_bezel_enabled", false).apply()
+                            } else {
+                                val nextKey = bezelFamilies[nextIdx].key
+                                bezelTypeKey = nextKey
+                                defaultPrefs.edit().putString("video_bezel_type", nextKey).apply()
+                            }
                         }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (touchVisible) Icons.Filled.TouchApp else Icons.Filled.Block,
-                        contentDescription = null,
-                        tint = if (isTouchControlsDisabled) colors.red else colors.green,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.pause_quick_touch_controls),
-                        color = if (isTouchControlsDisabled) colors.red else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isHideTouchOnGamepad) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isHideTouchOnGamepad) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val nextAutoHide = !isHideTouchOnGamepad
-                            isHideTouchOnGamepad = nextAutoHide
-                            defaultPrefs.edit().putBoolean("input_hide_touch_on_gamepad", nextAutoHide).apply()
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Gamepad,
-                        contentDescription = null,
-                        tint = if (isHideTouchOnGamepad) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.pause_quick_auto_hide_gamepad),
-                        color = if (isHideTouchOnGamepad) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = if (!isTouchControlsDisabled) Icons.Filled.TouchApp else Icons.Filled.Block,
+                    contentDesc = stringResource(R.string.pause_quick_touch_controls),
+                    active = !isTouchControlsDisabled,
+                    accentColor = if (isTouchControlsDisabled) colors.red else Color(0xFF3B82F6),
+                    forceColored = true,
+                    onClick = {
+                        val nextDisabled = !isTouchControlsDisabled
+                        isTouchControlsDisabled = nextDisabled
+                        defaultPrefs.edit().putBoolean("input_disable_touch_controls", nextDisabled).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.Gamepad,
+                    contentDesc = stringResource(R.string.pause_quick_auto_hide_gamepad),
+                    active = isHideTouchOnGamepad,
+                    accentColor = Color(0xFF8B5CF6),
+                    onClick = {
+                        val nextAutoHide = !isHideTouchOnGamepad
+                        isHideTouchOnGamepad = nextAutoHide
+                        defaultPrefs.edit().putBoolean("input_hide_touch_on_gamepad", nextAutoHide).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
                 if (isHideTouchOnGamepad && !isTouchControlsDisabled) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(34.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isKeepHotkeysOnGamepad) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                            .border(
-                                1.dp,
-                                if (isKeepHotkeysOnGamepad) colors.green else colors.line,
-                                RoundedCornerShape(10.dp),
-                            )
-                            .bouncingClickable {
-                                val nextKeep = !isKeepHotkeysOnGamepad
-                                isKeepHotkeysOnGamepad = nextKeep
-                                defaultPrefs.edit().putBoolean("input_keep_hotkeys_on_gamepad", nextKeep).apply()
-                            }
-                            .padding(horizontal = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Tune,
-                            contentDescription = null,
-                            tint = if (isKeepHotkeysOnGamepad) colors.green else colors.text2,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.pause_quick_keep_hotkeys_gamepad),
-                            color = if (isKeepHotkeysOnGamepad) colors.green else colors.text,
-                            fontFamily = Manrope,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    PauseQuickHotkeyIconTile(
+                        icon = Icons.Filled.Tune,
+                        contentDesc = stringResource(R.string.pause_quick_keep_hotkeys_gamepad),
+                        active = isKeepHotkeysOnGamepad,
+                        accentColor = Color(0xFF06B6D4),
+                        onClick = {
+                            val nextKeep = !isKeepHotkeysOnGamepad
+                            isKeepHotkeysOnGamepad = nextKeep
+                            defaultPrefs.edit().putBoolean("input_keep_hotkeys_on_gamepad", nextKeep).apply()
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-            }
-
-            // Quick Left-Control Mode + Left-Handed Swap + 1P/2P Port Swap
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalEdge, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val leftModeLabel = when (leftControlMode) {
-                    "virtual_stick" -> stringResource(R.string.left_control_mode_virtual_stick)
-                    "floating_stick" -> stringResource(R.string.left_control_mode_floating_stick)
-                    else -> stringResource(R.string.left_control_mode_dpad)
-                }
-                Row(
-                    modifier = Modifier
-                        .weight(1.3f)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (leftControlMode != "dpad") colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(1.dp, if (leftControlMode != "dpad") colors.green else colors.line, RoundedCornerShape(10.dp))
-                        .bouncingClickable {
-                            val next = when (leftControlMode) {
-                                "dpad" -> "virtual_stick"
-                                "virtual_stick" -> "floating_stick"
-                                else -> "dpad"
-                            }
-                            leftControlMode = next
-                            defaultPrefs.edit()
-                                .putString("left_control_mode", next)
-                                .putBoolean("pref_touch_dpad_stick_mode", next != "dpad")
-                                .apply()
+                PauseQuickHotkeyIconTile(
+                    icon = if (leftControlMode != "dpad") Icons.Filled.Sensors else Icons.Filled.VideogameAsset,
+                    contentDesc = stringResource(R.string.left_control_mode_dpad),
+                    active = leftControlMode != "dpad",
+                    accentColor = Color(0xFF10B981),
+                    onClick = {
+                        val next = when (leftControlMode) {
+                            "dpad" -> "virtual_stick"
+                            "virtual_stick" -> "floating_stick"
+                            else -> "dpad"
                         }
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Gamepad,
-                        contentDescription = null,
-                        tint = if (leftControlMode != "dpad") colors.green else colors.text2,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Text(
-                        text = leftModeLabel,
-                        color = if (leftControlMode != "dpad") colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSwapDpadAndStick) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(1.dp, if (isSwapDpadAndStick) colors.green else colors.line, RoundedCornerShape(10.dp))
-                        .bouncingClickable {
-                            val next = !isSwapDpadAndStick
-                            isSwapDpadAndStick = next
-                            defaultPrefs.edit().putBoolean("swap_dpad_and_stick", next).apply()
-                        }
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.SwapHoriz,
-                        contentDescription = null,
-                        tint = if (isSwapDpadAndStick) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.swap_dpad_and_stick_title),
-                        color = if (isSwapDpadAndStick) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                        leftControlMode = next
+                        defaultPrefs.edit()
+                            .putString("left_control_mode", next)
+                            .putBoolean("pref_touch_dpad_stick_mode", next != "dpad")
+                            .apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.SwapHoriz,
+                    contentDesc = stringResource(R.string.swap_dpad_and_stick_title),
+                    active = isSwapDpadAndStick,
+                    accentColor = Color(0xFFEC4899),
+                    onClick = {
+                        val next = !isSwapDpadAndStick
+                        isSwapDpadAndStick = next
+                        defaultPrefs.edit().putBoolean("swap_dpad_and_stick", next).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             // Bottom Controls: Back Button (in Landscape) + Quick Slot (in Landscape) + Extended Pause Menu Toggle + Tile Customizer
@@ -1183,6 +1408,7 @@ fun PauseMenuOverlay(
                 )
             }
         }
+        }
 
         if (showCustomizer) {
             PauseMenuCustomizerDialog(
@@ -1211,13 +1437,57 @@ fun PauseMenuOverlay(
 }
 
 @Composable
+private fun PauseQuickHotkeyIconTile(
+    icon: ImageVector,
+    contentDesc: String,
+    active: Boolean,
+    accentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    forceColored: Boolean = false,
+) {
+    val colors = watermelon
+    val bgColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor.copy(alpha = 0.20f) else colors.surface2,
+        label = "pause_hotkey_bg",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor.copy(alpha = 0.85f) else colors.line,
+        label = "pause_hotkey_border",
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor else colors.text2,
+        label = "pause_hotkey_tint",
+    )
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .height(40.dp)
+            .clip(shape)
+            .background(bgColor)
+            .border(1.2.dp, borderColor, shape)
+            .bouncingClickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDesc,
+            tint = tintColor,
+            modifier = Modifier.size(19.dp),
+        )
+    }
+}
+
+@Composable
 private fun PauseOptionTile(
     label: String,
     icon: ImageVector,
+    tileKey: String = "settings",
     badge: String? = null,
     isLandscape: Boolean = false,
     compactHeight: Boolean = false,
     destructive: Boolean = false,
+    locked: Boolean = false,
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null,
 ) {
@@ -1262,11 +1532,13 @@ private fun PauseOptionTile(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(if (compactHeight) 20.dp else 22.dp),
+            StormPauseTileIcon(
+                tileKey = tileKey,
+                fallback = icon,
+                destructive = destructive,
+                locked = locked,
+                badgeSize = if (compactHeight) 30.dp else 32.dp,
+                iconSize = if (compactHeight) 17.dp else 18.dp,
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -1427,5 +1699,158 @@ private fun ConfirmButton(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )
+    }
+}
+
+@Composable
+private fun PauseLandscapeTwoColumn(
+    leftPaneWeight: Float,
+    leftBlockFocusRequester: FocusRequester,
+    rightBlockFocusRequester: FocusRequester,
+    headerContent: @Composable () -> Unit,
+    perfLockBanner: @Composable () -> Unit,
+    multiplayerCard: @Composable () -> Unit,
+    speedBarsContent: @Composable () -> Unit,
+    bottomControls: @Composable () -> Unit,
+    rightPaneContent: @Composable () -> Unit,
+) {
+    val colors = watermelon
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .displayCutoutPadding()
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(leftPaneWeight)
+                .fillMaxHeight()
+                .focusRequester(leftBlockFocusRequester)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.pause_landscape_panels_header),
+                color = colors.text2,
+                fontFamily = Manrope,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            headerContent()
+            perfLockBanner()
+            multiplayerCard()
+            speedBarsContent()
+            Spacer(Modifier.weight(1f, fill = false))
+            bottomControls()
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f - leftPaneWeight)
+                .fillMaxHeight()
+                .focusRequester(rightBlockFocusRequester),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.pause_landscape_actions_header),
+                    color = colors.text2,
+                    fontFamily = Manrope,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.gamepad_block_switch_hint),
+                    color = colors.text3,
+                    fontFamily = Manrope,
+                    fontSize = 9.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                rightPaneContent()
+            }
+        }
+    }
+}
+
+@Composable
+private fun StormPauseSpeedBarRow(
+    title: String,
+    icon: ImageVector,
+    accent: Color,
+    options: List<Pair<String, String>>,
+    selectedValue: String,
+    onSelect: (String) -> Unit,
+    onTrigger: () -> Unit,
+) {
+    val colors = watermelon
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(colors.surface2)
+            .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onTrigger() },
+        ) {
+            Icon(imageVector = icon, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+            Text(
+                text = title,
+                color = colors.text,
+                fontFamily = Manrope,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            options.forEach { (valueKey, chipLabel) ->
+                val isSelected = selectedValue == valueKey || selectedValue.toFloatOrNull() == valueKey.toFloatOrNull()
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(24.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (isSelected) accent.copy(alpha = 0.24f) else colors.surface)
+                        .border(1.dp, if (isSelected) accent else colors.line, RoundedCornerShape(6.dp))
+                        .clickable { onSelect(valueKey) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = chipLabel,
+                        color = if (isSelected) accent else colors.text2,
+                        fontFamily = WatermelonMono,
+                        fontSize = 9.5.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }

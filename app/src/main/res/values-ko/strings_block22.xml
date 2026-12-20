@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (초저지연)</string>
+    <string name="audio_latency_12ms">12 ms (저지연)</string>
+    <string name="audio_stereo_panorama_title">스테레오 파노라마</string>
+    <string name="audio_stereo_panorama_desc">저음 모노 고정을 적용한 보정 스테레오 음장 확장</string>
+    <string name="audio_stereo_panorama_off">끔</string>
+    <string name="audio_stereo_panorama_level">레벨 %d / 12</string>
+    <string name="skin_bezel_unified_title">3D 스킨 및 베젤</string>
+    <string name="skin_bezel_unified_desc">3D 스킨, 베젤 및 자동 화면 방향 전환 통합 설정</string>
+    <string name="skin_bezel_auto_cascade_hint">자동 전환을 끄면 모든 3D 스킨과 베젤이 함께 꺼집니다</string>
+    <string name="tv_calibration_title">TV 보정</string>
+    <string name="tv_calibration_desc">아날로그 CRT 백색 노이즈 및 클래식 방송 테스트 패턴 모음</string>
+    <string name="tv_calibration_open_viewer">보정 화면 열기</string>
+    <string name="tv_calibration_bg_toggle">에뮬레이터 배경으로 사용</string>
+    <string name="tv_calibration_bg_desc">메뉴와 설정 뒤에 부드러운 CRT 노이즈 또는 테스트 패턴 표시</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 또는 좌/우 - 패턴 전환 | A/확인 - HUD 전환 | B/뒤로 - 닫기</string>
+    <string name="tv_mode_off">끔</string>
+    <string name="tv_mode_white_snow">화이트 스노우 (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">EBU 컬러바</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA 인디언 헤드</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 또는 Tab - 메뉴 블록 간 이동</string>
+    <string name="pause_landscape_panels_header">패널 및 보정</string>
+    <string name="pause_landscape_actions_header">세션 작업</string>
+</resources>

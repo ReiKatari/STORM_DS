@@ -44,6 +44,8 @@ import me.magnum.melonds.domain.model.defaultInternalAlignment
 import me.magnum.melonds.ui.settings.PreferenceFragmentHelper
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
 import me.magnum.melonds.ui.settings.SettingsActivity
+import me.magnum.melonds.ui.settings.dialogs.showTvCalibrationDialog
+import me.magnum.melonds.ui.settings.dialogs.showUnifiedSkinBezelDialog
 import me.magnum.melonds.ui.settings.preferences.InGameLockedListPreference
 import me.magnum.melonds.ui.settings.preferences.InGameLockedSwitchPreference
 import me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
@@ -713,18 +715,93 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
             hideDependentsWhenInactive("video_bezel_enabled", "video_bezel_type", "video_bezel_opacity")
 
+            findPreference<Preference>("skin_bezel_unified")?.setOnPreferenceClickListener {
+                showUnifiedSkinBezelDialog(requireContext())
+                true
+            }
+            findPreference<Preference>("tv_calibration_mode")?.setOnPreferenceClickListener {
+                showTvCalibrationDialog(requireContext())
+                true
+            }
+            findPreference<SwitchPreference>("tv_calibration_background")?.setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as? Boolean ?: false
+                if (enabled) {
+                    val sp = preferenceManager.sharedPreferences
+                    val curMode = sp?.getString("tv_calibration_mode", "off")
+                    if (curMode.isNullOrBlank() || curMode == "off") {
+                        sp?.edit()?.putString("tv_calibration_mode", "white_snow")?.apply()
+                    }
+                }
+                true
+            }
+
             val skinSwitch = findPreference<SwitchPreference>("video_console_skin_enabled")
             val bezelSwitch = findPreference<SwitchPreference>("video_bezel_enabled")
             val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
-            if (skinSwitch?.isChecked == true && bezelSwitch?.isChecked == true) {
+            val autoSkinBezelSwitch = findPreference<SwitchPreference>("auto_skin_bezel_orientation")
+            val isAutoOrientOn = autoSkinBezelSwitch?.isChecked == true
+            if (!isAutoOrientOn && skinSwitch?.isChecked == true && bezelSwitch?.isChecked == true) {
                 bezelSwitch.isChecked = false
                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
             }
-            if (oledSwitch?.isChecked == true && (skinSwitch?.isChecked == true || bezelSwitch?.isChecked == true)) {
+            if (oledSwitch?.isChecked == true && (skinSwitch?.isChecked == true || bezelSwitch?.isChecked == true || isAutoOrientOn)) {
                 oledSwitch.isChecked = false
                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
             }
             syncDisplayFrameInterlockState()
+
+            if (autoSkinBezelSwitch != null) {
+                val existingAutoListener = autoSkinBezelSwitch.onPreferenceChangeListener
+                autoSkinBezelSwitch.setOnPreferenceChangeListener { pref, newValue ->
+                    val ok = existingAutoListener?.onPreferenceChange(pref, newValue) ?: true
+                    if (ok && (newValue as? Boolean) != null) {
+                        val enabling = newValue
+                        val prefs = preferenceManager.sharedPreferences
+                        if (enabling) {
+                            val editor = prefs?.edit()
+                            if (oledSwitch?.isChecked == true) {
+                                oledSwitch.isChecked = false
+                                editor?.putBoolean("video_oled_battery_saver", false)
+                            }
+                            if (skinSwitch?.isChecked != true) {
+                                skinSwitch?.isChecked = true
+                                editor?.putBoolean("video_console_skin_enabled", true)
+                            }
+                            if (bezelSwitch?.isChecked != true) {
+                                bezelSwitch?.isChecked = true
+                                editor?.putBoolean("video_bezel_enabled", true)
+                            }
+                            val currentBezel = prefs?.getString("video_bezel_type", null)
+                            if (currentBezel.isNullOrBlank()) {
+                                editor?.putString("video_bezel_type", "hardware_art")
+                                bezelTypePref?.value = "hardware_art"
+                                if (bezelTypePref != null) updateListPreferenceSummary(bezelTypePref)
+                            }
+                            editor?.apply()
+                            syncDisplayFrameInterlockState(
+                                skinOverride = true,
+                                bezelOverride = true,
+                                oledOverride = false,
+                                autoOverride = true,
+                            )
+                        } else {
+                            prefs?.edit()
+                                ?.putBoolean("auto_skin_bezel_orientation", false)
+                                ?.putBoolean("video_console_skin_enabled", false)
+                                ?.putBoolean("video_bezel_enabled", false)
+                                ?.apply()
+                            skinSwitch?.isChecked = false
+                            bezelSwitch?.isChecked = false
+                            syncDisplayFrameInterlockState(
+                                skinOverride = false,
+                                bezelOverride = false,
+                                autoOverride = false,
+                            )
+                        }
+                    }
+                    ok
+                }
+            }
 
             if (skinSwitch != null) {
                 val existingSkinListener = skinSwitch.onPreferenceChangeListener
@@ -732,19 +809,20 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     val ok = existingSkinListener?.onPreferenceChange(pref, newValue) ?: true
                     if (ok && (newValue as? Boolean) != null) {
                         val enabling = newValue
+                        val autoOn = autoSkinBezelSwitch?.isChecked == true
                         if (enabling) {
                             if (oledSwitch?.isChecked == true) {
                                 oledSwitch.isChecked = false
                                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
                             }
-                            if (bezelSwitch?.isChecked == true) {
+                            if (!autoOn && bezelSwitch?.isChecked == true) {
                                 bezelSwitch.isChecked = false
                                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
                             }
                         }
                         syncDisplayFrameInterlockState(
                             skinOverride = enabling,
-                            bezelOverride = if (enabling) false else bezelSwitch?.isChecked,
+                            bezelOverride = if (enabling && !autoOn) false else bezelSwitch?.isChecked,
                             oledOverride = if (enabling) false else oledSwitch?.isChecked,
                         )
                     }
@@ -757,18 +835,19 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     val ok = existingBezelListener?.onPreferenceChange(pref, newValue) ?: true
                     if (ok && (newValue as? Boolean) != null) {
                         val enabling = newValue
+                        val autoOn = autoSkinBezelSwitch?.isChecked == true
                         if (enabling) {
                             if (oledSwitch?.isChecked == true) {
                                 oledSwitch.isChecked = false
                                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
                             }
-                            if (skinSwitch?.isChecked == true) {
+                            if (!autoOn && skinSwitch?.isChecked == true) {
                                 skinSwitch.isChecked = false
                                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
                             }
                         }
                         syncDisplayFrameInterlockState(
-                            skinOverride = if (enabling) false else skinSwitch?.isChecked,
+                            skinOverride = if (enabling && !autoOn) false else skinSwitch?.isChecked,
                             bezelOverride = enabling,
                             oledOverride = if (enabling) false else oledSwitch?.isChecked,
                         )
@@ -791,11 +870,16 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                                 bezelSwitch.isChecked = false
                                 preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
                             }
+                            if (autoSkinBezelSwitch?.isChecked == true) {
+                                autoSkinBezelSwitch.isChecked = false
+                                preferenceManager.sharedPreferences?.edit()?.putBoolean("auto_skin_bezel_orientation", false)?.apply()
+                            }
                         }
                         syncDisplayFrameInterlockState(
                             skinOverride = if (enabling) false else skinSwitch?.isChecked,
                             bezelOverride = if (enabling) false else bezelSwitch?.isChecked,
                             oledOverride = enabling,
+                            autoOverride = if (enabling) false else autoSkinBezelSwitch?.isChecked,
                         )
                     }
                     ok
@@ -837,12 +921,19 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         skinOverride: Boolean? = null,
         bezelOverride: Boolean? = null,
         oledOverride: Boolean? = null,
+        autoOverride: Boolean? = null,
     ) {
         val prefs = preferenceManager.sharedPreferences
         val skinSwitch = findPreference<SwitchPreference>("video_console_skin_enabled")
         val bezelSwitch = findPreference<SwitchPreference>("video_bezel_enabled")
         val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
+        val autoSwitch = findPreference<SwitchPreference>("auto_skin_bezel_orientation")
 
+        var autoActive = autoOverride ?: if (fromPrefs && prefs != null) {
+            prefs.getBoolean("auto_skin_bezel_orientation", false)
+        } else {
+            autoSwitch?.isChecked == true
+        }
         var skinActive = skinOverride ?: if (fromPrefs && prefs != null) {
             prefs.getBoolean("video_console_skin_enabled", false)
         } else {
@@ -859,15 +950,16 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             oledSwitch?.isChecked == true
         }
 
-        if (skinActive && bezelActive) {
+        if (!autoActive && skinActive && bezelActive) {
             bezelActive = false
             prefs?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
         }
-        if (oledActive && (skinActive || bezelActive)) {
+        if (oledActive && (skinActive || bezelActive || autoActive)) {
             oledActive = false
             prefs?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
         }
 
+        autoSwitch?.isChecked = autoActive
         skinSwitch?.isChecked = skinActive
         bezelSwitch?.isChecked = bezelActive
         oledSwitch?.isChecked = oledActive
@@ -879,14 +971,14 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         skinSwitch?.setSummarySafe(
             when {
-                bezelActive -> getString(R.string.video_console_skin_locked_by_bezel_summary)
+                !autoActive && bezelActive -> getString(R.string.video_console_skin_locked_by_bezel_summary)
                 oledActive -> getString(R.string.video_console_skin_locked_by_oled_summary)
                 else -> getString(R.string.video_console_skin_summary)
             },
         )
         bezelSwitch?.setSummarySafe(
             when {
-                skinActive -> getString(R.string.video_bezel_locked_by_skin_summary)
+                !autoActive && skinActive -> getString(R.string.video_bezel_locked_by_skin_summary)
                 oledActive -> getString(R.string.video_bezel_locked_by_oled_summary)
                 else -> getString(R.string.video_bezel_summary)
             },
@@ -1216,15 +1308,24 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 if (preference.callChangeListener(selectedKey)) {
                     preference.value = selectedKey
                     updateListPreferenceSummary(preference)
-                    preferenceManager.sharedPreferences?.edit()
+                    val autoOn = preferenceManager.sharedPreferences?.getBoolean("auto_skin_bezel_orientation", false) == true
+                    val editor = preferenceManager.sharedPreferences?.edit()
                         ?.putBoolean("video_console_skin_enabled", true)
-                        ?.putBoolean("video_bezel_enabled", false)
                         ?.putBoolean("video_oled_battery_saver", false)
-                        ?.apply()
+                    if (!autoOn) {
+                        editor?.putBoolean("video_bezel_enabled", false)
+                    }
+                    editor?.apply()
                     findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = true
-                    findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = false
+                    if (!autoOn) {
+                        findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = false
+                    }
                     findPreference<SwitchPreference>("video_oled_battery_saver")?.isChecked = false
-                    syncDisplayFrameInterlockState(skinOverride = true, bezelOverride = false, oledOverride = false)
+                    syncDisplayFrameInterlockState(
+                        skinOverride = true,
+                        bezelOverride = if (autoOn) null else false,
+                        oledOverride = false,
+                    )
                 }
             }
             return

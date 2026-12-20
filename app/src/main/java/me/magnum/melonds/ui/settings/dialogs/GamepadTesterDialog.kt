@@ -71,6 +71,9 @@ fun showGamepadTesterDialog(
 
     val dialog = object : ComponentDialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen) {
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (me.magnum.melonds.ui.common.StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+                return super.dispatchKeyEvent(event)
+            }
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {
                 return super.dispatchKeyEvent(event)
             }
@@ -105,6 +108,9 @@ fun showGamepadTesterDialog(
         }
 
         override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+            if (me.magnum.melonds.ui.common.StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+                return super.dispatchGenericMotionEvent(ev)
+            }
             val isJoystick = (ev.source and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK ||
                 (ev.source and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
                 (ev.source and InputDevice.SOURCE_CLASS_JOYSTICK) == InputDevice.SOURCE_CLASS_JOYSTICK

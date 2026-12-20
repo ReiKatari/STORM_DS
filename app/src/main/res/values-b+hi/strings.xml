@@ -139,6 +139,8 @@
         <item>16-बिट</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>कम (धीमा)</item>
         <item>मध्यम</item>
         <item>उच्च (तेज़)</item>
@@ -655,11 +657,11 @@
     <string name="randomize_mac_address_summary">सक्षम होने पर, हर बूट पर एक यादृच्छिक MAC पता उपयोग होता है। इससे कुछ गेम समय-आधारित घटनाओं को तोड़ सकते हैं।</string>
     <string name="generate_new_mac_address">नया बनाएँ</string>
     <string name="generate_new_mac_address_description">नया MAC पता बनाने से गेम को लगेगा कि वे किसी अलग सिस्टम पर चल रहे हैं।</string>
-    <string name="enable_jit">JIT सक्षम करें</string>
+    <string name="enable_jit">STORM COMPILER सक्षम करें</string>
     <string name="enable_jit_summary">प्रदर्शन सुधारता है लेकिन कभी-कभी फ्रीज़ या क्रैश हो सकता है।</string>
     <string name="enable_storm_compiler">STORM COMPILER सक्षम करें</string>
     <string name="enable_storm_compiler_summary">तेज़ मेमोरी डिकोड पाइपलाइन के साथ एकीकृत STORM CORE डायनामिक रीकंपाइलर (ARM64 और x64)</string>
-    <string name="jit_not_supported">JIT केवल 64-बिट डिवाइस में समर्थित है।</string>
+    <string name="jit_not_supported">STORM COMPILER केवल 64-बिट डिवाइस में समर्थित है।</string>
     <string name="save_internal_config_as_file">आंतरिक कॉन्फ़िग को फ़ाइल के रूप में सहेजें</string>
     <string name="save_internal_config_as_file_summary">STORM DS.opts को सेव-फ़ाइल निर्देशिका या ROM निर्देशिका में सिंक रखता है।</string>
     <string name="system_app_log_file_enabled">ROM फ़ोल्डर में ऐप लॉग लिखें</string>
@@ -1734,8 +1736,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK और bylaws (libadrenotools कस्टम ड्राइवर लोडर)</string>
     <string name="about_credits_shaders_title">librashader और Libretro शेडर</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader Rust पाइपलाइन), Libretro Slang Shaders टीम और Zenju (xBRZ स्केलिंग)</string>
-    <string name="about_credits_core_engines_title">कोर JIT, DSi DSP और स्टोरेज इंजन</string>
-    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (ARM64/x64 JIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS और ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">कोर Recompiler, DSi DSP और स्टोरेज इंजन</string>
+    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS और ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">ऑडियो, LAN NiFi और Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES), ENet, libslirp, Wiimmfi, Kaeru WFC और AltWFC / WFCZwei समुदाय</string>
     <string name="about_credits_achievements_cheats_title">उपलब्धियाँ, चीट्स और बॉक्स आर्ट</string>
@@ -1801,7 +1803,7 @@
     <string name="rom_filter_dsi_enhanced_empty">कोई Nintendo DSi Enhanced गेम नहीं मिला</string>
     <string name="v870_comp_desc_screenshot">टच बटन के बिना साफ़ स्क्रीनशॉट लें</string>
     <string name="storm_compiler_profile_title">STORM COMPILER प्रोफ़ाइल</string>
-    <string name="storm_compiler_profile_summary">ARMJIT ब्लॉक आकार, FastMem, ऑप्टिमाइज़ेशन और टर्बो पाइपलाइन चुनें (%s)</string>
+    <string name="storm_compiler_profile_summary">STORM COMPILER ब्लॉक आकार, FastMem, ऑप्टिमाइज़ेशन और टर्बो पाइपलाइन चुनें (%s)</string>
     <string name="storm_compiler_profile_auto">ऑटो (अनुकूली)</string>
     <string name="storm_compiler_profile_compatibility">संगतता (सुरक्षित)</string>
     <string name="storm_compiler_profile_balanced">संतुलित</string>
@@ -1850,4 +1852,14 @@
     <string name="opt_performance_desc">अधिकतम प्रतिक्रिया, एसिंक शेडर पाइपलाइन और पूर्ण GPU स्केलिंग</string>
     <string name="opt_accuracy">अधिकतम सटीकता</string>
     <string name="opt_accuracy_desc">सटीक हार्डवेयर टाइमिंग, स्पष्ट SPU ऑडियो और विस्तारित रिवाइंड बफर</string>
+    <string name="library_sort_label">क्रमबद्ध</string>
+    <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
+    <string name="platform_filter_all">प्लेटफ़ॉर्म: सभी</string>
+    <string name="skin_3d_classic">3D क्लासिक मूल</string>
+    <string name="skin_3d_pearl_white">3D पर्ल सिरेमिक सफेद</string>
+    <string name="skin_3d_cobalt_matte">3D कोबाल्ट मैट</string>
+    <string name="skin_3d_obsidian">3D ऑब्सीडियन कार्बन</string>
+    <string name="skin_3d_atomic_smoke">3D स्मोक पारदर्शी</string>
+    <string name="auto_skin_bezel_title">ऑटो: 3D स्किन (पोर्ट्रेट) / बेजल (लैंडस्केप)</string>
+    <string name="auto_skin_bezel_sub">पोर्ट्रेट में 3D कंसोल स्किन और लैंडस्केप में स्टूडियो बेजल अपने आप बदलता है</string>
 </resources>

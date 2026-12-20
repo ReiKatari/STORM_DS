@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Réinitialiser le mode sans échec</string>
     <string name="compat_safe_mode_applied_toast">Mode sans échec activé (%1$s, échelle 1x)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Mode sans échec activé (%1$s, échelle 1x, JIT désactivé)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Mode sans échec activé (%1$s, échelle 1x, STORM COMPILER désactivé)</string>
     <string name="compat_safe_mode_reset_toast">Mode sans échec réinitialisé aux paramètres par défaut</string>
     <string name="compat_load_fallback_retry_toast">Échec de l’initialisation de %1$s, nouvelle tentative avec %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s n’est pas pris en charge sur cet appareil, passage à %2$s</string>

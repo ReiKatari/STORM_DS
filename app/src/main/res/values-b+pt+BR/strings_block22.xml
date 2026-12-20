@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (Ultrabaixa)</string>
+    <string name="audio_latency_12ms">12 ms (Baixa)</string>
+    <string name="audio_stereo_panorama_title">Panorama estereo</string>
+    <string name="audio_stereo_panorama_desc">Largura estereo calibrada com ancora mono para graves definidos</string>
+    <string name="audio_stereo_panorama_off">Desligado</string>
+    <string name="audio_stereo_panorama_level">Nivel %d / 12</string>
+    <string name="skin_bezel_unified_title">Skins 3D e molduras</string>
+    <string name="skin_bezel_unified_desc">Configuracao unificada de skins 3D, molduras e troca automatica de orientacao</string>
+    <string name="skin_bezel_auto_cascade_hint">Desativar a troca automatica desliga todas as skins 3D e molduras juntas</string>
+    <string name="tv_calibration_title">Calibracao de TV</string>
+    <string name="tv_calibration_desc">Chuvisco branco analogico CRT e colecao de padroes classicos de TV</string>
+    <string name="tv_calibration_open_viewer">Abrir tela de calibracao</string>
+    <string name="tv_calibration_bg_toggle">Ativar como fundo do emulador</string>
+    <string name="tv_calibration_bg_desc">Exibe chuvisco CRT suave ou padrao de teste atras dos menus</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 ou Esquerda/Direita - padrao | A/OK - ocultar HUD | B/Voltar - sair</string>
+    <string name="tv_mode_off">Desligado</string>
+    <string name="tv_mode_white_snow">Chuvisco branco (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">Barras EBU</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Indian Head</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 ou Tab - alternar entre blocos do menu</string>
+    <string name="pause_landscape_panels_header">Paineis e calibracao</string>
+    <string name="pause_landscape_actions_header">Acoes da sessao</string>
+</resources>

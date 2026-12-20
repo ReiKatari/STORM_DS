@@ -1,128 +1,173 @@
-[
-  {
-    "id": "hardware_art",
-    "system": "NDS",
-    "variantStyle": "hardware_art",
-    "title": "Nintendo DS & DSi - Hardware Art Studio",
-    "assetFile": "bezels/hardware_art.webp",
-    "portraitAssetFile": "bezels/hardware_art_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#38BDF8"
-  },
-  {
-    "id": "classic_cartridge",
-    "system": "NDS",
-    "variantStyle": "classic_cartridge",
-    "title": "Nintendo DS & DSi - Classic Cartridge Edition",
-    "assetFile": "bezels/classic_cartridge.webp",
-    "portraitAssetFile": "bezels/classic_cartridge_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#22D3EE"
-  },
-  {
-    "id": "super_border",
-    "system": "NDS",
-    "variantStyle": "super_border",
-    "title": "Nintendo DS & DSi - Super Border Display",
-    "assetFile": "bezels/super_border.webp",
-    "portraitAssetFile": "bezels/super_border_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#38BDF8"
-  },
-  {
-    "id": "cyber_arcade",
-    "system": "NDS",
-    "variantStyle": "cyber_arcade",
-    "title": "Nintendo DS & DSi - Cyber Arcade Neon",
-    "assetFile": "bezels/cyber_arcade.webp",
-    "portraitAssetFile": "bezels/cyber_arcade_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#A855F7"
-  },
-  {
-    "id": "museum_dark",
-    "system": "NDS",
-    "variantStyle": "museum_dark",
-    "title": "Nintendo DS & DSi - Obsidian Carbon Dark",
-    "assetFile": "bezels/museum_dark.webp",
-    "portraitAssetFile": "bezels/museum_dark_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#64748B"
-  },
-  {
-    "id": "retro_magazine",
-    "system": "NDS",
-    "variantStyle": "retro_magazine",
-    "title": "Nintendo DS & DSi - Retro Heritage Edition",
-    "assetFile": "bezels/retro_magazine.webp",
-    "portraitAssetFile": "bezels/retro_magazine_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#F59E0B"
-  }
-]
+{
+  "version": 2,
+  "bezels": [
+    {
+      "id": "ds__hardware_art",
+      "platform": "ds",
+      "style": "hardware_art",
+      "file": "ds/hardware_art.webp",
+      "portraitFile": "ds/hardware_art_portrait.webp"
+    },
+    {
+      "id": "ds__classic_cartridge",
+      "platform": "ds",
+      "style": "classic_cartridge",
+      "file": "ds/classic_cartridge.webp",
+      "portraitFile": "ds/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "ds__super_border",
+      "platform": "ds",
+      "style": "super_border",
+      "file": "ds/super_border.webp",
+      "portraitFile": "ds/super_border_portrait.webp"
+    },
+    {
+      "id": "ds__cyber_arcade",
+      "platform": "ds",
+      "style": "cyber_arcade",
+      "file": "ds/cyber_arcade.webp",
+      "portraitFile": "ds/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "ds__museum_dark",
+      "platform": "ds",
+      "style": "museum_dark",
+      "file": "ds/museum_dark.webp",
+      "portraitFile": "ds/museum_dark_portrait.webp"
+    },
+    {
+      "id": "ds__retro_magazine",
+      "platform": "ds",
+      "style": "retro_magazine",
+      "file": "ds/retro_magazine.webp",
+      "portraitFile": "ds/retro_magazine_portrait.webp"
+    },
+    {
+      "id": "dsi__hardware_art",
+      "platform": "dsi",
+      "style": "hardware_art",
+      "file": "dsi/hardware_art.webp",
+      "portraitFile": "dsi/hardware_art_portrait.webp"
+    },
+    {
+      "id": "dsi__classic_cartridge",
+      "platform": "dsi",
+      "style": "classic_cartridge",
+      "file": "dsi/classic_cartridge.webp",
+      "portraitFile": "dsi/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "dsi__super_border",
+      "platform": "dsi",
+      "style": "super_border",
+      "file": "dsi/super_border.webp",
+      "portraitFile": "dsi/super_border_portrait.webp"
+    },
+    {
+      "id": "dsi__cyber_arcade",
+      "platform": "dsi",
+      "style": "cyber_arcade",
+      "file": "dsi/cyber_arcade.webp",
+      "portraitFile": "dsi/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "dsi__museum_dark",
+      "platform": "dsi",
+      "style": "museum_dark",
+      "file": "dsi/museum_dark.webp",
+      "portraitFile": "dsi/museum_dark_portrait.webp"
+    },
+    {
+      "id": "dsi__retro_magazine",
+      "platform": "dsi",
+      "style": "retro_magazine",
+      "file": "dsi/retro_magazine.webp",
+      "portraitFile": "dsi/retro_magazine_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__hardware_art",
+      "platform": "dsi_enhanced",
+      "style": "hardware_art",
+      "file": "dsi_enhanced/hardware_art.webp",
+      "portraitFile": "dsi_enhanced/hardware_art_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__classic_cartridge",
+      "platform": "dsi_enhanced",
+      "style": "classic_cartridge",
+      "file": "dsi_enhanced/classic_cartridge.webp",
+      "portraitFile": "dsi_enhanced/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__super_border",
+      "platform": "dsi_enhanced",
+      "style": "super_border",
+      "file": "dsi_enhanced/super_border.webp",
+      "portraitFile": "dsi_enhanced/super_border_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__cyber_arcade",
+      "platform": "dsi_enhanced",
+      "style": "cyber_arcade",
+      "file": "dsi_enhanced/cyber_arcade.webp",
+      "portraitFile": "dsi_enhanced/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__museum_dark",
+      "platform": "dsi_enhanced",
+      "style": "museum_dark",
+      "file": "dsi_enhanced/museum_dark.webp",
+      "portraitFile": "dsi_enhanced/museum_dark_portrait.webp"
+    },
+    {
+      "id": "dsi_enhanced__retro_magazine",
+      "platform": "dsi_enhanced",
+      "style": "retro_magazine",
+      "file": "dsi_enhanced/retro_magazine.webp",
+      "portraitFile": "dsi_enhanced/retro_magazine_portrait.webp"
+    },
+    {
+      "id": "pokewalker__hardware_art",
+      "platform": "pokewalker",
+      "style": "hardware_art",
+      "file": "pokewalker/hardware_art.webp",
+      "portraitFile": "pokewalker/hardware_art_portrait.webp"
+    },
+    {
+      "id": "pokewalker__classic_cartridge",
+      "platform": "pokewalker",
+      "style": "classic_cartridge",
+      "file": "pokewalker/classic_cartridge.webp",
+      "portraitFile": "pokewalker/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "pokewalker__super_border",
+      "platform": "pokewalker",
+      "style": "super_border",
+      "file": "pokewalker/super_border.webp",
+      "portraitFile": "pokewalker/super_border_portrait.webp"
+    },
+    {
+      "id": "pokewalker__cyber_arcade",
+      "platform": "pokewalker",
+      "style": "cyber_arcade",
+      "file": "pokewalker/cyber_arcade.webp",
+      "portraitFile": "pokewalker/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "pokewalker__museum_dark",
+      "platform": "pokewalker",
+      "style": "museum_dark",
+      "file": "pokewalker/museum_dark.webp",
+      "portraitFile": "pokewalker/museum_dark_portrait.webp"
+    },
+    {
+      "id": "pokewalker__retro_magazine",
+      "platform": "pokewalker",
+      "style": "retro_magazine",
+      "file": "pokewalker/retro_magazine.webp",
+      "portraitFile": "pokewalker/retro_magazine_portrait.webp"
+    }
+  ]
+}

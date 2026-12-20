@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Redefinir modo de segurança</string>
     <string name="compat_safe_mode_applied_toast">Modo de segurança ativado (%1$s, escala 1x)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Modo de segurança ativado (%1$s, escala 1x, JIT desativado)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Modo de segurança ativado (%1$s, escala 1x, STORM COMPILER desativado)</string>
     <string name="compat_safe_mode_reset_toast">Modo de segurança redefinido para o padrão</string>
     <string name="compat_load_fallback_retry_toast">Falha ao inicializar %1$s, tentando novamente com %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s não é compatível com este dispositivo, alterado para %2$s</string>

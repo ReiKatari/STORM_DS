@@ -7,9 +7,9 @@
 <p align="center">Высокопроизводительный эмулятор двухэкранных портативных игровых консолей <b>Nintendo DS</b> и <b>Nintendo DSi</b> для <b>Android</b> и <b>Windows</b> с аппаратным 3D-рендерером <b>Vulkan</b> и <b>OpenGL ES 3.0+</b>, движком реальной 3D-глубины, объёмными 3D-скинами корпусов, шейдерным конвейером <b>librashader (Slang)</b>, встроенным экранным AI-переводчиком с многоголосой озвучкой и поддержкой <b>RetroAchievements</b>.</p>
 
 <p align="center">
-  <strong>Версия <code>9.8.2</code></strong> -
+  <strong>Версия <code>9.8.4</code></strong> -
   <a href="https://github.com/ReiKatari/STORM_DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.2">Релиз STORM DS 9.8.2</a> -
+  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.4">Релиз STORM DS 9.8.4</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_DS">Страница на STORM GAMES WORLD</a> -
   <a href="PRIVACY.md">Политика конфиденциальности</a> -
   <a href="LICENSES.md">Лицензии</a>
@@ -17,7 +17,7 @@
 
 ---
 
-## **Что нового в версии 9.8.2**
+## **Что нового в версии 9.8.4**
 
 * **Единая фирменная иконка без границ**: обновлённая насыщенная неоновая иконка в едином стиле семейства STORM (Android Adaptive Icon, legacy/round mipmap, экран запуска и Windows x64).
 * **Сенсорное управление и геймпад**: добавлены функции полного отключения экранного управления и автоматического скрытия сенсорных кнопок при подключении геймпада.

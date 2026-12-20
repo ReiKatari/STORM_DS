@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -59,6 +60,8 @@ fun <T> StormIconDropdown(
     onSelected: (T) -> Unit,
     accentColor: Color = watermelon.green,
     compact: Boolean = false,
+    isActive: Boolean = false,
+    iconOnlyTrigger: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
@@ -68,47 +71,55 @@ fun <T> StormIconDropdown(
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
-                .height(if (compact) 32.dp else 36.dp)
+                .fillMaxWidth()
+                .height(if (iconOnlyTrigger) 40.dp else if (compact) 32.dp else 36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(colors.surface2)
-                .border(1.dp, if (expanded) accentColor else colors.line, RoundedCornerShape(10.dp))
+                .border(1.dp, if (expanded || isActive) accentColor else colors.line, RoundedCornerShape(10.dp))
                 .clickable { expanded = true }
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = if (iconOnlyTrigger) 8.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = if (iconOnlyTrigger) {
+                Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+            } else {
+                Arrangement.spacedBy(7.dp)
+            },
         ) {
             if (current != null) {
+                val triggerIconSize = if (iconOnlyTrigger) 24.dp else if (compact) 16.dp else 18.dp
                 if (current.iconVector != null) {
                     Icon(
                         imageVector = current.iconVector,
-                        contentDescription = null,
+                        contentDescription = if (iconOnlyTrigger) current.label else null,
                         tint = accentColor,
-                        modifier = Modifier.size(if (compact) 16.dp else 18.dp),
+                        modifier = Modifier.size(triggerIconSize),
                     )
                 } else if (current.iconRes != 0) {
                     Image(
                         painter = painterResource(current.iconRes),
-                        contentDescription = null,
+                        contentDescription = if (iconOnlyTrigger) current.label else null,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(if (compact) 16.dp else 18.dp),
+                        modifier = Modifier.size(triggerIconSize),
                     )
                 }
-                Text(
-                    text = current.label,
-                    color = colors.text,
-                    fontFamily = Manrope,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 200.dp),
-                )
+                if (!iconOnlyTrigger) {
+                    Text(
+                        text = current.label,
+                        color = colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
             Icon(
                 imageVector = Icons.Filled.ArrowDropDown,
                 contentDescription = null,
                 tint = colors.text2,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(if (iconOnlyTrigger) 16.dp else 18.dp),
             )
         }
 

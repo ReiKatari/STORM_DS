@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 мс (Ультра-низкая)</string>
+    <string name="audio_latency_12ms">12 мс (Низкая)</string>
+    <string name="audio_stereo_panorama_title">Стереопанорама</string>
+    <string name="audio_stereo_panorama_desc">Калиброванное расширение стереобазы с сохранением плотного моно-баса</string>
+    <string name="audio_stereo_panorama_off">Выключено</string>
+    <string name="audio_stereo_panorama_level">Уровень %d / 12</string>
+    <string name="skin_bezel_unified_title">3D-скины и безели</string>
+    <string name="skin_bezel_unified_desc">Единая настройка 3D-скинов, безелей и автопереключения ориентации</string>
+    <string name="skin_bezel_auto_cascade_hint">Отключение автосмены одновременно отключает все 3D-скины и безели</string>
+    <string name="tv_calibration_title">Настройка телевизора</string>
+    <string name="tv_calibration_desc">Аналоговый белый снежок и коллекция классических ТВ-таблиц (ТИТ)</string>
+    <string name="tv_calibration_open_viewer">Открыть экран настройки</string>
+    <string name="tv_calibration_bg_toggle">Включить фоном в эмуляторе</string>
+    <string name="tv_calibration_bg_desc">Мягкий аналоговый снежок или тест-таблица позади меню и настроек</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 или Влево/Вправо - таблица | A/OK - скрыть меню | B/Назад - выход</string>
+    <string name="tv_mode_off">Выключено</string>
+    <string name="tv_mode_white_snow">Белый снежок</string>
+    <string name="tv_mode_ueit">УЭИТ-0167</string>
+    <string name="tv_mode_tit_0249">ТИТ-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">Полосы EBU</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Индеец</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 или Tab - переход между блоками меню</string>
+    <string name="pause_landscape_panels_header">Панели и калибровка</string>
+    <string name="pause_landscape_actions_header">Управление игрой</string>
+</resources>

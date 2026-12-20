@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Ripristina modalità provvisoria</string>
     <string name="compat_safe_mode_applied_toast">Modalità provvisoria attivata (%1$s, scala 1x)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Modalità provvisoria attivata (%1$s, scala 1x, JIT disattivato)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Modalità provvisoria attivata (%1$s, scala 1x, STORM COMPILER disattivato)</string>
     <string name="compat_safe_mode_reset_toast">Modalità provvisoria ripristinata alle impostazioni predefinite</string>
     <string name="compat_load_fallback_retry_toast">Impossibile inizializzare %1$s, nuovo tentativo con %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s non è supportato su questo dispositivo, passaggio a %2$s</string>

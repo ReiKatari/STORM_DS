@@ -29,6 +29,7 @@ namespace MelonDSAndroid
     extern std::string dumpAudioOutputPcmCapture(const std::string& finalDirectory);
     extern void startAudio();
     extern void pauseAudio();
+    extern void flushAudioOnFastForwardExit();
 }
 
 #endif //MELONDSAUDIO_H

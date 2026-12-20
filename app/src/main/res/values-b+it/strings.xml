@@ -164,9 +164,9 @@
     <string name="randomize_mac_address_summary">Se abilitato, viene utilizzato un indirizzo MAC casuale ad ogni avvio. Questo potrebbe far sì che alcuni giochi credano di essere in esecuzione su una console diversa e ciò potrebbe compromettere il funzionamento degli eventi basati sul tempo.</string>
     <string name="generate_new_mac_address">Genera nuovo</string>
     <string name="generate_new_mac_address_description">Generare un nuovo indirizzo MAC farà credere ai giochi di essere in esecuzione su una console diversa.</string>
-    <string name="enable_jit">Abilita JIT</string>
+    <string name="enable_jit">Abilita STORM COMPILER</string>
     <string name="enable_jit_summary">Aumenta le prestazioni ma potrebbe causare rallentamenti e crash.</string>
-    <string name="jit_not_supported">JIT è supportato esclusivamente su dispositivi a 64 bit.</string>
+    <string name="jit_not_supported">STORM COMPILER è supportato esclusivamente su dispositivi a 64 bit.</string>
     <string name="threaded_rendering">Rendering multi-thread</string>
     <string name="fps_counter_position">Posizione contatore FPS</string>
     <string name="threaded_rendering_summary">Se abilitato, migliora le prestazioni nei giochi 3D ma può causare errori grafici.</string>
@@ -439,6 +439,8 @@
         <item>16-bit</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Basso (Più lento)</item>
         <item>Medio</item>
         <item>Alto (Più veloce)</item>
@@ -1182,7 +1184,7 @@ Importarli in STORM DS?</string>
     <string name="about_credits_drastic_title">Ispirazioni da DraStic e fastDS</string>
     <string name="about_credits_drastic_summary">Exophase e i creatori di DraStic / fastDS - ispirazione per i preset schermo, layout rapidi ed ergonomia dei controlli touch</string>
     <string name="about_credits_libraries_title">Librerie e strumenti open source</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button Color Style</string>
@@ -1659,8 +1661,8 @@ Importarli in STORM DS?</string>
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK e bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader e Shader Libretro</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader), Libretro Slang Shaders e Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">Motori JIT, DSi DSP e file system</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS e ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Motori Recompiler, DSi DSP e file system</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS e ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi e Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe, ENet, libslirp, Wiimmfi, Kaeru WFC e AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Obiettivi, trucchi e copertine</string>
@@ -1734,7 +1736,7 @@ Importarli in STORM DS?</string>
     <string name="rom_filter_dsi_enhanced_empty">Nessun gioco Nintendo DSi Enhanced trovato</string>
     <string name="v870_comp_desc_screenshot">Acquisisci una schermata pulita senza pulsanti touch</string>
     <string name="storm_compiler_profile_title">Profilo STORM COMPILER</string>
-    <string name="storm_compiler_profile_summary">Imposta dimensione blocchi ARMJIT, FastMem, ottimizzazioni e modalità turbo (%s)</string>
+    <string name="storm_compiler_profile_summary">Imposta dimensione blocchi STORM COMPILER, FastMem, ottimizzazioni e modalità turbo (%s)</string>
     <string name="storm_compiler_profile_auto">Auto (Adattivo)</string>
     <string name="storm_compiler_profile_compatibility">Compatibilità (Sicuro)</string>
     <string name="storm_compiler_profile_balanced">Bilanciato</string>
@@ -1783,4 +1785,14 @@ Importarli in STORM DS?</string>
     <string name="opt_performance_desc">Massima reattivita, shader asincroni e scaling GPU completo</string>
     <string name="opt_accuracy">Massima precisione</string>
     <string name="opt_accuracy_desc">Temporizzazione hardware accurata, audio SPU preciso e buffer esteso</string>
+    <string name="library_sort_label">Ordina</string>
+    <string name="library_sort_platform_chip">Per piattaforma</string>
+    <string name="platform_filter_all">Piattaforma: Tutte</string>
+    <string name="skin_3d_classic">3D Classico Originale</string>
+    <string name="skin_3d_pearl_white">3D Bianco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Opaco</string>
+    <string name="skin_3d_obsidian">3D Ossidiana Carbonio</string>
+    <string name="skin_3d_atomic_smoke">3D Fume Traslucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Verticale) / Cornice (Orizzontale)</string>
+    <string name="auto_skin_bezel_sub">Passa automaticamente tra scocca 3D in verticale e cornice studio in orizzontale</string>
 </resources>

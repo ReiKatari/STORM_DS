@@ -58,6 +58,11 @@
         <item>STORM STYLE Pokewalker (Cyber IR)</item>
         <item>STORM STYLE Pokewalker (Midnight Violet)</item>
         <item>STORM STYLE Pokewalker (Imperial Gold)</item>
+        <item>@string/skin_3d_classic</item>
+        <item>@string/skin_3d_pearl_white</item>
+        <item>@string/skin_3d_cobalt_matte</item>
+        <item>@string/skin_3d_obsidian</item>
+        <item>@string/skin_3d_atomic_smoke</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -117,5 +122,10 @@
         <item>pokewalker_storm_cyber</item>
         <item>pokewalker_storm_midnight</item>
         <item>pokewalker_storm_imperial</item>
+        <item>classic_3d</item>
+        <item>pearl_white_3d</item>
+        <item>cobalt_matte_3d</item>
+        <item>obsidian_3d</item>
+        <item>atomic_smoke_3d</item>
     </string-array>
 </resources>

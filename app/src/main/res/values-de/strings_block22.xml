@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (Ultraniedrig)</string>
+    <string name="audio_latency_12ms">12 ms (Niedrig)</string>
+    <string name="audio_stereo_panorama_title">Stereopanorama</string>
+    <string name="audio_stereo_panorama_desc">Kalibrierte Stereobreite mit stabiler Mono-Bass-Verankerung</string>
+    <string name="audio_stereo_panorama_off">Aus</string>
+    <string name="audio_stereo_panorama_level">Stufe %d / 12</string>
+    <string name="skin_bezel_unified_title">3D-Skins &amp; Rahmen</string>
+    <string name="skin_bezel_unified_desc">Einheitliche Steuerung fuer 3D-Skins, Rahmen und automatische Ausrichtung</string>
+    <string name="skin_bezel_auto_cascade_hint">Das Deaktivieren der Automatik schaltet alle 3D-Skins und Rahmen gleichzeitig aus</string>
+    <string name="tv_calibration_title">TV-Kalibrierung</string>
+    <string name="tv_calibration_desc">Analoges CRT-Bildrauschen und klassische Fernsehtestbilder</string>
+    <string name="tv_calibration_open_viewer">Kalibrierungsansicht oeffnen</string>
+    <string name="tv_calibration_bg_toggle">Als Emulator-Hintergrund aktivieren</string>
+    <string name="tv_calibration_bg_desc">Zeigt sanftes CRT-Rauschen oder ein Testbild hinter Menues</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 oder Links/Rechts - Testbild | A/OK - HUD ausblenden | B/Zurueck - beenden</string>
+    <string name="tv_mode_off">Aus</string>
+    <string name="tv_mode_white_snow">Weisses Rauschen (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">EBU-Farbbalken</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Indian Head</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 oder Tab - zwischen Menuebloecken wechseln</string>
+    <string name="pause_landscape_panels_header">Bereiche &amp; Kalibrierung</string>
+    <string name="pause_landscape_actions_header">Sitzungsaktionen</string>
+</resources>

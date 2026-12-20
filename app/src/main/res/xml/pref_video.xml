@@ -284,59 +284,24 @@
             android:title="@string/pref_cat_display_layout"
             app:iconSpaceReserved="false">
 
-        <SwitchPreference
-                android:key="video_console_skin_enabled"
-                android:title="@string/video_console_skin_title"
-                android:summary="@string/video_console_skin_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="false" />
+        <Preference
+                android:key="skin_bezel_unified"
+                android:title="@string/skin_bezel_unified_title"
+                android:summary="@string/skin_bezel_unified_desc"
+                app:iconSpaceReserved="false" />
 
-        <ListPreference
-                android:key="video_console_skin_type"
-                android:title="@string/video_console_skin_type_title"
-                android:summary="%s"
-                app:iconSpaceReserved="false"
-                android:entries="@array/console_skin_entries_v792"
-                android:entryValues="@array/console_skin_values_v792"
-                android:defaultValue="aurora_auto_theme"
-                android:dependency="video_console_skin_enabled" />
-
-        <SeekBarPreference
-                android:key="video_console_skin_brightness"
-                android:title="@string/video_console_skin_brightness_title"
-                android:dependency="video_console_skin_enabled"
-                app:iconSpaceReserved="false"
-                android:defaultValue="100"
-                app:min="30"
-                android:max="100"
-                app:showSeekBarValue="true" />
+        <Preference
+                android:key="tv_calibration_mode"
+                android:title="@string/tv_calibration_title"
+                android:summary="@string/tv_calibration_desc"
+                app:iconSpaceReserved="false" />
 
         <SwitchPreference
-                android:key="video_bezel_enabled"
-                android:title="@string/video_bezel_title"
-                android:summary="@string/video_bezel_summary"
+                android:key="tv_calibration_background"
+                android:title="@string/tv_calibration_bg_toggle"
+                android:summary="@string/tv_calibration_bg_desc"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
-
-        <ListPreference
-                android:key="video_bezel_type"
-                android:title="@string/video_bezel_type_title"
-                android:summary="%s"
-                app:iconSpaceReserved="false"
-                android:entries="@array/console_bezel_entries"
-                android:entryValues="@array/console_bezel_values"
-                android:defaultValue="hardware_art"
-                android:dependency="video_bezel_enabled" />
-
-        <SeekBarPreference
-                android:key="video_bezel_opacity"
-                android:title="@string/video_bezel_opacity_title"
-                android:dependency="video_bezel_enabled"
-                app:iconSpaceReserved="false"
-                android:defaultValue="94"
-                app:min="25"
-                android:max="100"
-                app:showSeekBarValue="true" />
 
         <ListPreference
                 android:key="fps_counter_position"

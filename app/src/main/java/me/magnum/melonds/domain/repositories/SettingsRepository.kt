@@ -152,6 +152,7 @@ interface SettingsRepository {
 
     fun isSoundEnabled(): Boolean
     fun getAudioLatency(): AudioLatency
+    fun getAudioStereoPanorama(): Int = 0
     fun getMicSource(): MicSource
     fun observeMicSource(): Flow<MicSource>
     fun getMicGain(): Int
@@ -292,6 +293,9 @@ interface SettingsRepository {
     fun isTranslatorFloatingButtonShown(): Boolean = false
     fun getBezelOpacity(): Int = 94
     fun setBezelOpacity(opacity: Int) {}
+
+    fun isAutoSkinBezelOrientationEnabled(): Boolean = false
+    fun setAutoSkinBezelOrientationEnabled(enabled: Boolean) {}
     fun getLeftControlMode(): LeftControlMode = LeftControlMode.DPAD
     fun setLeftControlMode(mode: LeftControlMode) {}
     fun isSwapDpadAndStickEnabled(): Boolean = false

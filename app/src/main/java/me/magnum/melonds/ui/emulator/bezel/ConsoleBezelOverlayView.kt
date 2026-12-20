@@ -18,8 +18,12 @@ import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
+import android.content.Context
+import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -124,6 +128,24 @@ private fun resolveBezelPalette(family: ConsoleBezelFamily): BezelPalette {
     }
 }
 
+private fun loadPlatformBezelBitmap(
+    context: Context,
+    platformDir: String,
+    fileName: String,
+): ImageBitmap? {
+    val cleanPlat = platformDir.trim().lowercase().ifBlank { "ds" }
+    val candidates = listOf("bezels/$cleanPlat/$fileName", "bezels/$fileName")
+    for (assetPath in candidates) {
+        val decoded = runCatching {
+            context.assets.open(assetPath).use { stream ->
+                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+            }
+        }.getOrNull()
+        if (decoded != null) return decoded
+    }
+    return null
+}
+
 @Composable
 fun ConsoleBezelOverlayView(
     family: ConsoleBezelFamily,
@@ -134,22 +156,15 @@ fun ConsoleBezelOverlayView(
     opacity: Float = 0.94f,
     portraitAutoAdapt: Boolean = true,
     showVirtualControls: Boolean = true,
+    platformDir: String = "ds",
     modifier: Modifier = Modifier,
 ) {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val studioDsBezelBmp = remember(family) {
-        runCatching {
-            ctx.assets.open("bezels/${family.key}.webp").use {
-                android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
-            }
-        }.getOrNull()
+    val ctx = LocalContext.current
+    val studioDsBezelBmp = remember(family, platformDir) {
+        loadPlatformBezelBitmap(ctx, platformDir, "${family.key}.webp")
     }
-    val studioDsPortBmp = remember(family) {
-        runCatching {
-            ctx.assets.open("bezels/${family.key}_portrait.webp").use {
-                android.graphics.BitmapFactory.decodeStream(it)?.let { b -> b.asImageBitmap() }
-            }
-        }.getOrNull()
+    val studioDsPortBmp = remember(family, platformDir) {
+        loadPlatformBezelBitmap(ctx, platformDir, "${family.key}_portrait.webp")
     }
     val rawPalette = remember(family) { resolveBezelPalette(family) }
     val outerBase by animateColorAsState(rawPalette.outerBase, tween(250), label = "bezelOuter")

@@ -26,7 +26,10 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -277,3 +280,71 @@ fun Modifier.bouncingClickable(
         )
 }
 
+fun settingsCategoryAccent(icon: ImageVector): Color = when (icon) {
+    Icons.Filled.Memory, Icons.Filled.Speed -> Color(0xFF3B82F6)
+    Icons.Filled.Videocam, Icons.Filled.Tv, Icons.Filled.GridView, Icons.Filled.Visibility,
+    Icons.Filled.AspectRatio, Icons.Filled.Image, Icons.Filled.AutoFixHigh, Icons.Filled.AutoAwesome -> Color(0xFF06B6D4)
+    Icons.Filled.GraphicEq, Icons.Filled.VolumeUp -> Color(0xFFA855F7)
+    Icons.Filled.Gamepad, Icons.Filled.Devices, Icons.Filled.SportsEsports -> Color(0xFF10B981)
+    Icons.Filled.EmojiEvents -> Color(0xFFF59E0B)
+    Icons.Filled.Cable, Icons.Filled.Wifi -> Color(0xFF6366F1)
+    Icons.Filled.Folder, Icons.Filled.CreateNewFolder, Icons.Filled.Storage -> Color(0xFFF97316)
+    Icons.Filled.Description, Icons.Filled.Save -> Color(0xFF14B8A6)
+    Icons.Filled.Settings, Icons.Filled.Palette, Icons.Filled.Language, Icons.Filled.Restore,
+    Icons.Filled.Translate, Icons.Filled.GTranslate, Icons.Filled.Tune -> Color(0xFFEC4899)
+    Icons.Filled.Info, Icons.Filled.Refresh, Icons.Filled.ContentCopy, Icons.Filled.LibraryBooks,
+    Icons.Filled.SystemUpdate -> Color(0xFF38BDF8)
+    else -> Color(0xFF38BDF8)
+}
+
+fun settingsPreferenceKeyAccent(key: String?): Color? {
+    val k = key?.lowercase().orEmpty()
+    if (k.isEmpty()) return null
+    return when {
+        k == "settings_home_system" || "firmware" in k || "bios" in k || "cpu" in k || "jit" in k || "arm" in k || "overclock" in k || "speed" in k -> Color(0xFF3B82F6)
+        k == "settings_home_video" || "video" in k || "shader" in k || "renderer" in k || "display" in k || "screen" in k || "fsr" in k -> Color(0xFF06B6D4)
+        k == "settings_home_audio" || "audio" in k || "sound" in k || "volume" in k || "mic" in k -> Color(0xFFA855F7)
+        k == "settings_home_input" || "input" in k || "gamepad" in k || "touch" in k || "haptic" in k -> Color(0xFF10B981)
+        k == "settings_home_retroachievements" || "retro" in k || "achievement" in k || k.startsWith("ra_") -> Color(0xFFF59E0B)
+        k == "settings_home_multiplayer" || "multiplayer" in k || "netplay" in k || "wfc" in k || "wifi" in k || "dns" in k -> Color(0xFF6366F1)
+        k == "settings_home_roms" || "rom" in k || "dir" in k || "folder" in k || "storage" in k -> Color(0xFFF97316)
+        k == "settings_home_save_files" || k == "settings_home_saves" || "save" in k || "state" in k -> Color(0xFF14B8A6)
+        k == "settings_home_general" || k == "settings_home_translator" || k == "settings_home_cheats" ||
+            "general" in k || "theme" in k || "palette" in k || "accent" in k || "lang" in k || "translator" in k || "cheat" in k || "rewind" in k -> Color(0xFFEC4899)
+        k == "settings_home_about" || "about" in k || "info" in k || "update" in k -> Color(0xFF38BDF8)
+        else -> null
+    }
+}
+
+@Composable
+fun StormSettingsIconBadge(
+    icon: ImageVector,
+    accent: Color = settingsCategoryAccent(icon),
+    size: Dp = 38.dp,
+    iconSize: Dp = 20.dp,
+    modifier: Modifier = Modifier,
+) {
+    val badgeShape = RoundedCornerShape(11.dp)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(badgeShape)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        accent.copy(alpha = 0.28f),
+                        accent.copy(alpha = 0.14f),
+                    )
+                )
+            )
+            .border(1.dp, accent.copy(alpha = 0.45f), badgeShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}

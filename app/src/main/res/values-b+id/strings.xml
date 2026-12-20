@@ -182,9 +182,9 @@
     <string name="randomize_mac_address_summary">Ketika diaktifkan, alamat MAC acak digunakan pada setiap memulai. Ini mungkin menyebabkan beberapa permainan menganggapnya berjalan pada sistem yang berbeda dan dapat merusak peristiwa yang berdasarkan waktu.</string>
     <string name="generate_new_mac_address">Hasilkan yang baru</string>
     <string name="generate_new_mac_address_description">Menghasilkan alamat MAC baru akan membuat permainan menganggapnya berjalan pada sistem berbeda.</string>
-    <string name="enable_jit">Aktifkan JIT</string>
+    <string name="enable_jit">Aktifkan STORM COMPILER</string>
     <string name="enable_jit_summary">Meningkatkan kinerja namun dapat menyebabkan berhenti atau macet.</string>
-    <string name="jit_not_supported">JIT hanya didukung di perangkat 64 bit.</string>
+    <string name="jit_not_supported">STORM COMPILER hanya didukung di perangkat 64 bit.</string>
     <string name="backup_settings">Cadangkan pengaturan</string>
     <string name="restore_settings">Memulihkan pengaturan</string>
     <string name="settings_backup_success">Cadangan pengaturan dibuat.\n\nBerikut ini dilewati:\n• Sesi RetroAchievements\n• ROM/direktori penyimpanan\n• Direktori BIOS DS\n• Direktori BIOS DSi</string>
@@ -541,6 +541,8 @@
         <item>16-bit</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Rendah (Lebih lambat)</item>
         <item>Sedang</item>
         <item>Tinggi (Lebih cepat)</item>
@@ -1195,7 +1197,7 @@ Impor ke STORM DS?</string>
     <string name="about_credits_drastic_title">Inspirasi DraStic dan fastDS</string>
     <string name="about_credits_drastic_summary">Exophase dan pembuat DraStic / fastDS - inspirasi preset layar, tata letak tampilan cepat, dan konsep ergonomi sentuh</string>
     <string name="about_credits_libraries_title">Pustaka dan alat sumber terbuka</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, ML Kit, Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS Repository</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Button Color Style</string>
@@ -1671,8 +1673,8 @@ Impor ke STORM DS?</string>
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK dan bylaws (libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader dan Shader Libretro</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader), Libretro Slang Shaders dan Zenju (xBRZ)</string>
-    <string name="about_credits_core_engines_title">Mesin JIT, DSi DSP dan penyimpanan</string>
-    <string name="about_credits_core_engines_summary">Dolphin Team (ARMJIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS dan ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Mesin Recompiler, DSi DSP dan penyimpanan</string>
+    <string name="about_credits_core_engines_summary">Dolphin Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS dan ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Audio, LAN NiFi dan Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe, ENet, libslirp, Wiimmfi, Kaeru WFC dan AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Pencapaian, cheat dan sampul</string>
@@ -1746,7 +1748,7 @@ Impor ke STORM DS?</string>
     <string name="rom_filter_dsi_enhanced_empty">Tidak ada game Nintendo DSi Enhanced ditemukan</string>
     <string name="v870_comp_desc_screenshot">Ambil tangkapan layar bersih tanpa tombol sentuh</string>
     <string name="storm_compiler_profile_title">Profil STORM COMPILER</string>
-    <string name="storm_compiler_profile_summary">Mengatur ukuran blok ARMJIT, FastMem, optimasi dan mode turbo (%s)</string>
+    <string name="storm_compiler_profile_summary">Mengatur ukuran blok STORM COMPILER, FastMem, optimasi dan mode turbo (%s)</string>
     <string name="storm_compiler_profile_auto">Otomatis (Adaptif)</string>
     <string name="storm_compiler_profile_compatibility">Kompatibilitas (Aman)</string>
     <string name="storm_compiler_profile_balanced">Seimbang</string>
@@ -1795,4 +1797,14 @@ Impor ke STORM DS?</string>
     <string name="opt_performance_desc">Respons maksimal, shader asinkron, dan penskalaan GPU penuh</string>
     <string name="opt_accuracy">Akurasi Maksimal</string>
     <string name="opt_accuracy_desc">Sinkronisasi perangkat keras ketat, audio SPU akurat, dan buffer luas</string>
+    <string name="library_sort_label">Urutkan</string>
+    <string name="library_sort_platform_chip">Per platform</string>
+    <string name="platform_filter_all">Platform: Semua</string>
+    <string name="skin_3d_classic">3D Klasik Asli</string>
+    <string name="skin_3d_pearl_white">3D Putih Mutiara</string>
+    <string name="skin_3d_cobalt_matte">3D Kobalt Matte</string>
+    <string name="skin_3d_obsidian">3D Obsidian Karbon</string>
+    <string name="skin_3d_atomic_smoke">3D Asap Transparan</string>
+    <string name="auto_skin_bezel_title">Otomatis: Skin 3D (Potret) / Bezel (Lanskap)</string>
+    <string name="auto_skin_bezel_sub">Beralih otomatis antara skin konsol 3D di potret dan bezel studio di lanskap</string>
 </resources>

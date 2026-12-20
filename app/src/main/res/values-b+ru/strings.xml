@@ -700,6 +700,8 @@
         <item>16-бит</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Низкая (Высокая нагрузка)</item>
         <item>Средняя</item>
         <item>Высокая (Плавная)</item>
@@ -880,11 +882,11 @@
     <string name="randomize_mac_address_summary">Генерировать новый MAC-адрес при каждом запуске</string>
     <string name="generate_new_mac_address">Сгенерировать новый MAC-адрес</string>
     <string name="generate_new_mac_address_description">Обновить MAC-адрес сетевого адаптера</string>
-    <string name="enable_jit">Включить JIT-компилятор</string>
+    <string name="enable_jit">Включить STORM COMPILER</string>
     <string name="enable_jit_summary">Динамическая рекомпиляция ЦП для максимальной скорости</string>
     <string name="enable_storm_compiler">Включить STORM COMPILER</string>
     <string name="enable_storm_compiler_summary">Единый динамический рекомпилятор STORM CORE (ARM64 и x64) с ускоренным пайплайном памяти</string>
-    <string name="jit_not_supported">JIT не поддерживается на данном устройстве</string>
+    <string name="jit_not_supported">STORM COMPILER не поддерживается на данном устройстве</string>
     <string name="save_internal_config_as_file">Сохранять настройки в файл</string>
     <string name="save_internal_config_as_file_summary">Экспорт конфигурации эмулятора</string>
     <string name="system_app_log_file_enabled">Запись логов приложения</string>
@@ -1036,7 +1038,7 @@
     <string name="vibrate_on_touch">Вибрация при нажатии</string>
     <string name="vibration_strength">Сила тактильного отклика</string>
     <string name="soft_input_opacity">Прозрачность экранных кнопок</string>
-    <string name="retroachievements">С достижениями</string>
+    <string name="retroachievements">RetroAchievements</string>
     <string name="retroachievements_summary">Авторизация, достижения, софдкор и таблицы лидеров</string>
     <string name="enable_retroachievements">Включить RetroAchievements</string>
     <string name="enable_retroachievements_summary">Отслеживание достижений и рекордов</string>
@@ -1232,7 +1234,7 @@
     <string name="about_credits_drastic_title">Вдохновение DraStic и fastDS</string>
     <string name="about_credits_drastic_summary">Exophase и создатели DraStic / fastDS - идеи удобных пресетов экранов, быстрого переключения раскладок и эргономики сенсорного управления</string>
     <string name="about_credits_libraries_title">Сторонние библиотеки и инструменты</string>
-    <string name="about_credits_libraries_summary">Библиотеки: FreeBIOS, Dolphin ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">Библиотеки: FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">Репозиторий STORM DS</string>
     <string name="about_github_summary">Репозиторий: https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">Цвет экранных кнопок</string>
@@ -1762,8 +1764,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK и bylaws (загрузчик драйверов libadrenotools)</string>
     <string name="about_credits_shaders_title">librashader и шейдеры Libretro</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (конвейер librashader на Rust), команда Libretro Slang Shaders и Zenju (алгоритмы масштабирования xBRZ)</string>
-    <string name="about_credits_core_engines_title">Движки ЦП JIT, DSi DSP и ФС</string>
-    <string name="about_credits_core_engines_summary">Команда Dolphin Emulator (эмиттеры ARM64/x64 JIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS и ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">Движки ЦП Recompiler, DSi DSP и ФС</string>
+    <string name="about_credits_core_engines_summary">Команда Dolphin Emulator (эмиттеры ARM64/x64 Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS и ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">Звук, сеть NiFi LAN и серверы WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES), ENet, libslirp, Wiimmfi, Kaeru WFC и AltWFC / WFCZwei</string>
     <string name="about_credits_achievements_cheats_title">Достижения, чит-коды и обложки</string>
@@ -1837,7 +1839,7 @@
     <string name="rom_filter_dsi_enhanced_empty">Игры Nintendo DSi Enhanced не найдены</string>
     <string name="v870_comp_desc_screenshot">Сделать чистый скриншот экрана без кнопок управления</string>
     <string name="storm_compiler_profile_title">Профиль STORM COMPILER</string>
-    <string name="storm_compiler_profile_summary">Выбор размера блока ARMJIT, FastMem, оптимизаций ветвлений/литералов и турбо-конвейера (%s)</string>
+    <string name="storm_compiler_profile_summary">Выбор размера блока STORM COMPILER, FastMem, оптимизаций ветвлений/литералов и турбо-конвейера (%s)</string>
     <string name="storm_compiler_profile_auto">Авто (Адаптивный)</string>
     <string name="storm_compiler_profile_compatibility">Совместимость (Точный)</string>
     <string name="storm_compiler_profile_balanced">Сбалансированный</string>
@@ -1886,4 +1888,14 @@
     <string name="opt_performance_desc">Максимальная отзывчивость, асинхронный конвейер шейдеров и полное графическое масштабирование для мощных устройств</string>
     <string name="opt_accuracy">Максимальная точность</string>
     <string name="opt_accuracy_desc">Точная синхронизация оборудования, чистый звук SPU и расширенный буфер перемотки</string>
+    <string name="library_sort_label">Сортировка</string>
+    <string name="library_sort_platform_chip">По платформе</string>
+    <string name="platform_filter_all">Платформа: Все</string>
+    <string name="skin_3d_classic">3D Классический корпус</string>
+    <string name="skin_3d_pearl_white">3D Жемчужно-белый</string>
+    <string name="skin_3d_cobalt_matte">3D Кобальтовый матовый</string>
+    <string name="skin_3d_obsidian">3D Обсидиан Карбон</string>
+    <string name="skin_3d_atomic_smoke">3D Полупрозрачный дымчатый</string>
+    <string name="auto_skin_bezel_title">Авто: 3D-скин (портрет) / Безель (ландшафт)</string>
+    <string name="auto_skin_bezel_sub">Автоматически включает 3D-скин в вертикальном режиме и студийный безель в горизонтальном</string>
 </resources>

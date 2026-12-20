@@ -139,6 +139,8 @@
         <item>16비트</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>낮음 (느림)</item>
         <item>보통</item>
         <item>높음 (빠름)</item>
@@ -655,7 +657,7 @@
     <string name="randomize_mac_address_summary">활성화하면 부팅할 때마다 무작위 MAC 주소가 사용됩니다. 일부 게임은 다른 기기로 인식하여 시간 기반 이벤트가 중단될 수 있습니다.</string>
     <string name="generate_new_mac_address">새로 생성</string>
     <string name="generate_new_mac_address_description">새 MAC 주소를 생성하면 게임이 다른 시스템에서 실행 중인 것으로 인식합니다.</string>
-    <string name="enable_jit">JIT 사용</string>
+    <string name="enable_jit">STORM COMPILER 사용</string>
     <string name="enable_jit_summary">성능을 향상시키지만 멈춤이나 충돌이 발생할 수 있습니다.</string>
     <string name="enable_storm_compiler">STORM COMPILER 활성화</string>
     <string name="enable_storm_compiler_summary">빠른 메모리 디코드 파이프라인을 갖춘 통합 STORM CORE 동적 재컴파일러 (ARM64 및 x64)</string>
@@ -1278,7 +1280,7 @@
     <string name="about_credits_drastic_title">DraStic 및 fastDS 영감</string>
     <string name="about_credits_drastic_summary">Exophase 및 DraStic / fastDS 제작자 - 화면 프리셋, 빠른 레이아웃 전환 및 터치 조작 UX 아이디어</string>
     <string name="about_credits_libraries_title">오픈소스 라이브러리 및 도구</string>
-    <string name="about_credits_libraries_summary">FreeBIOS, Dolphin ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">FreeBIOS, Recompiler, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
     <string name="about_github_title">STORM DS 저장소</string>
     <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
     <string name="button_color_theme">버튼 색상 스타일</string>
@@ -1734,8 +1736,8 @@
     <string name="about_credits_drivers_vulkan_summary">Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK 및 bylaws (libadrenotools 사용자 지정 드라이버 로더)</string>
     <string name="about_credits_shaders_title">librashader 및 Libretro 셰이더</string>
     <string name="about_credits_shaders_summary">SnowflakePowered (librashader Rust 파이프라인), Libretro Slang Shaders 팀 및 Zenju (xBRZ 스케일링)</string>
-    <string name="about_credits_core_engines_title">코어 JIT, DSi DSP 및 스토리지 엔진</string>
-    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (ARM64/x64 JIT), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS 및 ChaN (FatFs)</string>
+    <string name="about_credits_core_engines_title">코어 Recompiler, DSi DSP 및 스토리지 엔진</string>
+    <string name="about_credits_core_engines_summary">Dolphin Emulator Team (Recompiler), Teakra (DSi DSP), SoundTouch, blip_buf, FreeBIOS 및 ChaN (FatFs)</string>
     <string name="about_credits_audio_netplay_title">오디오, LAN NiFi 및 Nintendo WFC</string>
     <string name="about_credits_audio_netplay_summary">Google Oboe (AAudio/OpenSL ES), ENet, libslirp, Wiimmfi, Kaeru WFC 및 AltWFC / WFCZwei 커뮤니티</string>
     <string name="about_credits_achievements_cheats_title">업적, 치트 및 박스 아트</string>
@@ -1801,7 +1803,7 @@
     <string name="rom_filter_dsi_enhanced_empty">Nintendo DSi Enhanced 게임을 찾을 수 없습니다</string>
     <string name="v870_comp_desc_screenshot">터치 버튼 없이 깔끔한 스크린샷 촬영</string>
     <string name="storm_compiler_profile_title">STORM COMPILER 프로필</string>
-    <string name="storm_compiler_profile_summary">ARMJIT 블록 크기, FastMem, 분기/리터럴 최적화 및 터보 파이프라인 선택 (%s)</string>
+    <string name="storm_compiler_profile_summary">STORM COMPILER 블록 크기, FastMem, 분기/리터럴 최적화 및 터보 파이프라인 선택 (%s)</string>
     <string name="storm_compiler_profile_auto">자동 (적응형)</string>
     <string name="storm_compiler_profile_compatibility">호환성 (안전)</string>
     <string name="storm_compiler_profile_balanced">균형</string>
@@ -1850,4 +1852,14 @@
     <string name="opt_performance_desc">최대 응답성, 비동기 셰이더 파이프라인 및 고성능 기기용 GPU 스케일링</string>
     <string name="opt_accuracy">최대 정확도</string>
     <string name="opt_accuracy_desc">정밀한 하드웨어 타이밍, 정확한 SPU 오디오 및 확장 되감기 버퍼</string>
+    <string name="library_sort_label">정렬</string>
+    <string name="library_sort_platform_chip">플랫폼별</string>
+    <string name="platform_filter_all">플랫폼: 전체</string>
+    <string name="skin_3d_classic">3D 클래식 오리지널</string>
+    <string name="skin_3d_pearl_white">3D 펄 화이트</string>
+    <string name="skin_3d_cobalt_matte">3D 코발트 매트</string>
+    <string name="skin_3d_obsidian">3D 옵시디언 카본</string>
+    <string name="skin_3d_atomic_smoke">3D 스모크 반투명</string>
+    <string name="auto_skin_bezel_title">자동 전환: 세로 3D 스킨 / 가로 베젤</string>
+    <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
 </resources>

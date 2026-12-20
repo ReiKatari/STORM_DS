@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Abgesicherten Modus zurücksetzen</string>
     <string name="compat_safe_mode_applied_toast">Abgesicherter Modus aktiviert (%1$s, 1x Skalierung)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Abgesicherter Modus aktiviert (%1$s, 1x Skalierung, JIT aus)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Abgesicherter Modus aktiviert (%1$s, 1x Skalierung, STORM COMPILER aus)</string>
     <string name="compat_safe_mode_reset_toast">Abgesicherter Modus auf Standardeinstellungen zurückgesetzt</string>
     <string name="compat_load_fallback_retry_toast">%1$s konnte nicht initialisiert werden, erneuter Versuch mit %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s wird auf diesem Gerät nicht unterstützt, gewechselt zu %2$s</string>

@@ -22,6 +22,8 @@ import androidx.compose.material.CheckboxDefaults
 import androidx.compose.material.Icon
 import androidx.compose.material.Slider
 import androidx.compose.material.SliderDefaults
+import androidx.compose.material.Switch
+import androidx.compose.material.SwitchDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.R
+import me.magnum.melonds.ui.common.StormSettingsIconBadge
+import me.magnum.melonds.ui.common.StormTvCalibrationFullscreenDialog
+import me.magnum.melonds.ui.common.TvCalibrationMode
 import me.magnum.melonds.extensions.applyImmersiveFullscreen
 import me.magnum.melonds.ui.theme.LocalWatermelonColors
 import me.magnum.melonds.ui.theme.MelonTheme
@@ -153,21 +159,7 @@ fun SettingsDialogScaffold(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(colors.surface2)
-                                .border(1.dp, colors.line, RoundedCornerShape(10.dp)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = colors.green,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
+                        StormSettingsIconBadge(icon = icon, size = 36.dp, iconSize = 20.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -1093,5 +1085,254 @@ fun SettingsConfirmDialogContent(
                 }
             }
         }
+    }
+}
+
+fun showUnifiedSkinBezelDialog(context: Context, onDismiss: (() -> Unit)? = null): Dialog {
+    return showSettingsComposeDialog(context = context, onDismiss = onDismiss) { dismiss ->
+        UnifiedSkinBezelDialog(onDismiss = dismiss)
+    }
+}
+
+@Composable
+fun UnifiedSkinBezelDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val colors = LocalWatermelonColors.current
+    val prefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
+
+    var autoOrient by remember { mutableStateOf(prefs.getBoolean("auto_skin_bezel_orientation", false)) }
+    var skinEnabled by remember { mutableStateOf(prefs.getBoolean("video_console_skin_enabled", false)) }
+    var skinStyle by remember { mutableStateOf(prefs.getString("video_console_skin_type", "ds_lite_crimson_black") ?: "ds_lite_crimson_black") }
+    var bezelEnabled by remember { mutableStateOf(prefs.getBoolean("video_bezel_enabled", false)) }
+    var bezelStyle by remember { mutableStateOf(prefs.getString("video_bezel_type", "hardware_art") ?: "hardware_art") }
+
+    val skinEntries = stringArrayResource(R.array.console_skin_entries_v792)
+    val skinValues = stringArrayResource(R.array.console_skin_values_v792)
+    val bezelEntries = stringArrayResource(R.array.console_bezel_entries)
+    val bezelValues = stringArrayResource(R.array.console_bezel_values)
+
+    SettingsDialogScaffold(
+        title = stringResource(R.string.skin_bezel_unified_title),
+        subtitle = stringResource(R.string.skin_bezel_unified_desc),
+        icon = Icons.Filled.Palette,
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .clickable {
+                        val next = !autoOrient
+                        autoOrient = next
+                        if (!next) {
+                            skinEnabled = false
+                            bezelEnabled = false
+                            prefs.edit()
+                                .putBoolean("auto_skin_bezel_orientation", false)
+                                .putBoolean("video_console_skin_enabled", false)
+                                .putBoolean("video_bezel_enabled", false)
+                                .apply()
+                        } else {
+                            skinEnabled = true
+                            bezelEnabled = true
+                            prefs.edit()
+                                .putBoolean("auto_skin_bezel_orientation", true)
+                                .putBoolean("video_console_skin_enabled", true)
+                                .putBoolean("video_bezel_enabled", true)
+                                .putBoolean("video_oled_battery_saver", false)
+                                .apply()
+                        }
+                    }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.auto_skin_bezel_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.skin_bezel_auto_cascade_hint),
+                        color = colors.text2,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 11.sp,
+                    )
+                }
+                Switch(
+                    checked = autoOrient,
+                    onCheckedChange = null,
+                    colors = SwitchDefaults.colors(checkedThumbColor = colors.green, checkedTrackColor = colors.greenDim),
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val next = !skinEnabled
+                            skinEnabled = next
+                            if (next && !autoOrient && bezelEnabled) {
+                                bezelEnabled = false
+                                prefs.edit().putBoolean("video_bezel_enabled", false).apply()
+                            }
+                            prefs.edit().putBoolean("video_console_skin_enabled", next).putBoolean("video_oled_battery_saver", false).apply()
+                        },
+                ) {
+                    Text(
+                        text = stringResource(R.string.video_console_skin_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = skinEnabled,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(checkedThumbColor = colors.green, checkedTrackColor = colors.greenDim),
+                    )
+                }
+                if (skinEnabled) {
+                    skinValues.forEachIndexed { idx, valueKey ->
+                        val label = skinEntries.getOrNull(idx) ?: valueKey
+                        val selected = skinStyle == valueKey
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (selected) colors.greenDim else colors.bg)
+                                .border(1.dp, if (selected) colors.green else colors.line, RoundedCornerShape(9.dp))
+                                .clickable {
+                                    skinStyle = valueKey
+                                    prefs.edit().putString("video_console_skin_type", valueKey).apply()
+                                }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) colors.green else colors.text,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val next = !bezelEnabled
+                            bezelEnabled = next
+                            if (next && !autoOrient && skinEnabled) {
+                                skinEnabled = false
+                                prefs.edit().putBoolean("video_console_skin_enabled", false).apply()
+                            }
+                            prefs.edit().putBoolean("video_bezel_enabled", next).putBoolean("video_oled_battery_saver", false).apply()
+                        },
+                ) {
+                    Text(
+                        text = stringResource(R.string.video_bezel_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = bezelEnabled,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(checkedThumbColor = colors.green, checkedTrackColor = colors.greenDim),
+                    )
+                }
+                if (bezelEnabled) {
+                    bezelValues.forEachIndexed { idx, valueKey ->
+                        val label = bezelEntries.getOrNull(idx) ?: valueKey
+                        val selected = bezelStyle == valueKey
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (selected) colors.greenDim else colors.bg)
+                                .border(1.dp, if (selected) colors.green else colors.line, RoundedCornerShape(9.dp))
+                                .clickable {
+                                    bezelStyle = valueKey
+                                    prefs.edit().putString("video_bezel_type", valueKey).apply()
+                                }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) colors.green else colors.text,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun showTvCalibrationDialog(context: Context, onDismiss: (() -> Unit)? = null): Dialog {
+    return showSettingsComposeDialog(context = context, onDismiss = onDismiss) { dismiss ->
+        val prefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
+        val initMode = remember { TvCalibrationMode.fromId(prefs.getString("tv_calibration_mode", TvCalibrationMode.WHITE_SNOW.id)) }
+        val initBg = remember { prefs.getBoolean("tv_calibration_background", false) }
+        StormTvCalibrationFullscreenDialog(
+            initialMode = initMode,
+            backgroundEnabled = initBg,
+            onSelectMode = { mode ->
+                prefs.edit().putString("tv_calibration_mode", mode.id).apply()
+            },
+            onToggleBackground = { bg ->
+                prefs.edit().putBoolean("tv_calibration_background", bg).apply()
+            },
+            onDismiss = dismiss,
+            titleText = stringResource(R.string.tv_calibration_title),
+            backgroundToggleLabel = stringResource(R.string.tv_calibration_bg_toggle),
+            hudHintText = stringResource(R.string.tv_calibration_hud_hint),
+            closeLabel = stringResource(R.string.close),
+        )
     }
 }

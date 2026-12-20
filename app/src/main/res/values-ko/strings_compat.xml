@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">안전 모드 재설정</string>
     <string name="compat_safe_mode_applied_toast">안전 모드 활성화됨(%1$s, 1x 스케일)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">안전 모드 활성화됨(%1$s, 1x 스케일, JIT 꺼짐)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">안전 모드 활성화됨(%1$s, 1x 스케일, STORM COMPILER 꺼짐)</string>
     <string name="compat_safe_mode_reset_toast">안전 모드가 기본 설정으로 재설정됨</string>
     <string name="compat_load_fallback_retry_toast">%1$s을(를) 초기화하지 못했습니다. %2$s으로 다시 시도하는 중입니다.</string>
     <string name="compat_capability_fallback_toast">%1$s은(는) 이 장치에서 지원되지 않습니다. %2$s로 전환되었습니다.</string>

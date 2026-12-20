@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (超低遅延)</string>
+    <string name="audio_latency_12ms">12 ms (低遅延)</string>
+    <string name="audio_stereo_panorama_title">ステレオパノラマ</string>
+    <string name="audio_stereo_panorama_desc">低音モノラル固定付きの精密ステレオ音場拡張</string>
+    <string name="audio_stereo_panorama_off">オフ</string>
+    <string name="audio_stereo_panorama_level">レベル %d / 12</string>
+    <string name="skin_bezel_unified_title">3Dスキンとベゼル</string>
+    <string name="skin_bezel_unified_desc">3Dスキン、ベゼル、自動画面向き切替の統合設定</string>
+    <string name="skin_bezel_auto_cascade_hint">自動切替をオフにすると、すべての3Dスキンとベゼルも同時にオフになります</string>
+    <string name="tv_calibration_title">テレビ調整</string>
+    <string name="tv_calibration_desc">アナログCRT砂嵐ノイズとクラシックTVテストパターン集</string>
+    <string name="tv_calibration_open_viewer">調整画面を開く</string>
+    <string name="tv_calibration_bg_toggle">エミュレータ背景として有効化</string>
+    <string name="tv_calibration_bg_desc">メニューや設定の背面に柔らかなCRTノイズやテストパターンを表示</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 または 左右 - パターン切替 | A/決定 - HUD表示切替 | B/戻る - 終了</string>
+    <string name="tv_mode_off">オフ</string>
+    <string name="tv_mode_white_snow">ホワイトスノー (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">EBU カラーバー</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA インディアンヘッド</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 または Tab - メニューブロック切替</string>
+    <string name="pause_landscape_panels_header">パネルと調整</string>
+    <string name="pause_landscape_actions_header">セッション操作</string>
+</resources>

@@ -291,18 +291,18 @@ object SgwVersionMatcher {
             }
 
             val lookupKey = desc.platform.matchFamily to key
-            val transCandidates = if (meta != null && meta.gameId > 0) {
+            val transCandidates = (if (meta != null && meta.gameId > 0) {
                 (transByPlatformId[desc.platform.matchFamily to meta.gameId].orEmpty() +
                     transByPlatformTitle[lookupKey].orEmpty()).distinctBy { Triple(it.platform.matchFamily, it.id, it.translationReleaseId) }
             } else {
                 transByPlatformTitle[lookupKey].orEmpty()
-            }
-            val rawMainCandidates = if (meta != null && meta.gameId > 0) {
+            }).filter { it.downloadUrl.isNotBlank() || it.fallbackDownloadUrls.isNotEmpty() }
+            val rawMainCandidates = (if (meta != null && meta.gameId > 0) {
                 (mainByPlatformId[desc.platform.matchFamily to meta.gameId].orEmpty() +
                     mainByPlatformTitle[lookupKey].orEmpty()).distinctBy { Triple(it.platform.matchFamily, it.id, it.translationReleaseId) }
             } else {
                 mainByPlatformTitle[lookupKey].orEmpty()
-            }
+            }).filter { it.downloadUrl.isNotBlank() || it.fallbackDownloadUrls.isNotEmpty() }
             val mainCandidates = if (localTranslated) {
                 rawMainCandidates.filter(::isTranslatedCatalogEntry)
             } else {
@@ -415,7 +415,16 @@ object SgwVersionMatcher {
         val localRegions = (desc.installedMeta?.regions?.mapNotNull(::normalizeRegionTag)?.toSet().orEmpty())
             .ifEmpty { extractRegionsFromRom(desc.gameCode, baseFileName, localDisplay) }
 
+        fun hasDirectFile(e: SgwGameEntry): Boolean =
+            e.translationReleaseId != null ||
+                e.downloadUrl.contains("/dl/") ||
+                e.fallbackDownloadUrls.any { it.contains("/dl/") || !it.endsWith("/api/games/${e.id}/download") }
+
         return candidates.maxWithOrNull { a, b ->
+            val aDl = if (hasDirectFile(a)) 1 else 0
+            val bDl = if (hasDirectFile(b)) 1 else 0
+            if (aDl != bDl) return@maxWithOrNull aDl.compareTo(bDl)
+
             val aMeta = if (metaGameId > 0 && a.id == metaGameId) 1 else 0
             val bMeta = if (metaGameId > 0 && b.id == metaGameId) 1 else 0
             if (aMeta != bMeta) return@maxWithOrNull aMeta.compareTo(bMeta)

@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">重置安全模式</string>
     <string name="compat_safe_mode_applied_toast">已启用安全模式（%1$s，1x 分辨率）</string>
-    <string name="compat_safe_mode_jit_disabled_toast">已启用安全模式（%1$s，1x 分辨率，已关闭 JIT）</string>
+    <string name="compat_safe_mode_jit_disabled_toast">已启用安全模式（%1$s，1x 分辨率，已关闭 STORM COMPILER）</string>
     <string name="compat_safe_mode_reset_toast">安全模式已重置为默认设置</string>
     <string name="compat_load_fallback_retry_toast">%1$s 初始化失败，正在使用 %2$s 重试</string>
     <string name="compat_capability_fallback_toast">当前设备不支持 %1$s，已自动切换为 %2$s</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Atur ulang mode aman</string>
     <string name="compat_safe_mode_applied_toast">Mode aman diaktifkan (%1$s, skala 1x)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Mode aman diaktifkan (%1$s, skala 1x, JIT nonaktif)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Mode aman diaktifkan (%1$s, skala 1x, STORM COMPILER nonaktif)</string>
     <string name="compat_safe_mode_reset_toast">Mode aman diatur ulang ke pengaturan awal</string>
     <string name="compat_load_fallback_retry_toast">Gagal menginisialisasi %1$s, mencoba ulang dengan %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s tidak didukung di perangkat ini, dialihkan ke %2$s</string>

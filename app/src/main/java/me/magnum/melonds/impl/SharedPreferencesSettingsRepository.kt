@@ -651,6 +651,7 @@ class SharedPreferencesSettingsRepository(
             compilerBranchOptimizations = effectiveCompilerProfile.branchOptimizations,
             compilerFastMemory = effectiveCompilerProfile.fastMemory,
             compilerTurboAudioVideo = effectiveCompilerProfile.turboAudioVideo,
+            audioStereoPanorama = getAudioStereoPanorama(),
         )
         return applyLiteOverlayIfNeeded(baseConfiguration)
     }
@@ -2197,6 +2198,10 @@ class SharedPreferencesSettingsRepository(
         return getEnumPreference("audio_latency", AudioLatency.MEDIUM)
     }
 
+    override fun getAudioStereoPanorama(): Int {
+        return preferences.getString("audio_stereo_panorama", "0")?.toIntOrNull()?.coerceIn(0, 12) ?: 0
+    }
+
     override fun getMicSource(): MicSource {
         return getEnumPreference("mic_source", MicSource.BLOW)
     }
@@ -3395,6 +3400,42 @@ class SharedPreferencesSettingsRepository(
 
     override fun setBezelOpacity(opacity: Int) {
         preferences.edit { putInt("video_bezel_opacity", opacity.coerceIn(25, 100)) }
+    }
+
+    var autoSkinBezelOrientation: Boolean
+        get() = preferences.getBoolean("auto_skin_bezel_orientation", false)
+        set(value) {
+            preferences.edit { putBoolean("auto_skin_bezel_orientation", value) }
+        }
+
+    override fun isAutoSkinBezelOrientationEnabled(): Boolean = autoSkinBezelOrientation
+
+    override fun setAutoSkinBezelOrientationEnabled(enabled: Boolean) {
+        setAutoSkinBezelOrientation(enabled)
+    }
+
+    @JvmName("setAutoSkinBezelOrientationCascade")
+    fun setAutoSkinBezelOrientation(enabled: Boolean) {
+        autoSkinBezelOrientation = enabled
+        val skinEnabled = enabled
+        val bezelEnabled = enabled
+        preferences.edit {
+            putBoolean("auto_skin_bezel_orientation", enabled)
+            if (enabled) {
+                putBoolean("video_console_skin_enabled", skinEnabled)
+                putBoolean("video_bezel_enabled", bezelEnabled)
+                putBoolean("video_oled_battery_saver", false)
+                val currentBezel = preferences.getString("video_bezel_type", null)
+                if (currentBezel.isNullOrBlank()) {
+                    putString("video_bezel_type", "hardware_art")
+                }
+            } else {
+                val skinEnabledOff = false
+                val bezelEnabledOff = false
+                putBoolean("video_console_skin_enabled", skinEnabledOff)
+                putBoolean("video_bezel_enabled", bezelEnabledOff)
+            }
+        }
     }
 
     override fun getLeftControlMode(): me.magnum.melonds.domain.model.input.LeftControlMode {

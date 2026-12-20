@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Restablecer el modo seguro</string>
     <string name="compat_safe_mode_applied_toast">Modo seguro activado (%1$s, escala 1x)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Modo seguro activado (%1$s, escala 1x, JIT desactivado)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Modo seguro activado (%1$s, escala 1x, STORM COMPILER desactivado)</string>
     <string name="compat_safe_mode_reset_toast">Modo seguro restablecido a los ajustes predeterminados</string>
     <string name="compat_load_fallback_retry_toast">Error al inicializar %1$s, reintentando con %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s no es compatible con este dispositivo, cambiado a %2$s</string>

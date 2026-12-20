@@ -2,7 +2,7 @@
 <resources>
     <string name="compat_reset_safe_mode">Reset safe mode</string>
     <string name="compat_safe_mode_applied_toast">Safe mode enabled (%1$s, 1x scale)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">Safe mode enabled (%1$s, 1x scale, JIT off)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">Safe mode enabled (%1$s, 1x scale, STORM COMPILER off)</string>
     <string name="compat_safe_mode_reset_toast">Safe mode reset to default settings</string>
     <string name="compat_load_fallback_retry_toast">%1$s failed to initialize, retrying with %2$s</string>
     <string name="compat_capability_fallback_toast">%1$s is not supported on this device, switched to %2$s</string>

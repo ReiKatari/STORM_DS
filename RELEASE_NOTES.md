@@ -1,3 +1,9 @@
+## 9.8.3 (EQ8 UX & Core Polish Wave)
+- Stretched Home Category/Platform (50/50) and Sort dropdowns to full responsive width via StormIconDropdown.
+- Replaced chaotic Pause Menu toggle labels with sleek uniform colored hotkey icon tiles and StormPauseTileIcon squircles.
+- Improved SGW HTTP 404 download/update resilience with /dl/game fallbacks and URI bracket encoding.
+- Unified Home screen with MOD dropdown, 4-mode Sort bar with Platform sort, compact title, TV-only Exit, and STORM COMPILER branding.
+
 # STORM DS 9.8.2
 
 ## Русский (RU)

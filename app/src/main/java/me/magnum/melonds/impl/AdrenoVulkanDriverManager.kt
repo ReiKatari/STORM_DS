@@ -122,6 +122,7 @@ class AdrenoVulkanDriverManager(
             root: File,
             libraryName: String?,
             preferAdreno: Boolean,
+            preferMaliPanvk: Boolean = false,
             isAdreno8xx: Boolean = AdrenoVulkanDriverSupport.isAdreno8xx(),
         ): File {
             val allSoFiles = root.walkTopDown()
@@ -171,6 +172,16 @@ class AdrenoVulkanDriverManager(
                     return metadataDriver
                 }
                 soFiles.firstOrNull { it.name.equals(requestedName, ignoreCase = true) }?.let { return it.canonicalFile }
+            }
+
+            if (preferMaliPanvk) {
+                val panvkPreferred = listOf("libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
+                panvkPreferred.forEach { preferredName ->
+                    val matches = soFiles.filter { it.name.equals(preferredName, ignoreCase = true) }
+                    if (matches.size == 1) {
+                        return matches.first()
+                    }
+                }
             }
 
             if (preferAdreno) {
@@ -371,6 +382,7 @@ class AdrenoVulkanDriverManager(
                 root = pendingRoot,
                 libraryName = metadata.libraryName,
                 preferAdreno = AdrenoVulkanDriverSupport.supportsFreedreno(context),
+                preferMaliPanvk = AdrenoVulkanDriverSupport.getGpuVendorFamily() == AdrenoVulkanDriverSupport.GpuVendorFamily.ARM_MALI,
             )
             val driverDir = driverFile.parentFile ?: throw ImportException(ImportException.Reason.NoDriver)
             copyCompanionConfigsIfNeeded(pendingRoot, driverDir)

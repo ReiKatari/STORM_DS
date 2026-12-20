@@ -6,6 +6,14 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
+import android.content.SharedPreferences
+import android.view.MotionEvent
+import android.widget.FrameLayout
+import androidx.core.content.ContextCompat
+import androidx.preference.PreferenceManager
+import me.magnum.melonds.ui.common.StormBlockFocusCycle
+import me.magnum.melonds.ui.common.StormTvCalibrationOverlayView
+import me.magnum.melonds.ui.common.TvCalibrationMode
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
@@ -20,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -71,6 +80,14 @@ class RomListActivity : AppCompatActivity() {
     private var pendingUpdateApkPath: String? = null
     private val updateDownloadProgressFlow = kotlinx.coroutines.flow.MutableStateFlow<DownloadProgress?>(null)
     private var romBrowserDpadDownGate: (() -> Boolean)? = null
+    private var romBrowserFocusBlockCycler: ((Boolean) -> Boolean)? = null
+    private var tvCalibrationOverlayView: StormTvCalibrationOverlayView? = null
+    private var tvCalibrationPrefs: SharedPreferences? = null
+    private val tvCalibrationPrefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "tv_calibration_background" || key == "tv_calibration_mode") {
+            refreshTvCalibrationBackground()
+        }
+    }
     private var hasPromptedStoragePermissionThisSession = false
     private var hasPromptedNotificationPermissionThisSession = false
     private var hasCompletedInitialResume = false
@@ -119,9 +136,11 @@ class RomListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityRomListBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupTvCalibrationOverlay()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.hide()
         applyImmersiveMode()
+        refreshTvCalibrationBackground()
 
         fun applyLaunchTransition() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -241,18 +260,38 @@ class RomListActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
+        val imeVisible = StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)
+        if (!imeVisible && event.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_DOWN -> {
                     if (romBrowserDpadDownGate?.invoke() == true) {
                         return true
                     }
                 }
-                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_PAGE_UP -> {
+                KeyEvent.KEYCODE_TAB -> {
+                    if (event.repeatCount == 0 && cycleFocusBlock(forward = !event.isShiftPressed)) {
+                        return true
+                    }
+                }
+                KeyEvent.KEYCODE_BUTTON_L1 -> {
+                    if (event.repeatCount == 0) {
+                        if (cycleFocusBlock(forward = false)) return true
+                        viewModel.cycleFilter(forward = false)
+                        return true
+                    }
+                }
+                KeyEvent.KEYCODE_BUTTON_R1 -> {
+                    if (event.repeatCount == 0) {
+                        if (cycleFocusBlock(forward = true)) return true
+                        viewModel.cycleFilter(forward = true)
+                        return true
+                    }
+                }
+                KeyEvent.KEYCODE_PAGE_UP -> {
                     viewModel.cycleFilter(forward = false)
                     return true
                 }
-                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_PAGE_DOWN -> {
+                KeyEvent.KEYCODE_PAGE_DOWN -> {
                     viewModel.cycleFilter(forward = true)
                     return true
                 }
@@ -263,6 +302,63 @@ class RomListActivity : AppCompatActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(ev)
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    private fun cycleFocusBlock(forward: Boolean): Boolean {
+        if (romBrowserFocusBlockCycler?.invoke(forward) == true) {
+            return true
+        }
+        val root = binding.root as? ViewGroup ?: return false
+        val direction = if (forward) View.FOCUS_FORWARD else View.FOCUS_BACKWARD
+        val current = currentFocus ?: root
+        val next = current.focusSearch(direction) ?: root.focusSearch(direction)
+        return next?.requestFocus() == true
+    }
+
+    internal fun setRomBrowserFocusBlockCycler(cycler: ((Boolean) -> Boolean)?) {
+        romBrowserFocusBlockCycler = cycler
+    }
+
+    private fun setupTvCalibrationOverlay() {
+        val root = binding.root as? ViewGroup ?: return
+        val overlay = StormTvCalibrationOverlayView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            isFocusable = false
+            isClickable = false
+            visibility = View.GONE
+        }
+        root.addView(overlay, 0)
+        tvCalibrationOverlayView = overlay
+        tvCalibrationPrefs = PreferenceManager.getDefaultSharedPreferences(this).also {
+            it.registerOnSharedPreferenceChangeListener(tvCalibrationPrefListener)
+        }
+        refreshTvCalibrationBackground()
+    }
+
+    private fun refreshTvCalibrationBackground() {
+        val prefs = tvCalibrationPrefs ?: PreferenceManager.getDefaultSharedPreferences(this)
+        val bgEnabled = prefs.getBoolean("tv_calibration_background", false)
+        val mode = TvCalibrationMode.fromId(prefs.getString("tv_calibration_mode", "off"))
+        val active = bgEnabled && mode != TvCalibrationMode.OFF
+        tvCalibrationOverlayView?.let { overlay ->
+            overlay.mode = mode
+            overlay.overlayEnabled = active
+            overlay.isDarkTheme = me.magnum.melonds.ui.theme.AppThemeManager.isDarkTheme(this)
+            overlay.visibility = if (active) View.VISIBLE else View.GONE
+        }
+        binding.root.setBackgroundColor(
+            if (active) android.graphics.Color.TRANSPARENT else ContextCompat.getColor(this, R.color.colorBackground)
+        )
     }
 
     internal fun setRomBrowserDpadDownGate(gate: (() -> Boolean)?) {
@@ -652,6 +748,8 @@ class RomListActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        tvCalibrationPrefs?.unregisterOnSharedPreferenceChangeListener(tvCalibrationPrefListener)
+        tvCalibrationPrefs = null
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = null
         downloadProgressDialog?.dismiss()

@@ -180,11 +180,12 @@ private fun ConsoleSkinPickerDialogContent(
                                 modifier = Modifier.fillMaxSize(),
                             )
 
-                            val tagText = when (entry.theme.platform) {
-                                ConsoleSkinPlatform.NINTENDO_DS -> if (entry.theme.isStormStyle) "STORM" else "DS"
-                                ConsoleSkinPlatform.NINTENDO_DSI -> if (entry.theme.isStormStyle) "STORM DSi" else "DSi"
-                                ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED -> if (entry.theme.isStormStyle) "STORM DSi+" else "DSi+"
-                                ConsoleSkinPlatform.NINTENDO_POKEWALKER -> if (entry.theme.isStormStyle) "STORM PW" else "Pokewalker"
+                            val tagText = when {
+                                entry.theme.isPhotorealistic3d -> "3D"
+                                entry.theme.platform == ConsoleSkinPlatform.NINTENDO_DS -> if (entry.theme.isStormStyle) "STORM" else "DS"
+                                entry.theme.platform == ConsoleSkinPlatform.NINTENDO_DSI -> if (entry.theme.isStormStyle) "STORM DSi" else "DSi"
+                                entry.theme.platform == ConsoleSkinPlatform.NINTENDO_DSI_ENHANCED -> if (entry.theme.isStormStyle) "STORM DSi+" else "DSi+"
+                                else -> if (entry.theme.isStormStyle) "STORM PW" else "Pokewalker"
                             }
                             Box(
                                 modifier = Modifier

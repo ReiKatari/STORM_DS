@@ -436,12 +436,14 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
     jfieldID audioBassBoostStrengthField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioBassBoostStrength", "I");
     jfieldID audioSpatialAudioEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioSpatialAudioEnabled", "Z");
     jfieldID audioReverbEnabledField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioReverbEnabled", "Z");
+    jfieldID audioStereoPanoramaField = getFieldIdOrClear(env, emulatorConfigurationClass, "audioStereoPanorama", "I");
 
     bool softLimiterEnabled = audioSoftLimiterEnabledField != nullptr ? (bool) env->GetBooleanField(emulatorConfiguration, audioSoftLimiterEnabledField) : true;
     bool bassBoostEnabled = audioBassBoostEnabledField != nullptr ? (bool) env->GetBooleanField(emulatorConfiguration, audioBassBoostEnabledField) : false;
     int bassBoostStrength = audioBassBoostStrengthField != nullptr ? env->GetIntField(emulatorConfiguration, audioBassBoostStrengthField) : 5;
     bool spatialAudioEnabled = audioSpatialAudioEnabledField != nullptr ? (bool) env->GetBooleanField(emulatorConfiguration, audioSpatialAudioEnabledField) : false;
     bool reverbEnabled = audioReverbEnabledField != nullptr ? (bool) env->GetBooleanField(emulatorConfiguration, audioReverbEnabledField) : false;
+    int stereoPanoramaLevel = audioStereoPanoramaField != nullptr ? std::clamp<int>(env->GetIntField(emulatorConfiguration, audioStereoPanoramaField), 0, 12) : 0;
 
     finalEmulatorConfiguration.hgEngineFixEnabled = hgEngineFixEnabled;
     finalEmulatorConfiguration.consoleType = consoleType;
@@ -456,7 +458,8 @@ MelonDSAndroid::EmulatorConfiguration MelonDSAndroidConfiguration::buildEmulator
         .bassBoostEnabled = bassBoostEnabled,
         .bassBoostStrength = bassBoostStrength,
         .spatialAudioEnabled = spatialAudioEnabled,
-        .reverbEnabled = reverbEnabled
+        .reverbEnabled = reverbEnabled,
+        .stereoPanoramaLevel = stereoPanoramaLevel
     };
     finalEmulatorConfiguration.firmwareConfiguration = buildFirmwareConfiguration(env, firmwareConfigurationObject);
     finalEmulatorConfiguration.rewindEnabled = enableRewind ? 1 : 0;

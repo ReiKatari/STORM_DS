@@ -64,7 +64,9 @@ class DefaultLayoutProvider(
         val centerX = safeLeft + safeWidth / 2
 
         val compactHeight = safeHeight < dp(320f)
-        val dpadSize = dp(if (compactHeight) 120f else 132f)
+        val edgeAnchorMargin = dp(6f)
+        val bezelInvariantRail = dp(if (compactHeight) 120f else 132f)
+        val dpadSize = bezelInvariantRail
         val faceButtonsSize = dpadSize
         val lrWidth = dp(56f)
         val lrHeight = dp(38f)
@@ -730,7 +732,7 @@ class DefaultLayoutProvider(
         fun effectiveInsets(insets: Insets, dpFn: (Float) -> Int): Insets {
             val minBottom = dpFn(4f)
             val minTop = dpFn(8f)
-            val minSide = dpFn(10f)
+            val minSide = dpFn(6f)
             return Insets(
                 left = max(insets.left, minSide),
                 top = max(insets.top, minTop),

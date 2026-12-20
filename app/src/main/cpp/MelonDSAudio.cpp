@@ -3,6 +3,8 @@
 #include "MicInputOboeCallback.h"
 #include "mic_blow.h"
 #include "OboeCallback.h"
+#include "StormAudioStereoPanorama.hpp"
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -19,6 +21,20 @@ std::atomic<bool> currentBassBoostEnabled{false};
 std::atomic<int> currentBassBoostStrength{5};
 std::atomic<bool> currentSpatialAudioEnabled{false};
 std::atomic<bool> currentReverbEnabled{false};
+std::atomic<int> currentStereoPanoramaLevel{0};
+constexpr int kMaxBufferedFrames = 4608;
+
+int audioLatencyToMs(int audioLatency)
+{
+    switch (audioLatency) {
+        case 3: return 6;   // ULTRA_LOW_6MS
+        case 4: return 12;  // SUPER_LOW_12MS
+        case 0: return 12;  // LOW
+        case 2: return 48;  // HIGH
+        case 1:
+        default: return 24; // MEDIUM
+    }
+}
 
 void applyDspSettingsToCallback(const std::shared_ptr<OboeCallback>& cb)
 {
@@ -28,6 +44,7 @@ void applyDspSettingsToCallback(const std::shared_ptr<OboeCallback>& cb)
     cb->bassBoostStrength.store(currentBassBoostStrength.load(std::memory_order_relaxed), std::memory_order_relaxed);
     cb->spatialAudioEnabled.store(currentSpatialAudioEnabled.load(std::memory_order_relaxed), std::memory_order_relaxed);
     cb->reverbEnabled.store(currentReverbEnabled.load(std::memory_order_relaxed), std::memory_order_relaxed);
+    cb->stereoPanoramaLevel.store(currentStereoPanoramaLevel.load(std::memory_order_relaxed), std::memory_order_relaxed);
 }
 
 struct AudioOutputBundle
@@ -80,8 +97,11 @@ namespace MelonDSAndroid
     int getAudioBufferSizeInFrames(int audioLatency)
     {
         switch (audioLatency) {
+            case 3:
+                return 288;
+            case 4:
             case 0:
-                return 512;
+                return 576;
             case 1:
                 return 1024;
             case 2:
@@ -114,6 +134,8 @@ namespace MelonDSAndroid
 
         oboe::PerformanceMode performanceMode;
         switch (requestedAudioLatency) {
+            case 3:
+            case 4:
             case 0:
                 performanceMode = oboe::PerformanceMode::LowLatency;
                 break;
@@ -135,6 +157,7 @@ namespace MelonDSAndroid
         );
 
         candidate->outputCallback->activeInstance = currentInstance;
+        candidate->outputCallback->audioLatencyMs.store(audioLatencyToMs(requestedAudioLatency), std::memory_order_relaxed);
         applyDspSettingsToCallback(candidate->outputCallback);
 
         oboe::AudioStreamBuilder streamBuilder;
@@ -165,19 +188,23 @@ namespace MelonDSAndroid
         }
 
         candidate->stream->setPerformanceHintEnabled(true);
-        const int requestedBufferFrames = getAudioBufferSizeInFrames(requestedAudioLatency);
         const int framesPerBurst = candidate->stream->getFramesPerBurst();
-
-        const int bufferFrames = framesPerBurst > requestedBufferFrames
-            ? 2 * framesPerBurst
-            : requestedBufferFrames;
+        const int latencyMs = audioLatencyToMs(requestedAudioLatency);
+        const int bufferFrames = storm::audio::storm_compute_safe_oboe_buffer_frames(
+            latencyMs,
+            48000,
+            framesPerBurst,
+            false,
+            0
+        );
         candidate->stream->setBufferSizeInFrames(std::min(
                 candidate->stream->getBufferCapacityInFrames(),
                 bufferFrames));
 
+        const bool isLowLat = (requestedAudioLatency == 0 || requestedAudioLatency == 3 || requestedAudioLatency == 4);
         if (currentInstance)
             currentInstance->configureAudioOutputTransport(
-                std::max(requestedBufferFrames, 2 * framesPerBurst), requestedAudioLatency == 0);
+                static_cast<std::uint32_t>(std::min(bufferFrames, kMaxBufferedFrames)), isLowLat);
 
         if (areRendererDebugToolsEnabled()) [[unlikely]]
         {
@@ -693,6 +720,7 @@ namespace MelonDSAndroid
         currentBassBoostStrength.store(audioSettings.bassBoostStrength, std::memory_order_relaxed);
         currentSpatialAudioEnabled.store(audioSettings.spatialAudioEnabled, std::memory_order_relaxed);
         currentReverbEnabled.store(audioSettings.reverbEnabled, std::memory_order_relaxed);
+        currentStereoPanoramaLevel.store(std::clamp(audioSettings.stereoPanoramaLevel, 0, 12), std::memory_order_relaxed);
         isMicOn = false;
         isMicInputEnabled = true;
         actualMicSource = audioSettings.micSource;
@@ -744,6 +772,7 @@ namespace MelonDSAndroid
         currentBassBoostStrength.store(audioSettings.bassBoostStrength, std::memory_order_relaxed);
         currentSpatialAudioEnabled.store(audioSettings.spatialAudioEnabled, std::memory_order_relaxed);
         currentReverbEnabled.store(audioSettings.reverbEnabled, std::memory_order_relaxed);
+        currentStereoPanoramaLevel.store(std::clamp(audioSettings.stereoPanoramaLevel, 0, 12), std::memory_order_relaxed);
         {
             std::lock_guard<std::mutex> stateLock(audioOutputStateMutex);
             if (audioOutputBundle && audioOutputBundle->outputCallback) {
@@ -846,6 +875,14 @@ namespace MelonDSAndroid
 
         if (micInputStream)
             micInputStream->requestStop();
+    }
+
+    void flushAudioOnFastForwardExit()
+    {
+        auto currentInstance = getAudioActiveInstanceSnapshot();
+        if (currentInstance) {
+            currentInstance->resetAudioOutputAdaptivo();
+        }
     }
 }
 

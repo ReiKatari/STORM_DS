@@ -82,18 +82,54 @@ class ModernSingleButtonView @JvmOverloads constructor(
     private val isSpeedHotkeyComponent =
         component == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE || component == LayoutComponent.BUTTON_REWIND
     private var isToggledOn: Boolean = !isSpeedHotkeyComponent
+    private val isHotkeyButton = component?.isHotkeyButton() == true
     private var animator: ValueAnimator? = null
     private var toggleGlowAnimator: ValueAnimator? = null
+    private var hotkeyPulseAnimator: ValueAnimator? = null
+    private var hotkeyPulsePhase = 1.0f
 
     fun setToggleState(enabled: Boolean) {
         if (isToggledOn != enabled) {
             isToggledOn = enabled
             if (isSpeedHotkeyComponent) {
                 animateToggleGlow(enabled)
+                updateHotkeyPulseAnimation(enabled)
             } else {
                 invalidate()
             }
         }
+    }
+
+    private fun updateHotkeyPulseAnimation(active: Boolean) {
+        if (active && isHotkeyButton && isSpeedHotkeyComponent) {
+            if (hotkeyPulseAnimator?.isRunning == true) return
+            hotkeyPulseAnimator?.cancel()
+            hotkeyPulseAnimator = ValueAnimator.ofFloat(0.48f, 1.0f).apply {
+                duration = 1100L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
+                interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                addUpdateListener { va ->
+                    hotkeyPulsePhase = va.animatedValue as Float
+                    invalidate()
+                }
+            }
+            hotkeyPulseAnimator?.start()
+        } else {
+            hotkeyPulseAnimator?.cancel()
+            hotkeyPulseAnimator = null
+            hotkeyPulsePhase = 1.0f
+            invalidate()
+        }
+    }
+
+    private fun lerpColor(startColor: Int, endColor: Int, fraction: Float): Int {
+        val t = fraction.coerceIn(0f, 1f)
+        val a = (Color.alpha(startColor) + (Color.alpha(endColor) - Color.alpha(startColor)) * t).toInt().coerceIn(0, 255)
+        val r = (Color.red(startColor) + (Color.red(endColor) - Color.red(startColor)) * t).toInt().coerceIn(0, 255)
+        val g = (Color.green(startColor) + (Color.green(endColor) - Color.green(startColor)) * t).toInt().coerceIn(0, 255)
+        val b = (Color.blue(startColor) + (Color.blue(endColor) - Color.blue(startColor)) * t).toInt().coerceIn(0, 255)
+        return Color.argb(a, r, g, b)
     }
 
     private fun animateToggleGlow(enabled: Boolean) {
@@ -169,6 +205,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
         animator = null
         toggleGlowAnimator?.cancel()
         toggleGlowAnimator = null
+        hotkeyPulseAnimator?.cancel()
+        hotkeyPulseAnimator = null
         holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
         holdTimerRunnable = null
         super.onDetachedFromWindow()
@@ -380,9 +418,10 @@ class ModernSingleButtonView @JvmOverloads constructor(
             }
 
             drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.31f, w - padding * 4, style)
+        } else if (isHotkeyButton) {
+            drawNesGoldCircularHotkey(canvas, cx, cy, w, h, padding, style)
         } else {
             val rx = min(w, h) * 0.38f
-            // Drop shadow
             canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 3.5f, rect.right + 2f, rect.bottom + 3.5f), rx, rx, shadowPaint)
 
             if (buttonGlow > 0f) {
@@ -398,52 +437,150 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 canvas.drawRoundRect(rect, rx, rx, strokePaint)
             }
 
-            if (buttonGlow > 0f) {
-                val activeTint = when (style) {
-                    ButtonColorStyle.CLASSIC_WHITE -> Color.parseColor("#0284C7")
-                    ButtonColorStyle.CRIMSON_RUBY -> Color.parseColor("#FF1744")
-                    ButtonColorStyle.MIDNIGHT_PURPLE -> Color.parseColor("#C084FC")
-                    ButtonColorStyle.GOLD_LUXURY -> Color.parseColor("#FFD700")
-                    ButtonColorStyle.EMERALD_MATRIX -> Color.parseColor("#00E676")
-                    ButtonColorStyle.CLASSIC_GREY -> Color.WHITE
-                    else -> Color.parseColor("#00E5FF")
-                }
-                iconPaint.color = activeTint
-                textPaint.color = activeTint
-            } else if (!isToggledOn) {
-                iconPaint.color = Color.parseColor("#808A98")
-                textPaint.color = Color.parseColor("#808A98")
-            } else {
-                val normalTint = if (style == ButtonColorStyle.CLASSIC_WHITE) Color.parseColor("#0F172A") else Color.parseColor("#F0F4F8")
-                iconPaint.color = normalTint
-                textPaint.color = normalTint
-            }
-
-            val iconSize = min(w, h) * 0.48f
-            when (component) {
-                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> drawFastForwardIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_REWIND -> drawRewindIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_SCREENSHOT -> drawScreenshotIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> drawMicrophoneIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_PAUSE -> drawPauseIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_RESET -> drawResetIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_SWAP_SCREENS -> drawSwapIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> drawTouchIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_QUICK_SAVE -> drawQuickSaveIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_QUICK_LOAD -> drawQuickLoadIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_HINGE -> drawHingeIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_TRANSLATE -> drawTranslateIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
-                LayoutComponent.BUTTON_POKEWALKER -> drawPokewalkerIcon(canvas, cx, cy, iconSize)
-                else -> {
-                    val label = getLabel().ifBlank { "BTN" }
-                    drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
-                }
-            }
+            val label = getLabel().ifBlank { "BTN" }
+            drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
         }
 
+        canvas.restore()
+    }
+
+
+    private fun drawNesGoldCircularHotkey(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        w: Float,
+        h: Float,
+        padding: Float,
+        style: ButtonColorStyle,
+    ) {
+        val density = resources.displayMetrics.density
+        val isRewind = component == LayoutComponent.BUTTON_REWIND
+        val isSpeedActive = isSpeedHotkeyComponent && (isToggledOn || targetDown || isStickyLocked)
+        val isActive = if (isSpeedHotkeyComponent) isSpeedActive else (targetDown || isStickyLocked)
+
+        val borderGlow = 0xFFEF4444.toInt()
+        val accentTint = when (component) {
+            LayoutComponent.BUTTON_PAUSE -> Color.WHITE
+            LayoutComponent.BUTTON_QUICK_SAVE -> 0xFF38BDF8.toInt()
+            LayoutComponent.BUTTON_QUICK_LOAD -> 0xFFA855F7.toInt()
+            LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> 0xFFEF4444.toInt()
+            LayoutComponent.BUTTON_REWIND -> 0xFFA855F7.toInt()
+            LayoutComponent.BUTTON_SCREENSHOT -> 0xFF00E5FF.toInt()
+            LayoutComponent.BUTTON_SWAP_SCREENS,
+            LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK,
+            LayoutComponent.BUTTON_RESET,
+            LayoutComponent.BUTTON_POKEWALKER,
+            -> 0xFFEF4444.toInt()
+            LayoutComponent.BUTTON_HINGE -> 0xFFA855F7.toInt()
+            LayoutComponent.BUTTON_TRANSLATE -> 0xFF00E5FF.toInt()
+            LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
+            LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
+            LayoutComponent.BUTTON_LOCK_ROTATION,
+            -> 0xFF38BDF8.toInt()
+            LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> Color.WHITE
+            else -> Color.WHITE
+        }
+        val activeAccent = if (isRewind) {
+            lerpColor(0xFF00E5FF.toInt(), accentTint, 0.35f)
+        } else {
+            lerpColor(borderGlow, accentTint, 0.35f)
+        }
+        val radius = (min(w, h) * 0.43f).coerceAtLeast(4f)
+        val pulse = if (isSpeedHotkeyComponent && isToggledOn) hotkeyPulsePhase else 1.0f
+
+        canvas.save()
+        if (isActive && !targetDown) {
+            canvas.scale(1.05f, 1.05f, cx, cy)
+        }
+
+        // Drop shadow
+        canvas.drawCircle(cx + 1.2f, cy + 2.5f, radius, shadowPaint)
+
+        // Radial glow halo when active (FF/RW pulse + active press)
+        val glowStrength = if (isActive) 1.0f else buttonGlow.coerceIn(0f, 1f)
+        if (glowStrength > 0.01f) {
+            val haloRadius = radius * (1.36f + 0.28f * pulse)
+            val haloAlpha = (0.42f * glowStrength * pulse * 255f).toInt().coerceIn(0, 255)
+            val haloCenterColor = Color.argb(
+                haloAlpha,
+                Color.red(activeAccent),
+                Color.green(activeAccent),
+                Color.blue(activeAccent),
+            )
+            activeGlowPaint.shader = RadialGradient(
+                cx,
+                cy,
+                haloRadius,
+                intArrayOf(haloCenterColor, Color.TRANSPARENT),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            activeGlowPaint.alpha = 255
+            canvas.drawCircle(cx, cy, haloRadius, activeGlowPaint)
+            activeGlowPaint.shader = null
+        }
+
+        // Circular dark fill (0xCC111827 -> blended active accent)
+        val idleBg = 0xCC111827.toInt()
+        bgPaint.color = if (isActive) {
+            lerpColor(idleBg, activeAccent, 0.22f + 0.14f * pulse)
+        } else {
+            idleBg
+        }
+        canvas.drawCircle(cx, cy, radius, bgPaint)
+
+        // Circular rim (uniform 0xFFEF4444 crimson when idle; active glow uses activeAccent)
+        val prevStrokeWidth = strokePaint.strokeWidth
+        strokePaint.strokeWidth = if (isActive) {
+            (1.6f * density).coerceAtLeast(3.0f)
+        } else {
+            (1.1f * density).coerceAtLeast(2.2f)
+        }
+        strokePaint.color = if (isActive) {
+            lerpColor(borderGlow, activeAccent, 0.55f)
+        } else {
+            Color.argb(
+                (0.55f * 255f).toInt(),
+                Color.red(borderGlow),
+                Color.green(borderGlow),
+                Color.blue(borderGlow),
+            )
+        }
+        canvas.drawCircle(cx, cy, radius, strokePaint)
+        strokePaint.strokeWidth = prevStrokeWidth
+
+        val iconTint = when {
+            isActive -> lerpColor(activeAccent, Color.WHITE, 0.25f)
+            !isToggledOn -> 0xFF808A98.toInt()
+            else -> accentTint
+        }
+        iconPaint.color = iconTint
+        textPaint.color = iconTint
+
+        val iconSize = min(w, h) * 0.46f
+        when (component) {
+            LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> drawFastForwardIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_REWIND -> drawRewindIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_SCREENSHOT -> drawScreenshotIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> drawMicrophoneIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_PAUSE -> drawPauseIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_RESET -> drawResetIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_SWAP_SCREENS -> drawSwapIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> drawTouchIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_QUICK_SAVE -> drawQuickSaveIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_QUICK_LOAD -> drawQuickLoadIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_HINGE -> drawHingeIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_TRANSLATE -> drawTranslateIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
+            LayoutComponent.BUTTON_POKEWALKER -> drawPokewalkerIcon(canvas, cx, cy, iconSize)
+            else -> {
+                val label = getLabel().ifBlank { "BTN" }
+                drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
+            }
+        }
         canvas.restore()
     }
 

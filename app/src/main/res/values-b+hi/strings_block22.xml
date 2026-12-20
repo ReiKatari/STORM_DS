@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (अति-निम्न)</string>
+    <string name="audio_latency_12ms">12 ms (निम्न)</string>
+    <string name="audio_stereo_panorama_title">स्टीरियो पैनोरमा</string>
+    <string name="audio_stereo_panorama_desc">लो-फ्रीक्वेंसी मोनो एंकर के साथ कैलिब्रेटेड स्टीरियो विस्तार</string>
+    <string name="audio_stereo_panorama_off">बंद</string>
+    <string name="audio_stereo_panorama_level">स्तर %d / 12</string>
+    <string name="skin_bezel_unified_title">3D स्किन और बेजल</string>
+    <string name="skin_bezel_unified_desc">3D स्किन, बेजल और स्वचालित ओरिएंटेशन स्विच की एकीकृत सेटिंग</string>
+    <string name="skin_bezel_auto_cascade_hint">स्वचालित स्विच बंद करने पर सभी 3D स्किन और बेजल एक साथ बंद हो जाते हैं</string>
+    <string name="tv_calibration_title">टीवी कैलिब्रेशन</string>
+    <string name="tv_calibration_desc">एनालॉग CRT सफेद स्नो और क्लासिक टीवी टेस्ट चार्ट संग्रह</string>
+    <string name="tv_calibration_open_viewer">कैलिब्रेशन व्यूअर खोलें</string>
+    <string name="tv_calibration_bg_toggle">एमुलेटर पृष्ठभूमि में सक्षम करें</string>
+    <string name="tv_calibration_bg_desc">मेनू और सेटिंग्स के पीछे हल्का CRT स्नो या टेस्ट चार्ट दिखाता है</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 या बाएं/दाएं - चार्ट बदलें | A/OK - HUD छिपाएं | B/वापस - बाहर निकलें</string>
+    <string name="tv_mode_off">बंद</string>
+    <string name="tv_mode_white_snow">सफेद स्नो (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">EBU कलर बार</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA इंडियन हेड</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 या Tab - मेनू ब्लॉक के बीच बदलें</string>
+    <string name="pause_landscape_panels_header">पैनल और कैलिब्रेशन</string>
+    <string name="pause_landscape_actions_header">सत्र क्रियाएं</string>
+</resources>

@@ -18,13 +18,25 @@ class ModernDpadView @JvmOverloads constructor(
         ButtonThemeManager.init(context)
     }
 
-    // Background well / shadow
-    private val wellPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    // Recessed rounded-cross socket housing (authentic Nintendo D-Pad bezel, no Genesis circular disc)
+    private val socketPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.parseColor("#4D0A0C12")
+    }
+
+    private val socketStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.6f
+        color = Color.parseColor("#40FFFFFF")
+    }
+
+    // Analog stick mode track paints (only used when virtual_stick / floating_stick mode is active)
+    private val stickTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = Color.parseColor("#330F1117")
     }
 
-    private val wellStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val stickTrackStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
         color = Color.parseColor("#33FFFFFF")
@@ -223,127 +235,127 @@ class ModernDpadView @JvmOverloads constructor(
                 bodyPaint.color = Color.parseColor("#F2FFFFFF")
                 bevelLightPaint.color = Color.parseColor("#80CBD5E1")
                 centerDishPaint.color = Color.parseColor("#E2E8F0")
-                wellPaint.color = Color.parseColor("#33E2E8F0")
-                wellStrokePaint.color = Color.parseColor("#4DE2E8F0")
+                stickTrackPaint.color = Color.parseColor("#33E2E8F0")
+                stickTrackStrokePaint.color = Color.parseColor("#4DE2E8F0")
             }
             ButtonColorStyle.CLASSIC_GREY -> {
                 bodyPaint.color = Color.parseColor("#E65A6577")
                 bevelLightPaint.color = Color.parseColor("#80D1D5DB")
                 centerDishPaint.color = Color.parseColor("#CC475569")
-                wellPaint.color = Color.parseColor("#33475569")
-                wellStrokePaint.color = Color.parseColor("#4D94A3B8")
+                stickTrackPaint.color = Color.parseColor("#33475569")
+                stickTrackStrokePaint.color = Color.parseColor("#4D94A3B8")
             }
             ButtonColorStyle.CRIMSON_RUBY -> {
                 bodyPaint.color = Color.parseColor("#E68F0E17")
                 bevelLightPaint.color = Color.parseColor("#80FF2A37")
                 centerDishPaint.color = Color.parseColor("#CC5C060D")
-                wellPaint.color = Color.parseColor("#332D0608")
-                wellStrokePaint.color = Color.parseColor("#4DE50914")
+                stickTrackPaint.color = Color.parseColor("#332D0608")
+                stickTrackStrokePaint.color = Color.parseColor("#4DE50914")
             }
             ButtonColorStyle.MIDNIGHT_PURPLE -> {
                 bodyPaint.color = Color.parseColor("#E6491979")
                 bevelLightPaint.color = Color.parseColor("#80C084FC")
                 centerDishPaint.color = Color.parseColor("#CC2D0B4E")
-                wellPaint.color = Color.parseColor("#331F1738")
-                wellStrokePaint.color = Color.parseColor("#4DC084FC")
+                stickTrackPaint.color = Color.parseColor("#331F1738")
+                stickTrackStrokePaint.color = Color.parseColor("#4DC084FC")
             }
             ButtonColorStyle.GOLD_LUXURY -> {
                 bodyPaint.color = Color.parseColor("#E6B45309")
                 bevelLightPaint.color = Color.parseColor("#80FBBF24")
                 centerDishPaint.color = Color.parseColor("#CC78350F")
-                wellPaint.color = Color.parseColor("#332A200B")
-                wellStrokePaint.color = Color.parseColor("#4DD4A017")
+                stickTrackPaint.color = Color.parseColor("#332A200B")
+                stickTrackStrokePaint.color = Color.parseColor("#4DD4A017")
             }
             ButtonColorStyle.EMERALD_MATRIX -> {
                 bodyPaint.color = Color.parseColor("#E6047857")
                 bevelLightPaint.color = Color.parseColor("#8034D399")
                 centerDishPaint.color = Color.parseColor("#CC064E3B")
-                wellPaint.color = Color.parseColor("#33052614")
-                wellStrokePaint.color = Color.parseColor("#4D00E676")
+                stickTrackPaint.color = Color.parseColor("#33052614")
+                stickTrackStrokePaint.color = Color.parseColor("#4D00E676")
             }
             ButtonColorStyle.WII_CRYSTAL -> {
                 bodyPaint.color = Color.parseColor("#F2FFFFFF")
                 bevelLightPaint.color = Color.parseColor("#80CBD5E1")
                 centerDishPaint.color = Color.parseColor("#E2E8F0")
-                wellPaint.color = Color.parseColor("#33FFFFFF")
-                wellStrokePaint.color = Color.parseColor("#6600D2FF")
+                stickTrackPaint.color = Color.parseColor("#33FFFFFF")
+                stickTrackStrokePaint.color = Color.parseColor("#6600D2FF")
             }
             ButtonColorStyle.WII_U_DARK -> {
                 bodyPaint.color = Color.parseColor("#E61E222B")
                 bevelLightPaint.color = Color.parseColor("#80475569")
                 centerDishPaint.color = Color.parseColor("#CC111318")
-                wellPaint.color = Color.parseColor("#331E222B")
-                wellStrokePaint.color = Color.parseColor("#4D38BDF8")
+                stickTrackPaint.color = Color.parseColor("#331E222B")
+                stickTrackStrokePaint.color = Color.parseColor("#4D38BDF8")
             }
             ButtonColorStyle.SWITCH_NEON, ButtonColorStyle.SWITCH_OLED -> {
                 bodyPaint.color = Color.parseColor("#E61E293B")
                 bevelLightPaint.color = Color.parseColor("#8064748B")
                 centerDishPaint.color = Color.parseColor("#CC0F172A")
-                wellPaint.color = Color.parseColor("#330F172A")
-                wellStrokePaint.color = Color.parseColor("#4D38BDF8")
+                stickTrackPaint.color = Color.parseColor("#330F172A")
+                stickTrackStrokePaint.color = Color.parseColor("#4D38BDF8")
             }
             ButtonColorStyle.VIRTUAL_BOY -> {
                 bodyPaint.color = Color.parseColor("#E61A0005")
                 bevelLightPaint.color = Color.parseColor("#80FF0033")
                 centerDishPaint.color = Color.parseColor("#CC0A0002")
-                wellPaint.color = Color.parseColor("#40000000")
-                wellStrokePaint.color = Color.parseColor("#66FF0033")
+                stickTrackPaint.color = Color.parseColor("#40000000")
+                stickTrackStrokePaint.color = Color.parseColor("#66FF0033")
             }
             ButtonColorStyle.GAMECUBE_INDIGO -> {
                 bodyPaint.color = Color.parseColor("#E63C3B6E")
                 bevelLightPaint.color = Color.parseColor("#806C5CE7")
                 centerDishPaint.color = Color.parseColor("#CC2A2952")
-                wellPaint.color = Color.parseColor("#333C3B6E")
-                wellStrokePaint.color = Color.parseColor("#4D6C5CE7")
+                stickTrackPaint.color = Color.parseColor("#333C3B6E")
+                stickTrackStrokePaint.color = Color.parseColor("#4D6C5CE7")
             }
             ButtonColorStyle.GAMEBOY_DMG -> {
                 bodyPaint.color = Color.parseColor("#E65A5A66")
                 bevelLightPaint.color = Color.parseColor("#808E8E93")
                 centerDishPaint.color = Color.parseColor("#CC3A3A44")
-                wellPaint.color = Color.parseColor("#338E8E93")
-                wellStrokePaint.color = Color.parseColor("#4D5856D6")
+                stickTrackPaint.color = Color.parseColor("#338E8E93")
+                stickTrackStrokePaint.color = Color.parseColor("#4D5856D6")
             }
             ButtonColorStyle.GBA_GLACIER -> {
                 bodyPaint.color = Color.parseColor("#E64A69BD")
                 bevelLightPaint.color = Color.parseColor("#80706FD3")
                 centerDishPaint.color = Color.parseColor("#CC2C2C54")
-                wellPaint.color = Color.parseColor("#334A69BD")
-                wellStrokePaint.color = Color.parseColor("#4D6A89CC")
+                stickTrackPaint.color = Color.parseColor("#334A69BD")
+                stickTrackStrokePaint.color = Color.parseColor("#4D6A89CC")
             }
             ButtonColorStyle.FAMICOM_RETRO -> {
                 bodyPaint.color = Color.parseColor("#E68B0000")
                 bevelLightPaint.color = Color.parseColor("#80FFD700")
                 centerDishPaint.color = Color.parseColor("#CC4A0000")
-                wellPaint.color = Color.parseColor("#33B8860B")
-                wellStrokePaint.color = Color.parseColor("#4DDAA520")
+                stickTrackPaint.color = Color.parseColor("#33B8860B")
+                stickTrackStrokePaint.color = Color.parseColor("#4DDAA520")
             }
             ButtonColorStyle.NINTENDO_3DS_AQUA -> {
                 bodyPaint.color = Color.parseColor("#E6004D40")
                 bevelLightPaint.color = Color.parseColor("#8000D2D3")
                 centerDishPaint.color = Color.parseColor("#CC002B24")
-                wellPaint.color = Color.parseColor("#33004E64")
-                wellStrokePaint.color = Color.parseColor("#4D00A896")
+                stickTrackPaint.color = Color.parseColor("#33004E64")
+                stickTrackStrokePaint.color = Color.parseColor("#4D00A896")
             }
             ButtonColorStyle.POKEWALKER_CLASSIC -> {
                 bodyPaint.color = Color.parseColor("#E6D92B2B")
                 bevelLightPaint.color = Color.parseColor("#80FFFFFF")
                 centerDishPaint.color = Color.parseColor("#CC991B1B")
-                wellPaint.color = Color.parseColor("#33D92B2B")
-                wellStrokePaint.color = Color.parseColor("#66FF3B5C")
+                stickTrackPaint.color = Color.parseColor("#33D92B2B")
+                stickTrackStrokePaint.color = Color.parseColor("#66FF3B5C")
             }
             ButtonColorStyle.POKEWALKER_JOHTO -> {
                 bodyPaint.color = Color.parseColor("#E6B45309")
                 bevelLightPaint.color = Color.parseColor("#80FDE68A")
                 centerDishPaint.color = Color.parseColor("#CC78350F")
-                wellPaint.color = Color.parseColor("#33B45309")
-                wellStrokePaint.color = Color.parseColor("#66F59E0B")
+                stickTrackPaint.color = Color.parseColor("#33B45309")
+                stickTrackStrokePaint.color = Color.parseColor("#66F59E0B")
             }
             else -> {
                 bodyPaint.color = Color.parseColor("#E6232730")
                 bevelLightPaint.color = Color.parseColor("#66FFFFFF")
                 centerDishPaint.color = Color.parseColor("#CC1A1C22")
-                wellPaint.color = Color.parseColor("#330F1117")
-                wellStrokePaint.color = Color.parseColor("#33FFFFFF")
+                stickTrackPaint.color = Color.parseColor("#330F1117")
+                stickTrackStrokePaint.color = Color.parseColor("#33FFFFFF")
             }
         }
 
@@ -354,9 +366,9 @@ class ModernDpadView @JvmOverloads constructor(
         if (controlMode == "floating_stick") {
             if (!isFloatingStickActive) {
                 // Invisible at rest: only draw a whisper-subtle corner dot so user knows region is active
-                wellStrokePaint.alpha = 32
-                canvas.drawCircle(cx, cy, armLength * 0.22f, wellStrokePaint)
-                wellStrokePaint.alpha = 255
+                stickTrackStrokePaint.alpha = 32
+                canvas.drawCircle(cx, cy, armLength * 0.22f, stickTrackStrokePaint)
+                stickTrackStrokePaint.alpha = 255
                 return
             }
             val baseCx = floatingOriginX.coerceIn(armLength * 0.3f, width - armLength * 0.3f)
@@ -370,8 +382,8 @@ class ModernDpadView @JvmOverloads constructor(
             val stickCy = baseCy + (dy / dist) * clampedDist
             val stickRadius = armLength * 0.48f
 
-            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, wellPaint)
-            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, wellStrokePaint)
+            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, stickTrackPaint)
+            canvas.drawCircle(baseCx, baseCy, armLength * 0.88f, stickTrackStrokePaint)
             canvas.drawCircle(stickCx + 2.5f, stickCy + 4.5f, stickRadius, shadowPaint)
             activeGlowPaint.color = Color.parseColor("#6600E5FF")
             canvas.drawCircle(stickCx, stickCy, stickRadius * 1.15f, activeGlowPaint)
@@ -385,15 +397,15 @@ class ModernDpadView @JvmOverloads constructor(
 
         if (isStickMode) {
             // Draw outer circular track
-            canvas.drawCircle(cx, cy, armLength * 1.05f, wellPaint)
-            canvas.drawCircle(cx, cy, armLength * 1.05f, wellStrokePaint)
+            canvas.drawCircle(cx, cy, armLength * 1.05f, stickTrackPaint)
+            canvas.drawCircle(cx, cy, armLength * 1.05f, stickTrackStrokePaint)
 
             // Draw directional tick marks on ring
             val tickLen = armLength * 0.12f
-            canvas.drawLine(cx, cy - armLength * 1.05f, cx, cy - armLength * 1.05f + tickLen, wellStrokePaint)
-            canvas.drawLine(cx, cy + armLength * 1.05f, cx, cy + armLength * 1.05f - tickLen, wellStrokePaint)
-            canvas.drawLine(cx - armLength * 1.05f, cy, cx - armLength * 1.05f + tickLen, cy, wellStrokePaint)
-            canvas.drawLine(cx + armLength * 1.05f, cy, cx + armLength * 1.05f - tickLen, cy, wellStrokePaint)
+            canvas.drawLine(cx, cy - armLength * 1.05f, cx, cy - armLength * 1.05f + tickLen, stickTrackStrokePaint)
+            canvas.drawLine(cx, cy + armLength * 1.05f, cx, cy + armLength * 1.05f - tickLen, stickTrackStrokePaint)
+            canvas.drawLine(cx - armLength * 1.05f, cy, cx - armLength * 1.05f + tickLen, cy, stickTrackStrokePaint)
+            canvas.drawLine(cx + armLength * 1.05f, cy, cx + armLength * 1.05f - tickLen, cy, stickTrackStrokePaint)
 
             val offsetX = ((directionGlows[Input.RIGHT] ?: 0f) - (directionGlows[Input.LEFT] ?: 0f)) * (armLength * 0.38f)
             val offsetY = ((directionGlows[Input.DOWN] ?: 0f) - (directionGlows[Input.UP] ?: 0f)) * (armLength * 0.38f)
@@ -422,9 +434,39 @@ class ModernDpadView @JvmOverloads constructor(
             return
         }
 
-        // Draw circular well depression in background
-        canvas.drawCircle(cx, cy, armLength * 1.05f, wellPaint)
-        canvas.drawCircle(cx, cy, armLength * 1.05f, wellStrokePaint)
+        // Draw authentic rounded-cross socket housing (ZERO Sega Genesis circular outer disc)
+        val socketPad = size * 0.038f
+        val shw = (armWidth / 2f) + socketPad
+        val shl = armLength + socketPad
+        val scr = cornerRadius + socketPad * 0.45f
+        val socketPath = Path().apply {
+            moveTo(cx - shw + scr, cy - shl)
+            lineTo(cx + shw - scr, cy - shl)
+            quadTo(cx + shw, cy - shl, cx + shw, cy - shl + scr)
+            lineTo(cx + shw, cy - shw)
+            lineTo(cx + shl - scr, cy - shw)
+            quadTo(cx + shl, cy - shw, cx + shl, cy - shw + scr)
+            lineTo(cx + shl, cy + shw - scr)
+            quadTo(cx + shl, cy + shw, cx + shl - scr, cy + shw)
+            lineTo(cx + shw, cy + shw)
+            lineTo(cx + shw, cy + shl - scr)
+            quadTo(cx + shw, cy + shl, cx + shw - scr, cy + shl)
+            lineTo(cx - shw + scr, cy + shl)
+            quadTo(cx - shw, cy + shl, cx - shw, cy + shl - scr)
+            lineTo(cx - shw, cy + shw)
+            lineTo(cx - shl + scr, cy + shw)
+            quadTo(cx - shl, cy + shw, cx - shl, cy + shw - scr)
+            lineTo(cx - shl, cy - shw + scr)
+            quadTo(cx - shl, cy - shw, cx - shl + scr, cy - shw)
+            lineTo(cx - shw, cy - shw)
+            lineTo(cx - shw, cy - shl + scr)
+            quadTo(cx - shw, cy - shl, cx - shw + scr, cy - shl)
+            close()
+        }
+        socketPaint.color = stickTrackPaint.color
+        socketStrokePaint.color = stickTrackStrokePaint.color
+        canvas.drawPath(socketPath, socketPaint)
+        canvas.drawPath(socketPath, socketStrokePaint)
 
         // Build authentic cross path
         val hw = armWidth / 2f

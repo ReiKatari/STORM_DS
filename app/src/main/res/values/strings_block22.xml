@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (Ultra-Low)</string>
+    <string name="audio_latency_12ms">12 ms (Low)</string>
+    <string name="audio_stereo_panorama_title">Stereo Panorama</string>
+    <string name="audio_stereo_panorama_desc">Calibrated stereo width separation with low-frequency mono anchor</string>
+    <string name="audio_stereo_panorama_off">Off</string>
+    <string name="audio_stereo_panorama_level">Level %d / 12</string>
+    <string name="skin_bezel_unified_title">3D Skins &amp; Bezels</string>
+    <string name="skin_bezel_unified_desc">Unified setup for 3D skins, bezels, and automatic orientation switching</string>
+    <string name="skin_bezel_auto_cascade_hint">Disabling automatic switching turns off all 3D skins and bezels together</string>
+    <string name="tv_calibration_title">TV Calibration</string>
+    <string name="tv_calibration_desc">Analog CRT white snow and classic broadcast TV test cards</string>
+    <string name="tv_calibration_open_viewer">Open Calibration Viewer</string>
+    <string name="tv_calibration_bg_toggle">Enable as emulator background</string>
+    <string name="tv_calibration_bg_desc">Shows soft CRT noise or a test card behind menus and settings</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 or D-Pad Left/Right - switch pattern | A/OK - toggle HUD | B/Back - exit</string>
+    <string name="tv_mode_off">Off</string>
+    <string name="tv_mode_white_snow">White Snow (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">EBU Color Bars</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Indian Head</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 or Tab - switch between menu blocks</string>
+    <string name="pause_landscape_panels_header">Panels &amp; Calibration</string>
+    <string name="pause_landscape_actions_header">Session Actions</string>
+</resources>

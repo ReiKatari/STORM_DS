@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_latency_6ms">6 ms (Ultra-Rendah)</string>
+    <string name="audio_latency_12ms">12 ms (Rendah)</string>
+    <string name="audio_stereo_panorama_title">Panorama Stereo</string>
+    <string name="audio_stereo_panorama_desc">Pelebaran stereo terkalibrasi dengan jangkar mono frekuensi rendah</string>
+    <string name="audio_stereo_panorama_off">Mati</string>
+    <string name="audio_stereo_panorama_level">Level %d / 12</string>
+    <string name="skin_bezel_unified_title">Skin 3D &amp; Bezel</string>
+    <string name="skin_bezel_unified_desc">Pengaturan terpadu untuk skin 3D, bezel, dan rotasi orientasi otomatis</string>
+    <string name="skin_bezel_auto_cascade_hint">Menonaktifkan rotasi otomatis akan mematikan semua skin 3D dan bezel sekaligus</string>
+    <string name="tv_calibration_title">Kalibrasi TV</string>
+    <string name="tv_calibration_desc">Derau salju putih analog CRT dan koleksi pola uji siaran TV klasik</string>
+    <string name="tv_calibration_open_viewer">Buka Layar Kalibrasi</string>
+    <string name="tv_calibration_bg_toggle">Aktifkan sebagai latar emulator</string>
+    <string name="tv_calibration_bg_desc">Menampilkan salju CRT lembut atau pola uji di belakang menu</string>
+    <string name="tv_calibration_hud_hint">L1 / R1 atau Kiri/Kanan - ganti pola | A/OK - sembunyikan HUD | B/Kembali - keluar</string>
+    <string name="tv_mode_off">Mati</string>
+    <string name="tv_mode_white_snow">Salju Putih (CRT)</string>
+    <string name="tv_mode_ueit">UEIT-0167</string>
+    <string name="tv_mode_tit_0249">TIT-0249</string>
+    <string name="tv_mode_smpte">SMPTE RP 219</string>
+    <string name="tv_mode_pm5544">Philips PM5544</string>
+    <string name="tv_mode_ebu">Batang Warna EBU</string>
+    <string name="tv_mode_fubk">Telefunken FuBK</string>
+    <string name="tv_mode_indian_head">RCA Indian Head</string>
+    <string name="gamepad_block_switch_hint">L1 / R1 atau Tab - pindah antar blok menu</string>
+    <string name="pause_landscape_panels_header">Panel &amp; Kalibrasi</string>
+    <string name="pause_landscape_actions_header">Tindakan Sesi</string>
+</resources>

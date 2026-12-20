@@ -162,6 +162,8 @@
         <item>16-Bit</item>
     </string-array>
     <string-array name="audio_latency_options" tools:ignore="InconsistentArrays">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Niedrig (Langsamer)</item>
         <item>Mittel</item>
         <item>Hoch (Schneller)</item>

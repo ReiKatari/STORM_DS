@@ -30,7 +30,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.5.1 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.8.3 (Android)"
 
         private val REGION_TAG_REGEX = Regex(
             """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
@@ -735,9 +735,9 @@ class SgwApiClient @Inject constructor() {
                 // Fresh download: probe Range support and race 4 concurrent slices when >= 4 MB.
                 if (!partFile.exists() || partFile.length() == 0L) {
                     val probe = ParallelRangeDownloader.probeUrl(downloadClient, targetUrl, USER_AGENT)
-                    if (probe.httpCode == 404) {
-                        lastStatus = 404
-                        lastError = "HTTP 404"
+                    if (probe.httpCode == 404 || probe.httpCode == 403 || probe.httpCode == 410) {
+                        lastStatus = probe.httpCode
+                        lastError = "HTTP ${probe.httpCode}"
                         continue
                     }
                     if (probe.ok) {
@@ -817,6 +817,9 @@ class SgwApiClient @Inject constructor() {
                                 return@use
                             }
                             if (!response.isSuccessful && response.code != 206) {
+                                if ((response.code == 404 || response.code == 403 || response.code == 410) && partFile.exists()) {
+                                    partFile.delete()
+                                }
                                 lastError = "HTTP ${response.code}"
                                 return@use
                             }
@@ -988,8 +991,19 @@ class SgwApiClient @Inject constructor() {
     }
 
     private fun parseGameObject(o: JSONObject, platform: SgwPlatform, sourceKind: SgwSourceKind): SgwGameEntry? {
-        if (sourceKind == SgwSourceKind.MAIN_CATALOG && o.has("fileExists") && !o.optBoolean("fileExists", true)) {
+        if (o.has("fileExists") && !o.optBoolean("fileExists", true) && !o.optBoolean("hasFile", false)) {
             return null
+        }
+        val variantsArr = o.optJSONArray("variants")
+        val variantsExplicitlyEmpty = o.has("variants") && (variantsArr == null || variantsArr.length() == 0)
+        val variantUrls = buildList {
+            if (variantsArr != null) {
+                for (vIdx in 0 until variantsArr.length()) {
+                    val vObj = variantsArr.optJSONObject(vIdx) ?: continue
+                    val u = vObj.optCleanString("downloadUrl").ifBlank { vObj.optCleanString("url") }
+                    if (u.isNotBlank()) add(resolveUrl(u))
+                }
+            }
         }
         val id = o.optInt("id", 0)
         val title = o.optCleanString("title")
@@ -1070,27 +1084,27 @@ class SgwApiClient @Inject constructor() {
             .ifBlank { o.optCleanString("url") }
             .takeIf { it.isNotBlank() }
             ?.let(::resolveUrl)
-
-        val primaryDl: String
-        val fallbackUrls: List<String>
-        if (sourceKind == SgwSourceKind.MAIN_CATALOG) {
-            primaryDl = "$BASE_URL/api/games/$id/download"
-            fallbackUrls = listOfNotNull(
-                fallbackStatic,
-                if (hasTrans || hasMods) "$BASE_URL/dl/game/$id" else null,
-            ).filter { it.isNotBlank() && it != primaryDl }.distinct()
-        } else {
-            primaryDl = if (releaseId != null) {
-                "$BASE_URL/dl/$releaseId"
-            } else {
-                "$BASE_URL/dl/game/$id"
-            }
-            fallbackUrls = listOfNotNull(
-                fallbackStatic,
-                "$BASE_URL/dl/game/$id",
-                "$BASE_URL/api/games/$id/download",
-            ).filter { it.isNotBlank() && it != primaryDl }.distinct()
+        if (sourceKind == SgwSourceKind.MAIN_CATALOG && variantsExplicitlyEmpty && releaseId == null && fallbackStatic.isNullOrBlank()) {
+            return null
         }
+
+        val orderedUrls = LinkedHashSet<String>()
+        if (sourceKind == SgwSourceKind.MAIN_CATALOG) {
+            if (!fallbackStatic.isNullOrBlank()) orderedUrls.add(fallbackStatic)
+            if (releaseId != null) orderedUrls.add("$BASE_URL/dl/$releaseId")
+            if (hasTrans || hasMods) orderedUrls.add("$BASE_URL/dl/game/$id")
+            variantUrls.forEach { orderedUrls.add(it) }
+            orderedUrls.add("$BASE_URL/api/games/$id/download")
+            orderedUrls.add("$BASE_URL/dl/game/$id")
+        } else {
+            if (!fallbackStatic.isNullOrBlank()) orderedUrls.add(fallbackStatic)
+            if (releaseId != null) orderedUrls.add("$BASE_URL/dl/$releaseId")
+            orderedUrls.add("$BASE_URL/dl/game/$id")
+            variantUrls.forEach { orderedUrls.add(it) }
+            orderedUrls.add("$BASE_URL/api/games/$id/download")
+        }
+        val primaryDl = orderedUrls.firstOrNull() ?: "$BASE_URL/api/games/$id/download"
+        val fallbackUrls = orderedUrls.drop(1).filter { it.isNotBlank() && it != primaryDl }.distinct()
 
         val classified = classifyPlatform(
             sourcePlatform = platform,
@@ -1169,7 +1183,12 @@ class SgwApiClient @Inject constructor() {
     }
 
     private fun resolveUrl(raw: String): String {
-        val trimmed = raw.trim().replace(" ", "%20")
+        val trimmed = raw.trim().let { u ->
+            val qIdx = u.indexOf('?')
+            val pathPart = if (qIdx >= 0) u.substring(0, qIdx) else u
+            val queryPart = if (qIdx >= 0) u.substring(qIdx) else ""
+            pathPart.replace(" ", "%20").replace("[", "%5B").replace("]", "%5D").replace("#", "%23") + queryPart.replace(" ", "%20")
+        }
         return if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
             trimmed
         } else {
