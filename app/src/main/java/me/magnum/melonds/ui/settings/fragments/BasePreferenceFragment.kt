@@ -349,7 +349,10 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
     protected fun applyAccentColorToViews() {
         val ctx = context ?: return
         val colors = me.magnum.melonds.ui.theme.AppThemeManager.getCurrentWatermelonColors(ctx)
-        val bgInt = colors.bg.toArgb()
+        val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
+        val tvBgOn = sp.getBoolean("tv_calibration_background", false) &&
+            (sp.getString("tv_calibration_mode", "off") ?: "off") != "off"
+        val bgInt = if (tvBgOn) android.graphics.Color.TRANSPARENT else colors.bg.toArgb()
         view?.setBackgroundColor(bgInt)
 
         val rv = listView ?: return

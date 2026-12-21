@@ -1319,14 +1319,20 @@ fun showTvCalibrationDialog(context: Context, onDismiss: (() -> Unit)? = null): 
         val prefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
         val initMode = remember { TvCalibrationMode.fromId(prefs.getString("tv_calibration_mode", TvCalibrationMode.WHITE_SNOW.id)) }
         val initBg = remember { prefs.getBoolean("tv_calibration_background", false) }
+        var latestMode by remember { mutableStateOf(if (initMode == TvCalibrationMode.OFF) TvCalibrationMode.WHITE_SNOW else initMode) }
         StormTvCalibrationFullscreenDialog(
-            initialMode = initMode,
+            initialMode = latestMode,
             backgroundEnabled = initBg,
             onSelectMode = { mode ->
-                prefs.edit().putString("tv_calibration_mode", mode.id).apply()
+                latestMode = mode
+                prefs.edit().putString("tv_calibration_mode", mode.id).commit()
             },
             onToggleBackground = { bg ->
-                prefs.edit().putBoolean("tv_calibration_background", bg).apply()
+                val ed = prefs.edit().putBoolean("tv_calibration_background", bg)
+                if (bg) {
+                    ed.putString("tv_calibration_mode", if (latestMode == TvCalibrationMode.OFF) TvCalibrationMode.WHITE_SNOW.id else latestMode.id)
+                }
+                ed.commit()
             },
             onDismiss = dismiss,
             titleText = stringResource(R.string.tv_calibration_title),

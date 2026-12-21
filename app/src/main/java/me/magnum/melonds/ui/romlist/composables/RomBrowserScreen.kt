@@ -506,7 +506,8 @@ fun RomBrowserScreen(
         }
     }
 
-    Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
+    val tvBgActive = tvCalBgEnabled && tvCalMode != TvCalibrationMode.OFF
+    Surface(color = if (tvBgActive) Color.Transparent else colors.bg, modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -545,6 +546,7 @@ fun RomBrowserScreen(
                         onOpenSgwStore = onOpenSgwStore,
                         onOpenMultiplayer = openMultiplayerAction,
                         hasNearbyMultiplayerRooms = nearbyRooms.isNotEmpty(),
+                        transparentBackground = tvBgActive,
                     )
 
                     if (!state.isSearchActive) {

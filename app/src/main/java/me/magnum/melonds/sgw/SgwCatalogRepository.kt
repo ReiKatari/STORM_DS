@@ -41,7 +41,7 @@ class SgwCatalogRepository @Inject constructor(
             if (!forceRefresh && current.fetchedAtEpochMs > 0L && hasCachedCatalog && now - current.fetchedAtEpochMs < 15 * 60_000L) {
                 val installedMeta = installedMetaStore.getAll()
                 val mainEntries = current.allCatalogGames.ifEmpty {
-                    (current.ndsGames + current.dsiGames + current.dsiEnhancedGames).distinctBy { it.platform to it.id }
+                    mergeByPlatformAndId(current.ndsGames + current.dsiGames + current.dsiEnhancedGames)
                 }
                 val updates = withContext(Dispatchers.Default) {
                     SgwVersionMatcher.findUpdates(
@@ -74,12 +74,12 @@ class SgwCatalogRepository @Inject constructor(
                         val mainResults = mainDeferreds.awaitAll()
                         val transResults = transDeferreds.awaitAll()
 
-                        val rawMain = mainResults
-                            .flatMap { it.getOrDefault(emptyList()) }
-                            .distinctBy { it.platform to it.id }
-                        val rawTranslations = transResults
-                            .flatMap { it.getOrDefault(emptyList()) }
-                            .distinctBy { it.platform to it.id }
+                        val rawMain = mergeByPlatformAndId(
+                            mainResults.flatMap { it.getOrDefault(emptyList()) },
+                        )
+                        val rawTranslations = mergeByPlatformAndId(
+                            transResults.flatMap { it.getOrDefault(emptyList()) },
+                        )
 
                         val transByPlatformId = rawTranslations.associateBy { it.platform to it.id }
                         val transById = rawTranslations.associateBy { it.id }
@@ -147,7 +147,7 @@ class SgwCatalogRepository @Inject constructor(
         }
         val installedMeta = installedMetaStore.getAll()
         val mainEntries = current.allCatalogGames.ifEmpty {
-            (current.ndsGames + current.dsiGames + current.dsiEnhancedGames).distinctBy { it.platform to it.id }
+            mergeByPlatformAndId(current.ndsGames + current.dsiGames + current.dsiEnhancedGames)
         }
         val updates = withContext(Dispatchers.Default) {
             SgwVersionMatcher.findUpdates(
@@ -184,7 +184,8 @@ class SgwCatalogRepository @Inject constructor(
     private fun enrichMainWithTranslation(main: SgwGameEntry, trans: SgwGameEntry?): SgwGameEntry {
         if (trans == null) return main
         val combinedUrls = (
-            listOf(trans.downloadUrl) +
+            listOfNotNull(trans.translationReleaseId?.takeIf { it > 0 }?.let { "${SgwApiClient.BASE_URL}/dl/$it" }) +
+                listOf(trans.downloadUrl) +
                 trans.fallbackDownloadUrls +
                 listOfNotNull(trans.fallbackDownloadUrl) +
                 listOf(main.downloadUrl) +
@@ -224,6 +225,7 @@ class SgwCatalogRepository @Inject constructor(
             serialId = main.serialId ?: trans.serialId,
             md5 = trans.md5 ?: main.md5,
             crc = trans.crc ?: main.crc,
+            chdSha1 = trans.chdSha1 ?: main.chdSha1,
             fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
             isDsiEnhanced = main.isDsiEnhanced || trans.isDsiEnhanced,
             isDsiWare = main.isDsiWare || trans.isDsiWare,
@@ -235,7 +237,8 @@ class SgwCatalogRepository @Inject constructor(
     private fun enrichTranslationWithMain(trans: SgwGameEntry, main: SgwGameEntry?): SgwGameEntry {
         if (main == null) return trans
         val combinedUrls = (
-            listOf(trans.downloadUrl) +
+            listOfNotNull(trans.translationReleaseId?.takeIf { it > 0 }?.let { "${SgwApiClient.BASE_URL}/dl/$it" }) +
+                listOf(trans.downloadUrl) +
                 trans.fallbackDownloadUrls +
                 listOfNotNull(trans.fallbackDownloadUrl) +
                 listOf(main.downloadUrl) +
@@ -266,6 +269,7 @@ class SgwCatalogRepository @Inject constructor(
             fallbackDownloadUrls = fallbacks,
             md5 = trans.md5 ?: main.md5,
             crc = trans.crc ?: main.crc,
+            chdSha1 = trans.chdSha1 ?: main.chdSha1,
             fileName = trans.fileName?.takeIf { it.isNotBlank() } ?: main.fileName,
             isDsiEnhanced = trans.isDsiEnhanced || main.isDsiEnhanced,
             isDsiWare = trans.isDsiWare || main.isDsiWare,
@@ -287,6 +291,15 @@ class SgwCatalogRepository @Inject constructor(
     )
 
     companion object {
+        private fun mergeByPlatformAndId(entries: List<SgwGameEntry>): List<SgwGameEntry> {
+            if (entries.size <= 1) return entries
+            val grouped = LinkedHashMap<Pair<SgwPlatform, Int>, MutableList<SgwGameEntry>>(entries.size)
+            for (entry in entries) {
+                grouped.getOrPut(entry.platform to entry.id) { ArrayList() }.add(entry)
+            }
+            return grouped.values.map(::mergeDuplicates)
+        }
+
         internal fun deduplicateCatalogEntries(entries: List<SgwGameEntry>): List<SgwGameEntry> {
             if (entries.size <= 1) {
                 return entries.map(::normalizeTranslatedVersion)
@@ -383,6 +396,7 @@ class SgwCatalogRepository @Inject constructor(
                 fileSizeBytes = if (best.fileSizeBytes > 0L) best.fileSizeBytes else group.maxOf { it.fileSizeBytes },
                 md5 = best.md5 ?: group.firstNotNullOfOrNull { it.md5?.takeIf(String::isNotBlank) },
                 crc = best.crc ?: group.firstNotNullOfOrNull { it.crc?.takeIf(String::isNotBlank) },
+                chdSha1 = best.chdSha1 ?: group.firstNotNullOfOrNull { it.chdSha1?.takeIf(String::isNotBlank) },
                 fileName = best.fileName ?: group.firstNotNullOfOrNull { it.fileName?.takeIf(String::isNotBlank) },
                 regions = best.regions.ifEmpty { group.firstOrNull { it.regions.isNotEmpty() }?.regions.orEmpty() },
                 releaseYear = best.releaseYear ?: group.firstNotNullOfOrNull { it.releaseYear },
@@ -411,7 +425,7 @@ class SgwCatalogRepository @Inject constructor(
             if (!entry.serialId.isNullOrBlank()) score += 2
             if (!entry.coverUrl.isNullOrBlank()) score += 2
             if (entry.fileSizeBytes > 0L) score += 2
-            if (!entry.md5.isNullOrBlank() || !entry.crc.isNullOrBlank()) score += 2
+            if (!entry.md5.isNullOrBlank() || !entry.crc.isNullOrBlank() || !entry.chdSha1.isNullOrBlank()) score += 2
             if (!entry.fileName.isNullOrBlank()) score += 1
             return score
         }

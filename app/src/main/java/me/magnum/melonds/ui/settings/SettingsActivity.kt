@@ -357,6 +357,7 @@ class SettingsActivity :
             overlay.visibility = if (active) View.VISIBLE else View.GONE
         }
         val barBg = if (active) android.graphics.Color.TRANSPARENT else currentThemeBgInt
+        binding.root.setBackgroundColor(barBg)
         binding.viewStatusBarBackground.setBackgroundColor(barBg)
         binding.toolbar.setBackgroundColor(barBg)
     }

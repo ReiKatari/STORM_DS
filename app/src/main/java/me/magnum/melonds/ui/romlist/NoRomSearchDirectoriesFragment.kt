@@ -34,11 +34,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.preference.PreferenceManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -161,8 +168,26 @@ private fun NoDirectoriesScreen(
     onActionClick: () -> Unit,
 ) {
     val colors = watermelon
+    val context = LocalContext.current
+    val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
+    var tvBgActive by remember {
+        mutableStateOf(
+            prefs.getBoolean("tv_calibration_background", false) &&
+                prefs.getString("tv_calibration_mode", "off") != "off",
+        )
+    }
+    DisposableEffect(prefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+            if (key == "tv_calibration_background" || key == "tv_calibration_mode") {
+                tvBgActive = sp.getBoolean("tv_calibration_background", false) &&
+                    sp.getString("tv_calibration_mode", "off") != "off"
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
-    Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
+    Surface(color = if (tvBgActive) Color.Transparent else colors.bg, modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             // Unified Top Header identical to RomBrowserScreen
             Column(modifier = Modifier.fillMaxWidth()) {

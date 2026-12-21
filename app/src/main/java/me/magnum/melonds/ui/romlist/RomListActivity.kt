@@ -139,7 +139,7 @@ class RomListActivity : AppCompatActivity() {
         setupTvCalibrationOverlay()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.hide()
-        applyImmersiveMode()
+        binding.root.post { applyImmersiveMode() }
         refreshTvCalibrationBackground()
 
         fun applyLaunchTransition() {
@@ -226,7 +226,7 @@ class RomListActivity : AppCompatActivity() {
                         is ManualUpdateResult.UpToDate -> {
                             val curVer = (runCatching {
                                 packageManager.getPackageInfo(packageName, 0).versionName
-                            }.getOrNull() ?: "9.8.0").removePrefix("v").removePrefix("V")
+                            }.getOrNull() ?: "9.8.5").removePrefix("v").removePrefix("V")
                             activeUpdateDialog?.dismiss()
                             activeUpdateDialog = showStormUpdateInfoDialog(
                                 context = this@RomListActivity,
@@ -595,8 +595,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.8.0"
-        }.getOrDefault("9.8.0")
+            pInfo.versionName ?: "9.8.5"
+        }.getOrDefault("9.8.5")
 
         val newVersionStr = getReadableVersionString(update.newVersion)
         val rawDescription = update.description.ifBlank {
@@ -633,8 +633,8 @@ class RomListActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val currentVersionStr = runCatching {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
-            pInfo.versionName ?: "9.8.0"
-        }.getOrDefault("9.8.0")
+            pInfo.versionName ?: "9.8.5"
+        }.getOrDefault("9.8.5")
 
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(
@@ -787,7 +787,7 @@ class RomListActivity : AppCompatActivity() {
         super.onResume()
         applyImmersiveMode()
         enablePhoneGameBoosterIntegration()
-        checkAndRequestStoragePermission()
+        binding.root.post { if (!isFinishing && !isDestroyed) checkAndRequestStoragePermission() }
         me.magnum.melonds.MelonDSApplication.migrateStorageToRoot(this)
         val pendingPath = pendingUpdateApkPath
         if (pendingPath != null) {
@@ -835,19 +835,35 @@ class RomListActivity : AppCompatActivity() {
                 if (!android.os.Environment.isExternalStorageManager()) {
                     val alreadyPromptedAllFiles = prefs.getBoolean("storage_all_files_prompted", false)
                     if (!alreadyPromptedAllFiles) {
-                        prefs.edit().putBoolean("storage_all_files_prompted", true).apply()
-                        val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                            data = android.net.Uri.parse("package:$packageName")
-                        }
-                        if (runCatching { startActivity(intent) }.isFailure) {
-                            runCatching {
-                                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                            }
+                        prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+                        window.decorView.post {
+                            if (isFinishing || isDestroyed) return@post
+                            AlertDialog.Builder(this)
+                                .setTitle(R.string.app_name)
+                                .setMessage(R.string.rom_search_dir_saf_fallback_hint)
+                                .setCancelable(true)
+                                .setPositiveButton(R.string.ok) { _, _ ->
+                                    val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                                        data = android.net.Uri.parse("package:$packageName")
+                                        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                                    }
+                                    if (runCatching { startActivity(intent) }.isFailure) {
+                                        runCatching {
+                                            startActivity(
+                                                Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+                                                    addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                .setNegativeButton(R.string.cancel, null)
+                                .show()
                         }
                         return
                     }
                 }
-            } else {
+            } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                 val writeGranted = androidx.core.content.ContextCompat.checkSelfPermission(
                     this,
                     android.Manifest.permission.WRITE_EXTERNAL_STORAGE
@@ -855,7 +871,7 @@ class RomListActivity : AppCompatActivity() {
                 if (!writeGranted) {
                     val alreadyPromptedLegacy = prefs.getBoolean("storage_legacy_prompted", false)
                     if (!alreadyPromptedLegacy) {
-                        prefs.edit().putBoolean("storage_legacy_prompted", true).apply()
+                        prefs.edit().putBoolean("storage_legacy_prompted", true).commit()
                         androidx.core.app.ActivityCompat.requestPermissions(
                             this,
                             arrayOf(
@@ -878,7 +894,7 @@ class RomListActivity : AppCompatActivity() {
             if (!notifGranted) {
                 val alreadyPromptedNotif = prefs.getBoolean("notifications_permission_prompted", false)
                 if (!alreadyPromptedNotif) {
-                    prefs.edit().putBoolean("notifications_permission_prompted", true).apply()
+                    prefs.edit().putBoolean("notifications_permission_prompted", true).commit()
                     androidx.core.app.ActivityCompat.requestPermissions(
                         this,
                         arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),

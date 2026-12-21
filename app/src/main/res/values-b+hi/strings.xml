@@ -1268,7 +1268,7 @@
     <string name="about_app_description">Android के लिए Vulkan 3D, RetroArch शेडर और RetroAchievements के साथ STORM CORE द्वारा संचालित उच्च-प्रदर्शन Nintendo DS / DSi एमुलेटर।</string>
     <string name="about_app_summary">STORM DS, STORM CORE, लेखक और ओपन सोर्स लाइसेंस</string>
     <string name="about_fork_info_title">परियोजना आधार: STORM CORE फ़ोर्क</string>
-    <string name="about_fork_info_summary">STORM DS, STORM CORE (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura और टीम) के ऊपर निर्मित STORM CORE (SapphireRhodonite, rafaelvcaetano और योगदानकर्ता) का उन्नत फ़ोर्क है।</string>
+    <string name="about_fork_info_summary">STORM DS, WatermelonDS (SapphireRhodonite द्वारा निर्मित) का एक उन्नत फोर्क है, जो melonDS Android पोर्ट (rafaelvcaetano द्वारा निर्मित) और melonDS (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura और टीम) पर आधारित है।</string>
     <string name="about_version_title">संस्करण</string>
     <string name="about_credits_title">श्रेय और आभार</string>
     <string name="about_credits_jpeacekeeper_title">जेपीपीसकीपर (4पीडीए)</string>

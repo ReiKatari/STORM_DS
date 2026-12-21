@@ -30,7 +30,7 @@ import javax.inject.Singleton
 class SgwApiClient @Inject constructor() {
     companion object {
         const val BASE_URL = "https://stormgamesworld.ru"
-        private const val USER_AGENT = "STORM-DS/9.8.3 (Android)"
+        private const val USER_AGENT = "STORM-DS/9.8.5 (Android)"
 
         private val REGION_TAG_REGEX = Regex(
             """\[(US|USA|EU|EUR|JP|JPN|WW|WLD|RU|RUS|KOR|CHN|GER|FRA|ITA|SPA|AUS|TWN)\]""",
@@ -395,6 +395,27 @@ class SgwApiClient @Inject constructor() {
             return (num * mult).toLong().coerceAtLeast(0L)
         }
 
+        internal fun readChdV5Sha1(file: File): String? {
+            if (!file.isFile || file.length() < 124L) return null
+            return runCatching {
+                java.io.RandomAccessFile(file, "r").use { raf ->
+                    val hdr = ByteArray(124)
+                    raf.readFully(hdr)
+                    val magic = String(hdr, 0, 8, Charsets.US_ASCII)
+                    if (magic != "MComprHD") return@use null
+                    val buf = java.nio.ByteBuffer.wrap(hdr).order(java.nio.ByteOrder.BIG_ENDIAN)
+                    val headerLen = buf.getInt(8)
+                    val version = buf.getInt(12)
+                    if (version != 5 || headerLen < 124) return@use null
+                    val sb = StringBuilder(40)
+                    for (i in 84 until 104) {
+                        sb.append(String.format("%02x", hdr[i].toInt() and 0xFF))
+                    }
+                    sb.toString()
+                }
+            }.getOrNull()
+        }
+
         internal fun defaultPlatformIdMap(): Map<Int, SgwPlatform> = linkedMapOf(
             SgwPlatform.NDS.platformId to SgwPlatform.NDS,
             SgwPlatform.DSI.platformId to SgwPlatform.DSI,
@@ -529,13 +550,43 @@ class SgwApiClient @Inject constructor() {
             val body = executeGetString(url)
             val arr = extractArray(body, "games", "items", "data")
             val parsed = parseTranslatedArray(arr, forcedPlatform = platform, knownPlatformIds = knownPlatformIds)
-            if (parsed.isNotEmpty()) {
-                parsed
-            } else {
+            val overviewParsed = runCatching {
                 val overviewBody = executeGetString("$BASE_URL/api/translations?mode=overview")
                 val overviewArr = extractArray(overviewBody, "translatedGames", "games", "items", "data")
                 parseTranslatedArray(overviewArr, forcedPlatform = null, knownPlatformIds = knownPlatformIds)
                     .filter { it.platform == platform || it.platform.matchFamily == platform.matchFamily }
+            }.getOrDefault(emptyList())
+            if (overviewParsed.isEmpty()) {
+                parsed
+            } else if (parsed.isEmpty()) {
+                overviewParsed
+            } else {
+                val overviewById = overviewParsed.associateBy { it.id }
+                val merged = parsed.map { item ->
+                    val ov = overviewById[item.id] ?: return@map item
+                    val mergedUrls = (
+                        listOfNotNull(
+                            (item.translationReleaseId ?: ov.translationReleaseId)?.takeIf { it > 0 }?.let { "$BASE_URL/dl/$it" },
+                        ) + listOf(item.downloadUrl) + item.fallbackDownloadUrls + listOf(ov.downloadUrl) + ov.fallbackDownloadUrls
+                        ).filter { it.isNotBlank() }.distinct()
+                    val primaryDl = mergedUrls.firstOrNull() ?: item.downloadUrl
+                    val fallbacks = mergedUrls.drop(1)
+                    item.copy(
+                        downloadUrl = primaryDl,
+                        fallbackDownloadUrl = fallbacks.firstOrNull(),
+                        fallbackDownloadUrls = fallbacks,
+                        md5 = item.md5?.takeIf { it.isNotBlank() } ?: ov.md5,
+                        crc = item.crc?.takeIf { it.isNotBlank() } ?: ov.crc,
+                        chdSha1 = item.chdSha1?.takeIf { it.isNotBlank() } ?: ov.chdSha1,
+                        fileSizeBytes = if (item.fileSizeBytes > 0L) item.fileSizeBytes else ov.fileSizeBytes,
+                        translationReleaseId = item.translationReleaseId ?: ov.translationReleaseId,
+                        translationVersion = item.translationVersion?.takeIf { it.isNotBlank() } ?: ov.translationVersion,
+                        translatorTeam = item.translatorTeam?.takeIf { it.isNotBlank() } ?: ov.translatorTeam,
+                        fileName = item.fileName?.takeIf { it.isNotBlank() } ?: ov.fileName,
+                    )
+                }
+                val seenIds = merged.mapTo(HashSet()) { it.id }
+                merged + overviewParsed.filter { it.id !in seenIds }
             }
         }
     }
@@ -558,8 +609,8 @@ class SgwApiClient @Inject constructor() {
             val best = pickBestTranslationRelease(o.optJSONArray("translationReleases"), baseGame.id)
             val resolvedEntry = if (best != null) {
                 val orderedUrls = listOfNotNull(
-                    best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
                     best.id.takeIf { it > 0 }?.let { "$BASE_URL/dl/$it" },
+                    best.fileUrl.takeIf { it.isNotBlank() }?.let(::resolveUrl),
                     "$BASE_URL/dl/game/${baseGame.id}",
                     "$BASE_URL/api/games/${baseGame.id}/download",
                 ).distinct()
@@ -591,6 +642,7 @@ class SgwApiClient @Inject constructor() {
                     fileName = best.fileName?.takeIf { it.isNotBlank() } ?: baseGame.fileName,
                     md5 = best.md5?.takeIf { it.isNotBlank() } ?: baseGame.md5,
                     crc = best.crc?.takeIf { it.isNotBlank() } ?: baseGame.crc,
+                    chdSha1 = best.chdSha1?.takeIf { it.isNotBlank() } ?: baseGame.chdSha1,
                 )
             } else {
                 baseGame
@@ -626,6 +678,7 @@ class SgwApiClient @Inject constructor() {
                 .takeIf { it.isNotBlank() }
             val md5 = o.optCleanString("md5").ifBlank { o.optCleanString("romMd5") }.takeIf { it.isNotBlank() }
             val crc = o.optCleanString("crc").ifBlank { o.optCleanString("crc32") }.takeIf { it.isNotBlank() }
+            val chdSha1 = o.optCleanString("chdSha1").ifBlank { o.optCleanString("chd_sha1") }.takeIf { it.isNotBlank() }
 
             val changelog = stripHtmlTagsAndEntities(o.optCleanString("changelog"))
             val fixes = stripHtmlTagsAndEntities(o.optCleanString("fixes"))
@@ -663,6 +716,7 @@ class SgwApiClient @Inject constructor() {
                         fileName = fileName,
                         md5 = md5,
                         crc = crc,
+                        chdSha1 = chdSha1,
                     ),
                     isCurrent = isCurrent,
                     internalBuild = internalBuild,
@@ -723,6 +777,19 @@ class SgwApiClient @Inject constructor() {
             activeCall.get()?.cancel()
         }
 
+        val releaseTag = "${entry.translationReleaseId ?: 0}:${entry.translationVersion ?: entry.version}:${entry.fileSizeBytes}"
+        val partMetaFile = File(partFile.parentFile, "${partFile.name}.rid")
+        if (partFile.exists()) {
+            val prevTag = runCatching { partMetaFile.readText().trim() }.getOrDefault("")
+            if (prevTag != releaseTag) {
+                partFile.delete()
+            }
+        }
+        runCatching {
+            partFile.parentFile?.mkdirs()
+            partMetaFile.writeText(releaseTag)
+        }
+
         try {
             for ((urlIndex, targetUrl) in urls.withIndex()) {
                 if (urlIndex > 0) {
@@ -760,7 +827,8 @@ class SgwApiClient @Inject constructor() {
                         if (isCancelled() || !currentCoroutineContext().isActive) {
                             return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
                         }
-                        if (parallelOk && partFile.isFile && partFile.length() > 0L) {
+                        if (parallelOk && partFile.isFile && partFile.length() > 0L && (entry.fileSizeBytes <= 0L || partFile.length() == entry.fileSizeBytes)) {
+                            partMetaFile.delete()
                             val suggested = probe.suggestedFileName
                                 ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
                                 ?: inferFilenameFromUrl(targetUrl, entry)
@@ -889,6 +957,12 @@ class SgwApiClient @Inject constructor() {
                                 lastError = "Downloaded file is empty"
                                 return@use
                             }
+                            if (entry.fileSizeBytes > 0L && partFile.length() != entry.fileSizeBytes) {
+                                partFile.delete()
+                                lastError = "Size mismatch (${partFile.length()} != ${entry.fileSizeBytes})"
+                                return@use
+                            }
+                            partMetaFile.delete()
 
                             return@withContext DownloadOutcome(
                                 success = true,
@@ -1063,6 +1137,7 @@ class SgwApiClient @Inject constructor() {
 
         val md5 = o.optCleanString("md5").ifBlank { o.optCleanString("romMd5") }.takeIf { it.isNotBlank() }
         val crc = o.optCleanString("crc").ifBlank { o.optCleanString("crc32") }.takeIf { it.isNotBlank() }
+        val chdSha1 = o.optCleanString("chdSha1").ifBlank { o.optCleanString("chd_sha1") }.takeIf { it.isNotBlank() }
         val fileName = o.optCleanString("fileName")
             .ifBlank { o.optCleanString("filename") }
             .ifBlank { o.optCleanString("romFileName") }
@@ -1089,16 +1164,14 @@ class SgwApiClient @Inject constructor() {
         }
 
         val orderedUrls = LinkedHashSet<String>()
+        if (releaseId != null) orderedUrls.add("$BASE_URL/dl/$releaseId")
+        if (!fallbackStatic.isNullOrBlank()) orderedUrls.add(fallbackStatic)
         if (sourceKind == SgwSourceKind.MAIN_CATALOG) {
-            if (!fallbackStatic.isNullOrBlank()) orderedUrls.add(fallbackStatic)
-            if (releaseId != null) orderedUrls.add("$BASE_URL/dl/$releaseId")
             if (hasTrans || hasMods) orderedUrls.add("$BASE_URL/dl/game/$id")
             variantUrls.forEach { orderedUrls.add(it) }
             orderedUrls.add("$BASE_URL/api/games/$id/download")
             orderedUrls.add("$BASE_URL/dl/game/$id")
         } else {
-            if (!fallbackStatic.isNullOrBlank()) orderedUrls.add(fallbackStatic)
-            if (releaseId != null) orderedUrls.add("$BASE_URL/dl/$releaseId")
             orderedUrls.add("$BASE_URL/dl/game/$id")
             variantUrls.forEach { orderedUrls.add(it) }
             orderedUrls.add("$BASE_URL/api/games/$id/download")
@@ -1139,6 +1212,7 @@ class SgwApiClient @Inject constructor() {
             fallbackDownloadUrls = fallbackUrls,
             md5 = md5,
             crc = crc,
+            chdSha1 = chdSha1,
             fileName = fileName,
             gameVersion = rawGameVersion.takeIf { it.isNotBlank() },
             isDsiEnhanced = classified.isDsiEnhanced,

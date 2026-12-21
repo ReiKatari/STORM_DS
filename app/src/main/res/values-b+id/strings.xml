@@ -1185,7 +1185,7 @@ Impor ke STORM DS?</string>
     <string name="about_app_description">Emulator Nintendo DS / DSi berperforma tinggi untuk Android dengan inti STORM CORE, Vulkan 3D, shader RetroArch, dan RetroAchievements.</string>
     <string name="about_app_summary">STORM DS, STORM CORE, pembuat dan lisensi sumber terbuka</string>
     <string name="about_fork_info_title">Basis proyek: fork STORM CORE</string>
-    <string name="about_fork_info_summary">STORM DS adalah fork lanjutan dari STORM CORE (oleh SapphireRhodonite, rafaelvcaetano dan kontributor), berbasis STORM CORE (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura dan tim). Mencakup boot langsung DSiWare, perlindungan NAND, RetroAchievements offline, layar ganda USB-C/HDMI, dan tema kustom.</string>
+    <string name="about_fork_info_summary">STORM DS adalah fork lanjutan dari WatermelonDS (dibuat oleh SapphireRhodonite), dibangun di atas port Android melonDS (oleh rafaelvcaetano) dan melonDS (oleh StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura dan tim).</string>
     <string name="about_version_title">Versi</string>
     <string name="about_credits_title">Kredit dan ucapan terima kasih</string>
     <string name="about_credits_jpeacekeeper_title">JPeacekeeper (4PDA)</string>

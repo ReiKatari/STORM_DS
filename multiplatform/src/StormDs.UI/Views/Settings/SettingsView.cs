@@ -474,6 +474,36 @@ public class SettingsView : Grid
         
         BuildShaderGallerySection(p, cfg);
 
+        // TV Calibration (E302, E307)
+        p.Children.Add(CreateSectionTitle("Настройка телевизора"));
+        string[] tvModes = new[] { "off" }.Concat(StormTvCalibrationControl.AllModes).ToArray();
+        string[] tvLabels = tvModes.Select(StormTvCalibrationControl.GetModeLabel).ToArray();
+        int tvIdx = Math.Max(0, Array.IndexOf(tvModes, cfg.TvCalibrationMode));
+        p.Children.Add(CreateComboBoxRow("Испытательная таблица:", tvLabels, tvIdx, idx =>
+        {
+            cfg.TvCalibrationMode = tvModes[Math.Clamp(idx, 0, tvModes.Length - 1)];
+            if (cfg.TvCalibrationMode == "off") cfg.TvCalibrationAsBackground = false;
+            StormDsUiState.Instance.NotifyTvCalibrationChanged();
+            CommitSave();
+        }));
+        p.Children.Add(CreateCheckBoxRow("Использовать как фон приложения", cfg.TvCalibrationAsBackground, v =>
+        {
+            cfg.TvCalibrationAsBackground = v;
+            if (v && (string.IsNullOrWhiteSpace(cfg.TvCalibrationMode) || cfg.TvCalibrationMode == "off"))
+                cfg.TvCalibrationMode = "white_snow";
+            StormDsUiState.Instance.NotifyTvCalibrationChanged();
+            CommitSave();
+        }));
+        var tvOpenBtn = new Button
+        {
+            Content = "Открыть таблицу на весь экран",
+            Margin = new Thickness(0, 4, 0, 8),
+            Padding = new Thickness(12, 6),
+            CornerRadius = new CornerRadius(8)
+        };
+        tvOpenBtn.Click += (_, _) => StormDsUiState.Instance.RequestOpenTvCalibration();
+        p.Children.Add(tvOpenBtn);
+
         p.Children.Add(CreatePathSettingRow("Пользовательский Vulkan драйвер:", cfg.CustomTurnipDriverPath, new[] { "*.adpkg", "*.zip", "*.so", "*.dll" }, (txt) => { cfg.CustomTurnipDriverPath = txt; CommitSave(); }));
     }
 
@@ -1083,6 +1113,22 @@ public class SettingsView : Grid
         p.Children.Add(CreateCheckBoxRow("DSP усиление низких частот (Bass Boost)", cfg.DspBassBoost, (v) => cfg.DspBassBoost = v));
         p.Children.Add(CreateCheckBoxRow("DSP мягкий лимитер (Soft Limiter)", cfg.DspSoftLimiter, (v) => cfg.DspSoftLimiter = v));
         p.Children.Add(CreateCheckBoxRow("DSP пространственное стерео (Spatial)", cfg.DspSpatialStereo, (v) => cfg.DspSpatialStereo = v));
+        var panoStatus = new TextBlock
+        {
+            Text = cfg.AudioStereoPanorama <= 0 ? "Выключено" : $"{cfg.AudioStereoPanorama} / 12",
+            FontSize = 11.5,
+            Foreground = StormThemeBrushes.BodyText,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 2)
+        };
+        p.Children.Add(CreateSliderRow("Стерео-панорама (Dual-Stage DSP, 0-12):", 0, 12, cfg.AudioStereoPanorama, "", (v) =>
+        {
+            int lvl = Math.Clamp((int)Math.Round(v), 0, 12);
+            cfg.AudioStereoPanorama = lvl;
+            StormDsUiState.Instance.EngineService.AudioStereoPanorama = lvl;
+            panoStatus.Text = lvl <= 0 ? "Выключено" : $"{lvl} / 12";
+        }));
+        p.Children.Add(panoStatus);
         p.Children.Add(CreateCheckBoxRow("DSP реверберация помещения", cfg.DspReverb, (v) => cfg.DspReverb = v));
         p.Children.Add(CreateCheckBoxRow("Тактильный звуковой отклик интерфейса STORM", cfg.UiTactileAudioEnabled, (v) =>
         {

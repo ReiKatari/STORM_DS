@@ -1158,7 +1158,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="about_app_description">Emulador de alto rendimiento de Nintendo DS / DSi para Android con núcleo STORM CORE, Vulkan 3D, shaders de RetroArch y RetroAchievements.</string>
     <string name="about_app_summary">STORM DS, STORM CORE, autores y licencias de código abierto</string>
     <string name="about_fork_info_title">Base del proyecto: fork de STORM CORE</string>
-    <string name="about_fork_info_summary">STORM DS es un fork avanzado de STORM CORE (creado por SapphireRhodonite, rafaelvcaetano y colaboradores), basado en el STORM CORE (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura y equipo). Incluye arranque directo de DSiWare, protección NAND, logros sin conexión, pantalla dual USB-C/HDMI y temas personalizados.</string>
+    <string name="about_fork_info_summary">STORM DS es un fork avanzado de WatermelonDS (creado por SapphireRhodonite), basado en el puerto de melonDS para Android (por rafaelvcaetano) y melonDS (por StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura y equipo).</string>
     <string name="about_version_title">Versión</string>
     <string name="about_credits_title">Créditos y agradecimientos</string>
     <string name="about_credits_jpeacekeeper_title">JPeacekeeper (4PDA)</string>

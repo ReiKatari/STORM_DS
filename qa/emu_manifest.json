@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.4",
-  "version_code": 927,
-  "artifact_path": "releases/STORM_DS_9.8.4.apk",
-  "artifact_sha256": "7eea495ac0c1ee27419c0d478bee52b707ddd917d295edbe653e33e5ab103cab",
+  "version": "9.8.5",
+  "version_code": 928,
+  "artifact_path": "releases/STORM_DS_9.8.5.apk",
+  "artifact_sha256": "7edeaa577ff98e97e71f6089bd943990ee2396dd24951ded7ab0d01593827f7d",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_DS_9.8.4.apk",
-      "sha256": "7eea495ac0c1ee27419c0d478bee52b707ddd917d295edbe653e33e5ab103cab",
-      "size_bytes": 84923310
+      "path": "releases/STORM_DS_9.8.5.apk",
+      "sha256": "7edeaa577ff98e97e71f6089bd943990ee2396dd24951ded7ab0d01593827f7d",
+      "size_bytes": 85047400
     },
     "windows_setup": {
-      "path": "releases/STORM_DS_9.8.4_Setup.exe",
-      "sha256": "3d8b650c78f167748319532143bb619c2ca47e2f405ac5273ffb2ccf478a4dc9",
-      "size_bytes": 130801568
+      "path": "releases/STORM_DS_9.8.5_Setup.exe",
+      "sha256": "16d43b97b1c22bbe4f0f5e014872cbc98e9d4fc986fbf2be328c370832aac529",
+      "size_bytes": 131720096
     },
     "windows_zip": {
-      "path": "releases/STORM_DS_9.8.4_Windows.zip",
-      "sha256": "5ff2a2e1c1ffd6c0c70019d43ab1d7eacd0886f16ad77a994532f9cefb67f9ae",
-      "size_bytes": 78733833
+      "path": "releases/STORM_DS_9.8.5_Windows.zip",
+      "sha256": "0af7d9f4b10cffcc77f223b99def91ec62d4d19df799002c62d59eaa667f1f9c",
+      "size_bytes": 79652496
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 300,
+  "rules_version_audited": 308,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -63,8 +63,8 @@
     "Nintendo DSiWare": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-20T20:57:45Z",
-  "previous_version": "9.8.2",
+  "verified_at_utc": "2026-12-21T07:17:20Z",
+  "previous_version": "9.8.4",
   "platforms_verified": [
     {
       "platform": "Nintendo DS",

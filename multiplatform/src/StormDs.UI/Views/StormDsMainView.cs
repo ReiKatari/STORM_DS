@@ -61,6 +61,7 @@ public class StormDsMainView : Grid
     private readonly DropImportOverlay _dropOverlay;
     private readonly AuroraModalHost _modalHost;
     private readonly Grid _centerContentGrid;
+    private readonly StormTvCalibrationControl _tvCalibrationBg;
     private CancellationTokenSource? _updateCheckCts;
 
     public bool IsModalOpen => _modalHost.IsOpen;
@@ -88,6 +89,16 @@ public class StormDsMainView : Grid
         RowDefinitions = includeTitleBar
             ? new RowDefinitions("Auto,Auto,*,Auto")
             : new RowDefinitions("Auto,*,Auto");
+
+        // 0. Live TV calibration background layer behind workspace (E302, E307)
+        _tvCalibrationBg = new StormTvCalibrationControl
+        {
+            BackgroundMode = true,
+            IsVisible = false,
+            IsHitTestVisible = false
+        };
+        Children.Add(_tvCalibrationBg);
+        Grid.SetRowSpan(_tvCalibrationBg, totalRows);
 
         // 1. Optional embedded Custom TitleBar (disabled on desktop where StormDsMainWindow hosts it unscaled)
         if (includeTitleBar)
@@ -204,8 +215,15 @@ public class StormDsMainView : Grid
         };
         StormDsUiState.Instance.RomModalRequested += ShowRomModal;
         StormDsUiState.Instance.DeleteRomRequested += ShowDeleteConfirmModal;
+        StormDsUiState.Instance.TvCalibrationChanged += RefreshTvCalibrationBackground;
+        StormDsUiState.Instance.OpenTvCalibrationRequested += ShowTvCalibrationModal;
         StormDsLoc.LanguageChanged += _ => ApplyHeaderTextsAndTheme();
-        StormThemeBrushes.BindTheme(this, ApplyHeaderTextsAndTheme);
+        StormThemeBrushes.BindTheme(this, () =>
+        {
+            ApplyHeaderTextsAndTheme();
+            RefreshTvCalibrationBackground();
+        });
+        RefreshTvCalibrationBackground();
 
         // Auto-scan default + user ROM directories in background
         _ = StormDsUiState.Instance.LibraryService.ScanDirectoriesAsync(StormDsUiState.Instance.AppConfig.RomDirectories);
@@ -818,6 +836,23 @@ public class StormDsMainView : Grid
             _bodyHeaderGrid.IsVisible = !StormDsUiState.Instance.IsEmulationActive;
             UpdateResponsiveChrome();
         }
+    }
+
+    private void RefreshTvCalibrationBackground()
+    {
+        var cfg = StormDsUiState.Instance.AppConfig;
+        bool active = cfg.TvCalibrationAsBackground && !string.IsNullOrWhiteSpace(cfg.TvCalibrationMode) && cfg.TvCalibrationMode != "off";
+        _tvCalibrationBg.Mode = active ? cfg.TvCalibrationMode : "off";
+        _tvCalibrationBg.IsDarkTheme = StormThemeBrushes.IsDark;
+        _tvCalibrationBg.IsVisible = active;
+    }
+
+    private void ShowTvCalibrationModal()
+    {
+        var modal = new StormTvCalibrationModal();
+        modal.CloseRequested += () => _modalHost.Dismiss();
+        _modalHost.Content = modal;
+        _modalHost.IsOpen = true;
     }
 
     private void UpdateResponsiveChrome()

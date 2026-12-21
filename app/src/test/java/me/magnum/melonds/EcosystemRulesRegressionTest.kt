@@ -19,19 +19,19 @@ class EcosystemRulesRegressionTest {
     fun version980SyncedAcrossAndroidWindowsAndDocs() {
         val root = repoRoot()
         val appConfig = File(root, "buildSrc/src/main/kotlin/AppConfig.kt").readText()
-        assertTrue(appConfig.contains("versionName = \"9.8.4\""))
-        assertTrue(appConfig.contains("versionCode = 927"))
+        assertTrue(appConfig.contains("versionName = \"9.8.5\""))
+        assertTrue(appConfig.contains("versionCode = 928"))
 
         val csproj = File(root, "multiplatform/src/StormDs.Desktop/StormDs.Desktop.csproj").readText()
-        assertTrue(csproj.contains("<Version>9.8.4</Version>"))
+        assertTrue(csproj.contains("<Version>9.8.5</Version>"))
 
         val loc = File(root, "multiplatform/src/StormDs.Core/Localization/StormDsLoc.cs").readText()
-        assertTrue(loc.contains("AppVersion = \"9.8.4\""))
+        assertTrue(loc.contains("AppVersion = \"9.8.5\""))
         assertFalse("Stale 9.7.0 must not remain in StormDsLoc.cs", loc.contains("9.7.0"))
 
         val readme = File(root, "README.md").readText()
-        assertTrue(readme.contains("9.8.4"))
-        assertTrue(File(root, "RELEASE_NOTES_9.8.0.md").isFile)
+        assertTrue(readme.contains("9.8.5"))
+        assertTrue(File(root, "RELEASE_NOTES_9.8.5.md").isFile)
     }
 
     @Test

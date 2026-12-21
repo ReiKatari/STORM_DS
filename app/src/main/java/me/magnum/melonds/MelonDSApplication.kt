@@ -104,6 +104,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
             if (!isMigrating.compareAndSet(false, true)) return
 
             migrationScope.launch {
+                if (!hasExternalStorageWriteAccess(context)) return@launch
                 try {
                     val rootBase = File(android.os.Environment.getExternalStorageDirectory(), "STORM DS")
                     if (!rootBase.exists()) rootBase.mkdirs()
@@ -508,10 +509,15 @@ class MelonDSApplication : Application(), Configuration.Provider {
 
     private fun giveLibrashaderACacheDirectory() {
         runCatching {
-            val externalRoot = File(android.os.Environment.getExternalStorageDirectory(), "STORM DS")
-            val externalCacheDir = File(externalRoot, "cache")
-            val (homeDir, xdgCacheDir) = if (isDirectoryWritable(externalRoot) && isDirectoryWritable(externalCacheDir)) {
-                externalRoot to externalCacheDir
+            val (homeDir, xdgCacheDir) = if (hasExternalStorageWriteAccess(this)) {
+                val externalRoot = File(android.os.Environment.getExternalStorageDirectory(), "STORM DS")
+                val externalCacheDir = File(externalRoot, "cache")
+                if (isDirectoryWritable(externalRoot) && isDirectoryWritable(externalCacheDir)) {
+                    externalRoot to externalCacheDir
+                } else {
+                    val internalCache = cacheDir.apply { mkdirs() }
+                    internalCache to internalCache
+                }
             } else {
                 val internalCache = cacheDir.apply { mkdirs() }
                 internalCache to internalCache

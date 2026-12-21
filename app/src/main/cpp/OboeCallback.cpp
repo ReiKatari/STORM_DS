@@ -216,6 +216,8 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
             const int panoLevel = stereoPanoramaLevel.load(std::memory_order_relaxed);
             if (panoLevel > 0 && readFrames > 0)
             {
+                const float sr = static_cast<float>(stream ? stream->getSampleRate() : 48000);
+                stereoPanoramaState.set_sample_rate(sr);
                 storm::audio::storm_apply_stereo_panorama_s16(
                     samples,
                     static_cast<size_t>(numFrames),

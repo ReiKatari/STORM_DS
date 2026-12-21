@@ -86,6 +86,7 @@ data class SgwTranslationRelease(
     val fileName: String? = null,
     val md5: String? = null,
     val crc: String? = null,
+    val chdSha1: String? = null,
 )
 
 data class SgwGameEntry(
@@ -114,6 +115,7 @@ data class SgwGameEntry(
     val fallbackDownloadUrls: List<String> = emptyList(),
     val md5: String? = null,
     val crc: String? = null,
+    val chdSha1: String? = null,
     val fileName: String? = null,
     val gameVersion: String? = null,
     val isDsiEnhanced: Boolean = false,

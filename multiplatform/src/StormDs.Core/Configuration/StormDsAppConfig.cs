@@ -167,6 +167,9 @@ public sealed class StormDsAppConfig
     public bool DspSoftLimiter { get; set; } = true;
     public bool DspSpatialStereo { get; set; }
     public bool DspReverb { get; set; }
+    public int AudioStereoPanorama { get; set; } = 0;
+    public string TvCalibrationMode { get; set; } = "off";
+    public bool TvCalibrationAsBackground { get; set; } = false;
     public bool UiTactileAudioEnabled { get; set; } = true;
     public float UiTactileVolume { get; set; } = 0.8f;
     public MicMode MicMode { get; set; } = MicMode.SimulatedBlow;

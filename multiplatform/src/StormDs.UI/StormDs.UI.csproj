@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\Icons\Dropdowns\*.png" />
+    <AvaloniaResource Include="Assets\tv_card_indian_head.png" />
   </ItemGroup>
 
 </Project>

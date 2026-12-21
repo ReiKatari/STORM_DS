@@ -132,6 +132,7 @@ fun WatermelonLibraryHeader(
     onOpenSgwStore: (openUpdatesTab: Boolean) -> Unit = {},
     onOpenMultiplayer: (() -> Unit)? = null,
     hasNearbyMultiplayerRooms: Boolean = false,
+    transparentBackground: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
@@ -148,7 +149,7 @@ fun WatermelonLibraryHeader(
     val hostActivity = LocalContext.current as? Activity
     val searchFocusRequester = remember { FocusRequester() }
 
-    Column(modifier = modifier.fillMaxWidth().background(colors.bg)) {
+    Column(modifier = modifier.fillMaxWidth().background(if (transparentBackground) Color.Transparent else colors.bg)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -510,13 +511,6 @@ fun FilterChipsRow(
                 ),
             )
             if (modOptions.any()) {
-                add(
-                    StormDropdownOption(
-                        value = "__ANY__",
-                        label = "$allModsLabel ($totalModCount) [MOD]",
-                        iconRes = R.drawable.ic_mod_rus,
-                    ),
-                )
                 modOptions.forEach { opt ->
                     add(
                         StormDropdownOption(
@@ -529,8 +523,7 @@ fun FilterChipsRow(
             }
         }
         val activeKey = when (selectedModFilter) {
-            RomModFilter.NONE -> "__NONE__"
-            RomModFilter.ANY_MOD -> if (modOptions.any()) "__ANY__" else "__NONE__"
+            RomModFilter.NONE, RomModFilter.ANY_MOD -> "__NONE__"
             is RomModFilter.SPECIFIC -> if (modOptions.any { it.tag == selectedModFilter.tag }) selectedModFilter.tag else "__NONE__"
         }
         StormIconDropdown(

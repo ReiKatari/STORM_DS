@@ -55,6 +55,17 @@ public sealed class StormDsEngineService : IDisposable
         }
     }
 
+    private int _audioStereoPanorama;
+    public int AudioStereoPanorama
+    {
+        get => _audioStereoPanorama;
+        set
+        {
+            _audioStereoPanorama = Math.Clamp(value, 0, 12);
+            if (_audioOutput != null) _audioOutput.StereoPanoramaLevel = _audioStereoPanorama;
+        }
+    }
+
     public nint NativeHandle => _nativeHandle;
     public bool IsRunning => _nativeHandle != nint.Zero || _activeRom != null;
     public RomMetadataRecord? ActiveRom => _activeRom;
@@ -70,7 +81,8 @@ public sealed class StormDsEngineService : IDisposable
         {
             Shutdown();
 
-            _audioOutput = new WinMmAudioOutput(config.AudioLatency) { Volume = _audioVolume, IsMuted = _isMuted };
+            _audioStereoPanorama = Math.Clamp(config.AudioStereoPanorama, 0, 12);
+            _audioOutput = new WinMmAudioOutput(config.AudioLatency) { Volume = _audioVolume, IsMuted = _isMuted, StereoPanoramaLevel = _audioStereoPanorama };
             IsLidClosed = false;
             _micBurstFramesRemaining = 0;
 

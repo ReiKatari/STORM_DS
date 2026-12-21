@@ -720,7 +720,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 true
             }
             findPreference<Preference>("tv_calibration_mode")?.setOnPreferenceClickListener {
-                showTvCalibrationDialog(requireContext())
+                showTvCalibrationDialog(requireContext()) {
+                    val sp = preferenceManager.sharedPreferences
+                    findPreference<SwitchPreference>("tv_calibration_background")?.isChecked =
+                        sp?.getBoolean("tv_calibration_background", false) == true
+                    applyAccentColorToViews()
+                }
                 true
             }
             findPreference<SwitchPreference>("tv_calibration_background")?.setOnPreferenceChangeListener { _, newValue ->

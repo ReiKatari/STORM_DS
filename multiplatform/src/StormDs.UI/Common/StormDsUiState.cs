@@ -109,6 +109,8 @@ public sealed class StormDsUiState
     public event Action<string>? StatusNotification;
     public event Action? BackgroundUpdateChanged;
     public event Action? RestoreUpdateModalRequested;
+    public event Action? TvCalibrationChanged;
+    public event Action? OpenTvCalibrationRequested;
 
     public void BeginBackgroundUpdate(Storm.AuroraFluid.Kit.Services.AuroraUpdateCheckResult result, CancellationTokenSource cts)
     {
@@ -642,6 +644,17 @@ public sealed class StormDsUiState
     {
         DisplayConfigChanged?.Invoke();
         StateChanged?.Invoke();
+    }
+
+    public void NotifyTvCalibrationChanged()
+    {
+        TvCalibrationChanged?.Invoke();
+        StateChanged?.Invoke();
+    }
+
+    public void RequestOpenTvCalibration()
+    {
+        OpenTvCalibrationRequested?.Invoke();
     }
 
     public void NotifyUiScaleChanged()

@@ -1222,7 +1222,7 @@
     <string name="about_app_description">Высокопроизводительный эмулятор Nintendo DS / DSi для Android на ядре STORM CORE с Vulkan 3D, шейдерами RetroArch и RetroAchievements.</string>
     <string name="about_app_summary">STORM DS, STORM CORE, авторы и лицензии</string>
     <string name="about_fork_info_title">Основа проекта: форк STORM CORE</string>
-    <string name="about_fork_info_summary">STORM DS является расширенным форком STORM CORE (авторы SapphireRhodonite, rafaelvcaetano и контрибьюторы), основанным на ядре STORM CORE (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura и команда). Включает исправления прямого запуска DSiWare, защиту целостности NAND, оффлайн-достижения RetroAchievements, вывод на внешний экран USB-C/HDMI, быстрый сканер и темы оформления.</string>
+    <string name="about_fork_info_summary">STORM DS является расширенным форком WatermelonDS (автор SapphireRhodonite), основанным на порте melonDS для Android (автор rafaelvcaetano) и ядре melonDS (StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura и команда).</string>
     <string name="about_version_title">Версия</string>
     <string name="about_credits_title">Благодарности авторам</string>
     <string name="about_credits_jpeacekeeper_title">JPeacekeeper (сообщество 4PDA)</string>

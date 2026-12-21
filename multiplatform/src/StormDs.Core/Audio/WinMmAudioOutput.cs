@@ -77,9 +77,11 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
     private readonly bool[] _inFlight;
     private int _nextSlot;
     private bool _disposed;
+    private readonly StormAudioStereoPanorama _stereoPanorama = new();
 
     public bool IsMuted { get; set; }
     public float Volume { get; set; } = 1.0f;
+    public int StereoPanoramaLevel { get; set; }
     public bool IsOpened => _hWaveOut != nint.Zero;
 
     public WinMmAudioOutput(int targetLatencyMs = 30)
@@ -185,6 +187,12 @@ public sealed unsafe partial class WinMmAudioOutput : IDisposable
                 {
                     dst[i] = (short)Math.Clamp((int)(interleavedStereo[i] * gain), short.MinValue, short.MaxValue);
                 }
+            }
+
+            if (gain > 0.001f && StereoPanoramaLevel > 0)
+            {
+                _stereoPanorama.SetSampleRate(SampleRate);
+                _stereoPanorama.ApplyS16(dst, frames, StereoPanoramaLevel, monoBassAnchor: true);
             }
 
             hdr->lpData = _pcmBuffers[chosen];
