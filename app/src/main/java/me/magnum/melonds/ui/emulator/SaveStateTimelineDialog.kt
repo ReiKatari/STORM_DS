@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.emulator
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -131,13 +133,17 @@ fun SaveStateTimelineDialog(
                                 color = colors.text,
                                 fontFamily = SpaceGrotesk,
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = stringResource(R.string.v870_timeline_subtitle),
                                 color = colors.text2,
                                 fontFamily = WatermelonMono,
-                                fontSize = 9.sp
+                                fontSize = 9.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

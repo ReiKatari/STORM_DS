@@ -816,7 +816,7 @@ class LayoutEditorManagerView(
             actionLabels.add(R.string.button_mode)
         }
         val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
-        AlertDialog.Builder(themedContext)
+        AlertDialog.Builder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(R.string.edit)
             .setItems(actionLabels.map { resources.getString(it) }.toTypedArray()) { _, which ->
                 when (actionLabels[which]) {
@@ -866,7 +866,7 @@ class LayoutEditorManagerView(
         val componentView = editor.getLayoutComponentView(component) ?: return
         val modes = RightStickMode.entries
         val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
-        AlertDialog.Builder(themedContext)
+        AlertDialog.Builder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(R.string.right_stick_mode_title)
             .setSingleChoiceItems(modes.map { rightStickModeLabel(it) }.toTypedArray(), modes.indexOf(componentView.rightStickMode)) { dialog, which ->
                 editor.setComponentRightStickMode(component, modes[which])
@@ -885,7 +885,7 @@ class LayoutEditorManagerView(
         val componentView = editor.getLayoutComponentView(component) ?: return
         val modes = VirtualButtonMode.entries
         val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
-        AlertDialog.Builder(themedContext)
+        AlertDialog.Builder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(R.string.button_mode)
             .setSingleChoiceItems(modes.map { buttonModeLabel(it) }.toTypedArray(), modes.indexOf(componentView.buttonMode)) { dialog, which ->
                 editor.setComponentButtonMode(component, modes[which])
@@ -946,7 +946,7 @@ class LayoutEditorManagerView(
     }
 
     private fun showUnsavedChangesExitDialog() {
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.layout_unsaved_changes_title)
             .setMessage(R.string.layout_unsaved_changes_message)
             .setPositiveButton(R.string.save) { _, _ ->

@@ -1,5 +1,9 @@
 package me.magnum.melonds.multiplayer
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -104,6 +108,7 @@ private enum class LobbyDialog { NONE, CLOSE, DETAILS }
 
 private data class LobbyToast(val title: String, val message: String, val profile: MultiplayerProfile, val good: Boolean)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MultiplayerLobby(
     viewModel: MultiplayerViewModel,
@@ -506,9 +511,13 @@ private fun SeatsPanel(
         val width = ((maxWidth - 16.dp) / columns).coerceAtLeast(92.dp)
         val ring = if (maxHeight < 170.dp) 70.dp else 82.dp
         val free = seats.count { it.status != 4 } < maximum
-        LazyRow(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            items(seats, key = { it.key }) { seat -> SeatView(seat, ring, Modifier.width(width)) }
-            if (free) item { FreeSeat(ring, Modifier.width(width)) }
+        FlowRow(
+            Modifier.fillMaxSize().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            seats.forEach { seat -> SeatView(seat, ring, Modifier.width(width)) }
+            if (free) FreeSeat(ring, Modifier.width(width))
         }
     }
 }

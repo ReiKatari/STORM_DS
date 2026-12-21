@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.emulator.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,6 +65,7 @@ import me.magnum.melonds.ui.theme.watermelon
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuickSlotCarouselOverlay(
     slots: List<SaveStateSlot>,
@@ -165,12 +170,12 @@ fun QuickSlotCarouselOverlay(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Horizontal Carousel of Slots 1..8
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(carouselSlots, key = { it.slot }) { slot ->
+                carouselSlots.forEach { slot ->
                     val isActive = slot.slot == activeQuickSlot
 
                     QuickSlotCard(

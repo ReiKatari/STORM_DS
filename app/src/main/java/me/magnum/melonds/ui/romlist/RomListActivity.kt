@@ -1,5 +1,6 @@
 package me.magnum.melonds.ui.romlist
 
+import me.magnum.melonds.StormUserStorage
 import android.app.Dialog
 import android.app.SearchManager
 import android.content.Intent
@@ -739,7 +740,7 @@ class RomListActivity : AppCompatActivity() {
     }
 
     private fun showInvalidDirectoryAccessDialog() {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.error_invalid_directory)
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
@@ -785,6 +786,7 @@ class RomListActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        runCatching { StormUserStorage.ensureAndMigrateAsync(this, force = true) }
         applyImmersiveMode()
         enablePhoneGameBoosterIntegration()
         binding.root.post { if (!isFinishing && !isDestroyed) checkAndRequestStoragePermission() }
@@ -838,7 +840,7 @@ class RomListActivity : AppCompatActivity() {
                         prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
                         window.decorView.post {
                             if (isFinishing || isDestroyed) return@post
-                            AlertDialog.Builder(this)
+                            AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
                                 .setTitle(R.string.app_name)
                                 .setMessage(R.string.rom_search_dir_saf_fallback_hint)
                                 .setCancelable(true)

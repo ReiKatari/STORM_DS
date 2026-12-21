@@ -10,7 +10,7 @@
     <string name="skin_bezel_unified_desc">Единая настройка 3D-скинов, безелей и автопереключения ориентации</string>
     <string name="skin_bezel_auto_cascade_hint">Отключение автосмены одновременно отключает все 3D-скины и безели</string>
     <string name="tv_calibration_title">Настройка телевизора</string>
-    <string name="tv_calibration_desc">Аналоговый белый снежок и коллекция классических ТВ-таблиц (ТИТ)</string>
+    <string name="tv_calibration_desc">Аналоговый белый снежок и коллекция классических ТВ-таблиц</string>
     <string name="tv_calibration_open_viewer">Открыть экран настройки</string>
     <string name="tv_calibration_bg_toggle">Включить фоном в эмуляторе</string>
     <string name="tv_calibration_bg_desc">Мягкий аналоговый снежок или тест-таблица позади меню и настроек</string>

@@ -239,7 +239,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
                     return@setOnPreferenceClickListener true
                 }
-                AlertDialog.Builder(requireContext())
+                AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                     .setTitle(R.string.v780_video_reset_enhancements_title)
                     .setMessage(R.string.v780_video_reset_enhancements_confirm_message)
                     .setPositiveButton(R.string.v780_video_reset_enhancements_action) { _, _ ->
@@ -263,7 +263,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 return@setOnPreferenceChangeListener false
             }
 
-            AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                 .setTitle(R.string.video_vulkan_fastpath_warning_title)
                 .setMessage(R.string.video_vulkan_fastpath_warning_message)
                 .setPositiveButton(R.string.video_vulkan_fastpath_enable_action) { _, _ ->
@@ -625,7 +625,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 if (!enable) {
                     return@setOnPreferenceChangeListener true
                 }
-                AlertDialog.Builder(requireContext())
+                AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                     .setTitle(R.string.video_frame_gen_warning_title)
                     .setMessage(R.string.video_frame_gen_warning_message)
                     .setPositiveButton(R.string.video_frame_gen_enable_confirm) { _, _ ->
@@ -1182,7 +1182,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val selectedValue = modePreference.value ?: VULKAN_SYSTEM_DRIVER_VALUE
         val checkedIndex = values.indexOf(selectedValue).takeIf { it >= 0 } ?: 0
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_vulkan_driver_mode)
             .setSingleChoiceItems(entries.toTypedArray(), checkedIndex) { dialog, which ->
                 val value = values[which]
@@ -1273,7 +1273,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             return
         }
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_vulkan_driver_remove)
             .setItems(installedDrivers.map { it.displayName }.toTypedArray()) { _, which ->
                 val driver = installedDrivers[which]
@@ -1436,7 +1436,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val folderCache = mutableMapOf<String, List<ShaderBrowserItem>>()
         var currentDirectory = ""
 
-        val dialog = AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(preference.title)
             .setView(view)
             .setNegativeButton(android.R.string.cancel, null)
@@ -2010,7 +2010,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             lines.asReversed().joinToString("\n\n")
         }
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.shader_compatibility_report_title)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
@@ -2069,7 +2069,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val context = requireContext()
         val customView = LayoutInflater.from(context).inflate(R.layout.dialog_shader_source, null)
 
-        val dialog = AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_retroarch_shader_source_title)
             .setView(customView)
             .setNegativeButton(android.R.string.cancel, null)
@@ -2126,7 +2126,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 return@launch
             }
 
-            AlertDialog.Builder(ctx)
+            AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                 .setTitle(R.string.video_retroarch_shader_scan_found_title)
                 .setMessage(getString(R.string.video_retroarch_shader_scan_found_msg, foundDir.absolutePath))
                 .setPositiveButton(R.string.ok) { _, _ ->
@@ -2175,7 +2175,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             getString(R.string.video_retroarch_shader_uninstall),
         )
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_retroarch_shader_installed_title)
             .setItems(entries) { _, which ->
                 when (which) {
@@ -2203,7 +2203,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
 
             if (shaderLibraryManager.isUpdateAvailable(remote)) {
-                AlertDialog.Builder(ctx)
+                AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                     .setMessage(R.string.video_retroarch_shader_update_available)
                     .setPositiveButton(android.R.string.ok) { _, _ -> startShaderInstall() }
                     .setNegativeButton(android.R.string.cancel, null)
@@ -2216,7 +2216,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun confirmShaderUninstall() {
         val size = Formatter.formatShortFileSize(requireContext(), shaderLibraryManager.installedSizeBytes())
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setMessage(getString(R.string.video_retroarch_shader_uninstall_confirm, size))
             .setPositiveButton(R.string.video_retroarch_shader_uninstall) { _, _ ->
                 lifecycleScope.launch {
@@ -2383,7 +2383,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         shaderInstallPhaseText = phaseText
         shaderInstallProgressBar = progressBar
         shaderInstallDetailText = detailText
-        shaderInstallProgressDialog = AlertDialog.Builder(context)
+        shaderInstallProgressDialog = AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_retroarch_shader_install_notification_title)
             .setView(container)
             .setCancelable(false)
@@ -2428,7 +2428,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             else -> getString(R.string.video_retroarch_shader_error_network)
         }
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setMessage(message)
             .setPositiveButton(R.string.video_retroarch_shader_retry) { _, _ -> startShaderInstall() }
             .setNegativeButton(android.R.string.cancel, null)
@@ -2505,7 +2505,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val enabled = preferences?.getString("video_filtering", "none") == "retroarch" &&
             resolveShaderSource() == RetroArchShaderSource.INTERNAL
         val selectedIndex = DSLITE_PRESETS.indexOfFirst { enabled && it.second == currentPreset }
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_dslite_preset_title)
             .setSingleChoiceItems(DSLITE_PRESETS.map { getString(it.first) }.toTypedArray(), selectedIndex) { dialog, which ->
                 dialog.dismiss()
@@ -2545,7 +2545,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     refreshShaderPreferenceVisibility()
                 }
             } else if (allowDownload) {
-                AlertDialog.Builder(requireContext())
+                AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                     .setMessage(R.string.video_dslite_download)
                     .setPositiveButton(R.string.video_retroarch_shader_install_title) { _, _ ->
                         pendingDsLitePreset = preset
@@ -2565,7 +2565,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     }
 
     private fun showVulkanUnavailableDialog() {
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.renderer_init_failed_title)
             .setMessage(getString(R.string.renderer_init_failed_message, "Vulkan"))
             .setPositiveButton(R.string.ok, null)
@@ -2954,7 +2954,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         disabledText.isVisible = !fillOptionsEnabled
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.dual_screen_fill_area_title)
             .setView(dialogView)
             .setPositiveButton(R.string.ok) { _, _ ->
@@ -3073,7 +3073,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
 
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.dual_screen_vertical_alignment_title)
             .setView(dialogView)
             .setPositiveButton(R.string.ok) { _, _ ->

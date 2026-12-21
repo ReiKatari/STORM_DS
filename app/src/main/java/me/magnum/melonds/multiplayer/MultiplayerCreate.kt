@@ -1,5 +1,9 @@
 package me.magnum.melonds.multiplayer
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import android.text.format.DateUtils
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
@@ -508,6 +512,7 @@ internal fun ConsoleNeed(play: MultiplayerRoom.Play, index: Int) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GameStep(
     shown: List<Rom>,
@@ -542,39 +547,31 @@ private fun GameStep(
         }
     }
     Column(Modifier.fillMaxSize()) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(7.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            item {
-                listOf(
-                    0 to R.string.mp_filter_library,
-                    1 to R.string.mp_filter_recent,
-                    2 to R.string.mp_filter_favorites,
-                ).forEachIndexed { idx, (value, label) ->
-                    if (idx > 0) Spacer(Modifier.width(7.dp))
-                    FilterChip(stringResource(label).uppercase(), filter == value && !searching) { onFilter(value) }
-                }
+            listOf(
+                0 to R.string.mp_filter_library,
+                1 to R.string.mp_filter_recent,
+                2 to R.string.mp_filter_favorites,
+            ).forEach { (value, label) ->
+                FilterChip(stringResource(label).uppercase(), filter == value && !searching) { onFilter(value) }
             }
-            item {
-                FilterChip(stringResource(R.string.mp_show_all).uppercase(), showAll, onShowAll)
-            }
-            item {
-                Mono(
-                    when {
-                        searching -> pluralStringResource(R.plurals.mp_count_found, shown.size, shown.size)
-                        filter == 1 -> pluralStringResource(R.plurals.mp_count_recent, shown.size, shown.size)
-                        filter == 2 -> pluralStringResource(R.plurals.mp_count_favorites, shown.size, shown.size)
-                        else -> pluralStringResource(R.plurals.mp_count_games, shown.size, shown.size)
-                    }.uppercase(),
-                    size = 11.sp,
-                    spacing = 0.sp,
-                    lines = 1,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
-            }
+            FilterChip(stringResource(R.string.mp_show_all).uppercase(), showAll, onShowAll)
+            Mono(
+                when {
+                    searching -> pluralStringResource(R.plurals.mp_count_found, shown.size, shown.size)
+                    filter == 1 -> pluralStringResource(R.plurals.mp_count_recent, shown.size, shown.size)
+                    filter == 2 -> pluralStringResource(R.plurals.mp_count_favorites, shown.size, shown.size)
+                    else -> pluralStringResource(R.plurals.mp_count_games, shown.size, shown.size)
+                }.uppercase(),
+                size = 11.sp,
+                spacing = 0.sp,
+                lines = 1,
+                modifier = Modifier.padding(start = 6.dp).align(Alignment.CenterVertically),
+            )
         }
         if (shown.isEmpty()) {
             val emptyText = when {

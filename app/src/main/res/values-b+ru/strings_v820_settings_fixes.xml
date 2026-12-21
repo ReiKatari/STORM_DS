@@ -4,7 +4,7 @@
     <string name="v820_ra_covers_fallback_gametdb_and_icon">GameTDB или иконка ROM</string>
     <string name="v820_ra_covers_fallback_icon_only">иконка ROM</string>
     <string name="v820_ra_covers_summary_signed_in">Сначала используются бейджи RetroAchievements. При отсутствии обложки автоматически подставляется %1$s.</string>
-    <string name="v820_ra_covers_summary_not_signed_in">Используются бейджи RetroAchievements после входа в аккаунт. Вход не выполнен (сейчас используется %1$s).</string>
+    <string name="v820_ra_covers_summary_not_signed_in">Используются бейджи RetroAchievements после входа в аккаунт. Вход не выполнен (используется %1$s).</string>
     <string name="v820_auto_load_ra_hardcore_notice">Отключено, пока активен хардкорный режим RetroAchievements.</string>
     <string name="v820_rewind_summary_enabled_fmt">Включено (Интервал: %1$s, Буфер: %2$s)</string>
     <string name="v820_rewind_summary_disabled">Отключено</string>

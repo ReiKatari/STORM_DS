@@ -1,5 +1,7 @@
 package me.magnum.melonds.translator.ui
 
+import me.magnum.melonds.ui.common.StormModalDialog
+
 import android.content.SharedPreferences
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -375,7 +377,7 @@ fun TranslatorSettingsContent(
                     "local_multi" to "🎙️ ${context.getString(R.string.translator_voice_engine_local_multi)}",
                     "single" to "🤖 ${context.getString(R.string.translator_voice_engine_system)}"
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showVoiceEngineDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -455,7 +457,7 @@ fun TranslatorSettingsContent(
                     "fr" to "🇫🇷 ${context.getString(R.string.lang_fr)}",
                     "es" to "🇪🇸 ${context.getString(R.string.lang_es)}"
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showTtsLangDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -525,7 +527,7 @@ fun TranslatorSettingsContent(
             }
 
             if (showVoiceModelDialog) {
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showVoiceModelDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),

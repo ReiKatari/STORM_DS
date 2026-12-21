@@ -129,7 +129,7 @@ class SaveFilesPreferencesFragment : BasePreferenceFragment(), PreferenceFragmen
             }
 
             if (!isAdded) return@launch
-            AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                 .setTitle(R.string.settings_mirror_detected_title)
                 .setMessage(R.string.settings_mirror_detected_message)
                 .setPositiveButton(R.string.settings_mirror_restore) { _, _ ->

@@ -629,8 +629,12 @@ fun MultiplayerHub(
                             lineHeight = 20.sp,
                         )
                     } else {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 4.dp)) {
-                            items(nearby, key = { it.key }) { room ->
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            nearby.forEach { room ->
                                 RoomCard(room, matchRom(library.asSequence(), room.game), onJoin) {
                                     viewModel.focus.value = MultiplayerFocus.Room(room)
                                 }
@@ -743,8 +747,12 @@ fun MultiplayerHub(
                             fontSize = 13.sp,
                         )
                     } else {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
-                            items(internetRooms, key = { it.roomCode }) { iRoom ->
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            internetRooms.forEach { iRoom ->
                                 Pressable(
                                     onClick = { onJoinInternetTunnel(iRoom.roomCode, iRoom.hostPeerId) },
                                     shape = RoundedCornerShape(12.dp),
@@ -1309,7 +1317,7 @@ private fun RoomCard(room: MultiplayerViewModel.Nearby, rom: Rom?, onJoin: (Mult
     val colors = watermelon
     val (meta, tint) = roomMeta(room)
     val name = stringResource(R.string.mp_room_of, room.host.nickname)
-    Column(Modifier.width(136.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.widthIn(min = 136.dp, max = 180.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Pressable(
             onClick = { onJoin(room) },
             modifier = Modifier.size(136.dp, 122.dp).onFocusChanged { if (it.isFocused) onFocused() },

@@ -162,7 +162,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                             setMirrorEnabled(mirrorPreference)
                             settingsBackupManager.requestMirrorWrite()
                         } else {
-                            AlertDialog.Builder(ctx)
+                            AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setTitle(R.string.settings_mirror_detected_title)
                                 .setMessage(R.string.settings_mirror_detected_message)
                                 .setPositiveButton(R.string.settings_mirror_restore) { _, _ ->

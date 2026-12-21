@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.common.achievements.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,6 +118,7 @@ fun AchievementFiltersRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> FilterGroup(
     title: String,
@@ -131,11 +136,11 @@ private fun <T> FilterGroup(
             text = title,
             style = MaterialTheme.typography.caption,
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 0.dp),
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            items(options) { option ->
+            options.forEach { option ->
                 val selectedOption = option == selected
                 Text(
                     text = optionLabel(option),

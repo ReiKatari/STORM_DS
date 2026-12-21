@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.emulator.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -177,6 +181,7 @@ fun ConsoleSubmenuOverlay(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConsoleSubmenuOverlayDetailed(
     title: String,
@@ -331,13 +336,12 @@ fun ConsoleSubmenuOverlayDetailed(
                     }
 
                     // Quick Category Filter Bar
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
                             .padding(horizontal = 14.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         ConsoleSubmenuCategory.values().forEach { cat ->
                             val catCount = if (cat == ConsoleSubmenuCategory.ALL) items.size else items.count { it.category == cat }

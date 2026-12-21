@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.emulator.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
 import me.magnum.melonds.ui.theme.Manrope
@@ -545,7 +549,9 @@ private fun AchievementsHeader(
                             fontFamily = me.magnum.melonds.ui.theme.SpaceGrotesk,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color(0xFF38BDF8)
+                            color = androidx.compose.ui.graphics.Color(0xFF38BDF8),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
@@ -553,7 +559,9 @@ private fun AchievementsHeader(
                             fontFamily = me.magnum.melonds.ui.theme.WatermelonMono,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = colors.text
+                            color = colors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Spacer(Modifier.height(3.dp))
@@ -595,7 +603,9 @@ private fun AchievementsHeader(
                             fontFamily = me.magnum.melonds.ui.theme.SpaceGrotesk,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color(0xFFFBBF24)
+                            color = androidx.compose.ui.graphics.Color(0xFFFBBF24),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
@@ -603,7 +613,9 @@ private fun AchievementsHeader(
                             fontFamily = me.magnum.melonds.ui.theme.WatermelonMono,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = colors.text
+                            color = colors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Spacer(Modifier.height(3.dp))
@@ -636,6 +648,7 @@ private fun BucketLabel(text: String) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> ConsoleChipRow(
     options: List<T>,
@@ -645,11 +658,12 @@ private fun <T> ConsoleChipRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
-    androidx.compose.foundation.lazy.LazyRow(
+    FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        items(options) { option ->
+        options.forEach { option ->
             val isSelected = option == selected
             Text(
                 text = label(option),

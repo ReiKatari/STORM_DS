@@ -308,6 +308,8 @@ fun AchievementDetailOverlay(
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.6.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -316,6 +318,8 @@ fun AchievementDetailOverlay(
                     fontFamily = WatermelonMono,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
@@ -323,6 +327,8 @@ fun AchievementDetailOverlay(
                     color = WatermelonColors.gold,
                     fontFamily = WatermelonMono,
                     fontSize = 8.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(14.dp))

@@ -12,19 +12,23 @@ public:
     static std::atomic<float> noiseGateThreshold;
 
     melonDS::s16* buffer;
-    int bufferSize;
-    int bufferOffset = 0;
-    int bufferCount = 0;
+    const int bufferSize;
 
     MicInputOboeCallback(int bufferSize, std::mutex& micBufferMutex, int gain = 1, std::ostream* recordingStream = nullptr);
     ~MicInputOboeCallback();
     void setGain(int gain);
+    int readSamples(melonDS::s16* dst, int maxSamples);
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t numFrames) override;
 
 private:
+    // Retained only for constructor ABI compatibility; never locked inside RT onAudioReady.
     std::mutex& micBufferMutex;
     std::atomic<int> gain{1};
     std::ostream* _recordingStream;
+
+    // Lock-free SPSC ring indices (producer: onAudioReady, consumer: readSamples).
+    alignas(64) std::atomic<int> writePos{0};
+    alignas(64) std::atomic<int> readPos{0};
 
     float prevX = 0.0f;
     float prevHp = 0.0f;

@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.updates
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -505,11 +509,11 @@ fun showStormUpdateAvailableDialog(
                 }
 
                 // Metadata Chips: Mirror Source, Size, Release Date
-                Row(
+                FlowRow(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MetadataChip(Icons.Filled.Public, mirrorLabel, colors, highlighted = true)
                     if (sizeLabel.isNotBlank()) {
@@ -864,6 +868,8 @@ fun showStormUpdateProgressDialog(
                             fontFamily = SpaceGrotesk,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (cleanVer.isNotBlank()) {
                             Text(
@@ -871,6 +877,8 @@ fun showStormUpdateProgressDialog(
                                 color = colors.text2,
                                 fontFamily = WatermelonMono,
                                 fontSize = 11.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -1016,6 +1024,8 @@ fun showStormUpdateInfoDialog(
                             fontFamily = SpaceGrotesk,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (!versionBadge.isNullOrBlank()) {
                             Text(
@@ -1024,6 +1034,8 @@ fun showStormUpdateInfoDialog(
                                 fontFamily = WatermelonMono,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

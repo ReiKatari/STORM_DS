@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.romdetails.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import android.widget.Toast
 import me.magnum.melonds.ui.theme.Manrope
 import androidx.compose.foundation.Image
@@ -336,7 +338,9 @@ fun OfflineAchievementsStatusUi(
                         fontFamily = me.magnum.melonds.ui.theme.SpaceGrotesk,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.5.sp,
-                        color = androidx.compose.ui.graphics.Color.White
+                        color = androidx.compose.ui.graphics.Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = when (state.availability) {
@@ -346,7 +350,9 @@ fun OfflineAchievementsStatusUi(
                         },
                         fontFamily = me.magnum.melonds.ui.theme.WatermelonMono,
                         fontSize = 9.5.sp,
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f)
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -616,7 +622,9 @@ fun OfflineAchievementsStatusUi(
                         fontFamily = me.magnum.melonds.ui.theme.SpaceGrotesk,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = androidx.compose.ui.graphics.Color.White
+                        color = androidx.compose.ui.graphics.Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 } else {
                     Text(
@@ -624,7 +632,9 @@ fun OfflineAchievementsStatusUi(
                         fontFamily = me.magnum.melonds.ui.theme.SpaceGrotesk,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = androidx.compose.ui.graphics.Color.White
+                        color = androidx.compose.ui.graphics.Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -921,6 +931,8 @@ private fun Header(
                 style = MaterialTheme.typography.h3,
                 color = MaterialTheme.colors.secondary,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = " / ${achievementsSummary.totalAchievements}",
@@ -928,6 +940,8 @@ private fun Header(
                 color = MaterialTheme.colors.onSurface.copy(alpha = 0.6f),
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(bottom = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             Text(
@@ -943,6 +957,8 @@ private fun Header(
                     .clip(RoundedCornerShape(50))
                     .background(MaterialTheme.colors.secondary.copy(alpha = 0.15f))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 

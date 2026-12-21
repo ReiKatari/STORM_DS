@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.emulator.composables
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -519,6 +521,8 @@ fun Console3DBootScreen(
                                     color = Color(0xFF64748B),
                                     fontSize = 6.sp,
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Spacer(Modifier.width(10.dp))
@@ -533,6 +537,8 @@ fun Console3DBootScreen(
                                     color = Color(0xFF64748B),
                                     fontSize = 6.sp,
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }

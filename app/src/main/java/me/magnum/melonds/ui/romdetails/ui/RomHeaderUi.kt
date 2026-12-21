@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.romdetails.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -964,6 +968,7 @@ fun RomTechPassportCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RomDetailsTabRow(
     currentTab: RomDetailsTab,
@@ -972,12 +977,11 @@ fun RomDetailsTabRow(
 ) {
     val colors = watermelon
     Column(modifier = modifier.fillMaxWidth().background(colors.bg)) {
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
             RomDetailsTab.entries.forEach { tab ->

@@ -180,7 +180,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         findPreference<Preference>("credits_libraries")?.setOnPreferenceClickListener {
-            AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                 .setTitle(R.string.about_credits_libraries_title)
                 .setMessage(
                     "• Open-Source NDS/DSi Core Authors (Arisotura, StapleButter, Nadia, RSDuck & team)\n" +

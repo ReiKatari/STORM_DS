@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.romlist.composables
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalContext
@@ -680,6 +684,7 @@ fun LibrarySectionHeader(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ContinuePlayingShelf(
     roms: List<Rom>,
@@ -743,6 +748,8 @@ fun ContinuePlayingShelf(
                     fontFamily = SpaceGrotesk,
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(6.dp))
                 Box(
@@ -757,6 +764,8 @@ fun ContinuePlayingShelf(
                         fontSize = 11.sp,
                         fontFamily = WatermelonMono,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -802,11 +811,12 @@ fun ContinuePlayingShelf(
                         modifier = Modifier.padding(horizontal = horizontalPadding),
                     )
                 }
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = horizontalPadding),
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(roms, key = { it.uri.toString() }) { rom ->
+                    roms.forEach { rom ->
                         LaunchedEffect(rom.uri) {
                             onRomVisible(rom)
                         }

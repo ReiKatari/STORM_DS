@@ -39,7 +39,7 @@
     <string name="v793_general_pause_summary_fmt">Скрыто пунктов: %1$d • Порядок: %2$s</string>
     <string name="v793_general_order_custom">Пользовательский</string>
     <string name="v793_general_order_default">По умолчанию</string>
-    <string name="v793_general_snapshot_create_now">➕ Создать снимок настроек сейчас</string>
+    <string name="v793_general_snapshot_create_now">➕ Создать снимок настроек</string>
     <string name="v793_general_snapshot_auto_before_import">Авто перед импортом</string>
     <string name="v793_general_snapshot_manual">Вручную</string>
     <string name="v793_general_snapshot_saved_fmt">Снимок сохранён: %1$s</string>

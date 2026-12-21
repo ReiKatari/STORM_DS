@@ -295,7 +295,7 @@ class RomDetailsActivity : AppCompatActivity() {
                 return@launch
             }
 
-            AlertDialog.Builder(this@RomDetailsActivity)
+            AlertDialog.Builder(this@RomDetailsActivity, R.style.WatermelonAlertDialog)
                 .setTitle(R.string.rom_save_file_import_title)
                 .setMessage(getString(R.string.rom_save_file_import_message, rom.config.customName ?: rom.name))
                 .setPositiveButton(android.R.string.ok) { _, _ -> importSaveFile(rom, sourceUri) }

@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.cheats.ui
 
+import me.magnum.melonds.ui.common.StormModalDialog
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.OutlinedButton
 import androidx.compose.material.Text
@@ -123,7 +124,7 @@ private fun List(
         }
 
         if (showDisableAllConfirmDialog) {
-            AlertDialog(
+            StormModalDialog(
                 onDismissRequest = { showDisableAllConfirmDialog = false },
                 backgroundColor = watermelon.surface,
                 title = {

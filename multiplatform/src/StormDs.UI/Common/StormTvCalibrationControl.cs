@@ -406,16 +406,10 @@ public sealed class StormTvCalibrationModal : Border
             Background = new SolidColorBrush(Color.FromArgb(196, 12, 16, 26)),
             Padding = new Thickness(12, 8),
             VerticalAlignment = VerticalAlignment.Bottom,
-            Child = new ScrollViewer
+            Child = new WrapPanel
             {
-                HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-                VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-                Content = new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 12,
-                    Children = { modeText, selectorRow, bgCheck, closeBtn }
-                }
+                Orientation = Orientation.Horizontal,
+                Children = { modeText, selectorRow, bgCheck, closeBtn }
             }
         };
 

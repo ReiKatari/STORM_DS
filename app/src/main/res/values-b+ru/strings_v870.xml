@@ -66,7 +66,7 @@
     <string name="v870_ra_ledger_integrity_broken">НАРУШЕНА</string>
     <string name="v870_ra_cache_expiry_title">Срок действия кэша</string>
     <string name="v870_ra_syncing_btn">СИНХРОНИЗАЦИЯ...</string>
-    <string name="v870_ra_sync_now_btn">СИНХРОНИЗИРОВАТЬ С СЕРВЕРОМ СЕЙЧАС</string>
+    <string name="v870_ra_sync_now_btn">СИНХРОНИЗИРОВАТЬ С СЕРВЕРОМ</string>
     <string name="v870_ra_achievements_title">Достижения</string>
     <string name="v870_ra_unlocked_banner">ДОСТИЖЕНИЕ РАЗБЛОКИРОВАНО</string>
     <string name="v870_netplay_no_wifi">Не подключено к Wi-Fi</string>
@@ -167,7 +167,7 @@
     <string name="v870_rewind_jump_label">Прыжок:</string>
     <string name="v870_rewind_jump_start">В начало</string>
     <string name="v870_rewind_jump_m15s">-15с</string>
-    <string name="v870_rewind_jump_now">Сейчас</string>
+    <string name="v870_rewind_jump_now">Текущий кадр</string>
     <string name="v870_rewind_restore_here">Вернуться сюда</string>
     <string name="v870_submenu_cat_all">Все параметры</string>
     <string name="v870_submenu_cat_system">Система и консоль</string>

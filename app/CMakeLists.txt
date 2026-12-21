@@ -281,6 +281,6 @@ if (NOT MELONDS_ANDROID_DEBUG_BUILD)
         -fdata-sections
     )
     target_link_options(melonDS-android-frontend PRIVATE
-        -Wl,-O3,--gc-sections,--icf=safe
+        -Wl,-O3,--gc-sections,--icf=safe,-z,max-page-size=16384
     )
 endif()

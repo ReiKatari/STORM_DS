@@ -54,6 +54,8 @@ public:
     std::list<RewindSaveState> GetRewindWindow();
     void OnRewindFromState(RewindSaveState state);
     void Reset();
+    static size_t diff_segment_64(const u8* prev, const u8* curr, size_t len, bool use_simd = true);
+    static void xor_update_segment_64(u8* dst, const u8* delta, size_t len, bool use_simd = true);
 
 private:
     RewindSaveState CreateRewindSaveState(int frame);

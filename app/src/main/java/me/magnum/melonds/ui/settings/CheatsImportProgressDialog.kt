@@ -26,7 +26,7 @@ class CheatsImportProgressDialog : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         binding = DialogCheatsImportProgressBinding.inflate(layoutInflater)
 
-        return AlertDialog.Builder(requireContext())
+        return AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.importing_cheats)
             .setView(binding.root)
             .setPositiveButton(R.string.move_to_background) { dialog, _ ->

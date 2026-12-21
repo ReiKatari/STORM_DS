@@ -100,7 +100,7 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
             container.addView(msgView)
             container.addView(progressBar)
 
-            val dialog = AlertDialog.Builder(ctx)
+            val dialog = AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                 .setTitle(title)
                 .setView(container)
                 .setCancelable(false)
@@ -130,13 +130,13 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                     findPreference<androidx.preference.SwitchPreference>("use_custom_bios")?.isChecked = true
                     dsBiosDirPreference.onDirectoryPicked(targetUri)
                     updateBiosSummaries()
-                    AlertDialog.Builder(requireContext())
+                    AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_success_title)
                         .setMessage(getString(R.string.bios_download_ds_success_msg, targetDir.absolutePath))
                         .setPositiveButton(R.string.ok, null)
                         .show()
                 } else {
-                    AlertDialog.Builder(requireContext())
+                    AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_error_title)
                         .setMessage(getString(R.string.bios_download_ds_error_msg, result.exceptionOrNull()?.localizedMessage.orEmpty()))
                         .setPositiveButton(R.string.ok, null)
@@ -167,13 +167,13 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                     findPreference<androidx.preference.SwitchPreference>("use_custom_bios")?.isChecked = true
                     dsiBiosDirPreference.onDirectoryPicked(targetUri)
                     updateBiosSummaries()
-                    AlertDialog.Builder(requireContext())
+                    AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_success_title)
                         .setMessage(getString(R.string.bios_download_dsi_success_msg, targetDir.absolutePath))
                         .setPositiveButton(R.string.ok, null)
                         .show()
                 } else {
-                    AlertDialog.Builder(requireContext())
+                    AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_error_title)
                         .setMessage(getString(R.string.bios_download_dsi_error_msg, result.exceptionOrNull()?.localizedMessage.orEmpty()))
                         .setPositiveButton(R.string.ok, null)
@@ -381,7 +381,7 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
             withContext(Dispatchers.Main) {
                 loadingToast.cancel()
                 if (!isAdded || activity == null) return@withContext
-                val builder = AlertDialog.Builder(requireContext())
+                val builder = AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                     .setTitle(R.string.bios_health_check_title)
                     .setMessage(report)
                     .setPositiveButton(R.string.ok, null)

@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.romdetails.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -601,14 +603,18 @@ fun RomCheatsUi(
                                         fontFamily = SpaceGrotesk,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
-                                        color = colors.text
+                                        color = colors.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Spacer(Modifier.size(6.dp))
                                     Text(
                                         text = "(${folder.cheats.size})",
                                         fontFamily = WatermelonMono,
                                         fontSize = 11.sp,
-                                        color = colors.text.copy(alpha = 0.5f)
+                                        color = colors.text.copy(alpha = 0.5f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                                 Icon(

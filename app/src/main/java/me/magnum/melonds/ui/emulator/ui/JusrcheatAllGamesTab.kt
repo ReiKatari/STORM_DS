@@ -1,5 +1,11 @@
 package me.magnum.melonds.ui.emulator.ui
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
+import me.magnum.melonds.ui.common.StormModalDialog
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -23,7 +29,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.CircularProgressIndicator
@@ -81,6 +86,7 @@ import me.magnum.melonds.ui.theme.SpaceGrotesk
 import me.magnum.melonds.ui.theme.WatermelonMono
 import me.magnum.melonds.ui.theme.watermelon
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JusrcheatAllGamesTab(
     romInfo: RomInfo?,
@@ -213,12 +219,16 @@ fun JusrcheatAllGamesTab(
                             fontFamily = SpaceGrotesk,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = stringResource(R.string.v870_cheats_hardcore_blocked_hint),
                             color = colors.text2,
                             fontFamily = SpaceGrotesk,
                             fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -286,53 +296,44 @@ fun JusrcheatAllGamesTab(
             Spacer(Modifier.height(8.dp))
 
             // Region Chips
-            LazyRow(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                item {
-                    RegionFilterChip(
-                        text = stringResource(R.string.v791_jusrcheat_filter_all),
-                        isSelected = selectedRegion == "ALL",
-                        onClick = { selectedRegion = "ALL" },
-                        colors = colors
-                    )
-                }
+                RegionFilterChip(
+                    text = stringResource(R.string.v791_jusrcheat_filter_all),
+                    isSelected = selectedRegion == "ALL",
+                    onClick = { selectedRegion = "ALL" },
+                    colors = colors
+                )
                 if (romInfo != null && familyMatches.isNotEmpty()) {
-                    item {
-                        RegionFilterChip(
-                            text = "${stringResource(R.string.v791_jusrcheat_filter_similar)} (${familyMatches.size})",
-                            isSelected = selectedRegion == "SIMILAR",
-                            onClick = { selectedRegion = "SIMILAR" },
-                            colors = colors,
-                            accentGlow = true
-                        )
-                    }
-                }
-                item {
                     RegionFilterChip(
-                        text = stringResource(R.string.v791_jusrcheat_filter_usa),
-                        isSelected = selectedRegion == "USA",
-                        onClick = { selectedRegion = "USA" },
-                        colors = colors
+                        text = "${stringResource(R.string.v791_jusrcheat_filter_similar)} (${familyMatches.size})",
+                        isSelected = selectedRegion == "SIMILAR",
+                        onClick = { selectedRegion = "SIMILAR" },
+                        colors = colors,
+                        accentGlow = true
                     )
                 }
-                item {
-                    RegionFilterChip(
-                        text = stringResource(R.string.v791_jusrcheat_filter_europe),
-                        isSelected = selectedRegion == "EUROPE",
-                        onClick = { selectedRegion = "EUROPE" },
-                        colors = colors
-                    )
-                }
-                item {
-                    RegionFilterChip(
-                        text = stringResource(R.string.v791_jusrcheat_filter_japan),
-                        isSelected = selectedRegion == "JAPAN",
-                        onClick = { selectedRegion = "JAPAN" },
-                        colors = colors
-                    )
-                }
+                RegionFilterChip(
+                    text = stringResource(R.string.v791_jusrcheat_filter_usa),
+                    isSelected = selectedRegion == "USA",
+                    onClick = { selectedRegion = "USA" },
+                    colors = colors
+                )
+                RegionFilterChip(
+                    text = stringResource(R.string.v791_jusrcheat_filter_europe),
+                    isSelected = selectedRegion == "EUROPE",
+                    onClick = { selectedRegion = "EUROPE" },
+                    colors = colors
+                )
+                RegionFilterChip(
+                    text = stringResource(R.string.v791_jusrcheat_filter_japan),
+                    isSelected = selectedRegion == "JAPAN",
+                    onClick = { selectedRegion = "JAPAN" },
+                    colors = colors
+                )
             }
 
             Spacer(Modifier.height(4.dp))
@@ -447,7 +448,9 @@ fun JusrcheatAllGamesTab(
                                         text = "[${gameMeta.gameId} - ${gameMeta.crcHex}]",
                                         color = colors.text3,
                                         fontFamily = WatermelonMono,
-                                        fontSize = 10.sp
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Box(
@@ -461,7 +464,9 @@ fun JusrcheatAllGamesTab(
                                             color = colors.green,
                                             fontFamily = WatermelonMono,
                                             fontSize = 8.5.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -644,7 +649,7 @@ fun JusrcheatAllGamesTab(
 
     // Edit / Add Cheat Dialog
     if (showEditDialog) {
-        AlertDialog(
+        StormModalDialog(
             onDismissRequest = { showEditDialog = false },
             title = {
                 Text(

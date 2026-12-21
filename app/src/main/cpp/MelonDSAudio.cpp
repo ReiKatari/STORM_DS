@@ -661,21 +661,21 @@ namespace MelonDSAndroid
 
         if (micSource == 2)
         {
-            micBufferMutex.lock();
-            if (!micInputCallback)
+            std::shared_ptr<MicInputOboeCallback> cb;
             {
-                micBufferMutex.unlock();
+                std::lock_guard<std::mutex> lock(micBufferMutex);
+                cb = micInputCallback;
+            }
+            if (!cb)
+            {
                 memset(data, 0, maxlength * sizeof(s16));
                 return maxlength;
             }
-            micBufferLength = MIC_BUFFER_SIZE / sizeof(s16);
-            micBuffer = micInputCallback->buffer;
+            return cb->readSamples(data, maxlength);
         }
-        else
-        {
-            micBufferLength = sizeof(mic_blow) / sizeof(s16);
-            micBuffer = (s16*) &mic_blow[0];
-        }
+
+        micBufferLength = sizeof(mic_blow) / sizeof(s16);
+        micBuffer = (s16*) &mic_blow[0];
 
         int readlength = 0;
         while (readlength < maxlength)
@@ -683,14 +683,6 @@ namespace MelonDSAndroid
             int thislen = maxlength - readlength;
             if ((micBufferReadPos + thislen) > micBufferLength)
                 thislen = micBufferLength - micBufferReadPos;
-
-            if (micSource == 2)
-            {
-                if (thislen > micInputCallback->bufferCount)
-                    thislen = micInputCallback->bufferCount;
-
-                micInputCallback->bufferCount -= thislen;
-            }
 
             if (!thislen)
                 break;
@@ -703,9 +695,6 @@ namespace MelonDSAndroid
 
             readlength += thislen;
         }
-
-        if (micSource == 2)
-            micBufferMutex.unlock();
 
         return readlength;
     }

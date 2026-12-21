@@ -52,7 +52,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
                             val ctx = context ?: return@withContext
-                            AlertDialog.Builder(ctx)
+                            AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setMessage(R.string.settings_backup_success)
                                 .setPositiveButton(android.R.string.ok, null)
                                 .show()
@@ -80,7 +80,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
                             val ctx = context ?: return@withContext
-                            AlertDialog.Builder(ctx)
+                            AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setMessage(R.string.settings_restore_success)
                                 .setPositiveButton(android.R.string.ok) { _, _ ->
                                     activity?.recreate()
@@ -123,7 +123,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
                             val ctx = context ?: return@withContext
-                            AlertDialog.Builder(ctx)
+                            AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setMessage(successRes)
                                 .setPositiveButton(android.R.string.ok, null)
                                 .show()
@@ -304,7 +304,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                     if (!isAdded) return@withContext
                     val ctx = context ?: return@withContext
                     if (imported) {
-                        AlertDialog.Builder(ctx)
+                        AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                             .setMessage(R.string.settings_restore_success)
                             .setPositiveButton(android.R.string.ok) { _, _ ->
                                 activity?.recreate()
@@ -322,7 +322,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         findPreference<Preference>("manage_pause_menu")?.setOnPreferenceClickListener {
             val store = me.magnum.melonds.ui.emulator.rom.PauseMenuCustomizationStore(requireContext())
             val message = "${getString(R.string.v792_general_pause_menu_reset_confirm)}\n\n${getString(R.string.v820_general_pause_menu_customize_hint)}"
-            AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                 .setTitle(R.string.v792_general_pause_menu_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.v792_pause_reset_defaults) { _, _ ->
@@ -459,7 +459,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
             getString(R.string.v793_general_export_layouts_opt),
             getString(R.string.v793_general_import_layouts_opt)
         )
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.export_import_stormlayout)
             .setItems(options) { _, which ->
                 if (which == 0) {
@@ -703,7 +703,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                     me.magnum.melonds.ui.theme.AppOrientationManager.applyAll(
                         me.magnum.melonds.ui.theme.AppOrientationManager.getOrientation(ctx)
                     )
-                    AlertDialog.Builder(ctx)
+                    AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                         .setTitle(R.string.v780_settings_maintenance_title)
                         .setMessage(getString(R.string.v780_settings_import_success, count))
                         .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -718,7 +718,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
     }
 
     private fun showResetDefaultsConfirmationDialog() {
-        AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.v780_settings_reset_confirm_title)
             .setMessage(R.string.v780_settings_reset_confirm_message)
             .setPositiveButton(R.string.v780_settings_reset_defaults_title) { _, _ ->

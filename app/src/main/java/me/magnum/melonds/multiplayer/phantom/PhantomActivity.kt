@@ -211,7 +211,7 @@ class PhantomActivity : AppCompatActivity() {
     private fun showResult() {
         if (isFinishing || dialog?.isShowing == true) return
         bringToFront(taskId)
-        dialog = AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.phantom_result_title)
             .setMessage(listOfNotNull(reason, getString(R.string.phantom_result_body)).joinToString("\n\n"))
             .setPositiveButton(R.string.phantom_keep) { _, _ -> finalizeSaves(true) }
@@ -234,7 +234,7 @@ class PhantomActivity : AppCompatActivity() {
     }
 
     private fun fail(message: String?) {
-        AlertDialog.Builder(this).setTitle(R.string.phantom_title).setMessage(message ?: getString(R.string.phantom_unavailable))
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog).setTitle(R.string.phantom_title).setMessage(message ?: getString(R.string.phantom_unavailable))
             .setPositiveButton(android.R.string.ok) { _, _ -> finish() }.setOnCancelListener { finish() }.show()
     }
 

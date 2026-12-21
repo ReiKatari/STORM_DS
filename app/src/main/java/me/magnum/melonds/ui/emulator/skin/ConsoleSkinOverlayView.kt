@@ -2702,24 +2702,24 @@ private fun DrawScope.drawSingleScreenLayout(
         )
     )
 
-    val leftW = (single.x.toFloat() - outerBezelPx).coerceAtLeast(0f)
-    val rightW = (w - single.right.toFloat() - outerBezelPx).coerceAtLeast(0f)
+    val bezelLeftRailWidthPx = (single.x.toFloat() - outerBezelPx).coerceAtLeast(0f)
+    val bezelRightRailWidthPx = (w - single.right.toFloat() - outerBezelPx).coerceAtLeast(0f)
     if (palette.family == ConsoleSkinFamily.SWITCH && palette.hasPortraitSideRail) {
-        if (leftW >= 8f * density) {
+        if (bezelLeftRailWidthPx >= 8f * density) {
             drawRect(
                 brush = Brush.verticalGradient(listOf(palette.leftBody, palette.leftBodyShade)),
                 topLeft = Offset(0f, 0f),
-                size = Size(leftW, h)
+                size = Size(bezelLeftRailWidthPx, h)
             )
-            drawLine(palette.railAccentLeft.copy(alpha = 0.85f), Offset(leftW - 1f * density, 0f), Offset(leftW - 1f * density, h), 1.5f * density)
+            drawLine(palette.railAccentLeft.copy(alpha = 0.85f), Offset(bezelLeftRailWidthPx - 1f * density, 0f), Offset(bezelLeftRailWidthPx - 1f * density, h), 1.5f * density)
         }
-        if (rightW >= 8f * density) {
+        if (bezelRightRailWidthPx >= 8f * density) {
             drawRect(
                 brush = Brush.verticalGradient(listOf(palette.rightBody, palette.rightBodyShade)),
-                topLeft = Offset(w - rightW, 0f),
-                size = Size(rightW, h)
+                topLeft = Offset(w - bezelRightRailWidthPx, 0f),
+                size = Size(bezelRightRailWidthPx, h)
             )
-            drawLine(palette.railAccentRight.copy(alpha = 0.85f), Offset(w - rightW + 1f * density, 0f), Offset(w - rightW + 1f * density, h), 1.5f * density)
+            drawLine(palette.railAccentRight.copy(alpha = 0.85f), Offset(w - bezelRightRailWidthPx + 1f * density, 0f), Offset(w - bezelRightRailWidthPx + 1f * density, h), 1.5f * density)
         }
     }
 

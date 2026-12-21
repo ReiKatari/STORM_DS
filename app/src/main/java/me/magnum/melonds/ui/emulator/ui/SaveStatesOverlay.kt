@@ -842,7 +842,9 @@ private fun DuplicateSaveStateDialog(
                                     color = if (isSelf) colors.text3 else colors.text,
                                     fontFamily = SpaceGrotesk,
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 if (isSelf) {
                                     Spacer(Modifier.width(8.dp))
@@ -850,7 +852,9 @@ private fun DuplicateSaveStateDialog(
                                         text = stringResource(R.string.v870_save_dup_current),
                                         color = colors.text3,
                                         fontFamily = WatermelonMono,
-                                        fontSize = 10.sp
+                                        fontSize = 10.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }

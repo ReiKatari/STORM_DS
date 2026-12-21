@@ -191,7 +191,7 @@ class PreferenceFragmentHelper(
     }
 
     private fun showInvalidDirectoryAccessDialog() {
-        AlertDialog.Builder(fragment.requireContext())
+        AlertDialog.Builder(fragment.requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.error_invalid_directory)
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)

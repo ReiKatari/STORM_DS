@@ -29,7 +29,7 @@ class FreedrenoRestartDialog : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         isCancelable = false
-        return AlertDialog.Builder(requireContext())
+        return AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.freedreno_settings)
             .setMessage(R.string.freedreno_restart)
             .setPositiveButton(R.string.freedreno_restart_button, null)

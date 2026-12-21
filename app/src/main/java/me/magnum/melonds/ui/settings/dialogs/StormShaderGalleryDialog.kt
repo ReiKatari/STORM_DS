@@ -1,5 +1,9 @@
 package me.magnum.melonds.ui.settings.dialogs
 
+import androidx.compose.foundation.layout.FlowRow
+
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
@@ -123,6 +127,7 @@ fun showStormShaderGalleryDialog(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StormShaderGalleryDialogContent(
     initialFilteringValue: String,
@@ -462,11 +467,11 @@ private fun StormShaderGalleryDialogContent(
             }
 
             // Category Chips
-            Row(
+            FlowRow(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 categories.forEach { (catId, catLabel) ->
                     val selected = selectedCategory == catId

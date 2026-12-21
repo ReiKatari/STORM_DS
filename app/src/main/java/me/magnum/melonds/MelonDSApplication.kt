@@ -419,6 +419,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         appContext = this
         super.onCreate()
+        runCatching { StormUserStorage.ensureAndMigrateAsync(this) }
         val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) getProcessName() else {
             getSystemService(android.app.ActivityManager::class.java)?.runningAppProcesses
                 ?.firstOrNull { it.pid == android.os.Process.myPid() }?.processName

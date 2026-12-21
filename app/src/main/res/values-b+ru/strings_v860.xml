@@ -4,7 +4,7 @@
     <string name="decrypt_rom_replace_confirm">Расшифровать и заменить</string>
     <string name="decrypt_rom_result_success_title">ROM расшифрован</string>
     <string name="decrypt_rom_result_success_message">Файл DSi ROM успешно расшифрован и готов к запуску.</string>
-    <string name="decrypt_rom_launch_now">Запустить сейчас</string>
+    <string name="decrypt_rom_launch_now">Запустить</string>
     <string name="decrypt_rom_result_error_title">Ошибка расшифровки</string>
     <string name="decrypt_rom_result_error_message">Не удалось расшифровать ROM: %1$s</string>
     <string name="decrypt_rom_err_read">Не удалось прочитать файл ROM</string>

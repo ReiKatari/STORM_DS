@@ -104,7 +104,7 @@ private fun SingleChoiceDialog(
                 }
 
                 LazyColumn {
-                    itemsIndexed(items) { index, item ->
+                    itemsIndexed(items, key = { index, item -> "$index:$item" }) { index, item ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

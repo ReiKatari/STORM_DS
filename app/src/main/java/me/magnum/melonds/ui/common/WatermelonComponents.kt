@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.common
 
+import androidx.compose.ui.text.style.TextOverflow
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -197,6 +199,8 @@ fun GamepadHintsFooter(
                                 lineHeight = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -206,6 +210,8 @@ fun GamepadHintsFooter(
                         fontFamily = WatermelonMono,
                         fontSize = 10.sp,
                         modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

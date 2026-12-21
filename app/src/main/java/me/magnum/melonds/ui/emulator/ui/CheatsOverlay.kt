@@ -259,6 +259,8 @@ fun CheatsOverlay(
                                     fontFamily = SpaceGrotesk,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 if (enabledCheatsCount > 0) {
                                     Spacer(Modifier.width(8.dp))
@@ -274,6 +276,8 @@ fun CheatsOverlay(
                                             fontFamily = WatermelonMono,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -351,12 +355,16 @@ fun CheatsOverlay(
                                         fontFamily = SpaceGrotesk,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
                                         text = stringResource(R.string.v870_cheats_hardcore_blocked_hint),
                                         color = colors.text2,
                                         fontFamily = SpaceGrotesk,
                                         fontSize = 10.5.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }

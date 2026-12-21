@@ -1,5 +1,9 @@
 package me.magnum.melonds.translator.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+
+import me.magnum.melonds.ui.common.StormModalDialog
+
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -490,7 +494,7 @@ fun DialogueBacklogContent(
     // Modal: Confirm Delete
     termToDelete?.let { entry ->
         val isGame = glossaryManager.isGameSpecific(entry.sourceTerm, entry.caseSensitive)
-        AlertDialog(
+        StormModalDialog(
             onDismissRequest = { termToDelete = null },
             backgroundColor = cardDark,
             title = {
@@ -751,20 +755,26 @@ fun GlossaryEntryCard(
                         text = entry.sourceTerm,
                         color = accentCyan,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "→",
                         color = textMuted,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = entry.targetTerm,
                         color = accentGreen,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (entry.gender != Gender.NEUTRAL) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -773,7 +783,9 @@ fun GlossaryEntryCard(
                             text = entry.gender.symbol,
                             color = gColor,
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -785,7 +797,9 @@ fun GlossaryEntryCard(
                     Text(
                         text = "[$scopeBadge]",
                         color = if (isGameSpecific) Color(0xFFA855F7) else textMuted,
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (entry.caseSensitive) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -793,7 +807,9 @@ fun GlossaryEntryCard(
                             text = "[Aa]",
                             color = accentCyan,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

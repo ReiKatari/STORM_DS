@@ -20,6 +20,11 @@
 #include <algorithm>
 #include <cstring>
 #include <list>
+#if defined(__ARM_NEON) || defined(__aarch64__)
+#include <arm_neon.h>
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__)
+#include <emmintrin.h>
+#endif
 
 namespace melonDS
 {
@@ -187,4 +192,81 @@ void RewindManager::DeleteRewindSaveState(RewindSaveState state)
         delete[] state.screenshot;
 }
 
+
+size_t RewindManager::diff_segment_64(const u8* prev, const u8* curr, size_t len, bool use_simd)
+{
+    if (prev == nullptr || curr == nullptr || len == 0)
+        return 0;
+    size_t changed = 0;
+    size_t i = 0;
+#if defined(__ARM_NEON) || defined(__aarch64__)
+    if (use_simd)
+    {
+        for (; i + 16 <= len; i += 16)
+        {
+            const uint8x16_t a = vld1q_u8(prev + i);
+            const uint8x16_t b = vld1q_u8(curr + i);
+            const uint8x16_t diff = veorq_u8(a, b);
+            const uint64x2_t lanes = vreinterpretq_u64_u8(diff);
+            if ((vgetq_lane_u64(lanes, 0) | vgetq_lane_u64(lanes, 1)) != 0)
+                changed += 16;
+        }
+    }
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__)
+    if (use_simd)
+    {
+        for (; i + 16 <= len; i += 16)
+        {
+            const __m128i a = _mm_loadu_si128(reinterpret_cast<const __m128i*>(prev + i));
+            const __m128i b = _mm_loadu_si128(reinterpret_cast<const __m128i*>(curr + i));
+            const __m128i diff = _mm_xor_si128(a, b);
+            const __m128i cmp = _mm_cmpeq_epi8(diff, _mm_setzero_si128());
+            if (_mm_movemask_epi8(cmp) != 0xFFFF)
+                changed += 16;
+        }
+    }
+#else
+    (void)use_simd;
+#endif
+    for (; i < len; ++i)
+    {
+        if (prev[i] != curr[i])
+            ++changed;
+    }
+    return changed;
+}
+
+void RewindManager::xor_update_segment_64(u8* dst, const u8* delta, size_t len, bool use_simd)
+{
+    if (dst == nullptr || delta == nullptr || len == 0)
+        return;
+    size_t i = 0;
+#if defined(__ARM_NEON) || defined(__aarch64__)
+    if (use_simd)
+    {
+        for (; i + 16 <= len; i += 16)
+        {
+            const uint8x16_t a = vld1q_u8(dst + i);
+            const uint8x16_t b = vld1q_u8(delta + i);
+            vst1q_u8(dst + i, veorq_u8(a, b));
+        }
+    }
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__)
+    if (use_simd)
+    {
+        for (; i + 16 <= len; i += 16)
+        {
+            const __m128i a = _mm_loadu_si128(reinterpret_cast<const __m128i*>(dst + i));
+            const __m128i b = _mm_loadu_si128(reinterpret_cast<const __m128i*>(delta + i));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + i), _mm_xor_si128(a, b));
+        }
+    }
+#else
+    (void)use_simd;
+#endif
+    for (; i < len; ++i)
+    {
+        dst[i] ^= delta[i];
+    }
+}
 }

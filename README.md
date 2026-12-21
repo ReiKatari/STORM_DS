@@ -1,176 +1,117 @@
-<p align="center">
-  <img src="logo.png" width="220" alt="STORM DS Logo" />
-</p>
-
+<p align="center"><img src="logo.png" width="220" alt="STORM DS Logo" /></p>
 <h1 align="center">STORM DS</h1>
+<img src="https://img.shields.io/badge/Platform-Nintendo%20DS%20%2F%20DSi-00E5FF?style=flat-square" alt="Platform Nintendo DS / DSi" />
+<img src="https://img.shields.io/badge/Core-melonDS%20%2F%20WatermelonDS%20JIT-7B2CBF?style=flat-square" alt="Core melonDS / WatermelonDS JIT" />
+<img src="https://img.shields.io/badge/Android-10%2B%20(arm64--v8a%2C%20armv7%2C%20x86__64)-3DDC84?style=flat-square" alt="Android 10+" />
+<img src="https://img.shields.io/badge/Desktop-Windows%2010%2F11%20x64-0078D6?style=flat-square" alt="Windows 10/11 x64" />
+<img src="https://img.shields.io/badge/Graphics-Vulkan%20%2F%20OpenGL%20ES%203.0%2B-FF2E55?style=flat-square" alt="Graphics Vulkan / OpenGL ES 3.0+" />
+<img src="https://img.shields.io/badge/License-GPL--3.0--or--later-22C55E?style=flat-square" alt="License GPL-3.0-or-later" />
 
-<p align="center">Высокопроизводительный эмулятор двухэкранных портативных игровых консолей <b>Nintendo DS</b> и <b>Nintendo DSi</b> для <b>Android</b> и <b>Windows</b> с аппаратным 3D-рендерером <b>Vulkan</b> и <b>OpenGL ES 3.0+</b>, движком реальной 3D-глубины, объёмными 3D-скинами корпусов, шейдерным конвейером <b>librashader (Slang)</b>, встроенным экранным AI-переводчиком с многоголосой озвучкой и поддержкой <b>RetroAchievements</b>.</p>
+> Кроссплатформенный двухэкранный эмулятор Nintendo DS и Nintendo DSi для Android и Windows x64 с двухпрофильным рендерером Vulkan, OpenGL ES 3.0+, 3D-глубиной, librashader (Slang), Nintendo Pokewalker, RetroAchievements и встроенным AI-переводчиком с озвучкой.
 
-<p align="center">
-  <strong>Версия <code>9.8.5</code></strong> -
-  <a href="https://github.com/ReiKatari/STORM_DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.5">Релиз STORM DS 9.8.5</a> -
-  <a href="https://stormgamesworld.ru/programs?repo=STORM_DS">Страница на STORM GAMES WORLD</a> -
-  <a href="PRIVACY.md">Политика конфиденциальности</a> -
-  <a href="LICENSES.md">Лицензии</a>
-</p>
+**Версия:** `9.8.6` | **GitHub:** [ReiKatari/STORM_DS](https://github.com/ReiKatari/STORM_DS) | **Релизы:** [9.8.6](https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.6) | **STORM GAMES WORLD:** [STORM_DS](https://stormgamesworld.ru/programs?repo=STORM_DS) | **Конфиденциальность:** [PRIVACY.md](PRIVACY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
 
----
+## О проекте
 
-## **Что нового в версии 9.8.5**
+**STORM DS** - это бесплатный эмулятор с открытым исходным кодом для портативных двухэкранных консолей **Nintendo DS (NTR)** и **Nintendo DSi / DSiWare (TWL)** на **Android** и **Windows 10/11 (x64)**. Проект является расширенным форком **WatermelonDS** (от **SapphireRhodonite**), основанного на порте **melonDS Android** (от **rafaelvcaetano**) и оригинальном ядре **melonDS** (от **Arisotura / StapleButter**).
 
-* **Единая фирменная иконка без границ**: обновлённая насыщенная неоновая иконка в едином стиле семейства STORM (Android Adaptive Icon, legacy/round mipmap, экран запуска и Windows x64).
-* **Сенсорное управление и геймпад**: добавлены функции полного отключения экранного управления и автоматического скрытия сенсорных кнопок при подключении геймпада.
-* **Два режима ускорения (Fast-Forward) и горячая клавиша меню**: поддержка удержания (`Hold`) и переключения вкл/выкл одной кнопкой (`Toggle`), а также назначение горячей кнопки вызова меню.
-* **Полная визуальная и языковая унификация**: единые темы, 12 языков, объёмная анимация кнопок/крестовин, центр драйверов Qualcomm Adreno / ARM Mali PanVK (`malisx2`), FSR1/FSR3 и 3D-глубина.
+## Технологический стек
 
----
+- **Языки**: Kotlin, Java, C++17, C, C# (.NET 10), Rust (librashader C-ABI)
+- **Эмуляционное ядро**: melonDS Core (`ARM946E-S` + `ARM7TDMI` JIT Recompiler), FreeBIOS, DSi DSP Teakra
+- **Графика и шейдеры**: Vulkan 1.1+ (`FastPath` и `Compatibility`), OpenGL ES 3.0+, Software Rasterizer, librashader (`.slangp`), xBRZ, CRT, LCD Grid, HQ2x/HQ4x, FXAA, 3D Depth Engine + 3D SSAO
+- **Драйверы GPU**: libadrenotools, Qualcomm Adreno, Mesa Turnip, ARM Mali PanVK (`malisx2`)
+- **Аудио и сжатие**: Google Oboe (AAudio / OpenSL ES, lock-free SPSC микрофон), Dual-Stage Stereo Panorama DSP, SoundTouch, blip_buf, FAAD2, Zstandard (zstd), FastLZ, miniz, xxHash
+- **UI и платформа**: Jetpack Compose, Material 3, Android Views, Dagger Hilt, Room SQLite, Coil, Avalonia UI, SkiaSharp
+- **Сеть, читы и AI**: RetroAchievements (rcheevos), ENet, libslirp, Wiimmfi / AltWFC, `usrcheat.dat`, RAM Cheat Finder, Google ML Kit OCR + Translation
 
-## **1. О проекте и архитектура**
+## Поддерживаемые платформы и форматы
 
-**STORM DS** - специализированный эмулятор портативных игровых систем **Nintendo DS (NTR)** и **Nintendo DSi / DSiWare (TWL)** для операционных систем **Android** и **Windows**. Проект является форком эмулятора **WatermelonDS** (на базе портов **melonDS Android** от Yopolo и оригинального ядра **melonDS** от Arisotura). **WatermelonDS является фундаментальной основой этого форка!** Полный перечень используемых открытых ядер и лицензий доступен в [LICENSES.md](LICENSES.md), а политика конфиденциальности - в [PRIVACY.md](PRIVACY.md).
+| Платформа | Расширения и архивы | BIOS / Примечания |
+| --- | --- | --- |
+| **Nintendo DS (NTR)** | `.nds`, `.ids`, `.zip`, `.7z`, `.rar` | Встроенный FreeBIOS или оригинальные `bios7.bin`, `bios9.bin`, `firmware.bin` |
+| **Nintendo DSi / DSiWare (TWL)** | `.nds`, `.dsi`, `.app`, NAND | Поддержка `bios7i.bin`, `bios9i.bin`, `nand.bin` и менеджера DSiWare |
+| **Периферия Slot-1 / Slot-2** | GBA-картриджи, `.sav` | Solar Sensor, DS Motion Pak, Guitar Grip, Taito Paddle, Rumble Pak, RAM Expansion Pak, Nintendo Pokewalker (`NTR-032`) |
 
-Архитектура **STORM DS** сочетает цикл-точную эмуляцию двух процессоров консоли (`ARM946E-S` и `ARM7TDMI`) с высокоскоростным `ARM64` / `ARMv7` JIT-рекомпилятором и современным многопоточным графическим конвейером:
+| Пакет релиза | Платформа | Описание |
+| --- | --- | --- |
+| `STORM_DS_9.8.6.apk` | Android 10+ (`arm64-v8a`, `armeabi-v7a`, `x86_64`) | Универсальный подписанный APK с Vulkan/GLES, `librashader`, Pokewalker, RetroAchievements и AI OCR+TTS |
+| `STORM_DS_9.8.6_Setup.exe` | Windows 10/11 (x64) | Подписанный установщик Windows x64 на базе Avalonia UI + SkiaSharp |
+| `STORM_DS_9.8.6_Windows.zip` | Windows 10/11 (x64) | Портативная сборка Windows x64 без установки в систему |
 
-* **Двухпрофильный аппаратный 3D-рендерер Vulkan (`FastPath` и `Compatibility`)**:
-  * Автоматическое профилирование лимитов драйвера устройства (`maxPerStageDescriptorSampledImages`, `maxPerStageDescriptorStorageImages`, `maxComputeWorkGroupInvocations`) при инициализации `VkDevice`;
-  * Профиль **`FastPath`** задействует до 64 текстурных слотов за проход на современных видеоускорителях **Qualcomm Adreno**, **ARM Mali Valhall/Immortalis** и **Samsung Xclipse**;
-  * Профиль **`Compatibility`** гарантирует работу аппаратного рендерера **Vulkan** без принудительного сброса на OpenGL/Software на мобильных и старых ГПУ со строгим аппаратным лимитом в `16` дескрипторов сэмплеров на стадию шейдера (**Mali Utgard/Midgard/Bifrost**, **Adreno 5xx/6xx**, **PowerVR**), а также поддерживает безопасный гибридный режим композитинга (`GraphicsHardware`) при отказе compute-конвейера;
-  * Автоматическое восстановление после потери графического контекста (`VK_ERROR_DEVICE_LOST`) без вылета игры.
-* **Аппаратный рендерер OpenGL ES 3.0+ и эталонный Software Renderer**:
-  * Аппаратное масштабирование внутреннего 3D-разрешения от нативного `1× (256×192)` до `16× (4096×3072)` со сглаживанием полигональных контуров и попиксельным 2D/3D-композитингом слоёв.
-* **Поддержка пользовательских видеодрайверов Qualcomm Adreno и Mesa Turnip (`libadrenotools`)**:
-  * Прямая загрузка кастомных драйверов `.zip` (Mesa Turnip, Qualcomm Vulkan Drivers) в основной сборке с раздельным дисковым кэшированием скомпилированных конвейеров `VkPipelineCache` под каждую версию видеодрайвера для мгновенного запуска игр без повторной компиляции шейдеров.
+## Ключевые возможности
 
----
+- **Двухпрофильный Vulkan 3D и 3D-глубина**: профили `FastPath` (64 сэмплера) и `Compatibility` (16 сэмплеров для старых Mali/Adreno/PowerVR), масштабирование `1x-16x (4096x3072)`, гироскопический 3D-параллакс, анаглиф, SBS XR/VR и `3D SSAO`, плюс цветовые профили DS Phat (`NTR-001`), DS Lite (`USG-001`) и DSi XL IPS (`UTL-001`).
+- **3D-скины, Pokewalker и редактор экранов**: портретные и альбомные раскладки, внешний второй дисплей, профессиональный редактор с привязкой к сетке, отменой (`Undo`) и живым тестом касаний, аксессуар **Nintendo Pokewalker** с ИК-эмуляцией и шагомером, защита `bezelInvariantRail`.
+- **Чистый звук и плавный Rewind**: lock-free SPSC буфер микрофона без мьютексов и `std::tanh` в RT-коллбэке `MicInputOboeCallback`, двухступенчатая стереопанорама с кэшем `std::exp`, SIMD `diff_segment_64` для перемотки времени назад.
+- **Быстрые сохранения, читы и RetroAchievements**: карусель слотов, стек отмены перезаписи, автобэкапы `.sav.bak1..3`, импорт `usrcheat.dat`, встроенный `RAM Cheat Finder` (8/16/32-bit), RetroAchievements (Softcore и Hardcore), облачная синхронизация и мультиплеер Local Wi-Fi / NiFi / Wiimmfi.
+- **Экранный AI-переводчик и 12 языков**: живое распознавание (ML Kit OCR), перевод и нативная пиксельная перерисовка текста (Fusion Pixel, Ark Pixel, Galmuri, Cubic 11), журнал реплик (`Dialogue Backlog`), озвучка персонажей, единые диалоги `StormModalDialog` и 12 локалей интерфейса.
+- **Единое хранилище**: `/storage/emulated/0/STORM DS/` со всеми 13 стандартными подпапками (`bios`, `saves`, `states`, `cheats`, `covers`, `screenshots`, `shaders`, `bezels`, `roms`, `logs`, `settings`, `drivers`, `cache`), асинхронной миграцией и безопасным откатом Scoped Storage.
 
-## **2. Ключевые возможности**
+## Инструкция по использованию и горячие клавиши
 
-* **Движок реального 3D-эффекта глубины (`Vulkan 3D Depth Engine`) и `3D SSAO`**:
-  * Гироскопический 3D-параллакс «окно в глубину» с отслеживанием наклона устройства в реальном времени;
-  * Стереоскопический 3D-анаглиф (`Dubois Red / Cyan`) и режим стереопары **`Side-by-Side (SBS)`** для XR/VR-очков и 3D-дисплеев;
-  * Аппаратное объёмное затенение глубины **`3D SSAO`** с сохранением чёткости 2D HUD-интерфейса и шрифтов.
-* **Заводские цветовые профили дисплеев и физическая компенсация петли**:
-  * Точные матрицы цветокоррекции оригинальных экранов **Original DS Phat (`NTR-001`)**, **Nintendo DS Lite (`USG-001`)** и **Nintendo DSi XL IPS (`UTL-001`)**;
-  * Настраиваемый вертикальный зазор петли корпуса для правильной геометрии двухэкранных панорамных сцен (*Sonic Rush*, *Contra 4*, *Dragon Quest IX*).
-* **Интерактивные 3D-скины корпусов и профессиональный редактор раскладок экранов**:
-  * Фотореалистичные рельефные оболочки консолей в портретном и ландшафтном режимах с динамическим освещением и тактильной отдачей клавиш (включая официальные издания **Nintendo Pokéwalker: NTR-032 Classic**, **HeartGold** и **SoulSilver** и соответствующие цветовые темы виртуальных клавиш);
-  * Горизонтальное, вертикальное, гибридное, каскадное и раздельное расположение экранов (включая вывод второго экрана на внешний дисплей `External Presentation`);
-  * Визуальный редактор макетов с блокировкой настроенных элементов (`Lock`), групповым мультивыбором, историей отмены действий (`Undo`), привязкой к сетке и осевым направляющим, режимом живой проверки нажатий прямо внутри редактора и экспортом макетов в `JSON`.
-* **Шейдерный конвейер `librashader (Slang)` и алгоритмы апскейлинга**:
-  * Встроенная поддержка многопроходных шейдеров формата **RetroArch Slang (`librashader`)**, аппаратных фильтров **`xBRZ`**, **`CRT`**, **`LCD Grid`**, **`HQ2x/HQ4x`** и сглаживания **`FXAA`**.
-* **Полная эмуляция оригинальной периферии `Slot-1` и `Slot-2` с привязкой к реальным датчикам смартфона**:
-  * Датчик солнечного света **Solar Sensor** (*Boktai*, *Lunar Knights*) с ручной регулировкой и автоматическим режимом от физического сенсора освещённости смартфона (`Sensor.TYPE_LIGHT`);
-  * Гироскоп и акселерометр **DS Motion Pak / Motion Card**;
-  * Музыкальный гриф **Guitar Grip** (4 цветные клавиши для серии *Guitar Hero: On Tour*);
-  * Оптическое колесо **Taito Paddle Controller** (*Arkanoid DS*, *Space Invaders Extreme*);
-  * Официальный носимый профиль-аксессуар **Nintendo Pokéwalker (WEARABLES / NTR-032)** с полноценной эмуляцией ИК-протокола (`CartRetailIR` + энергонезависимая память EEPROM 64 КБ), интерактивным перетаскиваемым корпусом с монохромным LCD-экраном, тремя физическими кнопками (`<`, `O`, `>`), режимами Покерадара и Искателя, начислением Ватт и синхронизацией шагов от системного шагомера телефона (`Sensor.TYPE_STEP_COUNTER`), плюс расширение памяти **DS Browser RAM Expansion Pak**;
-  * Виброотдача **Rumble Pak** и адаптивное шумоподавление микрофона (`AGC` с фильтром верхних частот и защитой от перегрузки) для точного распознавания продува и голоса (*The Legend of Zelda: Spirit Tracks*, *Nintendogs*).
-* **Встроенный экранный AI-переводчик, журнал реплик и студийная многоголосая AI-озвучка**:
-  * Мгновенное распознавание (`OCR`) и перевод диалогов на экране на русский и другие языки с нативной перерисовкой текста поверх игрового окна пиксельными шрифтами с поддержкой кириллицы;
-  * Журнал диалогов (`Dialogue Backlog`) на 50 последних реплик с повторным воспроизведением озвучки и закреплением имён персонажей и терминов в пользовательском словаре игры (`*.stormdict.json`);
-  * Пространственное распознавание плашек с именами говорящих персонажей, закрепление индивидуального голоса, тембра, формант и эквалайзера за каждым героем в профиле игры (`voice_cast_<gameKey>.json`), разделение диалогов по репликам с параллельным предсинтезом и эмоциональной интонацией `SSML`.
-* **Интеграция с платформой `RetroAchievements`, защита сохранений и облачная синхронизация `STORM SAVE SYNC`**:
-  * Автоматическая разблокировка достижений, таблицы рекордов (`Leaderboards`), всплывающие уведомления, информативная защита режима **Hardcore** при загрузке быстрых сохранений и принудительная доотправка накопленных офлайн-достижений;
-  * Опциональное периодическое фоновое автосохранение в кольцевой слот, автоматическая ротация проверенных резервных копий внутриигровых батарейных сохранений (`.sav.bak1..3`), 5-шаговый стек отмены перезаписи слотов, быстрая карусель слотов и экспорт полного архива данных игры в `.zip`;
-  * Синхронизация файлов `.state` и батарейных сейвов (`.sav` / `.srm`) с облачным порталом **STORM GAMES WORLD**.
-* **Умная библиотека игр, индивидуальные профили, база читов `usrcheat.dat` и сканер памяти `RAM Cheat Finder`**:
-  * Сверхбыстрый прямой обход каталога `/storage/emulated/0/STORM DS`, пользовательские обложки (`PNG` / `JPG` / `WebP`) для ромхаков и фанатских переводов, умные фильтры библиотеки («Не запускались», «Недавно играли», «С сохранениями») и журнал игровых сессий в базе `Room` с экспортом статистики в `CSV` и `JSON`;
-  * Индивидуальные профили игр с персональным разгоном процессора `ARM9`, множителем ускорения `Fast-Forward`, выбором видеодрайвера `Adreno / Turnip` и масштабированием внутреннего 3D-разрешения вплоть до `16× (4096×3072)`;
-  * Прямой бинарный импорт готовых баз читов флеш-карт формата **`usrcheat.dat`** (`R4 / Acekard`), валидатор кодов `Action Replay` и встроенный сканер оперативной памяти **`RAM Cheat Finder`** (`8 / 16 / 32-bit`) с автогенерацией чит-кодов прямо во время игры;
-  * Поддержка комбинированных хоткеев физического геймпада (`Chord Hotkeys`), аппаратного турбо-режима (`10-30 Гц`), замедления времени (`Slow-Motion`), покадрового шага (`Frame Advance`) и сохранения чистых скриншотов экранов консоли в `PNG`.
-* **Сетевая игра (`Local Wi-Fi` и `Nintendo WFC / DWC`)**:
-  * Локальный беспроводной мультиплеер и подключение к пользовательским серверам **Nintendo Wi-Fi Connection** (Wiimmfi / AltWFC) с автонастройкой DNS.
+### Быстрый старт (Android и Windows)
+1. Запустите **STORM DS** и добавьте папку с играми `.nds`/`.dsi`/`.zip`/`.7z`/`.rar` (или поместите их в `/storage/emulated/0/STORM DS/roms/`).
+2. Для запуска игр Nintendo DS достаточно встроенного FreeBIOS; для режима DSi поместите дампы BIOS/NAND в папку `bios/`.
+3. Настройте расположение двух экранов, компенсацию петли, рендерер Vulkan/GLES, драйвер Adreno/Turnip/PanVK и шейдер `.slangp` в меню настроек или паузы.
+4. Для использования базы читов импортируйте `usrcheat.dat` или воспользуйтесь встроенным сканером `RAM Cheat Finder`.
 
----
+### Горячие клавиши (Windows)
+- **Управление**: Стрелки / `WASD` (D-Pad), кнопки `A/B/X/Y/L/R`, `Enter` (Start), `Backspace` (Select), мышь (нижний сенсорный экран) и полная поддержка геймпадов **XInput**
+- **`F5` / `F8`** - Быстрое сохранение / Быстрая загрузка (Quick Save / Quick Load)
+- **`Esc`** - Открыть / закрыть меню паузы
+- **`F11`** - Полноэкранный режим
+- **`Space`** - Ускорение эмуляции (Fast-Forward)
+- **`R`** - Перемотка времени назад (Rewind)
+- **`F12`** - Сохранить скриншот
 
-## **3. Технологический стек**
+## Сборка из исходного кода
 
-| Компонент | Технологии и библиотеки |
-| :--- | :--- |
-| **Языки программирования** | `Kotlin`, `Java`, `C++17`, `C`, `Rust` |
-| **Графические API и рендеринг** | `Vulkan 1.1+ (SPIR-V)`, `OpenGL ES 3.0+`, `Software Rasterizer` |
-| **Пользовательский интерфейс** | `Jetpack Compose`, `Material 3`, `Android Views`, `STORM Volumetric UI` |
-| **Эмуляционное ядро** | `melonDS Core`, `ARM946E-S / ARM7TDMI JIT Recompiler` |
-| **Шейдерный конвейер** | `librashader` (Rust C-ABI, поддержка спецификации `RetroArch Slang`) |
-| **Аудиосистема** | `Google Oboe` (`AAudio` и `OpenSL ES` с низкой задержкой), `SPU 16-Channel Mixer` |
-| **Кастомные драйверы ГПУ** | `libadrenotools` (загрузка драйверов `Qualcomm Adreno` и `Mesa Turnip`) |
-| **Достижения и AI-модули** | `RetroAchievements API (rcheevos)`, `Google ML Kit OCR и Translation`, `FastLZ` |
-| **Базы данных и форматы** | `AndroidX Room SQLite`, `R4 / Acekard Binary CheatDB (usrcheat.dat)`, `JSON` |
+### Требования
+- **Android**: JDK 21, Android SDK 36 (`compileSdk = 36`), NDK `28.0.13004108`, CMake `3.22.1+`, Ninja, Rust (`aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`)
+- **Windows x64**: Visual Studio 2022 / Insiders (MSVC), CMake, Ninja, Windows SDK 10.0, .NET 10 SDK
 
----
-
-## **4. Поддерживаемые платформы, форматы и установочный пакет**
-
-* **Операционные системы**: Android `7.0+` (API 24+, целевая оптимизация под Android `8.0-16`, API 36) и Windows `10/11` (64-bit)
-* **Процессорные архитектуры**: Android (`ARM64-v8a`, `ARMv7a / armeabi-v7a`, `x86_64`), Windows (`x64`)
-* **Поддерживаемые форматы образов**: `.nds`, `.dsi`, `.srl`, `.ids`, `.app`, а также прямое чтение из сжатых архивов `.zip`, `.7z`, `.rar`
-* **Системная интеграция**: автоматическое создание рабочей директории `/storage/emulated/0/STORM DS/` и нативная регистрация профиля `appCategory="game"` для активации аппаратного ускорения **Samsung Game Booster**, **Xiaomi Game Turbo** и **ASUS Armoury Crate**
-
-| Пакет поставки | Имя файла | Назначение и целевые устройства |
-| :--- | :--- | :--- |
-| **Android APK (универсальный)** | `STORM_DS_<версия>.apk` | Единый установочный пакет для всех устройств (`Qualcomm Adreno`, `ARM Mali / Immortalis`, `Samsung Xclipse`, `PowerVR`, `Google Tensor`, 64- и 32-битные системы) с менеджером видеодрайверов Vulkan и автоопределением поддерживаемых драйверов ГПУ |
-| **Windows Установщик** | `STORM_DS_<версия>_Setup.exe` | Инсталлятор для Windows 10/11 (x64) с цифровой подписью, ярлыками и автоматическим обновлением |
-| **Windows Portable** | `STORM_DS_<версия>.zip` | Портативная сборка для Windows 10/11 (x64) без установки в систему |
-
----
-
-## **5. Установка, запуск и автообновление**
-
-1. Скачайте актуальный установочный пакет `STORM_DS_<версия>.apk` (для Android), `STORM_DS_<версия>_Setup.exe` или `STORM_DS_<версия>.zip` (для Windows) из раздела **Релизы и Установщики** в **STORM GAMES WORLD GIT** или на странице **Releases** в GitHub.
-2. Установите пакет APK на устройство Android и при первом запуске укажите папку с образами игр Nintendo DS / Nintendo DSi.
-3. Эмулятор готов к запуску игр сразу после установки благодаря встроенному системному модулю **FreeBIOS**. Для использования оригинального системного меню консоли или запуска дампов DSiWare при необходимости укажите файлы `bios7.bin`, `bios9.bin` и `firmware.bin` (или `dsi_bios7.bin`, `dsi_bios9.bin`, `dsi_firmware.bin`, `dsi_nand.bin`) в разделе **Настройки -> Система -> BIOS и прошивка**.
-4. Для расшифровки зашифрованных образов Nintendo DSi / DSiWare (`Modcrypt Area 1/2`) предусмотрены автоматическое предложение расшифровки прямо в эмуляторе и десктопная утилита **STORM DS DECRYPTOR**.
-5. **Двухканальное автоматическое обновление**: эмулятор автоматически проверяет наличие новых версий одновременно через **GitHub Releases** и официальное зеркало **STORM GAMES WORLD GIT**, позволяя скачивать и устанавливать обновления в 1 клик прямо из интерфейса программы.
-
----
-
-## **6. Сборка из исходного кода**
-
-### **Требования к окружению**
-* **JDK**: OpenJDK `21` или новее
-* **Android SDK**: API Level `36` (Android 16)
-* **Android NDK**: версия `28.0.13004108`
-* **CMake**: версия `3.22.1` или новее
-* **Rust Toolchain**: с установленными таргетами Android ABI (`aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`) для компиляции нативной библиотеки `librashader`
-
-### **Команды сборки**
+### Команды сборки
 ```bash
-# Клонирование репозитория вместе с субмодулями
 git clone --recurse-submodules https://github.com/ReiKatari/STORM_DS.git
-
-# Переход в каталог проекта
 cd STORM_DS
 
-# Сборка универсального релизного пакета APK
-./gradlew assembleGitHubProdRelease
+# 1. Релизная сборка Android APK (низконагруженная сборка)
+./gradlew assembleGitHubProdRelease --max-workers=2 -Dorg.gradle.priority=low
+
+# 2. Клиент Windows x64 (.NET 10 + Avalonia)
+dotnet publish multiplatform/src/StormDs.Desktop/StormDs.Desktop.csproj -c Release -r win-x64 --self-contained true -m:2
 ```
 
-После завершения сборки подписанный универсальный пакет `STORM_DS_<версия>.apk` формируется в каталоге `Files/`.
+## Благодарности и открытые проекты (Credits)
 
----
+- **SapphireRhodonite (автор WatermelonDS)** - за создание эмулятора WatermelonDS, послужившего фундаментальной основой этого форка, разработку высокопроизводительного порта на Android, аппаратный рендерер Vulkan, внедрение шейдерного конвейера librashader и современный интерфейс.
+- **rafaelvcaetano** - за создание оригинального порта melonDS для Android, оптимизацию сенсорного управления, эргономику раскладок экранов и вклад в мобильную эмуляцию Nintendo DS.
+- **Arisotura (StapleButter) и MelonDS Team** - за выдающийся эмулятор melonDS и безупречную эмуляцию архитектуры Nintendo DS и Nintendo DSi.
+- **RSDuck, Nadia, GenericHeroGuy** - за фундаментальный вклад в развитие ядра melonDS, поддержку DSi и JIT-рекомпилятор ARM9/ARM7.
+- **Yopolo и Guillaume** - за разработку оригинального порта melonDS Android.
+- **JesseTG и команда melonDS DS (Libretro)** - за исследования структуры автозагрузки DSiWare и оптимизацию архитектуры ядра.
+- **Команда DeSmuME (Yabause, Zeromus, rogerman)** - за фундаментальные исследования архитектуры процессоров ARM9 и ARM7 консоли Nintendo DS.
+- **Exophase и создатели DraStic / fastDS** - за открытую реализацию FreeBIOS и концепции удобных пресетов двух экранов.
+- **JPeacekeeper (4PDA)** - за неоценимый вклад в тестирование, детальные отчеты об ошибках DSi/NAND, стандартизацию кадровой синхронизации и развитие проекта.
+- **Dolphin Emulator Team** - за высокопроизводительные JIT-эмиттеры ARM64 и x64 (`ARMJIT`), используемые при динамической рекомпиляции ЦП.
+- **Команда Teakra, SoundTouch, blip_buf и FAAD2** - за эмуляцию звукового процессора Nintendo DSi DSP, точный ресемплинг и декодирование аудиопотока.
+- **ChaN (FatFs), Zstandard (zstd), miniz, tiny-AES-c и xxHash** - за работу с файловой системой NAND/SD, криптографию и сверхбыструю компрессию.
+- **Apache Commons Compress, junrar и Tukaani XZ** - за встроенную распаковку игровых архивов ZIP, 7z и RAR.
+- **Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK и bylaws (libadrenotools)** - за открытые графические API, драйверы Qualcomm Adreno и ARM Mali и их динамическую загрузку.
+- **SnowflakePowered (librashader), Libretro (Slang Shaders и Thumbnails) и Zenju (xBRZ)** - за конвейер шейдеров RetroArch Slang на Rust, библиотеку шейдеров/обложек и алгоритмы пиксельного апскейлинга.
+- **Google Oboe Team** - за создание высокопроизводительной аудиобиблиотеки с поддержкой AAudio и OpenSL ES.
+- **ENet, libslirp и команды Wiimmfi, Kaeru WFC и AltWFC / WFCZwei** - за сетевые стеки локальной игры NiFi/LAN и поддержку онлайн-серверов Nintendo WFC.
+- **Команда RetroAchievements (rcheevos)** - за открытую платформу достижений, таблиц рекордов и соревновательных режимов в классических играх.
+- **TakWolf (Fusion Pixel Font, Ark Pixel Font), Galmuri и Cubic 11** - за пиксельные шрифты с поддержкой кириллицы, латиницы и CJK для нативной отрисовки перевода в играх.
+- **xperia64 (Jusrcheat) и DeadSkullzJr** - за архитектуру бинарного редактора чит-кодов формата R4 и полную базу кодов Action Replay для библиотеки игр Nintendo DS и DSi.
+- **Google ML Kit, Jetpack Compose, Material 3, AndroidX, CameraX, Dagger Hilt, Kotlin Coroutines, OkHttp, Retrofit, Room, Gson, Markwon, Picasso и Coil** - за фундамент мобильного приложения, офлайн-перевод и работу с медиа.
+- **Avalonia UI, SkiaSharp и .NET 10** - за кроссплатформенный графический движок и интерфейс Windows-версии.
 
-## **7. Благодарности**
+## Лицензия, конфиденциальность и информация о бесплатности
 
-* **SapphireRhodonite (автор WatermelonDS)** - за создание эмулятора WatermelonDS, послужившего фундаментальной основой этого форка, разработку высокопроизводительного порта на Android, аппаратный рендерер Vulkan, внедрение шейдерного конвейера librashader и современный интерфейс.
-* **rafaelvcaetano** - за создание оригинального порта melonDS для Android, оптимизацию сенсорного управления, эргономику раскладок экранов и вклад в мобильную эмуляцию Nintendo DS.
-* **Arisotura (StapleButter) и MelonDS Team** - за выдающийся эмулятор melonDS и безупречную эмуляцию архитектуры Nintendo DS и Nintendo DSi.
-* **RSDuck, Nadia, GenericHeroGuy** - за фундаментальный вклад в развитие ядра melonDS, поддержку DSi и JIT-рекомпилятор ARM9/ARM7.
-* **Yopolo и Guillaume** - за разработку оригинального порта melonDS Android.
-* **JesseTG и команда melonDS DS (Libretro)** - за исследования структуры автозагрузки DSiWare и оптимизацию архитектуры ядра.
-* **Команда DeSmuME (Yabause, Zeromus, rogerman)** - за фундаментальные исследования архитектуры процессоров ARM9 и ARM7 консоли Nintendo DS.
-* **Exophase и создатели DraStic / fastDS** - за открытую реализацию FreeBIOS и концепции удобных пресетов двух экранов.
-* **JPeacekeeper (4PDA)** - за неоценимый вклад в тестирование, детальные отчёты об ошибках DSi/NAND, стандартизацию кадровой синхронизации и развитие проекта.
-* **Dolphin Emulator Team** - за высокопроизводительные JIT-эмиттеры ARM64 и x64 (`ARMJIT`), используемые при динамической рекомпиляции ЦП.
-* **Команда Teakra, SoundTouch, blip_buf и FAAD2** - за эмуляцию звукового процессора Nintendo DSi DSP, точный ресемплинг и декодирование аудиопотока.
-* **ChaN (FatFs), Zstandard (zstd), miniz, tiny-AES-c и xxHash** - за работу с файловой системой NAND/SD, криптографию и сверхбыструю компрессию.
-* **Apache Commons Compress, junrar и Tukaani XZ** - за встроенную распаковку игровых архивов ZIP, 7z и RAR.
-* **Khronos Group (Vulkan, OpenGL ES, SPIR-V), Mesa Freedreno / Turnip, malisx2 PanVK и bylaws (libadrenotools)** - за открытые графические API, драйверы Qualcomm Adreno и ARM Mali и их динамическую загрузку.
-* **SnowflakePowered (librashader), Libretro (Slang Shaders и Thumbnails) и Zenju (xBRZ)** - за конвейер шейдеров RetroArch Slang на Rust, библиотеку шейдеров/обложек и алгоритмы пиксельного апскейлинга.
-* **Google Oboe Team** - за создание высокопроизводительной аудиобиблиотеки с поддержкой AAudio и OpenSL ES.
-* **ENet, libslirp и команды Wiimmfi, Kaeru WFC и AltWFC / WFCZwei** - за сетевые стеки локальной игры NiFi/LAN и поддержку онлайн-серверов Nintendo WFC.
-* **Команда RetroAchievements (rcheevos)** - за открытую платформу достижений, таблиц рекордов и соревновательных режимов в классических играх.
-* **TakWolf (Fusion Pixel Font, Ark Pixel Font), Galmuri и Cubic 11** - за пиксельные шрифты с поддержкой кириллицы, латиницы и CJK для нативной отрисовки перевода в играх.
-* **xperia64 (Jusrcheat) и DeadSkullzJr** - за архитектуру бинарного редактора чит-кодов формата R4 и полную базу кодов Action Replay для библиотеки игр Nintendo DS и DSi.
-* **Google ML Kit, Jetpack Compose, Material 3, AndroidX, CameraX, Dagger Hilt, Kotlin Coroutines, OkHttp, Retrofit, Room, Gson, Markwon, Picasso и Coil** - за фундамент мобильного приложения, оффлайн-перевод и работу с медиа.
-* **Avalonia UI, SkiaSharp и .NET 10** - за кроссплатформенный графический движок и интерфейс Windows-версии STORM DS.
+**STORM DS** - 100% бесплатный некоммерческий проект с открытым исходным кодом: реклама, платные подписки, скрытая монетизация и телеметрия полностью отсутствуют. Исходный код распространяется под лицензией **GPL-3.0-or-later** ([LICENSE](LICENSE)).
+
+- Политика конфиденциальности: [PRIVACY.md](PRIVACY.md)
+- Сторонние лицензии и компоненты: [LICENSES.md](LICENSES.md)
+- Официальная страница проекта: [stormgamesworld.ru/programs?repo=STORM_DS](https://stormgamesworld.ru/programs?repo=STORM_DS)

@@ -6,7 +6,7 @@
     <string name="export_data_bundle_in_progress">Экспорт пакета данных...</string>
     <string name="undo_overwrite_multi_step">Откат слота %1$s (%2$s)</string>
     <string name="undo_step_count_format">%d шагов</string>
-    <string name="ra_sync_queue_button">Синхронизировать сейчас</string>
+    <string name="ra_sync_queue_button">Синхронизировать</string>
     <string name="ra_sync_queue_success">Офлайн-очередь достижений успешно отправлена на сервер</string>
     <string name="ra_sync_queue_error">Ошибка синхронизации очереди: %s</string>
     <string name="ra_sync_queue_empty">Нет ожидающих офлайн-достижений для отправки</string>

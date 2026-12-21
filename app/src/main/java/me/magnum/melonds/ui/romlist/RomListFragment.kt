@@ -338,7 +338,7 @@ class RomListFragment : Fragment() {
                 return@launch
             }
 
-            AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                 .setTitle(R.string.rom_save_file_import_title)
                 .setMessage(getString(R.string.rom_save_file_import_message, rom.config.customName ?: rom.name))
                 .setPositiveButton(android.R.string.ok) { _, _ -> importSaveFile(rom, sourceUri) }

@@ -215,7 +215,7 @@ class InputSetupActivity : AppCompatActivity() {
     }
 
     fun showClearAllConfirmDialog() {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.v780_input_clear_all_title)
             .setMessage(R.string.v780_input_clear_all_confirm_message)
             .setPositiveButton(R.string.v780_input_clear_all_action) { _, _ ->

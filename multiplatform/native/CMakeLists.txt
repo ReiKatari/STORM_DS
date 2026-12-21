@@ -183,7 +183,27 @@ target_include_directories(storm_ds_core
 target_link_libraries(storm_ds_core PRIVATE teakra)
 
 if (MSVC)
-    target_compile_options(storm_ds_core PRIVATE "$<$<OR:$<COMPILE_LANGUAGE:C>,$<COMPILE_LANGUAGE:CXX>>:/FImsvc_compat.h>")
+    target_compile_options(storm_ds_core PRIVATE
+        "$<$<OR:$<COMPILE_LANGUAGE:C>,$<COMPILE_LANGUAGE:CXX>>:/FImsvc_compat.h>"
+        "$<$<CONFIG:Release>:/O2>"
+        "$<$<CONFIG:Release>:/Oi>"
+        "$<$<CONFIG:Release>:/Ot>"
+        "$<$<CONFIG:Release>:/Gy>"
+        "/MP2"
+    )
+    target_link_options(storm_ds_core PRIVATE
+        "$<$<CONFIG:Release>:/OPT:REF>"
+        "$<$<CONFIG:Release>:/OPT:ICF>"
+    )
+else()
+    target_compile_options(storm_ds_core PRIVATE
+        "$<$<CONFIG:Release>:-O3>"
+        "$<$<CONFIG:Release>:-ffunction-sections>"
+        "$<$<CONFIG:Release>:-fdata-sections>"
+    )
+    target_link_options(storm_ds_core PRIVATE
+        "$<$<CONFIG:Release>:-Wl,--gc-sections>"
+    )
 endif()
 
 if (WIN32)
