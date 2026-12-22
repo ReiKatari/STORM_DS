@@ -1862,4 +1862,10 @@
     <string name="skin_3d_atomic_smoke">3D 스모크 반투명</string>
     <string name="auto_skin_bezel_title">자동 전환: 세로 3D 스킨 / 가로 베젤</string>
     <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
+    <string name="storage_all_files_dialog_title">모든 파일 액세스</string>
+    <string name="storage_all_files_dialog_message">/storage/emulated/0/STORM DS/ 에서 Nintendo DS 및 DSi ROM, 저장 파일, 셰이더, BIOS를 직접 불러오도록 허용해 주세요.</string>
+    <string name="storage_all_files_dialog_allow">설정 열기</string>
+    <string name="storage_all_files_dialog_later">나중에</string>
+    <string name="sgw_all_platforms">모든 플랫폼</string>
+    <string name="cheat_add_to_code">코드에 추가</string>
 </resources>

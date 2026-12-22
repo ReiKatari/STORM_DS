@@ -125,6 +125,7 @@ import me.magnum.melonds.sgw.SgwUpdateReason
 import me.magnum.melonds.sgw.SgwVersionMatcher
 import me.magnum.melonds.ui.common.StormColorPill
 import me.magnum.melonds.ui.common.StormPillPalette
+import me.magnum.melonds.multiplayer.StormBottomBackBar
 import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.ui.common.WatermelonRowSeparator
 import me.magnum.melonds.ui.common.bouncingClickable
@@ -647,12 +648,11 @@ fun StormGamesWorldScreen(
 
             // Platform, Source/Team & Region Dropdown Selectors with Bespoke Nano Banana 3 Icons
             val tabs = listOf(
-                SgwStoreTab.ALL to "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)",
+                SgwStoreTab.ALL to "${stringResource(R.string.sgw_all_platforms)} ($totalCatalogCount)",
                 SgwStoreTab.NDS to "Nintendo DS (${snapshot.ndsGames.size})",
                 SgwStoreTab.DSI to "Nintendo DSi (${snapshot.dsiGames.size})",
                 SgwStoreTab.DSI_ENHANCED to "Nintendo DSi Enhanced (${snapshot.dsiEnhancedGames.size})",
-                SgwStoreTab.TRANSLATIONS to "${stringResource(R.string.sgw_tab_translations)} (${snapshot.translations.size})",
-                SgwStoreTab.UPDATES to stringResource(R.string.sgw_tab_updates, snapshot.updates.size),
+
             )
             val tabDropdownOptions = tabs.map { (tab, label) ->
                 StormDropdownOption(
@@ -695,23 +695,25 @@ fun StormGamesWorldScreen(
                     iconRes = sgwRegionIconRes(reg.tag ?: "ALL"),
                 )
             }
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
+            StormIconDropdown(
+                options = tabDropdownOptions,
+                selected = if (tabs.any { it.first == selectedTab }) selectedTab else SgwStoreTab.ALL,
+                onSelected = { tab ->
+                    selectedItemKey = null
+                    onSelectTab(tab)
+                },
+                accentColor = colors.green,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                    .padding(horizontal = 12.dp),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                StormIconDropdown(
-                    options = tabDropdownOptions,
-                    selected = selectedTab,
-                    onSelected = { tab ->
-                        selectedItemKey = null
-                        onSelectTab(tab)
-                    },
-                    accentColor = colors.green,
-                )
                 StormIconDropdown(
                     options = sourceDropdownOptions,
                     selected = statusFilter,
@@ -720,6 +722,7 @@ fun StormGamesWorldScreen(
                         statusFilter = flt
                     },
                     accentColor = colors.green,
+                    modifier = Modifier.weight(1f),
                 )
                 StormIconDropdown(
                     options = regionDropdownOptions,
@@ -729,6 +732,7 @@ fun StormGamesWorldScreen(
                         regionFilter = reg
                     },
                     accentColor = colors.green,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -965,15 +969,7 @@ fun StormGamesWorldScreen(
                 )
             }
             WatermelonRowSeparator()
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.bg)
-                    .padding(top = 10.dp, bottom = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                UnifiedBackButton(onClick = onBack)
-            }
+            StormBottomBackBar(onBack = onBack)
         }
     }
 

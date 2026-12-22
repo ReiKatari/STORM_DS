@@ -837,14 +837,17 @@ class RomListActivity : AppCompatActivity() {
                 if (!android.os.Environment.isExternalStorageManager()) {
                     val alreadyPromptedAllFiles = prefs.getBoolean("storage_all_files_prompted", false)
                     if (!alreadyPromptedAllFiles) {
-                        prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
                         window.decorView.post {
                             if (isFinishing || isDestroyed) return@post
-                            AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
-                                .setTitle(R.string.app_name)
-                                .setMessage(R.string.rom_search_dir_saf_fallback_hint)
-                                .setCancelable(true)
-                                .setPositiveButton(R.string.ok) { _, _ ->
+                            if (prefs.getBoolean("storage_all_files_prompted", false)) return@post
+                            val markPrompted = {
+                                prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+                            }
+                            showStoragePermissionPromptDialog(
+                                activity = this,
+                                onLater = { markPrompted() },
+                                onGrant = {
+                                    markPrompted()
                                     val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
                                         data = android.net.Uri.parse("package:$packageName")
                                         addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
@@ -858,9 +861,8 @@ class RomListActivity : AppCompatActivity() {
                                             )
                                         }
                                     }
-                                }
-                                .setNegativeButton(R.string.cancel, null)
-                                .show()
+                                },
+                            )
                         }
                         return
                     }

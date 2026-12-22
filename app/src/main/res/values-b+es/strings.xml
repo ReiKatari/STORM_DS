@@ -1793,4 +1793,10 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="skin_3d_atomic_smoke">3D Humo Translucido</string>
     <string name="auto_skin_bezel_title">Auto: Skin 3D (Vertical) / Bisel (Horizontal)</string>
     <string name="auto_skin_bezel_sub">Cambia automaticamente entre carcasa 3D en vertical y bisel de estudio en horizontal</string>
+    <string name="storage_all_files_dialog_title">Acceso a todos los archivos</string>
+    <string name="storage_all_files_dialog_message">Concede acceso a todos los archivos para cargar juegos de Nintendo DS y DSi, partidas, shaders y BIOS desde /storage/emulated/0/STORM DS/.</string>
+    <string name="storage_all_files_dialog_allow">Abrir ajustes</string>
+    <string name="storage_all_files_dialog_later">Mas tarde</string>
+    <string name="sgw_all_platforms">Todas las plataformas</string>
+    <string name="cheat_add_to_code">Añadir al código</string>
 </resources>

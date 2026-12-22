@@ -11,12 +11,12 @@ namespace storm {
 namespace audio {
 
 struct StormStereoPanoramaState {
-    static constexpr size_t kDelayBufferSize = 64;
+    static constexpr size_t kDelayBufferSize = 512;
     static constexpr size_t kDelayBufferMask = kDelayBufferSize - 1;
 
-    // Stage 1: mono-bass anchor LP state for M/S side channel (~140 Hz)
+    // Stage 1: mono-bass anchor LP state for M/S side channel (125 Hz)
     float lp_side = 0.0f;
-    // Stage 2: pseudo-stereo decorrelator HP LP state (~220 Hz) + 2-stage all-pass + fixed delay
+    // Stage 2: dual-tap Haas pseudo-stereo decorrelator HP (150 Hz) + 2-stage all-pass + 512-sample delay
     float lp_mid = 0.0f;
     float ap1_x = 0.0f;
     float ap1_y = 0.0f;
@@ -25,22 +25,28 @@ struct StormStereoPanoramaState {
     float delay_buf[kDelayBufferSize] = {};
     uint32_t delay_pos = 0;
     float sample_rate_hz = 48000.0f;
-    float last_sample_rate = 0.0f;
+    float last_sample_rate = -1.0f;
     float cached_alpha_bass = 0.0f;
     float cached_alpha_mid_hp = 0.0f;
-    int cached_delay_samples = 12;
+    int cached_delay_samples = 86;
+    int cached_delay_long_samples = 211;
     bool initialized = false;
 
     inline void ensure_coeffs(float safe_sr) {
-        if (last_sample_rate != safe_sr) {
+        if (std::fabs(safe_sr - last_sample_rate) > 0.5f || cached_alpha_bass == 0.0f) {
             last_sample_rate = safe_sr;
-            cached_alpha_bass = 1.0f - std::exp(-6.2831853f * 140.0f / safe_sr);
-            cached_alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 220.0f / safe_sr);
-            const float scaled = 12.0f * (safe_sr / 48000.0f);
-            const int rounded = static_cast<int>(std::lround(scaled));
-            cached_delay_samples = std::max(4, std::min(static_cast<int>(kDelayBufferSize) - 4, rounded));
+            sample_rate_hz = safe_sr;
+            cached_alpha_bass = 1.0f - std::exp(-6.2831853f * 125.0f / safe_sr);
+            cached_alpha_mid_hp = 1.0f - std::exp(-6.2831853f * 150.0f / safe_sr);
+            const int short_tap = static_cast<int>(std::lround(86.0f * (safe_sr / 48000.0f)));
+            const int long_tap = static_cast<int>(std::lround(211.0f * (safe_sr / 48000.0f)));
+            cached_delay_samples = std::max(8, std::min(220, short_tap));
+            cached_delay_long_samples = std::max(16, std::min(480, long_tap));
         }
     }
+
+    inline void ensure_coefficients(float sr_hz) { ensure_coeffs(sr_hz); }
+    inline void update_cached_coeffs(float sr_hz) { ensure_coeffs(sr_hz); }
 
     inline void reset() {
         lp_side = 0.0f;
@@ -56,9 +62,9 @@ struct StormStereoPanoramaState {
 
     inline void set_sample_rate(float sr_hz) {
         const float clamped = (sr_hz > 8000.0f && sr_hz <= 384000.0f) ? sr_hz : 48000.0f;
-        if (std::fabs(clamped - sample_rate_hz) > 1.0f) {
-            sample_rate_hz = clamped;
+        if (std::fabs(clamped - sample_rate_hz) > 1.0f || std::fabs(clamped - last_sample_rate) > 0.5f) {
             reset();
+            ensure_coeffs(clamped);
         }
     }
 };
@@ -86,9 +92,13 @@ inline int16_t storm_float_to_s16(float x) {
 }
 
 inline int storm_stereo_delay_samples(float sample_rate_hz) {
-    const float scaled = 12.0f * (sample_rate_hz / 48000.0f);
-    const int rounded = static_cast<int>(std::lround(scaled));
-    return std::max(4, std::min(static_cast<int>(StormStereoPanoramaState::kDelayBufferSize) - 4, rounded));
+    const int rounded = static_cast<int>(std::lround(86.0f * (sample_rate_hz / 48000.0f)));
+    return std::max(8, std::min(220, rounded));
+}
+
+inline int storm_stereo_delay_long_samples(float sample_rate_hz) {
+    const int rounded = static_cast<int>(std::lround(211.0f * (sample_rate_hz / 48000.0f)));
+    return std::max(16, std::min(480, rounded));
 }
 
 inline void storm_process_dual_stage_frame(
@@ -96,10 +106,12 @@ inline void storm_process_dual_stage_frame(
     float r,
     float width,
     float pseudo_gain,
+    float mid_scale,
     float alpha_bass,
     float alpha_mid_hp,
     float bass_side_scale,
     int delay_samples,
+    int delay_long_samples,
     bool mono_bass_anchor,
     StormStereoPanoramaState& state,
     float& out_l,
@@ -108,7 +120,7 @@ inline void storm_process_dual_stage_frame(
     const float mid = 0.5f * (l + r);
     const float side = 0.5f * (l - r);
 
-    // Stage 1: True-Stereo M/S widener with ~140 Hz mono-bass anchor
+    // Stage 1: Aggressive True-Stereo M/S widener with 125 Hz mono-bass anchor
     float widened_side;
     if (mono_bass_anchor) {
         state.lp_side += alpha_bass * (side - state.lp_side);
@@ -118,74 +130,81 @@ inline void storm_process_dual_stage_frame(
         widened_side = side * width;
     }
 
-    // Stage 2: Mono-compatible pseudo-stereo decorrelator (HP >220 Hz + fixed delay + 2-stage all-pass)
+    // Stage 2: Mono-compatible dual-tap Haas pseudo-stereo decorrelator (HP >150 Hz + 2-stage all-pass)
     state.lp_mid += alpha_mid_hp * (mid - state.lp_mid);
     const float mid_high = mid - state.lp_mid;
 
     const uint32_t wpos = state.delay_pos;
-    const uint32_t rpos = (wpos + static_cast<uint32_t>(StormStereoPanoramaState::kDelayBufferSize) - static_cast<uint32_t>(delay_samples)) &
-        static_cast<uint32_t>(StormStereoPanoramaState::kDelayBufferMask);
-    const float delayed = state.delay_buf[rpos];
+    constexpr uint32_t kMask = static_cast<uint32_t>(StormStereoPanoramaState::kDelayBufferMask);
+    constexpr uint32_t kSize = static_cast<uint32_t>(StormStereoPanoramaState::kDelayBufferSize);
+    const uint32_t rpos_short = (wpos + kSize - static_cast<uint32_t>(delay_samples)) & kMask;
+    const uint32_t rpos_long = (wpos + kSize - static_cast<uint32_t>(delay_long_samples)) & kMask;
+    const float delayed_short = state.delay_buf[rpos_short];
+    const float delayed_long = state.delay_buf[rpos_long];
     state.delay_buf[wpos] = mid_high;
-    state.delay_pos = (wpos + 1u) & static_cast<uint32_t>(StormStereoPanoramaState::kDelayBufferMask);
+    state.delay_pos = (wpos + 1u) & kMask;
 
-    // Two cascaded first-order all-pass filters for smooth phase decorrelation
-    constexpr float kAp1 = 0.62f;
-    constexpr float kAp2 = -0.51f;
-    const float ap1_out = -kAp1 * delayed + state.ap1_x + kAp1 * state.ap1_y;
-    state.ap1_x = delayed;
+    // Two cascaded first-order all-pass filters on short tap
+    constexpr float kAp1 = 0.65f;
+    constexpr float kAp2 = -0.54f;
+    const float ap1_out = -kAp1 * delayed_short + state.ap1_x + kAp1 * state.ap1_y;
+    state.ap1_x = delayed_short;
     state.ap1_y = ap1_out;
 
     const float ap2_out = -kAp2 * ap1_out + state.ap2_x + kAp2 * state.ap2_y;
     state.ap2_x = ap1_out;
     state.ap2_y = ap2_out;
 
-    // Equal and opposite side injection (+pseudo_side to L, -pseudo_side to R) preserves (L+R)*0.5 == mid
-    const float total_side = widened_side + ap2_out * pseudo_gain;
+    const float decorr = 0.72f * ap2_out - 0.42f * delayed_long;
 
-    out_l = storm_soft_saturate_sample(mid + total_side);
-    out_r = storm_soft_saturate_sample(mid - total_side);
+    // Equal and opposite side injection (+total_side to L, -total_side to R) preserves mono compatibility
+    const float mid_out = mid * mid_scale;
+    const float total_side = widened_side + decorr * pseudo_gain;
+
+    out_l = storm_soft_saturate_sample(mid_out + total_side);
+    out_r = storm_soft_saturate_sample(mid_out - total_side);
 }
 
 } // namespace detail
 
+inline float storm_stereo_panorama_curve(int level_0_to_12) {
+    if (level_0_to_12 <= 0) {
+        return 0.0f;
+    }
+    const float t = static_cast<float>(std::min(level_0_to_12, 12)) / 12.0f;
+    return std::pow(t, 0.68f);
+}
+
 /**
- * Returns Stage-1 true-stereo M/S high-band width multiplier for level 0..12:
+ * Concave perceptual Stage-1 M/S high-band width multiplier (E319):
  *   level 0  -> 1.00x (bit-exact pass-through)
- *   level 1  -> 1.14x
- *   level 6  -> 1.84x
- *   level 12 -> 2.68x
+ *   level 1  -> 1.52x
+ *   level 3  -> 2.09x
+ *   level 6  -> 2.75x
+ *   level 12 -> 3.80x
  */
 inline float storm_stereo_panorama_width(int level_0_to_12) {
     if (level_0_to_12 <= 0) {
         return 1.0f;
     }
-    const int clamped = std::min(level_0_to_12, 12);
-    return 1.0f + static_cast<float>(clamped) * 0.14f;
+    return 1.0f + 2.80f * storm_stereo_panorama_curve(level_0_to_12);
 }
 
 /**
- * Returns Stage-2 pseudo-stereo decorrelator injection gain for level 0..12:
+ * Concave perceptual Stage-2 dual-tap Haas decorrelator gain (E319):
  *   level 0  -> 0.000
- *   level 1  -> 0.045
- *   level 6  -> 0.270
- *   level 12 -> 0.540
+ *   level 1  -> 0.177
+ *   level 3  -> 0.374
+ *   level 6  -> 0.600
+ *   level 12 -> 0.960
  */
 inline float storm_stereo_panorama_pseudo_gain(int level_0_to_12) {
     if (level_0_to_12 <= 0) {
         return 0.0f;
     }
-    const int clamped = std::min(level_0_to_12, 12);
-    return static_cast<float>(clamped) * 0.045f;
+    return 0.96f * storm_stereo_panorama_curve(level_0_to_12);
 }
 
-/**
- * Dual-stage Stereo Panorama DSP for interleaved float32 stereo buffers:
- *   - level == 0: bit-exact passthrough
- *   - level 1..12: Stage-1 M/S widener with 140 Hz mono-bass anchor +
- *                  Stage-2 mono-compatible pseudo-stereo decorrelator (>220 Hz) +
- *                  soft-knee limiter above 0.85 (-1.4 dBFS)
- */
 inline void storm_apply_stereo_panorama_f32(
     float* interleaved_lr,
     size_t frame_count,
@@ -200,15 +219,17 @@ inline void storm_apply_stereo_panorama_f32(
 
     const int clamped = std::min(level_0_to_12, 12);
     const float safe_sr = (sample_rate_hz > 8000.0f && sample_rate_hz <= 384000.0f) ? sample_rate_hz : 48000.0f;
-    state.sample_rate_hz = safe_sr;
-
-    const float width = storm_stereo_panorama_width(clamped);
-    const float pseudo_gain = storm_stereo_panorama_pseudo_gain(clamped);
     state.ensure_coeffs(safe_sr);
+
+    const float e = storm_stereo_panorama_curve(clamped);
+    const float width = 1.0f + 2.80f * e;
+    const float pseudo_gain = 0.96f * e;
+    const float mid_scale = 1.0f - 0.08f * e;
     const float alpha_bass = state.cached_alpha_bass;
     const float alpha_mid_hp = state.cached_alpha_mid_hp;
-    const float bass_side_scale = 1.0f - 0.30f * (static_cast<float>(clamped) / 12.0f);
+    const float bass_side_scale = 1.0f - 0.45f * e;
     const int delay_samples = state.cached_delay_samples;
+    const int delay_long_samples = state.cached_delay_long_samples;
 
     if (!state.initialized) {
         const float l0 = interleaved_lr[0];
@@ -227,10 +248,12 @@ inline void storm_apply_stereo_panorama_f32(
             interleaved_lr[idx + 1],
             width,
             pseudo_gain,
+            mid_scale,
             alpha_bass,
             alpha_mid_hp,
             bass_side_scale,
             delay_samples,
+            delay_long_samples,
             mono_bass_anchor,
             state,
             out_l,
@@ -253,13 +276,6 @@ inline void storm_apply_stereo_panorama_f32(
     storm_apply_stereo_panorama_f32(interleaved_lr, frame_count, level_0_to_12, local_state, 48000.0f, true);
 }
 
-/**
- * Dual-stage Stereo Panorama DSP for interleaved int16_t stereo buffers:
- *   - level == 0: bit-exact 1:1 untouched pass-through
- *   - level 1..12: Stage-1 M/S widener (1.14x..2.68x with 140 Hz mono-bass anchor) +
- *                  Stage-2 mono-compatible pseudo-stereo decorrelator (>220 Hz) +
- *                  soft-knee limiter above 0.85 (-1.4 dBFS)
- */
 inline void storm_apply_stereo_panorama_s16(
     int16_t* interleaved_lr,
     size_t frame_count,
@@ -274,15 +290,17 @@ inline void storm_apply_stereo_panorama_s16(
 
     const int clamped = std::min(level_0_to_12, 12);
     const float safe_sr = (sample_rate_hz > 8000.0f && sample_rate_hz <= 384000.0f) ? sample_rate_hz : 48000.0f;
-    state.sample_rate_hz = safe_sr;
-
-    const float width = storm_stereo_panorama_width(clamped);
-    const float pseudo_gain = storm_stereo_panorama_pseudo_gain(clamped);
     state.ensure_coeffs(safe_sr);
+
+    const float e = storm_stereo_panorama_curve(clamped);
+    const float width = 1.0f + 2.80f * e;
+    const float pseudo_gain = 0.96f * e;
+    const float mid_scale = 1.0f - 0.08f * e;
     const float alpha_bass = state.cached_alpha_bass;
     const float alpha_mid_hp = state.cached_alpha_mid_hp;
-    const float bass_side_scale = 1.0f - 0.30f * (static_cast<float>(clamped) / 12.0f);
+    const float bass_side_scale = 1.0f - 0.45f * e;
     const int delay_samples = state.cached_delay_samples;
+    const int delay_long_samples = state.cached_delay_long_samples;
 
     if (!state.initialized) {
         const float l0 = static_cast<float>(interleaved_lr[0]) / 32768.0f;
@@ -303,10 +321,12 @@ inline void storm_apply_stereo_panorama_s16(
             r,
             width,
             pseudo_gain,
+            mid_scale,
             alpha_bass,
             alpha_mid_hp,
             bass_side_scale,
             delay_samples,
+            delay_long_samples,
             mono_bass_anchor,
             state,
             out_l,
@@ -317,11 +337,6 @@ inline void storm_apply_stereo_panorama_s16(
     }
 }
 
-/**
- * Stateless convenience overload matching the standard Block 22/23 signature:
- *   level == 0: bit-exact 1:1 untouched audio
- *   level 1..12: dual-stage stereo panorama widening with mono-bass anchor & soft-knee limiter
- */
 inline void storm_apply_stereo_panorama_s16(
     int16_t* interleaved_lr,
     size_t frame_count,

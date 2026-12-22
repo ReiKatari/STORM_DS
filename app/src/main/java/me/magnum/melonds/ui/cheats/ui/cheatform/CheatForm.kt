@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -215,6 +216,7 @@ private fun CheatFormBody(
     onDoneClick: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val codeFocusRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier.padding(contentPadding),
@@ -255,7 +257,7 @@ private fun CheatFormBody(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
             )
             OutlinedTextFieldWithError(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(codeFocusRequester),
                 value = cheatFormState.cheatCode,
                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace),
                 isError = cheatFormState.cheatCodeFieldError != null,
@@ -281,10 +283,26 @@ private fun CheatFormBody(
                     }
                 },
                 colors = melonOutlinedTextFieldColors(),
-                minLines = 4,
+                singleLine = false,
+                minLines = 2,
+                maxLines = 8,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onDoneClick() }),
             )
+            TextButton(
+                onClick = {
+                    val cur = cheatFormState.cheatCode.text
+                    val nextText = if (cur.isEmpty() || cur.endsWith("\n")) cur else cur + "\n"
+                    cheatFormState.cheatCode = cheatFormState.cheatCode.copy(
+                        text = nextText,
+                        selection = TextRange(nextText.length),
+                    )
+                    codeFocusRequester.requestFocus()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.cheat_add_to_code))
+            }
         }
     }
 

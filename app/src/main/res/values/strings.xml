@@ -1986,4 +1986,10 @@
     <string name="skin_3d_atomic_smoke">3D Atomic Translucent</string>
     <string name="auto_skin_bezel_title">Auto: 3D Skin (Portrait) / Bezel (Landscape)</string>
     <string name="auto_skin_bezel_sub">Automatically switches between 3D console shell in portrait and studio bezel in landscape</string>
+    <string name="storage_all_files_dialog_title">All files access</string>
+    <string name="storage_all_files_dialog_message">Grant access to all files so STORM DS can load Nintendo DS and DSi ROMs, saves, shaders, and BIOS directly from /storage/emulated/0/STORM DS/.</string>
+    <string name="storage_all_files_dialog_allow">Open settings</string>
+    <string name="storage_all_files_dialog_later">Later</string>
+    <string name="sgw_all_platforms">All platforms</string>
+    <string name="cheat_add_to_code">Add to code</string>
 </resources>

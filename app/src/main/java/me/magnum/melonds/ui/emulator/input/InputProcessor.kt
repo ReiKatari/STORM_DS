@@ -219,15 +219,7 @@ class InputProcessor(
         }
         val keyCode = keyEvent.keyCode
         val direct = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
-        if (direct == Input.PAUSE) {
-            return true
-        }
-        if (isChordHotkeysEnabled() && (selectModifierHeld || heldPhysicalKeys.any { isSelectKeyCode(it) })) {
-            if (direct == Input.START || keyCode == KeyEvent.KEYCODE_BUTTON_START) {
-                return true
-            }
-        }
-        return false
+        return direct == Input.PAUSE
     }
 
     override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
@@ -272,12 +264,11 @@ class InputProcessor(
                     }
                 }
 
-                // 2. Check built-in Select Chord Hotkeys (Select + R, L, Start, X, Y)
+                // 2. Check built-in Select Chord Hotkeys (Select + R, L, X, Y) - START+SELECT passes cleanly to the game (E321)
                 if (isChordHotkeysEnabled() && (selectModifierHeld || heldPhysicalKeys.any { isSelectKeyCode(it) })) {
                     val selectChordAction: Input? = when {
                         input == Input.R || keyCode == KeyEvent.KEYCODE_BUTTON_R1 -> Input.FAST_FORWARD
                         input == Input.L || keyCode == KeyEvent.KEYCODE_BUTTON_L1 -> Input.REWIND
-                        input == Input.START || keyCode == KeyEvent.KEYCODE_BUTTON_START -> Input.PAUSE
                         input == Input.X || keyCode == KeyEvent.KEYCODE_BUTTON_X -> Input.SLOW_MOTION
                         input == Input.Y || keyCode == KeyEvent.KEYCODE_BUTTON_Y -> Input.TAKE_SCREENSHOT
                         else -> null

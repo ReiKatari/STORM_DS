@@ -1,45 +1,37 @@
-# STORM DS 9.8.6
+# STORM DS 9.8.7
 
-## Русский (RU)
-- Унифицирована терминология настроек и 12 локалей: убраны сокращения и лишние пометки (`Вкл.` -> `Включено`, удалено слово `сейчас` и `(ТИТ)`), сохранены точные благодарности `rafaelvcaetano` (melonDS Android) и `SapphireRhodonite` (WatermelonDS).
-- Все диалоги переведены на единую темную тему `WatermelonAlertDialog` и обертку `StormModalDialog` с гарантированным закрытием по Back/ESC.
-- Заменены горизонтальные ленты элементов на адаптивные `FlowRow` и `WrapPanel`, добавлено ограничение переполнения текста в компактных строках.
-- Улучшена геометрия наэкранного управления (`bezelInvariantRail`, переименование смещений рамки, детерминированный тест перекрытий `OverlayHotkeyGeometryTest`).
-- Оптимизация сборки и горячих путей: выравнивание страниц 16 КБ (`max-page-size=16384`) для Android, флаги MSVC Release (`/O2 /Oi /Ot /Gy /OPT:REF /OPT:ICF /MP2`), lock-free SPSC кольцевой буфер микрофона без мьютекса и `tanh` в `onAudioReady`, кэширование коэффициентов `StormAudioStereoPanorama`, SIMD diff/XOR для перемотки (`RewindManager`), стабильные ключи `LazyColumn`.
+## Русский
+- **STORM DS 9.8.7 (блок 26-27, E323-E332, 332 правила):** Обновлен экран SGW («Все платформы»), диалог доступа к хранилищу StormModalDialog, окно обновлений и многострочные читы. Единый экран STORM GAMES WORLD (верхний список «Все платформы» со счетчиком справа, 3 выпадающих списка), единое меню паузы без лишнего баннера фильтра, многострочный ввод чит-кодов с кнопкой «Добавить к коду».
 
-## English (EN)
-- Unified settings nomenclature across 12 locales (removed RU abbreviations and clutter while preserving `rafaelvcaetano` melonDS Android and `SapphireRhodonite` WatermelonDS credits).
-- Unified all dialogs with `R.style.WatermelonAlertDialog` and `StormModalDialog` wrapper with guaranteed Back/ESC dismissal.
-- Replaced non-exempt horizontal scroll control strips with adaptive `FlowRow` and `WrapPanel` layouts and constrained multi-`Text` rows with ellipsis.
-- Hardened touch overlay geometry (`bezelInvariantRail`, renamed rail-width variables, deterministic `OverlayHotkeyGeometryTest`).
-- Build and hot-path optimizations: Android 16 KB page alignment (`max-page-size=16384`), Windows MSVC Release flags (`/O2 /Oi /Ot /Gy /OPT:REF /OPT:ICF /MP2`), lock-free SPSC mic ring buffer with fast rational soft-knee limiter (zero mutex/tanh in `onAudioReady`), cached `StormAudioStereoPanorama` filter coefficients, SIMD rewind diff/XOR (`RewindManager`), and stable `LazyColumn` keys.
+## English
+- **STORM DS 9.8.7 (Block 26-27, E323-E332, 332 rules):** Updated SGW screen ("All platforms"), StormModalDialog storage prompt, update dialog, and multi-line cheats. Unified STORM GAMES WORLD screen (top "All platforms" dropdown with count badge on the right, 3 dropdowns total), unified Pause Menu without the filter banner, and multi-line cheat code input with "Add to code".
 
-## Español (ES)
-- STORM DS 9.8.6: terminologia unificada en 12 idiomas, dialogos unificados `WatermelonAlertDialog`/`StormModalDialog`, sustitucion de desplazamientos horizontales por `FlowRow`/`WrapPanel`, prueba de geometria tactil, alineacion de pagina Android 16 KB, flags MSVC Release, bufer de microfono SPSC sin bloqueos, cache de coeficientes DSP estereo y SIMD diff/XOR en rebobinado.
+## Español
+- **STORM DS 9.8.7 (bloques 26-27, E323-E332, 332 reglas):** Pantalla STORM GAMES WORLD unificada ("Todas las plataformas", 3 listas), menu de pausa unificado sin banner de filtro y editor de trucos multilinea con "Añadir al código".
 
-## Français (FR)
-- STORM DS 9.8.6: nomenclature unifiee en 12 langues, boites de dialogue unifiees `WatermelonAlertDialog`/`StormModalDialog`, remplacement des defilements horizontaux par `FlowRow`/`WrapPanel`, test de geometrie tactile, alignement 16 Ko Android, flags MSVC Release, tampon micro SPSC sans verrou, coefficients DSP stereo mis en cache et SIMD diff/XOR pour le rembobinage.
+## Français
+- **STORM DS 9.8.7 (blocs 26-27, E323-E332, 332 règles) :** Écran STORM GAMES WORLD unifié ("Toutes les plateformes", 3 listes), menu pause unifié sans bannière de filtre et saisie de codes de triche multiligne avec "Ajouter au code".
 
-## Deutsch (DE)
-- STORM DS 9.8.6: vereinheitlichte Benennung in 12 Sprachen, einheitliche Dialoge `WatermelonAlertDialog`/`StormModalDialog`, `FlowRow`/`WrapPanel` statt horizontaler Scroll-Leisten, Overlay-Geometrietest, 16-KB-Seitenausrichtung unter Android, MSVC-Release-Flags, sperrfreier SPSC-Mikrofonpuffer, gecachte Stereo-DSP-Koeffizienten und SIMD-Diff/XOR beim Zuruckspulen.
+## Deutsch
+- **STORM DS 9.8.7 (Block 26-27, E323-E332, 332 Regeln):** Vereinheitlichter STORM GAMES WORLD-Bildschirm ("Alle Plattformen", 3 Listen), einheitliches Pausenmenü ohne Filterbanner und mehrzeilige Cheat-Eingabe mit "Zum Code hinzufügen".
 
-## Italiano (IT)
-- STORM DS 9.8.6: terminologia unificata in 12 lingue, finestre di dialogo `WatermelonAlertDialog`/`StormModalDialog`, `FlowRow`/`WrapPanel` al posto dello scorrimento orizzontale, test geometria overlay, allineamento pagine Android 16 KB, flag MSVC Release, buffer microfono SPSC lock-free, coefficienti DSP stereo in cache e SIMD diff/XOR per il riavvolgimento.
+## Italiano
+- **STORM DS 9.8.7 (blocchi 26-27, E323-E332, 332 regole):** Schermata STORM GAMES WORLD unificata ("Tutte le piattaforme", 3 menu), menu pausa unificato senza banner filtro e codici trucco multilinea con "Aggiungi al codice".
 
-## Português (PT-BR)
-- STORM DS 9.8.6: nomenclatura unificada em 12 idiomas, dialogos unificados `WatermelonAlertDialog`/`StormModalDialog`, `FlowRow`/`WrapPanel` no lugar de rolagem horizontal, teste de geometria do overlay, alinhamento de pagina 16 KB no Android, flags MSVC Release, buffer de microfone SPSC sem lock, cache de coeficientes DSP estereo e SIMD diff/XOR no retrocesso.
+## Português (Brasil)
+- **STORM DS 9.8.7 (blocos 26-27, E323-E332, 332 regras):** Tela STORM GAMES WORLD unificada ("Todas as plataformas", 3 listas), menu de pausa unificado sem banner de filtro e entrada multilinha de cheats com "Adicionar ao código".
 
-## Bahasa Indonesia (ID)
-- STORM DS 9.8.6: penamaan pengaturan terpadu di 12 bahasa, dialog terpadu `WatermelonAlertDialog`/`StormModalDialog`, `FlowRow`/`WrapPanel` menggantikan gulir horizontal, uji geometri overlay, penyelarasan halaman 16 KB Android, flag MSVC Release, buffer mikrofon SPSC lock-free, cache koefisien DSP stereo, dan SIMD diff/XOR untuk rewind.
+## Bahasa Indonesia
+- **STORM DS 9.8.7 (blok 26-27, E323-E332, 332 aturan):** Layar STORM GAMES WORLD terpadu ("Semua platform", 3 dropdown), menu jeda terpadu tanpa banner filter, dan input cheat multibaris dengan "Tambah ke kode".
 
-## 日本語 (JA)
-- STORM DS 9.8.6: 12言語の設定用語を統一し、`WatermelonAlertDialog`/`StormModalDialog`によるダイアログ統一、横スクロールの`FlowRow`/`WrapPanel`化、オーバーレイ配置テスト追加、Android 16KBページ整列、MSVC Release最適化フラグ、ロックフリーSPSCマイクバッファ、ステレオDSP係数キャッシュ、巻き戻しSIMD diff/XORを実装しました。
+## 日本語
+- **STORM DS 9.8.7 (ブロック26-27、E323-E332、332ルール):** STORM GAMES WORLD画面（「すべてのプラットフォーム」、3つのドロップダウン）、フィルターバナーなしの統一ポーズメニュー、「コードに追加」付き複数行チート入力に対応しました。
 
-## 한국어 (KO)
-- STORM DS 9.8.6: 12개 언어 설정 용어를 통일하고, `WatermelonAlertDialog`/`StormModalDialog`로 대화상자를 통합하며, 가로 스크롤을 `FlowRow`/`WrapPanel`로 교체, 오버레이 배치 테스트 추가, Android 16KB 페이지 정렬, MSVC Release 최적화 플래그, 락프리 SPSC 마이크 버퍼, 스테레오 DSP 계수 캐싱, 되감기 SIMD diff/XOR을 적용했습니다.
+## 한국어
+- **STORM DS 9.8.7 (블록 26-27, E323-E332, 332규칙):** STORM GAMES WORLD 통합 화면("모든 플랫폼", 3개 드롭다운), 필터 배너 없는 통합 일시정지 메뉴 및 "코드에 추가" 다중 행 치트 입력을 지원합니다.
 
-## 简体中文 (ZH-Hans)
-- STORM DS 9.8.6: 统一12种语言设置术语，使用 `WatermelonAlertDialog`/`StormModalDialog` 统一弹窗，以 `FlowRow`/`WrapPanel` 替代横向滚动条，新增触控布局几何测试，启用 Android 16KB 页对齐与 MSVC Release 优化参数，实装无锁 SPSC 麦克风缓冲、立体声 DSP 系数缓存和回溯 SIMD diff/XOR。
+## 简体中文
+- **STORM DS 9.8.7 (第26-27批，E323-E332，332条规则)：** 统一 STORM GAMES WORLD 界面（顶部“所有平台”下拉框与右侧计数、共3个下拉框）、移除暂停菜单中的滤镜横幅，并支持带“添加到代码”按钮的多行金手指输入。
 
-## हिन्दी (HI)
-- STORM DS 9.8.6: 12 भाषाओं में सेटिंग्स शब्दावली को एकीकृत किया गया, `WatermelonAlertDialog`/`StormModalDialog` के साथ डायलॉग एकरूप किए गए, क्षैतिज स्क्रॉल को `FlowRow`/`WrapPanel` से बदला गया, ओवरले ज्यामिति परीक्षण जोड़ा गया, Android 16KB पेज संरेखण, MSVC Release फ़्लैग, लॉक-फ्री SPSC माइक बफर, कैश्ड स्टीरियो DSP गुणांक और रिवाइंड SIMD diff/XOR लागू किए गए।
+## हिन्दी
+- **STORM DS 9.8.7 (ब्लॉक 26-27, E323-E332, 332 नियम):** एकीकृत STORM GAMES WORLD स्क्रीन ("सभी प्लेटफ़ॉर्म", 3 ड्रॉपडाउन), फ़िल्टर बैनर रहित एकीकृत पॉज़ मेनू और "कोड में जोड़ें" के साथ मल्टी-लाइन चीट इनपुट।

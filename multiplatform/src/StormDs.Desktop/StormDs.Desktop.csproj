@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>STORM DS</AssemblyName>
     <RootNamespace>StormDs.Desktop</RootNamespace>
-    <Version>9.8.6</Version>
-    <AssemblyVersion>9.8.6.0</AssemblyVersion>
-    <FileVersion>9.8.6.0</FileVersion>
+    <Version>9.8.7</Version>
+    <AssemblyVersion>9.8.7.0</AssemblyVersion>
+    <FileVersion>9.8.7.0</FileVersion>
     <Company>STORM TEAM</Company>
     <Product>STORM DS</Product>
     <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>

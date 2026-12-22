@@ -1777,4 +1777,10 @@ Importá-los para o STORM DS?</string>
     <string name="skin_3d_atomic_smoke">3D Fume Translucido</string>
     <string name="auto_skin_bezel_title">Auto: Skin 3D (Retrato) / Moldura (Paisagem)</string>
     <string name="auto_skin_bezel_sub">Alterna automaticamente entre skin 3D no retrato e moldura de estudio na paisagem</string>
+    <string name="storage_all_files_dialog_title">Acesso a todos os arquivos</string>
+    <string name="storage_all_files_dialog_message">Conceda acesso a todos os arquivos para carregar jogos de Nintendo DS e DSi, saves, shaders e BIOS de /storage/emulated/0/STORM DS/.</string>
+    <string name="storage_all_files_dialog_allow">Abrir configuracoes</string>
+    <string name="storage_all_files_dialog_later">Mais tarde</string>
+    <string name="sgw_all_platforms">Todas as plataformas</string>
+    <string name="cheat_add_to_code">Adicionar ao código</string>
 </resources>

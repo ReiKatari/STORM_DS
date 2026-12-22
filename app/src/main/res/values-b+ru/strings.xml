@@ -743,7 +743,7 @@
         <item>По правому краю</item>
     </string-array>
     <string name="no_rom_search_directory_specified">Каталог поиска игр не выбран</string>
-    <string name="set_rom_directory">УКАЗАТЬ КАТАЛОГ ИГР</string>
+    <string name="set_rom_directory">Добавить папку ROM</string>
     <string name="error_invalid_directory">Недействительный каталог</string>
     <string name="error_invalid_directory_description">Выбранный каталог недоступен или не существует.</string>
     <string name="rom_directory_permission_missing_title">Требуется разрешение на доступ к папке</string>
@@ -1898,4 +1898,10 @@
     <string name="skin_3d_atomic_smoke">3D Полупрозрачный дымчатый</string>
     <string name="auto_skin_bezel_title">Авто: 3D-скин (портрет) / Безель (ландшафт)</string>
     <string name="auto_skin_bezel_sub">Автоматически включает 3D-скин в вертикальном режиме и студийный безель в горизонтальном</string>
+    <string name="storage_all_files_dialog_title">Доступ ко всем файлам</string>
+    <string name="storage_all_files_dialog_message">Предоставьте доступ ко всем файлам, чтобы загружать игры Nintendo DS и DSi, сохранения, шейдеры и BIOS напрямую из /storage/emulated/0/STORM DS/.</string>
+    <string name="storage_all_files_dialog_allow">Открыть настройки</string>
+    <string name="storage_all_files_dialog_later">Позже</string>
+    <string name="sgw_all_platforms">Все платформы</string>
+    <string name="cheat_add_to_code">Добавить к коду</string>
 </resources>

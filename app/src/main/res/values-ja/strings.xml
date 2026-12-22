@@ -1880,4 +1880,10 @@
     <string name="skin_3d_atomic_smoke">3D スモーククリア</string>
     <string name="auto_skin_bezel_title">自動切替: 縦3Dスキン / 横ベゼル</string>
     <string name="auto_skin_bezel_sub">縦画面では3D本体スキン、横画面ではスタジオベゼルに自動で切り替えます</string>
+    <string name="storage_all_files_dialog_title">すべてのファイルへのアクセス</string>
+    <string name="storage_all_files_dialog_message">/storage/emulated/0/STORM DS/ からNintendo DS・DSi ROM、セーブ、シェーダー、BIOSを直接読み込むためアクセスを許可してください。</string>
+    <string name="storage_all_files_dialog_allow">設定を開く</string>
+    <string name="storage_all_files_dialog_later">後で</string>
+    <string name="sgw_all_platforms">すべてのプラットフォーム</string>
+    <string name="cheat_add_to_code">コードに追加</string>
 </resources>

@@ -1000,6 +1000,7 @@ open class EmulatorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         me.magnum.melonds.ui.theme.AppThemeManager.init(this)
+        runCatching { me.magnum.melonds.StormUserStorage.resolveSubdir(this, "bios") }
         handler = Handler(mainLooper)
         externalDisplayMode = settingsRepository.getExternalDisplayMode()
         lifecycleOwnerProvider.setCurrentLifecycleOwner(this)

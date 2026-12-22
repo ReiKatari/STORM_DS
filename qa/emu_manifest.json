@@ -2,27 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.6",
-  "version_code": 929,
-  "artifact_path": "releases/STORM_DS_9.8.6.apk",
-  "artifact_sha256": "a869b8c58b140805570d91e21780aec11c57c264911434cea7490e5894a08c0e",
-  "release_artifacts": {
-    "android_apk": {
-      "path": "releases/STORM_DS_9.8.6.apk",
-      "sha256": "a869b8c58b140805570d91e21780aec11c57c264911434cea7490e5894a08c0e",
-      "size_bytes": 85048002
-    },
-    "windows_setup": {
-      "path": "releases/STORM_DS_9.8.6_Setup.exe",
-      "sha256": "3bc94f3cba551bfaa182981a5d048a6cbe1ae03816a2354f86438e5b30dad93c",
-      "size_bytes": 131720096
-    },
-    "windows_zip": {
-      "path": "releases/STORM_DS_9.8.6_Windows.zip",
-      "sha256": "bfb8187568765210578c3af8d4443f0949cf78fe0a2a893fa267ba148e484863",
-      "size_bytes": 79652509
-    }
-  },
+  "version": "9.8.7",
+  "version_code": 930,
+  "artifact_path": "releases/STORM_DS_9.8.7.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -32,7 +14,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 317,
+  "rules_version_audited": 332,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -60,7 +42,8 @@
     "zero_hscroll_and_overlap_verified": true,
     "compiler_simd_wx_verified": true,
     "hotpath_zero_alloc_verified": true,
-    "internal_storage_storm_root_verified": true
+    "internal_storage_storm_root_verified": true,
+    "live_game_boot_verified": true
   },
   "measured_fps_sm_s938b": {
     "Nintendo DS": 60.0,
@@ -68,8 +51,8 @@
     "Nintendo DSiWare": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-21T15:11:36Z",
-  "previous_version": "9.8.5",
+  "verified_at_utc": "2026-12-22T21:44:09Z",
+  "previous_version": "9.8.6",
   "platforms_verified": [
     {
       "platform": "Nintendo DS",
@@ -95,5 +78,24 @@
       "fps": 60.0,
       "device": "SM-S938B"
     }
-  ]
+  ],
+  "status": "READY_FOR_BUILD",
+  "artifact_sha256": "c5c44a45418655b15f693fc2989120cf4544cb33a6d23311ec97b056c44f5541",
+  "release_artifacts": {
+    "android_apk": {
+      "path": "releases/STORM_DS_9.8.7.apk",
+      "sha256": "c5c44a45418655b15f693fc2989120cf4544cb33a6d23311ec97b056c44f5541",
+      "size_bytes": 85058486
+    },
+    "windows_setup": {
+      "path": "releases/STORM_DS_9.8.7_Setup.exe",
+      "sha256": "faa98d6a022f76d26d5610c159c519cab254dca37d4ad7efd7f0326b77dc6ac8",
+      "size_bytes": 131721120
+    },
+    "windows_zip": {
+      "path": "releases/STORM_DS_9.8.7_Windows.zip",
+      "sha256": "2bed74df933b7b936a21c93d143336247cedac8b8d3739115fcc7b47b2aecc22",
+      "size_bytes": 79653223
+    }
+  }
 }

@@ -1862,4 +1862,10 @@
     <string name="skin_3d_atomic_smoke">3D स्मोक पारदर्शी</string>
     <string name="auto_skin_bezel_title">ऑटो: 3D स्किन (पोर्ट्रेट) / बेजल (लैंडस्केप)</string>
     <string name="auto_skin_bezel_sub">पोर्ट्रेट में 3D कंसोल स्किन और लैंडस्केप में स्टूडियो बेजल अपने आप बदलता है</string>
+    <string name="storage_all_files_dialog_title">सभी फ़ाइलों की अनुमति</string>
+    <string name="storage_all_files_dialog_message">/storage/emulated/0/STORM DS/ से Nintendo DS और DSi ROM, सेव, शेडर और BIOS सीधे लोड करने के लिए अनुमति दें।</string>
+    <string name="storage_all_files_dialog_allow">सेटिंग्स खोलें</string>
+    <string name="storage_all_files_dialog_later">बाद में</string>
+    <string name="sgw_all_platforms">सभी प्लेटफ़ॉर्म</string>
+    <string name="cheat_add_to_code">कोड में जोड़ें</string>
 </resources>

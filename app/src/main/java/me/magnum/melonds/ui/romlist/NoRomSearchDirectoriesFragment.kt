@@ -168,6 +168,7 @@ private fun NoDirectoriesScreen(
     onActionClick: () -> Unit,
 ) {
     val colors = watermelon
+    val onboardingCtx = androidx.compose.ui.platform.LocalContext.current
     val context = LocalContext.current
     val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
     var tvBgActive by remember {
@@ -261,32 +262,84 @@ private fun NoDirectoriesScreen(
                 if (!pickerNotFound) {
                     Spacer(Modifier.height(28.dp))
 
-                    Button(
-                        onClick = onActionClick,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color(0xFF00E5FF),
-                            contentColor = Color.Black,
-                        ),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(
-                            Icons.Filled.FolderOpen,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = Color.Black,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (isPickerDisabled) {
-                                stringResource(R.string.file_picker_settings)
-                            } else {
-                                stringResource(R.string.set_rom_directory)
+                        Button(
+                            onClick = onActionClick,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color(0xFF00E5FF),
+                                contentColor = Color.Black,
+                            ),
+                            modifier = Modifier.weight(1f).height(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = Color.Black,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (isPickerDisabled) {
+                                    stringResource(R.string.file_picker_settings)
+                                } else {
+                                    stringResource(R.string.set_rom_directory)
+                                },
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.5.sp,
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        if (!isShortcutPickerMode) {
+                            androidx.compose.material.OutlinedButton(
+                                onClick = onOpenSingleRom,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    backgroundColor = colors.surface2,
+                                    contentColor = colors.text,
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                                modifier = Modifier.weight(1f).height(48.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_open_single_rom),
+                                    fontFamily = SpaceGrotesk,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 12.5.sp,
+                                    maxLines = 2,
+                                    textAlign = TextAlign.Center,
+                                    color = colors.text,
+                                )
+                            }
+                        }
+                    }
+                    if (!isShortcutPickerMode) {
+                        Spacer(Modifier.height(10.dp))
+                        androidx.compose.material.OutlinedButton(
+                            onClick = {
+                                onboardingCtx.startActivity(Intent(onboardingCtx, me.magnum.melonds.ui.sgw.StormGamesWorldActivity::class.java))
                             },
-                            fontFamily = SpaceGrotesk,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.5.sp,
-                        )
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                backgroundColor = Color(0xFF00E5FF).copy(alpha = 0.14f),
+                                contentColor = Color(0xFF00E5FF),
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.55f)),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.sgw_store_title),
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                            )
+                        }
                     }
 
                     if (storageVolumes.isNotEmpty() && !isPickerDisabled) {
@@ -322,28 +375,7 @@ private fun NoDirectoriesScreen(
                             }
                         }
                     }
-                    if (!isShortcutPickerMode) {
-                        Spacer(Modifier.height(12.dp))
 
-                        androidx.compose.material.OutlinedButton(
-                            onClick = onOpenSingleRom,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                backgroundColor = Color.Transparent,
-                                contentColor = colors.text,
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_open_single_rom),
-                                fontFamily = SpaceGrotesk,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
-                                color = colors.text,
-                            )
-                        }
-                    }
                 }
             }
         }

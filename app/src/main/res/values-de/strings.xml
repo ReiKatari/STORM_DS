@@ -1652,4 +1652,10 @@
     <string name="skin_3d_atomic_smoke">3D Rauch Transparent</string>
     <string name="auto_skin_bezel_title">Auto: 3D-Skin (Hoch) / Bezel (Quer)</string>
     <string name="auto_skin_bezel_sub">Wechselt automatisch zwischen 3D-Gehaeuse im Hochformat und Studio-Bezel im Querformat</string>
+    <string name="storage_all_files_dialog_title">Zugriff auf alle Dateien</string>
+    <string name="storage_all_files_dialog_message">Gewahren Sie Zugriff auf alle Dateien, um Nintendo DS- und DSi-ROMs, Speicherstande, Shader und BIOS direkt aus /storage/emulated/0/STORM DS/ zu laden.</string>
+    <string name="storage_all_files_dialog_allow">Einstellungen offnen</string>
+    <string name="storage_all_files_dialog_later">Spater</string>
+    <string name="sgw_all_platforms">Alle Plattformen</string>
+    <string name="cheat_add_to_code">Zum Code hinzufügen</string>
 </resources>
