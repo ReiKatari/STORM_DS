@@ -25,9 +25,9 @@
     <string name="version_alpha">Альфа</string>
     <string name="version_beta">Бета</string>
     <string name="version_nightly">Ночная сборка</string>
-    <string name="console_ds">Nintendo DS</string>
+    <string name="console_ds">Игры Nintendo 3DS</string>
     <string name="console_dsi">Nintendo DSi</string>
-    <string name="console_ds_full">Nintendo DS</string>
+    <string name="console_ds_full">Игры Nintendo 3DS</string>
     <string name="console_dsi_full">Nintendo DSi</string>
     <string name="size_bytes">Б</string>
     <string name="size_kb">КБ</string>
@@ -572,11 +572,11 @@
     <string-array name="gba_slot_options">
         <item>Нет</item>
         <item>GBA ROM</item>
-        <item>Rumble Pak</item>
+        <item>Вибропак</item>
         <item>Расширение памяти</item>
         <item>Аналоговый ввод</item>
         <item>Motion Pak (Homebrew)</item>
-        <item>Motion Pak (Retail)</item>
+        <item>Motion Pak (Официальный)</item>
     </string-array>
     <string-array name="console_type_options">
         <item>@string/console_ds</item>
@@ -615,12 +615,12 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
-        <item>Scanlines</item>
+        <item>ЭЛТ-строки развертки</item>
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
-        <item>AMD FSR 3 (Temporal + RCAS)</item>
+        <item>AMD FSR 3 (Временное масштабирование + RCAS)</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_options">
         <item>Системный</item>
@@ -803,7 +803,7 @@
     <string name="rom_ra_cover_enabled_summary">Использовать значки игр RetroAchievements в качестве обложек</string>
     <string name="rom_filter_all">Все игры</string>
     <string name="rom_filter_favorites">Избранные</string>
-    <string name="rom_filter_ds">Nintendo DS</string>
+    <string name="rom_filter_ds">Игры Nintendo 3DS</string>
     <string name="rom_filter_dsi">Nintendo DSi</string>
     <string name="rom_filter_retro_achievements">С достижениями</string>
     <string name="rom_filter_ds_empty">Игры Nintendo DS не найдены</string>

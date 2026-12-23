@@ -60,7 +60,7 @@
     <string-array name="gba_slot_options">
         <item>कोई नहीं</item>
         <item>GBA ROM</item>
-        <item>Rumble Pak</item>
+        <item>रंबल पैक</item>
         <item>मेमोरी विस्तार</item>
         <item>एनालॉग इनपुट</item>
         <item>Motion Pak (होमब्रू)</item>
@@ -108,7 +108,7 @@
         <item>AI-अपस्केल (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
-        <item>AMD FSR 3 (Temporal + RCAS)</item>
+        <item>AMD FSR 3 (टेम्पोरल + RCAS)</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_options">
         <item>सिस्टम</item>
@@ -1868,4 +1868,24 @@
     <string name="storage_all_files_dialog_later">बाद में</string>
     <string name="sgw_all_platforms">सभी प्लेटफ़ॉर्म</string>
     <string name="cheat_add_to_code">कोड में जोड़ें</string>
+    <plurals name="video_retroarch_shader_browser_passes">
+        <item quantity="one">%1$d पास</item>
+        <item quantity="other">%1$d पास</item>
+    </plurals>
+    <plurals name="offline_ra_ledger_expires_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="retroachievements_pending_achievement_unlocks">
+        <item quantity="one">%d अनलॉक की गई उपलब्धि</item>
+        <item quantity="other">%d अनलॉक की गई उपलब्धियां</item>
+    </plurals>
+    <plurals name="retroachievements_pending_leaderboard_entries">
+        <item quantity="one">%d लीडरबोर्ड प्रविष्टि</item>
+        <item quantity="other">%d लीडरबोर्ड प्रविष्टियां</item>
+    </plurals>
+    <plurals name="ir_pedometer_steps">
+        <item quantity="one">%1$d कदम</item>
+        <item quantity="other">%1$d कदम</item>
+    </plurals>
 </resources>

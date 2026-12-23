@@ -285,7 +285,7 @@
     <string name="press_any_button">Beliebige Taste drücken…</string>
     <string name="waiting_for_input">Warten auf Eingabe…</string>
     <string name="choose_component">Komponente auswählen</string>
-    <string name="pause">Pause</string>
+    <string name="pause">Menü öffnen</string>
     <string name="achievements">Erfolge</string>
     <string name="reset">Zurücksetzen</string>
     <string name="exit">Beenden</string>
@@ -1627,11 +1627,11 @@
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">Cloud-Spiel wird vorbereitet...</string>
     <string name="sgw_direct_play_failed">Spiel konnte nicht von STORM GAMES WORLD gestreamt werden</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">Deckkraft des Rahmens anpassen (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Deaktiviert bei aktivem 3D-Konsolen-Skin (zum Wechseln aktivieren)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Deaktiviert bei aktivem Konsolenrahmen (zum Wechseln aktivieren)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Deaktiviert bei aktivem Smart-OLED-Sparmodus (zum Wechseln aktivieren)</string>
+    <string name="video_bezel_locked_by_oled_summary">Deaktiviert bei aktivem Smart-OLED-Sparmodus (zum Wechseln aktivieren)</string>
     <string name="input_assigned_controller">Zugewiesener Controller</string>
     <string name="perf_mode_title">Optimierungsprofil</string>
     <string name="opt_lite">Leicht (Aeltere Geraete)</string>
@@ -1658,4 +1658,48 @@
     <string name="storage_all_files_dialog_later">Spater</string>
     <string name="sgw_all_platforms">Alle Plattformen</string>
     <string name="cheat_add_to_code">Zum Code hinzufügen</string>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="console_type_options">
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>

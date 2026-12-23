@@ -513,9 +513,9 @@
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
-        <item>Scanlines</item>
+        <item>Garis Pindai CRT</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Peningkatan Skala AI (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
@@ -538,7 +538,7 @@
     <string-array name="audio_bitrate_options">
         <item>Otomatis</item>
         <item>10-bit</item>
-        <item>16-bit</item>
+        <item>16-bit (2 byte)</item>
     </string-array>
     <string-array name="audio_latency_options">
         <item>@string/audio_latency_6ms</item>
@@ -692,7 +692,7 @@
     <string name="info_retroarch_compiling_wait">Membangun shader Slang… layar akan tampak diam, preset berat memerlukan beberapa menit</string>
     <string name="video_retroarch_shader_browser_up">Kembali</string>
     <string name="video_retroarch_shader_browser_empty">Tidak ada apa-apa di sini</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">LAMBAT</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="other">%1$d pass</item>
     </plurals>
@@ -785,7 +785,7 @@
     <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">Buka</string>
     <string name="external_hint_favorite">Favorit</string>
-    <string name="save_state_slot_quick">QUICK</string>
+    <string name="save_state_slot_quick">CEPAT</string>
     <string name="save_state_slot_number">SLOT %1$d</string>
     <string name="save_state_empty_slot">Slot kosong</string>
     <string name="cheats_footer_note">CHEAT AKTIF SAAT DILANJUTKAN · TIDAK TERSEDIA DI MODE HARDCORE</string>
@@ -989,7 +989,7 @@
     <string name="dual_screen_vertical_alignment_option_center">Tengah</string>
     <string name="dual_screen_vertical_alignment_option_bottom">Bawah</string>
     <string name="dual_screen_vertical_alignment_summary">Internal: %1$s • Eksternal: %2$s</string>
-    <string name="dual_screen_vertical_alignment_preset_value">Preset (%1$s)</string>
+    <string name="dual_screen_vertical_alignment_preset_value">Prasetel (%1$s)</string>
     <string name="dual_screen_vertical_alignment_default_hint">Default preset - Internal: %1$s • Eksternal: %2$s</string>
     <string name="presets">Dual Screen Presets</string>
     <string name="layout_editing_disabled_by_presets">Tata letak tidak dapat diedit saat preset layar ganda sedang aktif.</string>
@@ -1056,7 +1056,7 @@
     <string name="offline_ra_in_ledger_badge">Di catatan</string>
     <string name="offline_ra_ledger_integrity">Integritas catatan: %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">OKE</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">DIMODIFIKASI</string>
     <string name="offline_ra_ledger_expiration">Kedaluwarsa buku besar: %1$s</string>
     <string name="offline_ra_ledger_expired">Kedaluwarsa</string>
     <plurals name="offline_ra_ledger_expires_days">
@@ -1107,11 +1107,11 @@ Penolakan permanen server: %7$d.</string>
     <string name="ra_welcome_title">Selamat datang, %1$s!</string>
     <string name="ra_welcome_hardcore">Mode Hardcore</string>
     <string name="ra_welcome_softcore">Mode Softcore</string>
-    <string name="ra_now_playing">NOW PLAYING</string>
+    <string name="ra_now_playing">SEDANG DIMAINKAN</string>
     <string name="ra_achievements_progress">%1$d / %2$d pencapaian</string>
     <string name="ra_no_achievements">Tidak ada pencapaian untuk game ini</string>
     <string name="ra_profile_hardcore_points">%1$s HARDCORE</string>
-    <string name="ra_profile_casual_points">%1$s CASUAL</string>
+    <string name="ra_profile_casual_points">%1$s KASUAL</string>
     <string name="achievements_login_expired">Sesi login RetroAchievements berakhir!</string>
     <string name="achievements_login_expired_tip">Masuk lagi untuk mengaktifkan RetroAchievements</string>
     <string name="challenge_completed">Tantangan selesai</string>
@@ -1782,11 +1782,11 @@ Impor ke STORM DS?</string>
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">Menyiapkan game cloud...</string>
     <string name="sgw_direct_play_failed">Gagal memuat game dari STORM GAMES WORLD</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">Atur visibilitas bezel di sekitar layar (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Dinonaktifkan saat skin konsol 3D aktif (aktifkan untuk beralih)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Dinonaktifkan saat bezel konsol aktif (aktifkan untuk beralih)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Dinonaktifkan saat penghemat OLED pintar aktif (aktifkan untuk beralih)</string>
+    <string name="video_bezel_locked_by_oled_summary">Dinonaktifkan saat penghemat OLED pintar aktif (aktifkan untuk beralih)</string>
     <string name="input_assigned_controller">Pengontrol yang ditetapkan</string>
     <string name="perf_mode_title">Profil Optimasi</string>
     <string name="opt_lite">Ringan (Perangkat lama)</string>
@@ -1813,4 +1813,40 @@ Impor ke STORM DS?</string>
     <string name="storage_all_files_dialog_later">Nanti</string>
     <string name="sgw_all_platforms">Semua platform</string>
     <string name="cheat_add_to_code">Tambah ke kode</string>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>

@@ -24,8 +24,8 @@
     <string name="version_alpha">透明度</string>
     <string name="version_beta">测试版</string>
     <string name="version_nightly">Nightly</string>
-    <string name="console_ds">Nintendo DS</string>
-    <string name="console_dsi">Nintendo DSi</string>
+    <string name="console_ds">任天堂 DS</string>
+    <string name="console_dsi">任天堂 DSi</string>
     <string name="console_ds_full">任天堂 DS</string>
     <string name="console_dsi_full">任天堂 DSi</string>
     <string name="size_bytes">B</string>
@@ -203,8 +203,8 @@
     <string name="rom_view_mode_list">列表</string>
     <string name="rom_filter_all">全部</string>
     <string name="rom_filter_favorites">收藏</string>
-    <string name="rom_filter_ds">Nintendo DS</string>
-    <string name="rom_filter_dsi">Nintendo DSi</string>
+    <string name="rom_filter_ds">任天堂 DS</string>
+    <string name="rom_filter_dsi">任天堂 DSi</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_continue_playing">继续游玩</string>
     <string name="rom_no_results_filter">没有符合此筛选条件的 ROM</string>
@@ -749,10 +749,10 @@
         <item>LCD</item>
         <item>扫描线</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>AI 超分 (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
-        <item>AMD FSR 3 (Temporal + RCAS)</item>
+        <item>AMD FSR 3 (时域 + RCAS)</item>
     </string-array>
     <string name="video_retroarch_shader_root_title">Slang 着色器根目录</string>
     <string name="video_retroarch_shader_root_summary">选择顶层 slang-shaders 文件夹，以便预设能够解析同级的 shader、include 和 LUT 文件夹。</string>
@@ -908,7 +908,7 @@
     <string name="info_retroarch_compiling_wait">正在编译 Slang 着色器… 画面将暂时静止，复杂预设可能需要数分钟</string>
     <string name="video_retroarch_shader_browser_up">返回上级</string>
     <string name="video_retroarch_shader_browser_empty">此处为空</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">慢速</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="other">%1$d 个通道</item>
     </plurals>
@@ -957,7 +957,7 @@
     <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">打开</string>
     <string name="external_hint_favorite">收藏</string>
-    <string name="save_state_slot_quick">QUICK</string>
+    <string name="save_state_slot_quick">快速</string>
     <string name="save_state_slot_number">存档位 %1$d</string>
     <string name="save_state_empty_slot">空槽位</string>
     <string name="cheats_footer_note">金手指将在继续游戏时生效 · 硬核模式不可用</string>
@@ -1207,7 +1207,7 @@
     <string name="translator_engine_lingva">Lingva Neural (免费 / 无速率限制)</string>
     <string name="translator_engine_deepl">DeepL Neural API (API 密钥)</string>
     <string name="translator_engine_libre">LibreTranslate (开源引擎)</string>
-    <string name="translator_engine_mymemory">MyMemory Translated</string>
+    <string name="translator_engine_mymemory">MyMemory 翻译</string>
     <string name="translator_engine_custom_ai">自定义 AI (ChatGPT / Claude / DeepSeek)</string>
     <string name="translator_source_lang">源语言</string>
     <string name="translator_target_lang">目标语言</string>
@@ -1796,11 +1796,11 @@
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">正在准备云端游戏...</string>
     <string name="sgw_direct_play_failed">从 STORM GAMES WORLD 流式加载失败</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">调整屏幕四周边框的显示亮度 (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">3D 动态主机外观已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">主机边框已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_console_skin_locked_by_oled_summary">智能 OLED 省电已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_bezel_locked_by_oled_summary">智能 OLED 省电已启用，当前已禁用 (启用以切换)</string>
     <string name="input_assigned_controller">已分配手柄</string>
     <string name="perf_mode_title">优化配置</string>
     <string name="opt_lite">轻量 (老旧设备)</string>
@@ -1827,4 +1827,32 @@
     <string name="storage_all_files_dialog_later">稍后</string>
     <string name="sgw_all_platforms">所有平台</string>
     <string name="cheat_add_to_code">添加到代码</string>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>

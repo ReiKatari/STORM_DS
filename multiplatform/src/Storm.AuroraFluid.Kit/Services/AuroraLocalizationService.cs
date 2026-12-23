@@ -144,7 +144,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Недавние игры",
             ["Search"] = "Поиск по библиотеке...",
             ["UpdateAvailable"] = "Доступно обновление",
-            ["Exit"] = "Выход"
+            ["Exit"] = "Выход",
+            ["TrayOpenMainWindow"] = "Открыть главное окно",
+            ["TrayExit"] = "Выход",
+            ["UpdaterBothMirrorsFailed"] = "Не удалось подключиться ни к GitHub Releases, ни к зеркалу STORM GAMES WORLD."
         };
 
         // 2. English (en)
@@ -160,7 +163,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Recent games",
             ["Search"] = "Search library...",
             ["UpdateAvailable"] = "Update available",
-            ["Exit"] = "Exit"
+            ["Exit"] = "Exit",
+            ["TrayOpenMainWindow"] = "Open Main Window",
+            ["TrayExit"] = "Exit",
+            ["UpdaterBothMirrorsFailed"] = "Failed to connect to GitHub Releases and STORM GAMES WORLD mirror."
         };
 
         // 3. German (de)
@@ -176,7 +182,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Zuletzt gespielt",
             ["Search"] = "Bibliothek durchsuchen...",
             ["UpdateAvailable"] = "Aktualisierung verfügbar",
-            ["Exit"] = "Beenden"
+            ["Exit"] = "Beenden",
+            ["TrayOpenMainWindow"] = "Hauptfenster öffnen",
+            ["TrayExit"] = "Beenden",
+            ["UpdaterBothMirrorsFailed"] = "Verbindung zu GitHub Releases und STORM GAMES WORLD fehlgeschlagen."
         };
 
         // 4. French (fr)
@@ -192,7 +201,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Jeux récents",
             ["Search"] = "Rechercher...",
             ["UpdateAvailable"] = "Mise à jour disponible",
-            ["Exit"] = "Quitter"
+            ["Exit"] = "Quitter",
+            ["TrayOpenMainWindow"] = "Ouvrir la fenêtre principale",
+            ["TrayExit"] = "Quitter",
+            ["UpdaterBothMirrorsFailed"] = "Impossible de se connecter à GitHub Releases ni au miroir STORM GAMES WORLD."
         };
 
         // 5. Chinese (zh)
@@ -208,7 +220,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "最近运行",
             ["Search"] = "搜索游戏库...",
             ["UpdateAvailable"] = "有可用更新",
-            ["Exit"] = "退出"
+            ["Exit"] = "退出",
+            ["TrayOpenMainWindow"] = "打开主窗口",
+            ["TrayExit"] = "退出",
+            ["UpdaterBothMirrorsFailed"] = "无法连接到 GitHub Releases 和 STORM GAMES WORLD 镜像。"
         };
 
         // 6. Korean (ko)
@@ -224,7 +239,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "최근 게임",
             ["Search"] = "라이브러리 검색...",
             ["UpdateAvailable"] = "업데이트 가능",
-            ["Exit"] = "종료"
+            ["Exit"] = "종료",
+            ["TrayOpenMainWindow"] = "기본 창 열기",
+            ["TrayExit"] = "종료",
+            ["UpdaterBothMirrorsFailed"] = "GitHub Releases 및 STORM GAMES WORLD 미러에 연결할 수 없습니다."
         };
 
         // 7. Japanese (ja)
@@ -240,7 +258,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "最近プレイ",
             ["Search"] = "ライブラリを検索...",
             ["UpdateAvailable"] = "アップデート可能",
-            ["Exit"] = "終了"
+            ["Exit"] = "終了",
+            ["TrayOpenMainWindow"] = "メインウィンドウを開く",
+            ["TrayExit"] = "終了",
+            ["UpdaterBothMirrorsFailed"] = "GitHub Releases と STORM GAMES WORLD ミラーに接続できませんでした。"
         };
 
         // 8. Spanish (es)
@@ -256,7 +277,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Juegos recientes",
             ["Search"] = "Buscar...",
             ["UpdateAvailable"] = "Actualización disponible",
-            ["Exit"] = "Salir"
+            ["Exit"] = "Salir",
+            ["TrayOpenMainWindow"] = "Abrir ventana principal",
+            ["TrayExit"] = "Salir",
+            ["UpdaterBothMirrorsFailed"] = "No se pudo conectar con GitHub Releases ni con el espejo STORM GAMES WORLD."
         };
 
         // 9. Italian (it)
@@ -272,7 +296,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Giochi recenti",
             ["Search"] = "Cerca...",
             ["UpdateAvailable"] = "Aggiornamento disponibile",
-            ["Exit"] = "Esci"
+            ["Exit"] = "Esci",
+            ["TrayOpenMainWindow"] = "Apri finestra principale",
+            ["TrayExit"] = "Esci",
+            ["UpdaterBothMirrorsFailed"] = "Impossibile connettersi a GitHub Releases e al mirror STORM GAMES WORLD."
         };
 
         // 10. Portuguese (pt)
@@ -288,7 +315,10 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "Jogos recentes",
             ["Search"] = "Pesquisar...",
             ["UpdateAvailable"] = "Atualização disponível",
-            ["Exit"] = "Sair"
+            ["Exit"] = "Sair",
+            ["TrayOpenMainWindow"] = "Abrir janela principal",
+            ["TrayExit"] = "Sair",
+            ["UpdaterBothMirrorsFailed"] = "Falha ao conectar ao GitHub Releases e ao espelho STORM GAMES WORLD."
         };
 
         // 11. Hindi (hi)
@@ -304,7 +334,29 @@ public sealed class AuroraLocalizationService
             ["Recent"] = "हाल के खेल",
             ["Search"] = "खोजें...",
             ["UpdateAvailable"] = "अपडेट उपलब्ध है",
-            ["Exit"] = "बाहर निकलें"
+            ["Exit"] = "बाहर निकलें",
+            ["TrayOpenMainWindow"] = "मुख्य विंडो खोलें",
+            ["TrayExit"] = "बाहर निकलें",
+            ["UpdaterBothMirrorsFailed"] = "GitHub Releases और STORM GAMES WORLD मिरर से कनेक्ट नहीं हो सका।"
+        };
+
+        // 12. Indonesian (id)
+        _stringTables[AuroraLanguage.Indonesian] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["AppTitle"] = "STORM DS",
+            ["Play"] = "Mainkan",
+            ["Pause"] = "Jeda",
+            ["Stop"] = "Berhenti",
+            ["Settings"] = "Pengaturan",
+            ["Library"] = "Pustaka",
+            ["Favorites"] = "Favorit",
+            ["Recent"] = "Baru Dimainkan",
+            ["Search"] = "Cari...",
+            ["UpdateAvailable"] = "Pembaruan tersedia",
+            ["Exit"] = "Keluar",
+            ["TrayOpenMainWindow"] = "Buka jendela utama",
+            ["TrayExit"] = "Keluar",
+            ["UpdaterBothMirrorsFailed"] = "Gagal terhubung ke GitHub Releases dan mirror STORM GAMES WORLD."
         };
     }
 }

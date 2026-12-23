@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Icons;
+using Storm.AuroraFluid.Kit.Services;
 using Storm.AuroraFluid.Kit.Themes;
 
 namespace Storm.AuroraFluid.Kit.Controls;
@@ -27,7 +28,7 @@ public class AuroraSearchBox : TextBox
 
     public AuroraSearchBox()
     {
-        PlaceholderText = "Поиск по библиотеке...";
+        PlaceholderText = AuroraLocalizationService.Instance.GetString("Search");
         CornerRadius = new CornerRadius(8);
         UpdateSearchChrome();
 
@@ -35,9 +36,21 @@ public class AuroraSearchBox : TextBox
         {
             AuroraThemeManager.Instance.ThemeChanged -= OnThemeChanged;
             AuroraThemeManager.Instance.ThemeChanged += OnThemeChanged;
+            AuroraLocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+            AuroraLocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+            PlaceholderText = AuroraLocalizationService.Instance.GetString("Search");
             UpdateSearchChrome();
         };
-        DetachedFromVisualTree += (_, _) => AuroraThemeManager.Instance.ThemeChanged -= OnThemeChanged;
+        DetachedFromVisualTree += (_, _) =>
+        {
+            AuroraThemeManager.Instance.ThemeChanged -= OnThemeChanged;
+            AuroraLocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+        };
+    }
+
+    private void OnLanguageChanged(AuroraLanguage _)
+    {
+        PlaceholderText = AuroraLocalizationService.Instance.GetString("Search");
     }
 
     private void OnThemeChanged(AuroraThemeDefinition _) => UpdateSearchChrome();

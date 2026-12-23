@@ -60,7 +60,7 @@
     <string-array name="gba_slot_options">
         <item>없음</item>
         <item>GBA ROM</item>
-        <item>Rumble Pak</item>
+        <item>진동 팩</item>
         <item>메모리 확장</item>
         <item>아날로그 입력</item>
         <item>Motion Pak (홈브류)</item>
@@ -108,7 +108,7 @@
         <item>AI 업스케일 (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
-        <item>AMD FSR 3 (Temporal + RCAS)</item>
+        <item>AMD FSR 3 (템포럴 + RCAS)</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_options">
         <item>시스템</item>
@@ -1868,4 +1868,24 @@
     <string name="storage_all_files_dialog_later">나중에</string>
     <string name="sgw_all_platforms">모든 플랫폼</string>
     <string name="cheat_add_to_code">코드에 추가</string>
+    <plurals name="video_retroarch_shader_browser_passes">
+        <item quantity="one">%1$d패스</item>
+        <item quantity="other">%1$d패스</item>
+    </plurals>
+    <plurals name="offline_ra_ledger_expires_days">
+        <item quantity="one">%1$d일</item>
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <plurals name="retroachievements_pending_achievement_unlocks">
+        <item quantity="one">대기 중인 업적 %d개</item>
+        <item quantity="other">대기 중인 업적 %d개</item>
+    </plurals>
+    <plurals name="retroachievements_pending_leaderboard_entries">
+        <item quantity="one">대기 중인 리더보드 기록 %d개</item>
+        <item quantity="other">대기 중인 리더보드 기록 %d개</item>
+    </plurals>
+    <plurals name="ir_pedometer_steps">
+        <item quantity="one">%1$d걸음</item>
+        <item quantity="other">%1$d걸음</item>
+    </plurals>
 </resources>

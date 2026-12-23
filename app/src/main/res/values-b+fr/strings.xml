@@ -102,7 +102,7 @@
     <string name="no_roms_found">Aucune ROM trouvée</string>
     <string name="press_any_button">Appuyez sur n\'importe quel bouton…</string>
     <string name="choose_component">Choisissez le composant</string>
-    <string name="pause">Pause</string>
+    <string name="pause">Ouvrir le menu</string>
     <string name="achievements">Succès</string>
     <string name="reset">Redémarrer</string>
     <string name="exit">Quitter</string>
@@ -360,10 +360,10 @@
         <item>LCD</item>
         <item>Lignes de balayage</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Mise à l\'échelle IA (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
-        <item>AMD FSR 3 (Temporal + RCAS)</item>
+        <item>AMD FSR 3 (Temporel + RCAS)</item>
     </string-array>
     <string-array name="dsi_camera_source_options">
         <item>Écran noir</item>
@@ -401,7 +401,7 @@
     </string-array>
     <string-array name="layout_orientation_options">
         <item>Suivre le système</item>
-        <item>Portrait</item>
+        <item>Mode Portrait</item>
         <item>Paysage</item>
     </string-array>
     <string-array name="background_portrait_mode_options">
@@ -518,7 +518,7 @@
     <string name="info_retroarch_compiling_wait">Compilation des shaders Slang… l\'écran restera figé, les préréglages lourds prennent plusieurs minutes</string>
     <string name="video_retroarch_shader_browser_up">Retour</string>
     <string name="video_retroarch_shader_browser_empty">Aucun élément ici</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">LENT</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="one">%1$d passe</item>
         <item quantity="other">%1$d passes</item>
@@ -628,7 +628,7 @@
     <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">Ouvrir</string>
     <string name="external_hint_favorite">Favori</string>
-    <string name="save_state_slot_quick">QUICK</string>
+    <string name="save_state_slot_quick">RAPIDE</string>
     <string name="save_state_slot_number">EMPL. %1$d</string>
     <string name="save_state_empty_slot">Emplacement vide</string>
     <string name="cheats_footer_note">LES CODES S\'APPLIQUENT À LA REPRISE · INDISPONIBLE EN MODE HARDCORE</string>
@@ -926,7 +926,7 @@
     <string name="retro_achievements_unsupported">Non pris en charge</string>
     <string name="retro_achievements_unofficial">Non officiel</string>
     <string name="retro_achievements_unlocked">Débloqués</string>
-    <string name="retro_achievements_filter_type">Type</string>
+    <string name="retro_achievements_filter_type">Saisir</string>
     <string name="retro_achievements_filter_state">État</string>
     <string name="retro_achievements_filter_all">Tous</string>
     <string name="retro_achievements_filter_missable">Manquables</string>
@@ -971,7 +971,7 @@
     <string name="offline_ra_in_ledger_badge">Dans le journal</string>
     <string name="offline_ra_ledger_integrity">Intégrité du journal : %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">OK</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">ALTÉRÉ</string>
     <string name="offline_ra_ledger_expiration">Expiration du registre : %1$s</string>
     <string name="offline_ra_ledger_expired">Expiré</string>
     <plurals name="offline_ra_ledger_expires_days">
@@ -1609,7 +1609,7 @@ Les importer dans STORM DS ?</string>
     <string name="video_dslite_unavailable">Ce préréglage est absent de la bibliothèque de shaders installée. Essayez de mettre à jour la bibliothèque.</string>
     <string name="video_low_latency">Faible latence</string>
     <string name="video_low_latency_summary">Privilégie la réactivité des commandes. Peut réduire les performances et la fluidité. S\'applique au lancement d\'un jeu.</string>
-    <string name="video_vulkan_category">Vulkan Hacks</string>
+    <string name="video_vulkan_category">Hacks Vulkan</string>
     <string name="video_vulkan_drs">Résolution interne dynamique</string>
     <string name="video_vulkan_drs_summary">Le jeu vise la résolution interne sélectionnée, mais sous forte charge il effectue le rendu à une résolution interne inférieure pour maintenir 60 ips stables. Lorsqu\'elle est activée, le saut d\'images est désactivé.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s détecté, mais malisx2 PanVK nécessite Android 10 (API 29)+, un processus 64 bits et le nœud noyau /dev/mali0. Pilote GPU système utilisé ; l\'importation manuelle de ZIP reste débloquée.</string>
@@ -1672,7 +1672,7 @@ Les importer dans STORM DS ?</string>
         <item>Super qualité (80%)</item>
         <item>Qualité (67%)</item>
         <item>Équilibré (59%)</item>
-        <item>Performance (50%)</item>
+        <item>Performances (50%)</item>
         <item>Ultra performance (33%)</item>
     </string-array>
     <string name="video_fsr_quality_mode_title">Préréglage de qualité FSR</string>
@@ -1754,11 +1754,11 @@ Les importer dans STORM DS ?</string>
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">Preparation du jeu cloud...</string>
     <string name="sgw_direct_play_failed">Echec du streaming depuis STORM GAMES WORLD</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">Regler la visibilite de la bordure (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Désactivé lorsque l\'habillage 3D animé est actif (activer pour basculer)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Désactivé lorsque le cadre de console est actif (activer pour basculer)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Désactivé lorsque l\'économiseur OLED est actif (activer pour basculer)</string>
+    <string name="video_bezel_locked_by_oled_summary">Désactivé lorsque l\'économiseur OLED est actif (activer pour basculer)</string>
     <string name="input_assigned_controller">Manette attribuée</string>
     <string name="perf_mode_title">Profil d optimisation</string>
     <string name="opt_lite">Leger (Anciens appareils)</string>
@@ -1785,4 +1785,44 @@ Les importer dans STORM DS ?</string>
     <string name="storage_all_files_dialog_later">Plus tard</string>
     <string name="sgw_all_platforms">Toutes les plateformes</string>
     <string name="cheat_add_to_code">Ajouter au code</string>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>

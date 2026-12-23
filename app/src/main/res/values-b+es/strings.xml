@@ -491,7 +491,7 @@
         <item>LCD</item>
         <item>Líneas de escaneo</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Reescalado IA (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
@@ -1076,7 +1076,7 @@
     <string name="offline_ra_in_ledger_badge">En el registro</string>
     <string name="offline_ra_ledger_integrity">Integridad del registro: %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">Ok</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">ALTERADO</string>
     <string name="offline_ra_sync_now_button">Sincronizar ahora</string>
     <string name="offline_ra_continue_playing_button">Seguir jugando</string>
     <string name="offline_ra_exit_anyway_button">Salir de todos modos</string>
@@ -1120,7 +1120,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="ra_welcome_title">¡Bienvenido, %1$s!</string>
     <string name="ra_welcome_hardcore">Modo Hardcore</string>
     <string name="ra_welcome_softcore">Modo Softcore</string>
-    <string name="ra_now_playing">NOW PLAYING</string>
+    <string name="ra_now_playing">REPRODUCIENDO AHORA</string>
     <string name="ra_achievements_progress">%1$d / %2$d logros</string>
     <string name="ra_no_achievements">No hay logros para este juego</string>
     <string name="ra_profile_hardcore_points">%1$s HARDCORE</string>
@@ -1623,7 +1623,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="video_dslite_unavailable">Falta este preajuste en la biblioteca de shaders instalada. Prueba a actualizar la biblioteca.</string>
     <string name="video_low_latency">Baja latencia</string>
     <string name="video_low_latency_summary">Prioriza la respuesta de los controles. Puede reducir el rendimiento y la fluidez. Se aplica al iniciar un juego.</string>
-    <string name="video_vulkan_category">Vulkan Hacks</string>
+    <string name="video_vulkan_category">Hacks de Vulkan</string>
     <string name="video_vulkan_drs">Resolución interna dinámica</string>
     <string name="video_vulkan_drs_summary">El juego apunta a la resolución interna seleccionada, pero bajo carga intensa renderiza a una resolución interna menor para mantener 60 fps estables. Mientras esté activado, el salto de fotogramas está desactivado.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">Se detectó %1$s, pero malisx2 PanVK requiere Android 10 (API 29)+, proceso de 64 bits y el nodo de kernel /dev/mali0. Se usa el driver GPU del sistema; la importación manual de ZIP sigue desbloqueada.</string>
@@ -1730,7 +1730,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="sgw_meta_notes_hide">Ocultar notas de traducción</string>
     <string name="storm_compiler_block_size_title">Tamano de bloque de STORM COMPILER</string>
     <string name="storm_compiler_block_size_summary">Controla el tamano del bloque compilado (%s)</string>
-    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Mejorada</string>
     <string name="rom_filter_dsi_enhanced_empty">No se encontraron juegos de Nintendo DSi Enhanced</string>
     <string name="v870_comp_desc_screenshot">Capturar pantalla limpia sin controles táctiles</string>
     <string name="storm_compiler_profile_title">Perfil de STORM COMPILER</string>
@@ -1768,11 +1768,11 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">Preparando juego en la nube...</string>
     <string name="sgw_direct_play_failed">Error al transmitir el juego desde STORM GAMES WORLD</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">Ajustar la visibilidad del bisel (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Desactivado con el diseño 3D animado activo (active para cambiar)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Desactivado con el bisel de consola activo (active para cambiar)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Desactivado con el ahorro OLED activo (active para cambiar)</string>
+    <string name="video_bezel_locked_by_oled_summary">Desactivado con el ahorro OLED activo (active para cambiar)</string>
     <string name="input_assigned_controller">Mando asignado</string>
     <string name="perf_mode_title">Perfil de optimizacion</string>
     <string name="opt_lite">Ligero (Dispositivos antiguos)</string>
@@ -1799,4 +1799,44 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="storage_all_files_dialog_later">Mas tarde</string>
     <string name="sgw_all_platforms">Todas las plataformas</string>
     <string name="cheat_add_to_code">Añadir al código</string>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>

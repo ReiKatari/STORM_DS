@@ -229,7 +229,7 @@
     <string name="input_swap_screens">Alternar Telas</string>
     <string name="input_quick_save">Salvamento Rápido</string>
     <string name="input_quick_load">Carregamento Rápido</string>
-    <string name="layouts">Layouts</string>
+    <string name="layouts">Layout do Controle</string>
     <string name="layouts_summary">Gerenciar configurações de personalizações de layout</string>
     <string name="action_layouts_new">Novo layout</string>
     <string name="default_layout_name">Padrão</string>
@@ -303,29 +303,29 @@
     </string-array>
     <string-array name="video_filtering_options">
         <item>Nenhum</item>
-        <item>Linear</item>
+        <item>Filtro Linear</item>
         <item>2xBR</item>
         <item>HQ2X</item>
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
-        <item>Scanlines</item>
+        <item>Linhas CRT</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Upscale por IA (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
         <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
     </string-array>
     <string-array name="audio_interpolation_options">
         <item>Nenhuma</item>
-        <item>Linear</item>
+        <item>Filtro Linear</item>
         <item>Cosseno</item>
         <item>Cúbica</item>
     </string-array>
     <string-array name="audio_bitrate_options">
         <item>Automático</item>
-        <item>10-bit</item>
-        <item>16-bit</item>
+        <item>10 bits</item>
+        <item>16 bits</item>
     </string-array>
     <string-array name="audio_latency_options">
         <item>@string/audio_latency_6ms</item>
@@ -488,7 +488,7 @@
     <string name="info_retroarch_compiling_wait">Compilando shaders do Slang… a tela ficará parada; predefinições pesadas podem levar alguns minutos</string>
     <string name="video_retroarch_shader_browser_up">Voltar</string>
     <string name="video_retroarch_shader_browser_empty">Nada por aqui</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">LENTO</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="one">%1$d passada</item>
         <item quantity="other">%1$d passadas</item>
@@ -602,7 +602,7 @@
     <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">Abrir</string>
     <string name="external_hint_favorite">Favorito</string>
-    <string name="save_state_slot_quick">QUICK</string>
+    <string name="save_state_slot_quick">RÁPIDO</string>
     <string name="save_state_slot_number">SLOT %1$d</string>
     <string name="save_state_empty_slot">Espaço vazio</string>
     <string name="cheats_footer_note">CHEATS APLICAM AO RETOMAR · INDISPONÍVEL NO MODO HARDCORE</string>
@@ -984,7 +984,7 @@
     <string name="offline_ra_in_ledger_badge">No registro</string>
     <string name="offline_ra_ledger_integrity">Integridade do registro: %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">OK</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">ADULTERADO</string>
     <string name="offline_ra_ledger_expiration">Expiração do registro: %1$s</string>
     <string name="offline_ra_ledger_expired">Expirado</string>
     <plurals name="offline_ra_ledger_expires_days">
@@ -1714,7 +1714,7 @@ Importá-los para o STORM DS?</string>
     <string name="sgw_meta_notes_hide">Ocultar notas da tradução</string>
     <string name="storm_compiler_block_size_title">Tamanho do bloco STORM COMPILER</string>
     <string name="storm_compiler_block_size_summary">Define o tamanho do bloco compilado (%s)</string>
-    <string name="rom_filter_dsi_enhanced">Nintendo DSi Enhanced</string>
+    <string name="rom_filter_dsi_enhanced">Nintendo DSi Aprimorado</string>
     <string name="rom_filter_dsi_enhanced_empty">Nenhum jogo de Nintendo DSi Enhanced encontrado</string>
     <string name="v870_comp_desc_screenshot">Tirar captura de tela limpa sem controles de toque</string>
     <string name="storm_compiler_profile_title">Perfil do STORM COMPILER</string>
@@ -1752,11 +1752,11 @@ Importá-los para o STORM DS?</string>
     <string name="sgw_direct_play_badge">SGW</string>
     <string name="sgw_direct_play_streaming">Preparando jogo na nuvem...</string>
     <string name="sgw_direct_play_failed">Falha ao transmitir jogo do STORM GAMES WORLD</string>
-    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
-    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
-    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
-    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_opacity_summary">Ajustar visibilidade da moldura (%1$d%%)</string>
+    <string name="video_bezel_locked_by_skin_summary">Desativado com skin 3D animada ativa (ative para alternar)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Desativado com moldura de console ativa (ative para alternar)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Desativado com economia OLED inteligente ativa (ative para alternar)</string>
+    <string name="video_bezel_locked_by_oled_summary">Desativado com economia OLED inteligente ativa (ative para alternar)</string>
     <string name="input_assigned_controller">Controle atribuído</string>
     <string name="perf_mode_title">Perfil de otimizacao</string>
     <string name="opt_lite">Leve (Dispositivos antigos)</string>
@@ -1783,4 +1783,44 @@ Importá-los para o STORM DS?</string>
     <string name="storage_all_files_dialog_later">Mais tarde</string>
     <string name="sgw_all_platforms">Todas as plataformas</string>
     <string name="cheat_add_to_code">Adicionar ao código</string>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>pokewalker_classic</item>
+        <item>pokewalker_johto</item>
+    </string-array>
 </resources>
