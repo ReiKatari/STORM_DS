@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">Режим проверки: нажимайте кнопки на экране • Нажмите Назад для возврата</string>
     <string name="live_test_status_pressed_format">Режим проверки: нажаты [%s] • Нажмите Назад для возврата</string>
     <string name="live_test_exit">Выйти из проверки</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

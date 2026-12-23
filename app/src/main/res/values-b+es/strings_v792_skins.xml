@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="console_skin_entries_v792">
-        <item>STORM AURORA FLUID (Adaptive theme)</item>
-        <item>STORM AURORA FLUID (Midnight Cyan-Violet)</item>
-        <item>STORM AURORA FLUID (Cyber Neon)</item>
-        <item>STORM AURORA FLUID (Imperial Gold)</item>
-        <item>Nintendo Switch (Neon Blue and Neon Red)</item>
-        <item>Nintendo Switch OLED (Pure White)</item>
-        <item>Nintendo Switch (Pro Gray)</item>
-        <item>Nintendo Switch Lite (Turquoise)</item>
+        <item>STORM AURORA FLUID (Tema adaptable)</item>
+        <item>STORM AURORA FLUID (Cian-Violeta Medianoche)</item>
+        <item>STORM AURORA FLUID (Neón Cibernético)</item>
+        <item>STORM AURORA FLUID (Oro Imperial)</item>
+        <item>Nintendo Switch (Azul Neón y Rojo Neón)</item>
+        <item>Nintendo Switch OLED (Blanco Puro)</item>
+        <item>Nintendo Switch (Gris Pro)</item>
+        <item>Nintendo Switch Lite (Turquesa)</item>
         <item>Nintendo Switch OLED (Tears of the Kingdom)</item>
-        <item>Nintendo DS Lite (Onyx Black)</item>
-        <item>Nintendo DS Lite (Polar White)</item>
-        <item>Nintendo DS Lite (Metallic Silver)</item>
-        <item>Nintendo DS Lite (Ice Blue)</item>
-        <item>Nintendo DS Lite (Coral Pink)</item>
-        <item>Nintendo DS Lite (Crimson Red)</item>
-        <item>Nintendo DS Lite (Cobalt Blue)</item>
-        <item>Nintendo DS Lite (Triforce Gold)</item>
-        <item>Nintendo DS Phat (Platinum Silver)</item>
-        <item>Nintendo DS Phat (Electric Blue)</item>
-        <item>Nintendo DSi XL (Matte Black)</item>
-        <item>Nintendo DSi (Matte White)</item>
-        <item>Nintendo DSi XL (Burgundy Wine)</item>
-        <item>Nintendo DSi XL (Midnight Blue)</item>
-        <item>Nintendo DSi (Matte Black)</item>
-        <item>Nintendo DSi (Metallic Blue)</item>
-        <item>Nintendo DSi (Lime Green)</item>
-        <item>Nintendo DSi (Sakura Pink)</item>
-        <item>Nintendo DSi XL (Dark Bronze)</item>
-        <item>Nintendo DSi XL (Super Mario 25th Red)</item>
-        <item>STORM STYLE DSi (Aurora Prism)</item>
-        <item>STORM STYLE DSi (Obsidian Cyan)</item>
-        <item>Nintendo DSi Enhanced (TWL Obsidian)</item>
-        <item>Nintendo DSi Enhanced (TWL Pearl)</item>
-        <item>Nintendo DSi Enhanced (Reshiram White)</item>
-        <item>Nintendo DSi Enhanced (Zekrom Black)</item>
-        <item>Nintendo DSi Enhanced (Forgotten Sands Gold)</item>
-        <item>STORM STYLE DSi+ (Aurora Quantum)</item>
-        <item>STORM STYLE DSi+ (Cyberpunk Pulse)</item>
-        <item>STORM STYLE DSi+ (Imperial Amber)</item>
-        <item>New Nintendo 3DS XL (Metallic Black)</item>
-        <item>New Nintendo 3DS XL (Galaxy Purple)</item>
+        <item>Nintendo DS Lite (Negro Ónix)</item>
+        <item>Nintendo DS Lite (Blanco Polar)</item>
+        <item>Nintendo DS Lite (Plata Metálica)</item>
+        <item>Nintendo DS Lite (Azul Hielo)</item>
+        <item>Nintendo DS Lite (Rosa Coral)</item>
+        <item>Nintendo DS Lite (Rojo Carmesí)</item>
+        <item>Nintendo DS Lite (Azul Cobalto)</item>
+        <item>Nintendo DS Lite (Oro Trifuerza)</item>
+        <item>Nintendo DS Original (Plata Platino)</item>
+        <item>Nintendo DS Original (Azul Eléctrico)</item>
+        <item>Nintendo DSi XL (Negro Mate)</item>
+        <item>Nintendo DSi (Blanco Mate)</item>
+        <item>Nintendo DSi XL (Rojo Burdeos)</item>
+        <item>Nintendo DSi XL (Azul Medianoche)</item>
+        <item>Nintendo DSi (Negro Mate)</item>
+        <item>Nintendo DSi (Azul Metálico)</item>
+        <item>Nintendo DSi (Verde Lima)</item>
+        <item>Nintendo DSi (Rosa Sakura)</item>
+        <item>Nintendo DSi XL (Bronce Oscuro)</item>
+        <item>Nintendo DSi XL (Rojo 25.º Aniv. Super Mario)</item>
+        <item>STORM STYLE DSi (Prisma Aurora)</item>
+        <item>STORM STYLE DSi (Cian Obsidiana)</item>
+        <item>Nintendo DSi Mejorada (Obsidiana TWL)</item>
+        <item>Nintendo DSi Mejorada (Perla TWL)</item>
+        <item>Nintendo DSi Mejorada (Blanco Reshiram)</item>
+        <item>Nintendo DSi Mejorada (Negro Zekrom)</item>
+        <item>Nintendo DSi Mejorada (Oro Arenas Olvidadas)</item>
+        <item>STORM STYLE DSi+ (Aurora Cuántica)</item>
+        <item>STORM STYLE DSi+ (Pulso Cyberpunk)</item>
+        <item>STORM STYLE DSi+ (Ámbar Imperial)</item>
+        <item>New Nintendo 3DS XL (Negro Metálico)</item>
+        <item>New Nintendo 3DS XL (Púrpura Galaxia)</item>
         <item>New Nintendo 3DS XL (SNES Retro)</item>
-        <item>New Nintendo 3DS XL (Hyrule Gold)</item>
-        <item>New Nintendo 3DS XL (Majora\'s Mask Gold)</item>
-        <item>New Nintendo 3DS XL (Pikachu Yellow)</item>
-        <item>Nintendo 3DS (Aqua Blue)</item>
-        <item>Nintendo Pokewalker (NTR-032 Classic)</item>
-        <item>Nintendo Pokewalker (HeartGold Edition)</item>
-        <item>Nintendo Pokewalker (SoulSilver Edition)</item>
-        <item>Nintendo Pokewalker (Pikachu Yellow)</item>
-        <item>Nintendo Pokewalker (Rayquaza Emerald)</item>
-        <item>Nintendo Pokewalker (Suicune Crystal)</item>
-        <item>Nintendo Pokewalker (Ho-Oh Crimson)</item>
-        <item>Nintendo Pokewalker (Lugia Pearl)</item>
-        <item>STORM STYLE Pokewalker (Cyber IR)</item>
-        <item>STORM STYLE Pokewalker (Midnight Violet)</item>
-        <item>STORM STYLE Pokewalker (Imperial Gold)</item>
+        <item>New Nintendo 3DS XL (Dorado Hyrule)</item>
+        <item>New Nintendo 3DS XL (Majora\'s Mask Oro)</item>
+        <item>New Nintendo 3DS XL (Amarillo Pikachu)</item>
+        <item>Nintendo 3DS (Azul Aqua)</item>
+        <item>Nintendo Pokewalker (NTR-032 Clásico)</item>
+        <item>Nintendo Pokewalker (Edición HeartGold)</item>
+        <item>Nintendo Pokewalker (Edición SoulSilver)</item>
+        <item>Nintendo Pokewalker (Amarillo Pikachu)</item>
+        <item>Nintendo Pokewalker (Esmeralda Rayquaza)</item>
+        <item>Nintendo Pokewalker (Cristal Suicune)</item>
+        <item>Nintendo Pokewalker (Carmesí Ho-Oh)</item>
+        <item>Nintendo Pokewalker (Perla Lugia)</item>
+        <item>STORM STYLE Pokewalker (IR Cibernético)</item>
+        <item>STORM STYLE Pokewalker (Violeta Medianoche)</item>
+        <item>STORM STYLE Pokewalker (Oro Imperial)</item>
         <item>@string/skin_3d_classic</item>
         <item>@string/skin_3d_pearl_white</item>
         <item>@string/skin_3d_cobalt_matte</item>

@@ -9,8 +9,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -19,11 +23,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.IdentityHashMap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -128,22 +139,130 @@ private fun resolveBezelPalette(family: ConsoleBezelFamily): BezelPalette {
     }
 }
 
-private fun loadPlatformBezelBitmap(
+private data class CachedBezelEntry(
+    val bitmap: Bitmap,
+    val imageBitmap: ImageBitmap,
+)
+
+private object BezelBitmapCache {
+    private const val MAX_CACHE_KB = 16 * 1024
+    private val activeRefCounts = IdentityHashMap<Bitmap, Int>()
+    private val evictedPendingRecycle = IdentityHashMap<Bitmap, Boolean>()
+
+    private val cache = object : LruCache<String, CachedBezelEntry>(MAX_CACHE_KB) {
+        override fun sizeOf(key: String, value: CachedBezelEntry): Int =
+            (value.bitmap.allocationByteCount / 1024).coerceAtLeast(1)
+
+        override fun entryRemoved(
+            evicted: Boolean,
+            key: String,
+            oldValue: CachedBezelEntry,
+            newValue: CachedBezelEntry?,
+        ) {
+            if (evicted && oldValue.bitmap != newValue?.bitmap) {
+                synchronized(this@BezelBitmapCache) {
+                    val refs = activeRefCounts[oldValue.bitmap] ?: 0
+                    if (refs <= 0 && !oldValue.bitmap.isRecycled) {
+                        oldValue.bitmap.recycle()
+                    } else if (refs > 0) {
+                        evictedPendingRecycle[oldValue.bitmap] = true
+                    }
+                }
+            }
+        }
+    }
+
+    fun get(key: String): CachedBezelEntry? {
+        val entry = cache.get(key) ?: return null
+        return if (!entry.bitmap.isRecycled) entry else {
+            cache.remove(key)
+            null
+        }
+    }
+
+    fun put(key: String, entry: CachedBezelEntry) {
+        if (!entry.bitmap.isRecycled) {
+            cache.put(key, entry)
+        }
+    }
+
+    fun acquire(entry: CachedBezelEntry?) {
+        val bmp = entry?.bitmap ?: return
+        synchronized(this) {
+            if (!bmp.isRecycled) {
+                activeRefCounts[bmp] = (activeRefCounts[bmp] ?: 0) + 1
+                evictedPendingRecycle.remove(bmp)
+            }
+        }
+    }
+
+    fun release(entry: CachedBezelEntry?) {
+        val bmp = entry?.bitmap ?: return
+        synchronized(this) {
+            val next = (activeRefCounts[bmp] ?: 1) - 1
+            if (next <= 0) {
+                activeRefCounts.remove(bmp)
+                if (evictedPendingRecycle.remove(bmp) == true && !bmp.isRecycled) {
+                    bmp.recycle()
+                }
+            } else {
+                activeRefCounts[bmp] = next
+            }
+        }
+    }
+}
+
+private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
+    val height = options.outHeight
+    val width = options.outWidth
+    var inSampleSize = 1
+    if (height > reqHeight || width > reqWidth) {
+        val halfHeight = height / 2
+        val halfWidth = width / 2
+        while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+            inSampleSize *= 2
+        }
+    }
+    return inSampleSize.coerceAtLeast(1)
+}
+
+private suspend fun loadPlatformBezelEntry(
     context: Context,
     platformDir: String,
     fileName: String,
-): ImageBitmap? {
+    reqWidth: Int,
+    reqHeight: Int,
+): CachedBezelEntry? = withContext(Dispatchers.IO) {
     val cleanPlat = platformDir.trim().lowercase().ifBlank { "ds" }
+    val safeW = reqWidth.coerceAtLeast(320)
+    val safeH = reqHeight.coerceAtLeast(320)
     val candidates = listOf("bezels/$cleanPlat/$fileName", "bezels/$fileName")
     for (assetPath in candidates) {
+        val cacheKey = "$assetPath|${safeW}x$safeH"
+        BezelBitmapCache.get(cacheKey)?.let { return@withContext it }
+
         val decoded = runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             context.assets.open(assetPath).use { stream ->
-                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                BitmapFactory.decodeStream(stream, null, bounds)
             }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = calculateInSampleSize(bounds, safeW, safeH)
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            val bmp = context.assets.open(assetPath).use { stream ->
+                BitmapFactory.decodeStream(stream, null, opts)
+            } ?: return@runCatching null
+            CachedBezelEntry(bmp, bmp.asImageBitmap())
         }.getOrNull()
-        if (decoded != null) return decoded
+
+        if (decoded != null) {
+            BezelBitmapCache.put(cacheKey, decoded)
+            return@withContext decoded
+        }
     }
-    return null
+    null
 }
 
 @Composable
@@ -160,12 +279,34 @@ fun ConsoleBezelOverlayView(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalContext.current
-    val studioDsBezelBmp = remember(family, platformDir) {
-        loadPlatformBezelBitmap(ctx, platformDir, "${family.key}.webp")
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    val dm = ctx.resources.displayMetrics
+    val targetW = (if (viewportSize.width > 0) viewportSize.width else dm.widthPixels).coerceAtLeast(320)
+    val targetH = (if (viewportSize.height > 0) viewportSize.height else dm.heightPixels).coerceAtLeast(320)
+
+    val studioEntries by produceState<Pair<CachedBezelEntry?, CachedBezelEntry?>>(
+        initialValue = null to null,
+        family,
+        platformDir,
+        targetW,
+        targetH,
+    ) {
+        val land = loadPlatformBezelEntry(ctx, platformDir, "${family.key}.webp", targetW, targetH)
+        val port = loadPlatformBezelEntry(ctx, platformDir, "${family.key}_portrait.webp", targetW, targetH)
+        value = land to port
     }
-    val studioDsPortBmp = remember(family, platformDir) {
-        loadPlatformBezelBitmap(ctx, platformDir, "${family.key}_portrait.webp")
+    val landEntry = studioEntries.first
+    val portEntry = studioEntries.second
+    DisposableEffect(landEntry, portEntry) {
+        BezelBitmapCache.acquire(landEntry)
+        BezelBitmapCache.acquire(portEntry)
+        onDispose {
+            BezelBitmapCache.release(landEntry)
+            BezelBitmapCache.release(portEntry)
+        }
     }
+    val studioDsBezelBmp = landEntry?.takeIf { !it.bitmap.isRecycled }?.imageBitmap
+    val studioDsPortBmp = portEntry?.takeIf { !it.bitmap.isRecycled }?.imageBitmap
     val rawPalette = remember(family) { resolveBezelPalette(family) }
     val outerBase by animateColorAsState(rawPalette.outerBase, tween(250), label = "bezelOuter")
     val outerShade by animateColorAsState(rawPalette.outerShade, tween(250), label = "bezelShade")
@@ -186,7 +327,7 @@ fun ConsoleBezelOverlayView(
     val density = LocalDensity.current.density
     val alpha = opacity.coerceIn(0.25f, 1.0f)
 
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier.fillMaxSize().onSizeChanged { viewportSize = it }) {
         val w = size.width
         val h = size.height
         if (w <= 1f || h <= 1f) return@Canvas

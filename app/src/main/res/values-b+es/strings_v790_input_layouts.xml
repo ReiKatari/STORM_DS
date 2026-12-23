@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">Modo de prueba: pulse botones en pantalla • Atrás para volver</string>
     <string name="live_test_status_pressed_format">Modo de prueba: pulsados [%s] • Atrás para volver</string>
     <string name="live_test_exit">Salir de prueba</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">测试模式: 请触摸屏幕按键 • 点击返回键退出</string>
     <string name="live_test_status_pressed_format">测试模式: 已按下 [%s] • 点击返回键退出</string>
     <string name="live_test_exit">退出测试</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

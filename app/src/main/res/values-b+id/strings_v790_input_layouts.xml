@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">Mode uji: tekan tombol di layar • Kembali untuk keluar</string>
     <string name="live_test_status_pressed_format">Mode uji: ditekan [%s] • Kembali untuk keluar</string>
     <string name="live_test_exit">Keluar uji</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

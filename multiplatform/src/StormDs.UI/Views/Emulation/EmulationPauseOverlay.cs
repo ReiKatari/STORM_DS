@@ -95,6 +95,8 @@ public class EmulationPauseOverlay : Border
         resContent.Children.Add(new TextBlock { Text = StormDsLoc.T("ResumeBtn"), FontSize = 12, FontWeight = FontWeight.Bold, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
         resumeBtn.Content = resContent;
         resumeBtn.Click += (_, _) => ResumeRequested?.Invoke();
+        ToolTip.SetTip(resumeBtn, StormDsLoc.T("ResumeBtn"));
+        ToolTip.SetShowDelay(resumeBtn, 350);
         headerRow.Children.Add(resumeBtn);
         Grid.SetColumn(resumeBtn, 1);
 
@@ -139,6 +141,8 @@ public class EmulationPauseOverlay : Border
                 if (SaveSlotRequested != null) SaveSlotRequested(slot);
                 else StormDsUiState.Instance.EngineService.SaveState(slot);
             });
+            ToolTip.SetTip(saveBtn, $"{StormDsLoc.T("ActionSave")} ({string.Format(StormDsLoc.T("ModalSlotLabelFormat"), slot + 1)})");
+            ToolTip.SetShowDelay(saveBtn, 350);
             var loadBtn = CreateMiniSlotButton(StormDsLoc.T("ActionLaunch"), Color.Parse("#38BDF8"), () =>
             {
                 if (!StormDsUiState.Instance.RetroAchievementsService.IsFeatureAllowedInCurrentMode("loadstate"))
@@ -149,6 +153,8 @@ public class EmulationPauseOverlay : Border
                 if (LoadSlotRequested != null) LoadSlotRequested(slot);
                 else StormDsUiState.Instance.EngineService.LoadState(slot);
             });
+            ToolTip.SetTip(loadBtn, $"{StormDsLoc.T("ActionLaunch")} ({string.Format(StormDsLoc.T("ModalSlotLabelFormat"), slot + 1)})");
+            ToolTip.SetShowDelay(loadBtn, 350);
             btnRow.Children.Add(saveBtn);
             btnRow.Children.Add(loadBtn);
             Grid.SetColumn(loadBtn, 1);
@@ -248,6 +254,8 @@ public class EmulationPauseOverlay : Border
             if (RewindRequested != null) RewindRequested();
             else StormDsUiState.Instance.EngineService.PopRewind();
         };
+        ToolTip.SetTip(rewindBtn, $"{StormDsLoc.T("ActionRewind")} ({cfg.RewindSpeed:0.#}x)");
+        ToolTip.SetShowDelay(rewindBtn, 350);
         bottomRow.Children.Add(rewindBtn);
 
         var exitBtn = new AuroraVolumetricButton
@@ -267,6 +275,8 @@ public class EmulationPauseOverlay : Border
         exStack.Children.Add(new TextBlock { Text = StormDsLoc.T("ExitToLibraryBtn"), FontSize = 11, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#EF4444")), VerticalAlignment = VerticalAlignment.Center });
         exitBtn.Content = exStack;
         exitBtn.Click += (_, _) => StopEmulationRequested?.Invoke();
+        ToolTip.SetTip(exitBtn, StormDsLoc.T("ExitToLibraryBtn"));
+        ToolTip.SetShowDelay(exitBtn, 350);
         bottomRow.Children.Add(exitBtn);
         Grid.SetColumn(exitBtn, 1);
 
@@ -329,6 +339,8 @@ public class EmulationPauseOverlay : Border
         Grid.SetColumn(textStack, 1);
 
         border.Child = row;
+        ToolTip.SetTip(border, string.IsNullOrWhiteSpace(sub) ? title : $"{title} - {sub}");
+        ToolTip.SetShowDelay(border, 350);
         border.PointerPressed += (_, _) =>
         {
             AuroraTactileFeedbackService.Instance.PlayClick();

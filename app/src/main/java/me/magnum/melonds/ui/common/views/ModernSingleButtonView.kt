@@ -361,63 +361,196 @@ class ModernSingleButtonView @JvmOverloads constructor(
         val isStartSelect = component == LayoutComponent.BUTTON_START || component == LayoutComponent.BUTTON_SELECT
 
         if (isFaceButton) {
+            canvas.restore()
+            canvas.save()
             drawFaceButtonCap(canvas, cx, cy, w, h, component!!, style)
         } else if (isShoulder) {
-            val cornerRadius = min(w, h) * 0.45f
-            val shoulderPath = Path()
-            if (component == LayoutComponent.BUTTON_L) {
-                val radii = floatArrayOf(
-                    cornerRadius, cornerRadius,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius * 0.75f, cornerRadius * 0.75f
-                )
-                shoulderPath.addRoundRect(rect, radii, Path.Direction.CW)
-            } else {
-                val radii = floatArrayOf(
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius, cornerRadius,
-                    cornerRadius * 0.75f, cornerRadius * 0.75f,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f
-                )
-                shoulderPath.addRoundRect(rect, radii, Path.Direction.CW)
+            canvas.restore()
+            canvas.save()
+
+            val density = resources.displayMetrics.density
+            val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+            val effPressGlow = maxOf(pressAnim, buttonGlow)
+            val padX = (3.5f * density).coerceAtMost(w * 0.10f)
+            val skirtDepth = (3.5f * density).coerceAtMost(h * 0.22f)
+            val capRect = RectF(padX, 2f * density, w - padX, (h - skirtDepth - 2.5f * density).coerceAtLeast(8f))
+            val cornerRadius = min(capRect.width(), capRect.height()) * 0.45f
+
+            fun buildShoulderPath(r: RectF, cr: Float): Path {
+                val rArr = if (component == LayoutComponent.BUTTON_L) {
+                    floatArrayOf(cr, cr, cr * 0.25f, cr * 0.25f, cr * 0.25f, cr * 0.25f, cr * 0.75f, cr * 0.75f)
+                } else {
+                    floatArrayOf(cr * 0.25f, cr * 0.25f, cr, cr, cr * 0.75f, cr * 0.75f, cr * 0.25f, cr * 0.25f)
+                }
+                return Path().apply { addRoundRect(r, rArr, Path.Direction.CW) }
             }
 
-            // Drop shadow
-            canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 4f, rect.right + 2f, rect.bottom + 4f), cornerRadius * 0.5f, cornerRadius * 0.5f, shadowPaint)
+            val capShiftY = skirtDepth * 0.85f * pressAnim
+            val baseSkirtY = skirtDepth * (1f - 0.14f * pressAnim)
 
-            if (buttonGlow > 0f) {
-                bgPaint.color = pressedBg
-                activeGlowPaint.alpha = (buttonGlow * 170).toInt()
-                canvas.drawPath(shoulderPath, activeGlowPaint)
-                canvas.drawPath(shoulderPath, bgPaint)
-                canvas.drawPath(shoulderPath, activeStrokePaint)
-            } else {
-                bgPaint.color = defaultBg
-                canvas.drawPath(shoulderPath, bgPaint)
-                canvas.drawPath(shoulderPath, strokePaint)
+            // Recessed shadow socket
+            val socketRect = RectF(capRect.left - 1.5f, capRect.top + skirtDepth * 0.25f - 1f, capRect.right + 1.5f, capRect.bottom + skirtDepth + 1.5f)
+            shadowPaint.color = 0xCC05070C.toInt()
+            canvas.drawPath(buildShoulderPath(socketRect, cornerRadius + 1.5f), shadowPaint)
+            shadowPaint.color = Color.parseColor("#59000000")
+
+            // 3-step extruded 3D dark skirt
+            val skirtDark = lerpColor(pressedBg, Color.BLACK, 0.62f)
+            val skirtMid = lerpColor(pressedBg, Color.BLACK, 0.36f)
+            for (step in 3 downTo 1) {
+                val t = step / 3f
+                val sy = capShiftY + (baseSkirtY - capShiftY) * t
+                val sRect = RectF(capRect.left, capRect.top + sy, capRect.right, capRect.bottom + sy)
+                bgPaint.color = lerpColor(skirtMid, skirtDark, t)
+                canvas.drawPath(buildShoulderPath(sRect, cornerRadius), bgPaint)
             }
 
-            drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.52f, w - padding * 2, style)
+            // Physically depressed bumper cap
+            val capScale = 1f - 0.045f * pressAnim
+            canvas.save()
+            canvas.translate(0f, capShiftY)
+            canvas.scale(capScale, capScale, capRect.centerX(), capRect.centerY())
+
+            val shoulderPath = buildShoulderPath(capRect, cornerRadius)
+            if (effPressGlow > 0.01f) {
+                val glowR = capRect.width() * 0.58f
+                activeGlowPaint.shader = RadialGradient(
+                    capRect.centerX(), capRect.centerY(), glowR,
+                    Color.argb((effPressGlow * 100f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP,
+                )
+                canvas.drawCircle(capRect.centerX(), capRect.centerY(), glowR, activeGlowPaint)
+                activeGlowPaint.shader = null
+            }
+
+            bgPaint.shader = LinearGradient(
+                capRect.centerX(), capRect.top, capRect.centerX(), capRect.bottom,
+                lerpColor(lerpColor(defaultBg, Color.WHITE, 0.14f), pressedBg, effPressGlow * 0.65f),
+                lerpColor(pressedBg, Color.BLACK, 0.12f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawPath(shoulderPath, bgPaint)
+            bgPaint.shader = null
+
+            // Inner bevel dish
+            val inset = (2.4f * density).coerceAtMost(capRect.height() * 0.18f)
+            val innerRect = RectF(capRect.left + inset, capRect.top + inset, capRect.right - inset, capRect.bottom - inset)
+            bgPaint.shader = LinearGradient(
+                innerRect.centerX(), innerRect.top, innerRect.centerX(), innerRect.bottom,
+                lerpColor(pressedBg, Color.BLACK, 0.18f),
+                lerpColor(pressedBg, defaultBg, 0.55f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawPath(buildShoulderPath(innerRect, (cornerRadius - inset * 0.5f).coerceAtLeast(2f)), bgPaint)
+            bgPaint.shader = null
+
+            // Upper specular highlight arc
+            val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.6f * density).coerceAtLeast(1.5f)
+                strokeCap = Paint.Cap.ROUND
+                color = lerpColor(Color.argb(85, 255, 255, 255), activeStroke, effPressGlow * 0.65f)
+            }
+            canvas.drawLine(capRect.left + cornerRadius * 0.45f, capRect.top + 1.8f, capRect.right - cornerRadius * 0.45f, capRect.top + 1.8f, specPaint)
+
+            // Crisp border
+            val borderPaint = Paint(strokePaint).apply {
+                strokeWidth = (1.4f + 1.0f * effPressGlow) * density.coerceAtLeast(1f)
+                color = lerpColor(normalStroke, activeStroke, effPressGlow)
+                strokeJoin = Paint.Join.ROUND
+            }
+            canvas.drawPath(shoulderPath, borderPaint)
+
+            drawTextLabel(canvas, capRect.centerX(), capRect.centerY(), getLabel(), min(capRect.width(), capRect.height()) * 0.52f, capRect.width() - padX, style)
+            canvas.restore()
         } else if (isStartSelect) {
-            val rx = min(w, h) * 0.44f
-            // Drop shadow
-            canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 3.5f, rect.right + 2f, rect.bottom + 3.5f), rx, rx, shadowPaint)
+            canvas.restore()
+            canvas.save()
 
-            if (buttonGlow > 0f) {
-                bgPaint.color = pressedBg
-                activeGlowPaint.alpha = (buttonGlow * 170).toInt()
-                val glowRect = RectF(rect.left - 3f, rect.top - 3f, rect.right + 3f, rect.bottom + 3f)
-                canvas.drawRoundRect(glowRect, rx + 3f, rx + 3f, activeGlowPaint)
-                canvas.drawRoundRect(rect, rx, rx, bgPaint)
-                canvas.drawRoundRect(rect, rx, rx, activeStrokePaint)
-            } else {
-                bgPaint.color = defaultBg
-                canvas.drawRoundRect(rect, rx, rx, bgPaint)
-                canvas.drawRoundRect(rect, rx, rx, strokePaint)
+            val density = resources.displayMetrics.density
+            val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+            val effPressGlow = maxOf(pressAnim, buttonGlow)
+            val padX = (3.0f * density).coerceAtMost(w * 0.08f)
+            val skirtDepth = (2.8f * density).coerceAtMost(h * 0.22f)
+            val capRect = RectF(padX, 2f * density, w - padX, (h - skirtDepth - 2.0f * density).coerceAtLeast(8f))
+            val rx = min(capRect.width(), capRect.height()) * 0.5f
+            val capShiftY = skirtDepth * 0.78f * pressAnim
+            val baseSkirtY = skirtDepth * (1f - 0.15f * pressAnim)
+
+            // Recessed shadow socket
+            val socketRect = RectF(capRect.left - 1.5f, capRect.top + skirtDepth * 0.25f - 1f, capRect.right + 1.5f, capRect.bottom + skirtDepth + 1.5f)
+            shadowPaint.color = 0xCC05070C.toInt()
+            canvas.drawRoundRect(socketRect, rx + 1.5f, rx + 1.5f, shadowPaint)
+            shadowPaint.color = Color.parseColor("#59000000")
+
+            // 3-step extruded 3D dark skirt
+            val skirtDark = lerpColor(pressedBg, Color.BLACK, 0.60f)
+            val skirtMid = lerpColor(pressedBg, Color.BLACK, 0.36f)
+            for (step in 3 downTo 1) {
+                val t = step / 3f
+                val sy = capShiftY + (baseSkirtY - capShiftY) * t
+                val sRect = RectF(capRect.left, capRect.top + sy, capRect.right, capRect.bottom + sy)
+                bgPaint.color = lerpColor(skirtMid, skirtDark, t)
+                canvas.drawRoundRect(sRect, rx, rx, bgPaint)
             }
 
-            drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.31f, w - padding * 4, style)
+            // Physically depressed pill cap
+            val capScale = 1f - 0.045f * pressAnim
+            canvas.save()
+            canvas.translate(0f, capShiftY)
+            canvas.scale(capScale, capScale, capRect.centerX(), capRect.centerY())
+
+            if (effPressGlow > 0.01f) {
+                val glowR = capRect.width() * 0.60f
+                activeGlowPaint.shader = RadialGradient(
+                    capRect.centerX(), capRect.centerY(), glowR,
+                    Color.argb((effPressGlow * 96f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP,
+                )
+                canvas.drawCircle(capRect.centerX(), capRect.centerY(), glowR, activeGlowPaint)
+                activeGlowPaint.shader = null
+            }
+
+            bgPaint.shader = LinearGradient(
+                capRect.centerX(), capRect.top, capRect.centerX(), capRect.bottom,
+                lerpColor(lerpColor(defaultBg, Color.WHITE, 0.14f * (1f - pressAnim)), pressedBg, effPressGlow * 0.65f),
+                lerpColor(pressedBg, Color.BLACK, 0.10f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(capRect, rx, rx, bgPaint)
+            bgPaint.shader = null
+
+            // Inner bevel dish
+            val inset = (2.0f * density).coerceAtMost(capRect.height() * 0.16f)
+            val innerRect = RectF(capRect.left + inset, capRect.top + inset, capRect.right - inset, capRect.bottom - inset)
+            val innerRx = (rx - inset).coerceAtLeast(2f)
+            bgPaint.shader = LinearGradient(
+                innerRect.centerX(), innerRect.top, innerRect.centerX(), innerRect.bottom,
+                lerpColor(pressedBg, Color.BLACK, 0.16f),
+                lerpColor(pressedBg, defaultBg, 0.55f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(innerRect, innerRx, innerRx, bgPaint)
+            bgPaint.shader = null
+
+            // Upper specular highlight arc
+            val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.5f * density).coerceAtLeast(1.4f)
+                strokeCap = Paint.Cap.ROUND
+                color = lerpColor(Color.argb(80, 255, 255, 255), activeStroke, effPressGlow * 0.65f)
+            }
+            canvas.drawLine(capRect.left + rx * 0.85f, capRect.top + 1.6f, capRect.right - rx * 0.85f, capRect.top + 1.6f, specPaint)
+
+            // Crisp border
+            val borderPaint = Paint(strokePaint).apply {
+                strokeWidth = (1.2f + 0.9f * effPressGlow) * density.coerceAtLeast(1f)
+                color = lerpColor(normalStroke, activeStroke, effPressGlow)
+            }
+            canvas.drawRoundRect(capRect, rx, rx, borderPaint)
+
+            drawTextLabel(canvas, capRect.centerX(), capRect.centerY(), getLabel(), min(capRect.width(), capRect.height()) * 0.34f, capRect.width() - padX * 2, style)
+            canvas.restore()
         } else if (isHotkeyButton) {
             drawNesGoldCircularHotkey(canvas, cx, cy, w, h, padding, style)
         } else {
@@ -637,94 +770,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
         }
         val radius = min(w, h) * 0.44f
 
-        canvas.drawCircle(cx + 1.5f, cy + radius * 0.14f + 2f, radius * 1.03f, shadowPaint)
-
-        if (buttonGlow > 0f) {
-            val glowCol = when (style) {
-                ButtonColorStyle.CLASSIC_WHITE -> Color.parseColor("#6638BDF8")
-                ButtonColorStyle.CLASSIC_GREY -> Color.parseColor("#6694A3B8")
-                ButtonColorStyle.CRIMSON_RUBY -> Color.parseColor("#66FF1744")
-                ButtonColorStyle.MIDNIGHT_PURPLE -> Color.parseColor("#66C084FC")
-                ButtonColorStyle.GOLD_LUXURY -> Color.parseColor("#66FFD700")
-                ButtonColorStyle.EMERALD_MATRIX -> Color.parseColor("#6600E676")
-                ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#6600D2FF")
-                ButtonColorStyle.WII_U_DARK -> Color.parseColor("#6638BDF8")
-                ButtonColorStyle.SWITCH_NEON -> when (faceInput) {
-                    Input.A, Input.B -> Color.parseColor("#66FF3E3E")
-                    else -> Color.parseColor("#660AB9E6")
-                }
-                ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#6694A3B8")
-                ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#80FF0033")
-                ButtonColorStyle.GAMECUBE_INDIGO -> when (faceInput) {
-                    Input.A -> Color.parseColor("#6600B894")
-                    Input.B -> Color.parseColor("#66D63031")
-                    else -> Color.parseColor("#66A4B0BE")
-                }
-                ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#66C70039")
-                ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#66706FD3")
-                ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#66FFD700")
-                ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#6600D2D3")
-                ButtonColorStyle.SNES_SUPER -> when (faceInput) {
-                    Input.A -> Color.parseColor("#66FF7675")
-                    Input.B -> Color.parseColor("#66FFEAA7")
-                    Input.X -> Color.parseColor("#6674B9FF")
-                    else -> Color.parseColor("#6655EFC4")
-                }
-                ButtonColorStyle.STORM_ARCADE_RETRO -> when (faceInput) {
-                    Input.A -> Color.parseColor("#663B82F6")
-                    Input.B -> Color.parseColor("#66FBBF24")
-                    Input.X -> Color.parseColor("#66EF4444")
-                    else -> Color.parseColor("#6610B981")
-                }
-                ButtonColorStyle.STORM_AURORA_SPECTRUM -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80FB7185")
-                    Input.B -> Color.parseColor("#8034D399")
-                    Input.X -> Color.parseColor("#8038BDF8")
-                    else -> Color.parseColor("#80FCD34D")
-                }
-                ButtonColorStyle.STORM_CYBERPUNK_NEON -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80FCEE0A")
-                    Input.B -> Color.parseColor("#80FF003C")
-                    Input.X -> Color.parseColor("#8000F0FF")
-                    else -> Color.parseColor("#80B026FF")
-                }
-                ButtonColorStyle.STORM_FROST_GLACIER -> when (faceInput) {
-                    Input.A -> Color.parseColor("#800EA5E9")
-                    Input.B -> Color.parseColor("#8014B8A6")
-                    Input.X -> Color.parseColor("#8006B6D4")
-                    else -> Color.parseColor("#8038BDF8")
-                }
-                ButtonColorStyle.STORM_SAKURA_BLOSSOM -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80E11D48")
-                    Input.B -> Color.parseColor("#80F472B6")
-                    Input.X -> Color.parseColor("#80C084FC")
-                    else -> Color.parseColor("#80FB7185")
-                }
-                ButtonColorStyle.STORM_SOLAR_FUSION -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80D97706")
-                    Input.B -> Color.parseColor("#80F59E0B")
-                    Input.X -> Color.parseColor("#80EA580C")
-                    else -> Color.parseColor("#80FB923C")
-                }
-                ButtonColorStyle.POKEWALKER_CLASSIC -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80FF3B5C")
-                    Input.B -> Color.parseColor("#80F8FAFC")
-                    Input.X -> Color.parseColor("#80475569")
-                    else -> Color.parseColor("#809DB08E")
-                }
-                ButtonColorStyle.POKEWALKER_JOHTO -> when (faceInput) {
-                    Input.A -> Color.parseColor("#80F59E0B")
-                    Input.B -> Color.parseColor("#80CBD5E1")
-                    Input.X -> Color.parseColor("#8038BDF8")
-                    else -> Color.parseColor("#80EF4444")
-                }
-                else -> Color.parseColor("#6600E5FF")
-            }
-            activeGlowPaint.color = glowCol
-            activeGlowPaint.alpha = (buttonGlow * 200).toInt()
-            canvas.drawCircle(cx, cy, radius * 1.12f, activeGlowPaint)
-        }
-
         val (cTop, cBottom) = when (style) {
             ButtonColorStyle.CLASSIC_WHITE -> Pair(Color.parseColor("#FFFFFF"), Color.parseColor("#CBD5E1"))
             ButtonColorStyle.CLASSIC_GREY -> Pair(Color.parseColor("#64748B"), Color.parseColor("#334155"))
@@ -806,73 +851,147 @@ class ModernSingleButtonView @JvmOverloads constructor(
             else -> Pair(Color.parseColor("#334155"), Color.parseColor("#0F172A"))
         }
 
-        val specShift = pressDepth * radius * 0.14f
-        val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val density = resources.displayMetrics.density
+        val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+        val effGlow = maxOf(pressAnim, buttonGlow)
+        val r = min(w, h) * 0.41f
+        val skirtDepth = (3.8f * density).coerceAtMost(r * 0.20f)
+        val capY = cy + skirtDepth * 0.80f * pressAnim
+        val capScale = 1f - 0.032f * pressAnim
+        val capR = r * capScale
+
+        val borderGlow = when (style) {
+            ButtonColorStyle.SWITCH_NEON -> when (faceInput) {
+                Input.A, Input.B -> Color.parseColor("#FF3E3E")
+                else -> Color.parseColor("#0AB9E6")
+            }
+            ButtonColorStyle.GAMECUBE_INDIGO -> when (faceInput) {
+                Input.A -> Color.parseColor("#00B894")
+                Input.B -> Color.parseColor("#D63031")
+                else -> Color.parseColor("#A4B0BE")
+            }
+            ButtonColorStyle.SNES_SUPER -> when (faceInput) {
+                Input.A -> Color.parseColor("#FF1744")
+                Input.B -> Color.parseColor("#FBBF24")
+                Input.X -> Color.parseColor("#60A5FA")
+                else -> Color.parseColor("#34D399")
+            }
+            ButtonColorStyle.STORM_ARCADE_RETRO -> when (faceInput) {
+                Input.A -> Color.parseColor("#3B82F6")
+                Input.B -> Color.parseColor("#FBBF24")
+                Input.X -> Color.parseColor("#EF4444")
+                else -> Color.parseColor("#10B981")
+            }
+            ButtonColorStyle.STORM_AURORA_SPECTRUM, ButtonColorStyle.STORM_SAKURA_BLOSSOM -> Color.parseColor("#FB7185")
+            ButtonColorStyle.STORM_CYBERPUNK_NEON -> Color.parseColor("#FCEE0A")
+            ButtonColorStyle.STORM_FROST_GLACIER -> Color.parseColor("#38BDF8")
+            ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#F59E0B")
+            ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
+            ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
+            else -> activeStrokePaint.color
+        }
+
+        // 1. Soft dark radial contact shadow socket + subtle rim stroke
+        val sockCenterY = cy + skirtDepth * 0.45f
+        val sockR = r + 5f * density
+        val sockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.FILL
             shader = RadialGradient(
-                cx - radius * 0.30f + specShift,
-                cy - radius * 0.35f + specShift,
-                radius * 1.35f,
-                if (buttonGlow > 0f) cBottom else cTop,
-                cBottom,
+                cx, sockCenterY, sockR,
+                intArrayOf(0xCC030509.toInt(), 0x88070B12.toInt(), Color.TRANSPARENT),
+                floatArrayOf(0f, 0.65f, 1f),
                 Shader.TileMode.CLAMP,
             )
         }
-        canvas.drawCircle(cx, cy, radius, capPaint)
-
-        val bevelRect = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
-        val bevelLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        canvas.drawCircle(cx, sockCenterY, sockR, sockPaint)
+        val sockRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
-            strokeWidth = 3.5f
-            color = Color.parseColor("#99FFFFFF")
+            strokeWidth = (1.5f * density).coerceAtLeast(1.5f)
+            color = lerpColor(Color.argb(36, 255, 255, 255), Color.argb(140, Color.red(borderGlow), Color.green(borderGlow), Color.blue(borderGlow)), effGlow)
         }
-        val bevelDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.style = Paint.Style.STROKE
-            strokeWidth = 3.5f
-            color = Color.parseColor("#99000000")
-        }
-        canvas.drawArc(bevelRect, 135f, 180f, false, bevelLight)
-        canvas.drawArc(bevelRect, -45f, 180f, false, bevelDark)
+        canvas.drawCircle(cx, cy + skirtDepth * 0.35f, r + 1.6f, sockRimPaint)
 
-        if (buttonGlow > 0f) {
-            activeStrokePaint.color = when (style) {
-                ButtonColorStyle.SWITCH_NEON -> when (faceInput) {
-                    Input.A, Input.B -> Color.parseColor("#FF3E3E")
-                    else -> Color.parseColor("#0AB9E6")
-                }
-                ButtonColorStyle.GAMECUBE_INDIGO -> when (faceInput) {
-                    Input.A -> Color.parseColor("#00B894")
-                    Input.B -> Color.parseColor("#D63031")
-                    else -> Color.parseColor("#A4B0BE")
-                }
-                ButtonColorStyle.SNES_SUPER -> when (faceInput) {
-                    Input.A -> Color.parseColor("#FF1744")
-                    Input.B -> Color.parseColor("#FBBF24")
-                    Input.X -> Color.parseColor("#60A5FA")
-                    else -> Color.parseColor("#34D399")
-                }
-                ButtonColorStyle.STORM_ARCADE_RETRO -> when (faceInput) {
-                    Input.A -> Color.parseColor("#3B82F6")
-                    Input.B -> Color.parseColor("#FBBF24")
-                    Input.X -> Color.parseColor("#EF4444")
-                    else -> Color.parseColor("#10B981")
-                }
-                ButtonColorStyle.STORM_AURORA_SPECTRUM, ButtonColorStyle.STORM_SAKURA_BLOSSOM -> Color.parseColor("#FB7185")
-                ButtonColorStyle.STORM_CYBERPUNK_NEON -> Color.parseColor("#FCEE0A")
-                ButtonColorStyle.STORM_FROST_GLACIER -> Color.parseColor("#38BDF8")
-                ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#F59E0B")
-                ButtonColorStyle.POKEWALKER_CLASSIC -> Color.parseColor("#FF3B5C")
-                ButtonColorStyle.POKEWALKER_JOHTO -> Color.parseColor("#F59E0B")
-                else -> activeStrokePaint.color
+        // 2. Pressed radial glow halo
+        if (effGlow > 0.01f) {
+            val glowR = r * (1.16f + 0.14f * effGlow)
+            activeGlowPaint.shader = RadialGradient(
+                cx, capY, glowR,
+                Color.argb((effGlow * 112f).toInt().coerceIn(0, 255), Color.red(borderGlow), Color.green(borderGlow), Color.blue(borderGlow)),
+                Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            )
+            canvas.drawCircle(cx, capY, glowR, activeGlowPaint)
+            activeGlowPaint.shader = null
+        }
+
+        // 3. 3-step extruded 3D dark skirt
+        val baseSkirtY = cy + skirtDepth * (1f - 0.12f * pressAnim)
+        val skirtDark = lerpColor(cBottom, Color.BLACK, 0.58f)
+        val skirtMid = lerpColor(cBottom, Color.BLACK, 0.34f)
+        val skirtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.FILL }
+        skirtPaint.color = Color.argb(143, 0, 0, 0)
+        canvas.drawCircle(cx, baseSkirtY + 2f, capR * 1.01f, skirtPaint)
+        for (step in 3 downTo 1) {
+            val t = step / 3f
+            skirtPaint.color = lerpColor(skirtMid, skirtDark, t)
+            canvas.drawCircle(cx, capY + (baseSkirtY - capY) * t, capR, skirtPaint)
+        }
+
+        // 4. Beveled outer vertical gradient cap
+        val outerTop = if (effGlow > 0.5f) cBottom else lerpColor(cTop, Color.WHITE, 0.18f)
+        val outerBot = if (effGlow > 0.5f) lerpColor(cBottom, cTop, 0.35f) else cBottom
+        val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.FILL
+            shader = LinearGradient(cx, capY - capR, cx, capY + capR, outerTop, outerBot, Shader.TileMode.CLAMP)
+        }
+        canvas.drawCircle(cx, capY, capR, capPaint)
+
+        // 5. Sculpted inner thumb dish (0.78f * capR)
+        val dishR = capR * 0.78f
+        val dishPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.FILL
+            shader = LinearGradient(
+                cx, capY - dishR, cx, capY + dishR,
+                lerpColor(cBottom, Color.BLACK, 0.24f),
+                lerpColor(cBottom, cTop, 0.65f),
+                Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawCircle(cx, capY, dishR, dishPaint)
+
+        // 6. Upper specular highlight arc (205..335 deg)
+        val specInset = (2.4f * density).coerceAtMost(capR * 0.15f)
+        val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.STROKE
+            strokeWidth = (2.0f * density).coerceAtLeast(2.0f)
+            strokeCap = Paint.Cap.ROUND
+            color = lerpColor(Color.argb(76, 255, 255, 255), Color.argb(192, Color.red(borderGlow), Color.green(borderGlow), Color.blue(borderGlow)), effGlow)
+        }
+        canvas.drawArc(
+            RectF(cx - capR + specInset, capY - capR + specInset, cx + capR - specInset, capY + capR - specInset),
+            205f, 130f, false, specPaint,
+        )
+
+        // 7. Crisp border + pressed dish ring
+        val borderStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.STROKE
+            strokeWidth = (1.4f + 1.1f * effGlow) * density.coerceAtLeast(1f)
+            color = lerpColor(Color.argb(178, Color.red(borderGlow), Color.green(borderGlow), Color.blue(borderGlow)), borderGlow, effGlow)
+        }
+        canvas.drawCircle(cx, capY, (capR - 0.8f).coerceAtLeast(1f), borderStroke)
+        if (effGlow > 0.01f) {
+            val dishRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.5f * density).coerceAtLeast(1.5f)
+                color = Color.argb((effGlow * 108f).toInt().coerceIn(0, 255), Color.red(borderGlow), Color.green(borderGlow), Color.blue(borderGlow))
             }
-            canvas.drawCircle(cx, cy, radius, activeStrokePaint)
+            canvas.drawCircle(cx, capY, dishR, dishRim)
         }
 
+        // 8. Label moved down to capY and scaled in sync
         val label = getLabel()
-        textPaint.textSize = radius * 0.95f
+        textPaint.textSize = r * 0.92f
         textShadowPaint.textSize = textPaint.textSize
-        val textY = cy - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText(label, cx, textY + 2f, textShadowPaint)
+        val textBaselineOffset = (textPaint.descent() + textPaint.ascent()) / 2f
         textPaint.color = when (style) {
             ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL -> if (buttonGlow > 0f) Color.parseColor("#0284C7") else Color.parseColor("#0F172A")
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
@@ -886,7 +1005,12 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.STORM_SAKURA_BLOSSOM, ButtonColorStyle.STORM_SOLAR_FUSION -> Color.parseColor("#0F172A")
             else -> Color.WHITE
         }
-        canvas.drawText(label, cx, textY, textPaint)
+        canvas.save()
+        canvas.translate(cx, capY)
+        canvas.scale(capScale, capScale)
+        canvas.drawText(label, 0f, -textBaselineOffset + 2f, textShadowPaint)
+        canvas.drawText(label, 0f, -textBaselineOffset, textPaint)
+        canvas.restore()
     }
 
     private fun drawFastForwardIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {

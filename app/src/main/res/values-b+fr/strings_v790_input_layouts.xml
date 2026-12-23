@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">Mode test : appuyez sur les boutons à l\'écran • Retour pour quitter</string>
     <string name="live_test_status_pressed_format">Mode test : enfoncés [%s] • Retour pour quitter</string>
     <string name="live_test_exit">Quitter le test</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

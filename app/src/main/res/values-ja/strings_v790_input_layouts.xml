@@ -22,4 +22,10 @@
     <string name="live_test_status_idle">テストモード: 画面上のボタンを押してください • 戻るで終了</string>
     <string name="live_test_status_pressed_format">テストモード: 入力中 [%s] • 戻るで終了</string>
     <string name="live_test_exit">テスト終了</string>
+    <string-array name="pref_input_turbo_frequency_entries">
+        <item>@string/pref_input_turbo_10hz</item>
+        <item>@string/pref_input_turbo_15hz</item>
+        <item>@string/pref_input_turbo_20hz</item>
+        <item>@string/pref_input_turbo_30hz</item>
+    </string-array>
 </resources>

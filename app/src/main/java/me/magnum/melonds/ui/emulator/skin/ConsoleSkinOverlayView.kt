@@ -2,6 +2,7 @@ package me.magnum.melonds.ui.emulator.skin
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -18,6 +19,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -164,10 +169,28 @@ data class Skin3DSpec(
 )
 
 object Skin3DRepository {
-    private val bitmapCache = LruCache<String, Bitmap>(6)
+    private const val MAX_CACHE_KB = 16 * 1024
+    private val bitmapCache = object : LruCache<String, Bitmap>(MAX_CACHE_KB) {
+        override fun sizeOf(key: String, value: Bitmap): Int =
+            (value.allocationByteCount / 1024).coerceAtLeast(1)
+    }
 
     @Volatile
     private var manifestCache: List<Skin3DSpec>? = null
+
+    private fun calculateInSampleSize(options: BitmapFactory.Options, reqW: Int, reqH: Int): Int {
+        val height = options.outHeight
+        val width = options.outWidth
+        var inSampleSize = 1
+        if (height > reqH || width > reqW) {
+            val halfH = height / 2
+            val halfW = width / 2
+            while ((halfH / inSampleSize) >= reqH && (halfW / inSampleSize) >= reqW) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize.coerceAtLeast(1)
+    }
 
     fun getManifest(context: Context): List<Skin3DSpec> {
         manifestCache?.let { return it }
@@ -223,27 +246,59 @@ object Skin3DRepository {
         }
     }
 
-    fun loadBitmap(context: Context, platform: String, style: String): Pair<Skin3DSpec?, Bitmap?> {
+    fun loadBitmap(
+        context: Context,
+        platform: String,
+        style: String,
+        reqW: Int = 1080,
+        reqH: Int = 1920,
+        isLandscape: Boolean = false,
+    ): Pair<Skin3DSpec?, Bitmap?> {
         val cleanPlat = platform.trim().lowercase().ifBlank { "ds" }
         val cleanStyle = style.trim().lowercase()
+        val safeW = reqW.coerceAtLeast(320)
+        val safeH = reqH.coerceAtLeast(320)
         val spec = resolveSpec(context, cleanPlat, cleanStyle)
-        val candidatePaths = listOfNotNull(
-            spec?.assetFile?.let { "skins3d/$it" },
-            "skins3d/$cleanPlat/$cleanStyle.webp",
-            "skins3d/ds/$cleanStyle.webp",
-        ).distinct()
+
+        val candidatePaths = if (isLandscape) {
+            listOfNotNull(
+                spec?.assetFile?.let { f ->
+                    if (f.endsWith("_landscape.webp", ignoreCase = true)) "skins3d/$f"
+                    else "skins3d/${f.substringBeforeLast('.')}_landscape.webp"
+                },
+                "skins3d/$cleanPlat/${cleanStyle}_landscape.webp",
+                "skins3d/ds/${cleanStyle}_landscape.webp",
+                if (spec?.dual == false) spec.assetFile.let { "skins3d/$it" } else null,
+            ).distinct()
+        } else {
+            listOfNotNull(
+                spec?.assetFile?.let { "skins3d/$it" },
+                "skins3d/$cleanPlat/$cleanStyle.webp",
+                "skins3d/ds/$cleanStyle.webp",
+            ).distinct()
+        }
 
         for (assetPath in candidatePaths) {
-            bitmapCache.get(assetPath)?.let { cached ->
+            val cacheKey = "$assetPath|${safeW}x$safeH"
+            bitmapCache.get(cacheKey)?.let { cached ->
                 if (!cached.isRecycled) return spec to cached
             }
             val decoded = runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 context.assets.open(assetPath).use { stream ->
-                    BitmapFactory.decodeStream(stream)
+                    BitmapFactory.decodeStream(stream, null, bounds)
+                }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                val opts = BitmapFactory.Options().apply {
+                    inSampleSize = calculateInSampleSize(bounds, safeW, safeH)
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                context.assets.open(assetPath).use { stream ->
+                    BitmapFactory.decodeStream(stream, null, opts)
                 }
             }.getOrNull()
             if (decoded != null) {
-                bitmapCache.put(assetPath, decoded)
+                bitmapCache.put(cacheKey, decoded)
                 return spec to decoded
             }
         }
@@ -1298,10 +1353,37 @@ fun ConsoleSkinFullFrame(
             else -> platformDir.trim().lowercase().ifBlank { "ds" }
         }
     }
-    val photo3dAsset = remember(activeTheme, effectivePlatform) {
-        if (activeTheme.isPhotorealistic3d) {
-            val (spec, bmp) = Skin3DRepository.loadBitmap(context, effectivePlatform, activeTheme.key)
-            spec to bmp?.asImageBitmap()
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    val dm = context.resources.displayMetrics
+    val targetW = (if (viewportSize.width > 0) viewportSize.width else dm.widthPixels).coerceAtLeast(320)
+    val targetH = (if (viewportSize.height > 0) viewportSize.height else dm.heightPixels).coerceAtLeast(320)
+    val configOrientation = LocalConfiguration.current.orientation
+    val isLandscapeHint = if (viewportSize.width > 0 && viewportSize.height > 0) {
+        viewportSize.width > viewportSize.height
+    } else {
+        configOrientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
+    val photo3dAsset by produceState<Pair<Skin3DSpec?, ImageBitmap?>>(
+        initialValue = null to null,
+        activeTheme,
+        effectivePlatform,
+        targetW,
+        targetH,
+        isLandscapeHint,
+    ) {
+        value = if (activeTheme.isPhotorealistic3d) {
+            withContext(Dispatchers.IO) {
+                val (spec, bmp) = Skin3DRepository.loadBitmap(
+                    context = context,
+                    platform = effectivePlatform,
+                    style = activeTheme.key,
+                    reqW = targetW,
+                    reqH = targetH,
+                    isLandscape = isLandscapeHint,
+                )
+                spec to bmp?.asImageBitmap()
+            }
         } else {
             null to null
         }
@@ -1311,7 +1393,7 @@ fun ConsoleSkinFullFrame(
 
     val density = LocalDensity.current
 
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier.fillMaxSize().onSizeChanged { viewportSize = it }) {
         val w = size.width
         val h = size.height
 
@@ -1380,7 +1462,11 @@ fun ConsoleSkinFullFrame(
         // 3. Draw All Chassis Elements Wrapped Inside ClipOp.Difference
         // Guarantees the 3D skin NEVER draws on top of game pixels
         clipPath(screenCutoutPath, clipOp = ClipOp.Difference) {
-            val canDrawPhoto3d = (isVertical || !isDualScreen) && photo3dImage != null
+            val isPortraitViewport = h >= w
+            val hasLandscapeCompatiblePhoto = !isPortraitViewport && photo3dImage != null &&
+                (photo3dImage.width >= photo3dImage.height || photo3dSpec?.dual == false)
+            val canDrawPhoto3d = photo3dImage != null &&
+                ((isVertical && isPortraitViewport) || (!isDualScreen && (isPortraitViewport || hasLandscapeCompatiblePhoto)))
             if (canDrawPhoto3d) {
                 drawRect(color = palette.primaryBody)
                 val imgW = photo3dImage!!.width.toFloat().coerceAtLeast(1f)

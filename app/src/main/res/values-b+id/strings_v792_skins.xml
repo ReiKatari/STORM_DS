@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="console_skin_entries_v792">
-        <item>STORM AURORA FLUID (Adaptive theme)</item>
+        <item>STORM AURORA FLUID (Tema adaptif)</item>
         <item>STORM AURORA FLUID (Midnight Cyan-Violet)</item>
         <item>STORM AURORA FLUID (Cyber Neon)</item>
         <item>STORM AURORA FLUID (Imperial Gold)</item>
-        <item>Nintendo Switch (Neon Blue and Neon Red)</item>
-        <item>Nintendo Switch OLED (Pure White)</item>
+        <item>Nintendo Switch (Biru Neon dan Merah Neon)</item>
+        <item>Nintendo Switch OLED (Putih Murni)</item>
         <item>Nintendo Switch (Pro Gray)</item>
         <item>Nintendo Switch Lite (Turquoise)</item>
         <item>Nintendo Switch OLED (Tears of the Kingdom)</item>
@@ -47,9 +47,9 @@
         <item>New Nintendo 3DS XL (Majora\'s Mask Gold)</item>
         <item>New Nintendo 3DS XL (Pikachu Yellow)</item>
         <item>Nintendo 3DS (Aqua Blue)</item>
-        <item>Nintendo Pokewalker (NTR-032 Classic)</item>
-        <item>Nintendo Pokewalker (HeartGold Edition)</item>
-        <item>Nintendo Pokewalker (SoulSilver Edition)</item>
+        <item>Nintendo Pokewalker (NTR-032 Klasik)</item>
+        <item>Nintendo Pokewalker (Edisi HeartGold)</item>
+        <item>Nintendo Pokewalker (Edisi SoulSilver)</item>
         <item>Nintendo Pokewalker (Pikachu Yellow)</item>
         <item>Nintendo Pokewalker (Rayquaza Emerald)</item>
         <item>Nintendo Pokewalker (Suicune Crystal)</item>
