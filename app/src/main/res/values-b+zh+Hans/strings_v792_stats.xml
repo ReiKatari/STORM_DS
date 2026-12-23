@@ -47,8 +47,8 @@
     <string name="v792_stats_biorhythm_night">深夜（00:00-06:00）</string>
     <string name="v792_stats_biorhythm_peak">活跃峰值时段：%1$s</string>
     <string name="v792_stats_platform_title">平台分布</string>
-    <string name="v792_stats_platform_nds_label">Nintendo DS</string>
-    <string name="v792_stats_platform_dsi_label">Nintendo DSi</string>
+    <string name="v792_stats_platform_nds_label">任天堂 DS</string>
+    <string name="v792_stats_platform_dsi_label">任天堂 DSi</string>
     <string name="v792_stats_platform_games_count">%1$d款游戏</string>
     <string name="v792_stats_milestones_title">里程碑与纪录</string>
     <string name="v792_stats_milestones_unlocked_count">已达成 %1$d / %2$d</string>

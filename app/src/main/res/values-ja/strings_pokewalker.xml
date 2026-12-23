@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pokewalker_title">Nintendo Pokewalker</string>
-    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_wearables_badge">ウェアラブル</string>
     <string name="pokewalker_model_code">NTR-032</string>
     <string name="pokewalker_pause_menu">ポケウォーカー (NTR-032)</string>
     <string name="pokewalker_layout_button">ポケウォーカー</string>
@@ -26,8 +26,8 @@
     <string name="pokewalker_items_label">どうぐ: %1$d</string>
     <string name="pokewalker_packets_label">IRパケット: %1$d</string>
     <string name="pokewalker_edition_classic">クラシック</string>
-    <string name="pokewalker_edition_heartgold">HeartGold</string>
-    <string name="pokewalker_edition_soulsilver">SoulSilver</string>
+    <string name="pokewalker_edition_heartgold">ハートゴールド</string>
+    <string name="pokewalker_edition_soulsilver">ソウルシルバー</string>
     <string name="pokewalker_mode_home">おでかけ</string>
     <string name="pokewalker_mode_radar">ポケトレ (10 W)</string>
     <string name="pokewalker_mode_dowsing">ダウジング (3 W)</string>

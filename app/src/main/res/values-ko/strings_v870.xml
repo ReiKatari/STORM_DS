@@ -301,19 +301,19 @@
     <string name="v870_translator_engine_deepl">DeepL 신경망 API (API 키)</string>
     <string name="v870_translator_tts_speed_percent" formatted="false">말하기 속도(%)</string>
     <plurals name="v870_stats_session_count">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
+        <item quantity="one">세션 %1$d회</item>
+        <item quantity="other">세션 %1$d회</item>
     </plurals>
     <plurals name="v870_ra_ledger_entries">
-        <item quantity="one">%1$d entry</item>
-        <item quantity="other">%1$d entries</item>
+        <item quantity="one">항목 %1$d개</item>
+        <item quantity="other">항목 %1$d개</item>
     </plurals>
     <plurals name="v870_ra_points_count">
-        <item quantity="one">%1$d point</item>
-        <item quantity="other">%1$d points</item>
+        <item quantity="one">%1$d점</item>
+        <item quantity="other">%1$d점</item>
     </plurals>
     <plurals name="v870_save_undo_steps">
-        <item quantity="one">%1$d step</item>
-        <item quantity="other">%1$d steps</item>
+        <item quantity="one">%1$d단계</item>
+        <item quantity="other">%1$d단계</item>
     </plurals>
 </resources>

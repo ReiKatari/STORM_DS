@@ -35,8 +35,8 @@
     <string name="v870_rom_header_sav_found">DITEMUKAN</string>
     <string name="v870_rom_header_sav_none">TIDAK ADA</string>
     <string name="v870_rom_header_passport">INFO TEKNIS DAN STATUS</string>
-    <string name="v870_rom_header_platform">PLATFORM</string>
-    <string name="v870_rom_header_format">FORMAT</string>
+    <string name="v870_rom_header_platform">SISTEM PLATFORM</string>
+    <string name="v870_rom_header_format">FORMAT FILE</string>
     <string name="v870_rom_header_sav_status">STATUS .SAV</string>
     <string name="v870_rom_header_size">UKURAN ROM</string>
     <string name="v870_rom_header_gamecode_copied">GameCode %1$s disalin!</string>
@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">SISTEM RETROACHIEVEMENTS OFFLINE AKTIF</string>
     <string name="v870_ra_offline_active_desc">Pencapaian disimpan lokal dan disinkronkan saat online</string>
     <string name="v870_ra_offline_login_desc">Masuk ke RetroAchievements untuk cache lokal</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">MODE BIASA</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d antrean</string>
     <string name="v870_ra_pending_send_label">Menunggu pengiriman</string>
@@ -297,7 +297,7 @@
     <string name="v870_input_gyro_dpad">Kemiringan D-Pad (Balap)</string>
     <string name="v870_input_gyro_paddle">Sensor Analog Slot-2</string>
     <string name="v870_translator_engine_google">Google Terjemahan (Online, cepat)</string>
-    <string name="v870_translator_engine_mlkit" formatted="false">Google ML Kit (100% Offline Neural)</string>
+    <string name="v870_translator_engine_mlkit" formatted="false">Google ML Kit (100% Neural Offline)</string>
     <string name="v870_translator_engine_deepl">DeepL Neural API (Kunci API)</string>
     <string name="v870_translator_tts_speed_percent" formatted="false">Kecepatan suara (%)</string>
     <plurals name="v870_stats_session_count">

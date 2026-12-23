@@ -58,7 +58,7 @@
     <string-array name="gba_slot_options" tools:ignore="InconsistentArrays">
         <item>Ninguno</item>
         <item>ROM de GBA</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibración)</item>
         <item>Expansión de memoria</item>
         <item>Entrada analógica</item>
         <item>Motion Pak (Homebrew)</item>
@@ -112,30 +112,30 @@
         <item>🕊️ Diosa / Ángel Palutena (Cristalino)</item>
     </string-array>
     <string-array name="button_color_theme_options" tools:ignore="InconsistentArrays">
-        <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
-        <item>Nintendo DS Classic (Metallic Grey)</item>
-        <item>Nintendo DS Lite (Pure White)</item>
-        <item>Nintendo Famicom / NES (Gold and Maroon)</item>
-        <item>Nintendo Game Boy (DMG Retro Grey and Plum)</item>
-        <item>Nintendo Game Boy Advance (Glacier Indigo)</item>
-        <item>Nintendo GameCube (Indigo and Green/Red)</item>
-        <item>Nintendo Super Famicom / SNES (Four Colors)</item>
-        <item>Nintendo Switch Neon (Red and Blue)</item>
-        <item>Nintendo Switch OLED (Matte White)</item>
-        <item>Nintendo Virtual Boy (Laser Red and Void)</item>
-        <item>Nintendo Wii (Crystal White and Blue)</item>
-        <item>Nintendo Wii U (Dark Slate and Cyan)</item>
-        <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
-        <item>STORM AURORA SPECTRUM (Four Pastel Colors / Light)</item>
-        <item>STORM CYBER NEON (Cyan and Dark)</item>
-        <item>STORM CYBERPUNK 2077 (Neon / Multi-Color)</item>
-        <item>STORM FROST GLACIER (Ice Gradient / Light)</item>
-        <item>STORM GOTHIC CRIMSON (Ruby Red and Carbon)</item>
-        <item>STORM MATRIX EMERALD (Neon Green)</item>
-        <item>STORM MIDNIGHT AMETHYST (Deep Purple)</item>
-        <item>STORM ROYAL GOLD (Gold and Obsidian)</item>
-        <item>STORM SAKURA BLOSSOM (Cherry Blossom / Light)</item>
-        <item>STORM SOLAR FUSION (Solar Spectrum / Light)</item>
+        <item>Nintendo 3DS (Azul Agua Cosmo)</item>
+        <item>Nintendo DS Clásica (Gris Metálico)</item>
+        <item>Nintendo DS Lite (Blanco Puro)</item>
+        <item>Nintendo Famicom / NES (Oro y Granate)</item>
+        <item>Nintendo Game Boy (DMG Gris Retro y Ciruela)</item>
+        <item>Nintendo Game Boy Advance (Índigo Glaciar)</item>
+        <item>Nintendo GameCube (Índigo y Verde/Rojo)</item>
+        <item>Nintendo Super Famicom / SNES (Cuatro Colores)</item>
+        <item>Nintendo Switch Neón (Rojo y Azul)</item>
+        <item>Nintendo Switch OLED (Blanco Mate)</item>
+        <item>Nintendo Virtual Boy (Rojo Láser y Vacío)</item>
+        <item>Nintendo Wii (Blanco Cristal y Azul)</item>
+        <item>Nintendo Wii U (Pizarra Oscuro y Cian)</item>
+        <item>STORM ARCADE RETRO (Máquina Arcade Clásica / 4 Colores)</item>
+        <item>STORM AURORA SPECTRUM (Cuatro Colores Pastel / Claro)</item>
+        <item>STORM CYBER NEON (Cian y Oscuro)</item>
+        <item>STORM CYBERPUNK 2077 (Neón / Multicolor)</item>
+        <item>STORM FROST GLACIER (Degradado Hielo / Claro)</item>
+        <item>STORM GOTHIC CRIMSON (Rojo Rubí y Carbono)</item>
+        <item>STORM MATRIX EMERALD (Verde Neón)</item>
+        <item>STORM MIDNIGHT AMETHYST (Púrpura Profundo)</item>
+        <item>STORM ROYAL GOLD (Oro y Obsidiana)</item>
+        <item>STORM SAKURA BLOSSOM (Flor de Cerezo / Claro)</item>
+        <item>STORM SOLAR FUSION (Espectro Solar / Claro)</item>
         <item>Pokewalker (NTR-032 Clasico)</item>
         <item>Pokewalker (HeartGold y SoulSilver)</item>
     </string-array>

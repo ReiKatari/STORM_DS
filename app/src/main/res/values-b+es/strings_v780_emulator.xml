@@ -8,7 +8,7 @@
     <string name="relative_time_hours_ago">hace %d h</string>
     <string name="relative_time_yesterday">ayer</string>
     <string name="relative_time_days_ago">hace %d d</string>
-    <string name="pause_session_duration_format">Sesión: %s</string>
+    <string name="pause_session_duration_format">Sesión: %1$s</string>
     <string name="pause_session_less_than_minute">&lt; 1 min</string>
     <string name="pause_session_minutes">%d min</string>
     <string name="pause_session_hours_minutes">%1$d h %2$d min</string>

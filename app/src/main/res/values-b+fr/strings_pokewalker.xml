@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pokewalker_title">Nintendo Pokewalker</string>
-    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_wearables_badge">OBJETS CONNECTÉS</string>
     <string name="pokewalker_model_code">NTR-032</string>
     <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
     <string name="pokewalker_layout_button">Pokewalker</string>
@@ -15,7 +15,7 @@
     <string name="pokewalker_disable_ir">Desactiver infrarouge Pokewalker</string>
     <string name="pokewalker_ir_connect">Connexion IR</string>
     <string name="pokewalker_ir_stop">Arreter IR</string>
-    <string name="pokewalker_ir_state_off">IR Off</string>
+    <string name="pokewalker_ir_state_off">IR désactivé</string>
     <string name="pokewalker_ir_state_idle">IR Pret</string>
     <string name="pokewalker_ir_state_advertising">Recherche</string>
     <string name="pokewalker_ir_state_connected">Connecte</string>
@@ -29,7 +29,7 @@
     <string name="pokewalker_edition_heartgold">HeartGold</string>
     <string name="pokewalker_edition_soulsilver">SoulSilver</string>
     <string name="pokewalker_mode_home">Balade</string>
-    <string name="pokewalker_mode_radar">Pokeradar (10 W)</string>
+    <string name="pokewalker_mode_radar">Poké Radar (10 W)</string>
     <string name="pokewalker_mode_dowsing">Cherch objet (3 W)</string>
     <string name="pokewalker_mode_connect">Liaison IR</string>
     <string name="pokewalker_mode_trainer">Carte dresseur</string>

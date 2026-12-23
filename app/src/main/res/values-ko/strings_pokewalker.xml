@@ -45,9 +45,9 @@
     <string name="pokewalker_pref_enabled_summary">공식 Pokewalker IR 트랜시버 및 64KB EEPROM을 에뮬레이트합니다.</string>
     <string name="pokewalker_pref_skin_title">공식 Pokewalker 에디션</string>
     <string-array name="pokewalker_edition_entries">
-        <item>NTR-032 Classic</item>
-        <item>HeartGold Edition</item>
-        <item>SoulSilver Edition</item>
+        <item>NTR-032 클래식</item>
+        <item>하트골드 에디션</item>
+        <item>소울실버 에디션</item>
     </string-array>
     <string-array name="pokewalker_edition_values">
         <item>pokewalker_classic</item>

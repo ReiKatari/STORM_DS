@@ -301,19 +301,19 @@
     <string name="v870_translator_engine_deepl">DeepL न्यूरल API (API कुंजी)</string>
     <string name="v870_translator_tts_speed_percent" formatted="false">भाषण की गति (%)</string>
     <plurals name="v870_stats_session_count">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
+        <item quantity="one">%1$d सत्र</item>
+        <item quantity="other">%1$d सत्र</item>
     </plurals>
     <plurals name="v870_ra_ledger_entries">
-        <item quantity="one">%1$d entry</item>
-        <item quantity="other">%1$d entries</item>
+        <item quantity="one">%1$d प्रविष्टि</item>
+        <item quantity="other">%1$d प्रविष्टियां</item>
     </plurals>
     <plurals name="v870_ra_points_count">
-        <item quantity="one">%1$d point</item>
-        <item quantity="other">%1$d points</item>
+        <item quantity="one">%1$d अंक</item>
+        <item quantity="other">%1$d अंक</item>
     </plurals>
     <plurals name="v870_save_undo_steps">
-        <item quantity="one">%1$d step</item>
-        <item quantity="other">%1$d steps</item>
+        <item quantity="one">%1$d चरण</item>
+        <item quantity="other">%1$d चरण</item>
     </plurals>
 </resources>

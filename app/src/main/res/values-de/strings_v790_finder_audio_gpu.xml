@@ -17,7 +17,7 @@
     <string name="v790_ram_no_results">Keine Treffer gefunden</string>
     <string name="v790_ram_current_val">Akt: %1$s</string>
     <string name="v790_ram_prev_val">Vor: %1$s</string>
-    <string name="v790_ram_btn_test">Test</string>
+    <string name="v790_ram_btn_test">Testen</string>
     <string name="v790_ram_btn_create_cheat">Cheat erstellen</string>
     <string name="v790_ram_test_success">In RAM geschrieben</string>
     <string name="v790_ram_test_fail">Schreiben fehlgeschlagen</string>

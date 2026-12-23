@@ -58,6 +58,603 @@
     <string-array name="video_ai_upscale_scale_options">
         <item>2x (512×384)</item>
         <item>4x (1024×768 - HD)</item>
-        <item>8x (2048×1536 - Ultra HD)</item>
+        <item>8x (2048×1536 - Ультра HD)</item>
+    </string-array>
+    <string-array name="ra_offline_backend_options">
+        <item>@string/ra_offline_backend_built_in</item>
+        <item>@string/ra_offline_backend_proxy</item>
+    </string-array>
+    <string-array name="ra_offline_backend_values">
+        <item>built_in</item>
+        <item>ra_offline_proxy</item>
+    </string-array>
+    <string-array name="update_channel_options">
+        <item>@string/update_channel_stable</item>
+    </string-array>
+    <string-array name="update_channel_values">
+        <item>stable</item>
+    </string-array>
+    <string-array name="update_download_source_options">
+        <item>@string/update_download_source_ask</item>
+        <item>@string/update_download_source_github</item>
+        <item>@string/update_download_source_sgw</item>
+    </string-array>
+    <string-array name="update_download_source_values">
+        <item>ask</item>
+        <item>github</item>
+        <item>storm_games_world</item>
+    </string-array>
+    <string-array name="translator_engine_options">
+        <item>@string/translator_engine_google</item>
+        <item>@string/translator_engine_offline</item>
+        <item>@string/translator_engine_deepl</item>
+        <item>@string/translator_engine_custom_ai</item>
+    </string-array>
+    <string-array name="translator_engine_values">
+        <item>google</item>
+        <item>mlkit_offline</item>
+        <item>deepl</item>
+        <item>custom_ai</item>
+    </string-array>
+    <string-array name="translator_source_lang_options">
+        <item>@string/lang_auto</item>
+        <item>@string/lang_ja</item>
+        <item>@string/lang_en</item>
+        <item>@string/lang_zh</item>
+        <item>@string/lang_ko</item>
+        <item>@string/lang_de</item>
+        <item>@string/lang_fr</item>
+        <item>@string/lang_es</item>
+        <item>@string/lang_it</item>
+    </string-array>
+    <string-array name="translator_source_lang_values">
+        <item>auto</item>
+        <item>ja</item>
+        <item>en</item>
+        <item>zh</item>
+        <item>ko</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>es</item>
+        <item>it</item>
+    </string-array>
+    <string-array name="translator_target_lang_options">
+        <item>@string/lang_ru</item>
+        <item>@string/lang_en</item>
+        <item>@string/lang_uk</item>
+        <item>@string/lang_es</item>
+        <item>@string/lang_de</item>
+        <item>@string/lang_fr</item>
+        <item>@string/lang_ja</item>
+        <item>@string/lang_zh</item>
+        <item>@string/lang_it</item>
+        <item>@string/lang_pt</item>
+    </string-array>
+    <string-array name="translator_target_lang_values">
+        <item>ru</item>
+        <item>en</item>
+        <item>uk</item>
+        <item>es</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>ja</item>
+        <item>zh</item>
+        <item>it</item>
+        <item>pt</item>
+    </string-array>
+    <string-array name="translator_trigger_mode_options">
+        <item>@string/translator_trigger_mode_on_demand</item>
+        <item>@string/translator_trigger_mode_auto</item>
+    </string-array>
+    <string-array name="translator_trigger_mode_values">
+        <item>on_demand</item>
+        <item>auto_screen_change</item>
+    </string-array>
+    <string-array name="translator_overlay_style_options">
+        <item>@string/translator_style_smart_match</item>
+        <item>@string/translator_style_semi_transparent</item>
+        <item>@string/translator_style_neon_bubble</item>
+        <item>@string/translator_style_outline_only</item>
+    </string-array>
+    <string-array name="translator_overlay_style_values">
+        <item>smart_background_match</item>
+        <item>semi_transparent</item>
+        <item>translucent_bubble</item>
+        <item>outline_only</item>
+    </string-array>
+    <string-array name="rom_display_name_mode_options">
+        <item>@string/rom_display_name_mode_file_name</item>
+        <item>@string/rom_display_name_mode_internal</item>
+    </string-array>
+    <string-array name="rom_display_name_mode_values">
+        <item>file_name</item>
+        <item>internal_name</item>
+    </string-array>
+    <string-array name="rom_icon_filtering_values">
+        <item>none</item>
+        <item>linear</item>
+    </string-array>
+    <string-array name="console_type_values">
+        <item>ds</item>
+        <item>dsi</item>
+    </string-array>
+    <string-array name="firmware_settings_language_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>0</item>
+    </string-array>
+    <string-array name="fps_counter_position_values">
+        <item>hidden</item>
+        <item>top_left</item>
+        <item>top_center</item>
+        <item>top_right</item>
+        <item>bottom_left</item>
+        <item>bottom_center</item>
+        <item>bottom_right</item>
+    </string-array>
+    <string-array name="video_renderer_values">
+        <item>vulkan</item>
+        <item>opengl</item>
+    </string-array>
+    <string-array name="video_internal_resolution_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>12</item>
+        <item>16</item>
+    </string-array>
+    <string-array name="video_filtering_values">
+        <item>none</item>
+        <item>linear</item>
+        <item>xbr2</item>
+        <item>hq2x</item>
+        <item>hq4x</item>
+        <item>quilez</item>
+        <item>lcd</item>
+        <item>scanlines</item>
+        <item>scale2x</item>
+        <item>ai_upscale</item>
+        <item>retroarch</item>
+        <item>fsr1</item>
+        <item>fsr3</item>
+    </string-array>
+    <string-array name="video_fsr_quality_mode_values">
+        <item>native_aa</item>
+        <item>super_quality</item>
+        <item>quality</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>ultra_performance</item>
+    </string-array>
+    <string-array name="video_vulkan_driver_mode_values">
+        <item>system</item>
+        <item>custom</item>
+    </string-array>
+    <string-array name="dsi_camera_source_values">
+        <item>black_screen</item>
+        <item>physical_cameras</item>
+        <item>static_image</item>
+    </string-array>
+    <string-array name="external_display_screen_values">
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
+    <string-array name="external_display_mode_values">
+        <item>mirror</item>
+        <item>melon_dual_ds</item>
+    </string-array>
+    <string-array name="audio_interpolation_values">
+        <item>none</item>
+        <item>linear</item>
+        <item>cosine</item>
+        <item>cubic</item>
+    </string-array>
+    <string-array name="audio_bitrate_values">
+        <item>auto</item>
+        <item>bit10</item>
+        <item>bit16</item>
+    </string-array>
+    <string-array name="audio_latency_values">
+        <item>ultra_low_6ms</item>
+        <item>super_low_12ms</item>
+        <item>low</item>
+        <item>medium</item>
+        <item>high</item>
+    </string-array>
+    <string-array name="mic_source_values">
+        <item>none</item>
+        <item>blow</item>
+        <item>device</item>
+    </string-array>
+    <string-array name="input_fast_forward_mode_values">
+        <item>toggle</item>
+        <item>hold</item>
+    </string-array>
+    <string-array name="soft_input_behaviour">
+        <item>always_visible</item>
+        <item>hide_system_buttons_when_controller_connected</item>
+        <item>hide_mapped_buttons_when_controller_connected</item>
+        <item>always_invisible</item>
+    </string-array>
+    <string-array name="console_bezel_values">
+        <item>hardware_art</item>
+        <item>classic_cartridge</item>
+        <item>super_border</item>
+        <item>cyber_arcade</item>
+        <item>museum_dark</item>
+        <item>retro_magazine</item>
+    </string-array>
+    <string-array name="console_bezel_entries">
+        <item>Студия аппаратного дизайна</item>
+        <item>Классический картридж</item>
+        <item>Дисплей с суперрамкой</item>
+        <item>Кибер-аркадный неон</item>
+        <item>Тёмный обсидиан и карбон</item>
+        <item>Ретро-наследие</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>dark</item>
+        <item>light</item>
+        <item>midnight</item>
+        <item>cyberpunk</item>
+        <item>gothic</item>
+        <item>matrix</item>
+        <item>solar</item>
+        <item>sakura</item>
+        <item>classic_oled</item>
+        <item>system</item>
+    </string-array>
+    <string-array name="fast_forward_speed_multiplier_values">
+        <item>-1</item>
+        <item>1.5</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>8</item>
+    </string-array>
+    <string-array name="left_control_mode_values">
+        <item>dpad</item>
+        <item>virtual_stick</item>
+        <item>floating_stick</item>
+    </string-array>
+    <string-array name="left_control_mode_options">
+        <item>@string/left_control_mode_dpad</item>
+        <item>@string/left_control_mode_virtual_stick</item>
+        <item>@string/left_control_mode_floating_stick</item>
+    </string-array>
+    <string-array name="rewind_speed_values">
+        <item>0.5</item>
+        <item>1.0</item>
+        <item>2.0</item>
+        <item>3.0</item>
+        <item>4.0</item>
+    </string-array>
+    <string-array name="rewind_speed_options">
+        <item>0.5x</item>
+        <item>1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+    </string-array>
+    <string-array name="frame_limit_speed_multiplier_values">
+        <item>1</item>
+        <item>0.75</item>
+        <item>0.5</item>
+        <item>0.25</item>
+    </string-array>
+    <string-array name="frameskip_mode_values">
+        <item>off</item>
+        <item>manual</item>
+        <item>auto</item>
+    </string-array>
+    <string-array name="frameskip_manual_value_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="dldi_sd_card_image_size_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="save_state_location_values">
+        <item>save_dir</item>
+        <item>rom_dir</item>
+        <item>internal_dir</item>
+        <item>custom_dir</item>
+    </string-array>
+    <string-array name="wfc_server_values">
+        <item>none</item>
+        <item>wiimmfi</item>
+        <item>altwfc</item>
+        <item>kaeru</item>
+        <item>custom</item>
+    </string-array>
+    <string-array name="translator_tts_lang_options">
+        <item>@string/lang_auto</item>
+        <item>@string/lang_ru</item>
+        <item>@string/lang_en</item>
+        <item>@string/lang_ja</item>
+        <item>@string/lang_zh</item>
+        <item>@string/lang_de</item>
+        <item>@string/lang_fr</item>
+        <item>@string/lang_es</item>
+    </string-array>
+    <string-array name="translator_tts_lang_values">
+        <item>auto</item>
+        <item>ru</item>
+        <item>en</item>
+        <item>ja</item>
+        <item>zh</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>es</item>
+    </string-array>
+    <string-array name="video_ai_upscale_scale_values">
+        <item>2x</item>
+        <item>4x</item>
+        <item>8x</item>
+    </string-array>
+    <string-array name="video_console_skin_type_values">
+        <item>ds_lite_black</item>
+        <item>ds_lite_white</item>
+        <item>crimson_red</item>
+        <item>dsi_xl_blue</item>
+        <item>n3ds_aqua</item>
+        <item>n3ds_black</item>
+    </string-array>
+    <string-array name="translator_tts_voice_engine_options">
+        <item>@string/translator_voice_engine_neural</item>
+        <item>@string/translator_voice_engine_local_multi</item>
+        <item>@string/translator_voice_engine_system</item>
+    </string-array>
+    <string-array name="translator_tts_voice_engine_values">
+        <item>neural_edge</item>
+        <item>local_multi</item>
+        <item>single</item>
+    </string-array>
+    <string-array name="resolution_hud_position_values">
+        <item>hidden</item>
+        <item>top_left</item>
+        <item>top_right</item>
+        <item>bottom_left</item>
+        <item>bottom_right</item>
+    </string-array>
+    <string-array name="translator_local_voice_model_values">
+        <item>auto_multi</item>
+        <item>piper_ru_dmitri_medium</item>
+        <item>piper_ru_elena_medium</item>
+        <item>piper_ru_hero</item>
+        <item>piper_ru_dark_knight</item>
+        <item>piper_ru_boss_grunt</item>
+        <item>piper_ru_joker_manic</item>
+        <item>piper_ru_deep_demon</item>
+        <item>piper_ru_elder</item>
+        <item>piper_ru_young_boy</item>
+        <item>piper_ru_young_girl</item>
+        <item>piper_ru_royal_queen</item>
+        <item>piper_ru_merchant</item>
+        <item>piper_ru_soldier</item>
+        <item>piper_ru_robot</item>
+        <item>piper_ru_narrator</item>
+        <item>piper_ru_tsundere</item>
+        <item>piper_ru_whisper</item>
+        <item>piper_ru_fairy</item>
+        <item>piper_ru_pirate</item>
+        <item>piper_ru_mad_scientist</item>
+        <item>piper_ru_gentleman</item>
+        <item>piper_ru_ghost</item>
+        <item>piper_ru_knight</item>
+        <item>piper_ru_angelic</item>
+    </string-array>
+    <string-array name="app_language_values">
+        <item>default</item>
+        <item>ru</item>
+        <item>en</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>zh-Hans</item>
+        <item>ja</item>
+        <item>es</item>
+        <item>it</item>
+        <item>pt-BR</item>
+        <item>id</item>
+        <item>hi</item>
+        <item>ko</item>
+    </string-array>
+    <string-array name="theme_accent_color_options">
+        <item>@string/accent_theme_default</item>
+        <item>@string/accent_electric_cyan</item>
+        <item>@string/accent_matrix_emerald</item>
+        <item>@string/accent_amber_gold</item>
+        <item>@string/accent_cyber_red</item>
+        <item>@string/accent_neon_magenta</item>
+        <item>@string/accent_royal_violet</item>
+        <item>@string/accent_deep_sapphire</item>
+        <item>@string/accent_solar_orange</item>
+        <item>@string/accent_mint_frost</item>
+        <item>@string/accent_toxic_lime</item>
+        <item>@string/accent_hot_pink</item>
+        <item>@string/accent_oled_white</item>
+    </string-array>
+    <string-array name="theme_accent_color_values">
+        <item>theme_default</item>
+        <item>electric_cyan</item>
+        <item>matrix_emerald</item>
+        <item>amber_gold</item>
+        <item>cyber_red</item>
+        <item>neon_magenta</item>
+        <item>royal_violet</item>
+        <item>deep_sapphire</item>
+        <item>solar_orange</item>
+        <item>mint_frost</item>
+        <item>toxic_lime</item>
+        <item>hot_pink</item>
+        <item>oled_white</item>
+    </string-array>
+    <string-array name="rom_card_style_options">
+        <item>@string/card_style_glassmorphism</item>
+        <item>@string/card_style_flat_minimal</item>
+        <item>@string/card_style_3d_boxart</item>
+    </string-array>
+    <string-array name="rom_card_style_values">
+        <item>glassmorphism</item>
+        <item>flat_minimal</item>
+        <item>3d_boxart</item>
+    </string-array>
+    <string-array name="arm9_overclock_options">
+        <item>@string/arm9_overclock_1x</item>
+        <item>@string/arm9_overclock_2x</item>
+        <item>@string/arm9_overclock_4x</item>
+    </string-array>
+    <string-array name="arm9_overclock_values">
+        <item>1</item>
+        <item>2</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_vulkan_compositor_mode_options">
+        <item>@string/video_vulkan_compositor_mode_precise</item>
+        <item>@string/video_vulkan_compositor_mode_legacy</item>
+    </string-array>
+    <string-array name="video_vulkan_compositor_mode_values">
+        <item>precise</item>
+        <item>legacy</item>
+    </string-array>
+    <string-array name="video_vulkan_3d_depth_mode_options">
+        <item>@string/video_vulkan_3d_depth_mode_off</item>
+        <item>@string/video_vulkan_3d_depth_mode_gyro</item>
+        <item>@string/video_vulkan_3d_depth_mode_anaglyph</item>
+        <item>@string/video_vulkan_3d_depth_mode_sbs</item>
+    </string-array>
+    <string-array name="video_vulkan_3d_depth_mode_values">
+        <item>off</item>
+        <item>gyro_parallax</item>
+        <item>anaglyph</item>
+        <item>sbs_xr</item>
+    </string-array>
+    <string-array name="video_vulkan_3d_depth_strength_values">
+        <item>25</item>
+        <item>50</item>
+        <item>75</item>
+        <item>100</item>
+    </string-array>
+    <string-array name="video_ds_color_profile_options">
+        <item>@string/video_ds_color_profile_standard</item>
+        <item>@string/video_ds_color_profile_ds_phat</item>
+        <item>@string/video_ds_color_profile_ds_lite</item>
+        <item>@string/video_ds_color_profile_dsi_xl</item>
+    </string-array>
+    <string-array name="video_ds_color_profile_values">
+        <item>standard</item>
+        <item>ds_phat</item>
+        <item>ds_lite</item>
+        <item>dsi_xl</item>
+    </string-array>
+    <string-array name="video_ds_hinge_gap_options">
+        <item>@string/video_ds_hinge_gap_0</item>
+        <item>@string/video_ds_hinge_gap_32</item>
+        <item>@string/video_ds_hinge_gap_64</item>
+        <item>@string/video_ds_hinge_gap_90</item>
+    </string-array>
+    <string-array name="video_ds_hinge_gap_values">
+        <item>0</item>
+        <item>32</item>
+        <item>64</item>
+        <item>90</item>
+    </string-array>
+    <string-array name="periodic_auto_save_interval_values">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+    </string-array>
+    <string-array name="video_ds_lcd_grid_options">
+        <item>@string/video_ds_lcd_grid_off</item>
+        <item>@string/video_ds_lcd_grid_ds_lite</item>
+        <item>@string/video_ds_lcd_grid_dsi_xl</item>
+    </string-array>
+    <string-array name="video_ds_lcd_grid_values">
+        <item>off</item>
+        <item>ds_lite_grid</item>
+        <item>dsi_xl_subpixel</item>
+    </string-array>
+    <string-array name="input_gyro_activation_mode_options">
+        <item>@string/input_gyro_activation_always</item>
+        <item>@string/input_gyro_activation_hold_l</item>
+        <item>@string/input_gyro_activation_hold_r</item>
+    </string-array>
+    <string-array name="input_gyro_activation_mode_values">
+        <item>always</item>
+        <item>hold_l</item>
+        <item>hold_r</item>
+    </string-array>
+    <string-array name="performance_mode_options">
+        <item>@string/performance_mode_auto</item>
+        <item>@string/performance_mode_standard</item>
+        <item>@string/performance_mode_lite</item>
+    </string-array>
+    <string-array name="performance_mode_values">
+        <item>auto</item>
+        <item>standard</item>
+        <item>lite</item>
+    </string-array>
+    <string-array name="app_orientation_values">
+        <item>auto</item>
+        <item>portrait</item>
+        <item>landscape</item>
+    </string-array>
+    <string-array name="storm_compiler_profile_options">
+        <item>@string/storm_compiler_profile_auto</item>
+        <item>@string/storm_compiler_profile_compatibility</item>
+        <item>@string/storm_compiler_profile_balanced</item>
+        <item>@string/storm_compiler_profile_performance</item>
+        <item>@string/storm_compiler_profile_ultra</item>
+    </string-array>
+    <string-array name="storm_compiler_profile_values">
+        <item>auto</item>
+        <item>compatibility</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>ultra</item>
+    </string-array>
+    <string-array name="opt_profile_options">
+        <item>@string/opt_lite</item>
+        <item>@string/opt_balanced</item>
+        <item>@string/opt_performance</item>
+        <item>@string/opt_accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_descriptions">
+        <item>@string/opt_lite_desc</item>
+        <item>@string/opt_balanced_desc</item>
+        <item>@string/opt_performance_desc</item>
+        <item>@string/opt_accuracy_desc</item>
+    </string-array>
+    <string-array name="audio_stereo_panorama_options">
+        <item>@string/audio_stereo_panorama_off</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
     </string-array>
 </resources>

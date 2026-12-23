@@ -97,7 +97,7 @@
     <string name="mp_leave_title">Quitter le salon ?</string>
     <string name="mp_left">%1$s s\'est déconnecté</string>
     <string name="mp_max">%1$d MAX</string>
-    <string name="mp_message">Message</string>
+    <string name="mp_message">Devise</string>
     <string name="mp_meta_chat">Jusqu\'à 16 joueurs · Menu DS</string>
     <string name="mp_meta_chat_locked">Nécessite votre BIOS et firmware DS · Configurer</string>
     <string name="mp_meta_download">Jusqu\'à 8 joueurs · Les invités ont besoin du BIOS DS</string>

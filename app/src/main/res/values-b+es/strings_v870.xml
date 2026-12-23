@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">SISTEMA RETROACHIEVEMENTS SIN CONEXIÓN ACTIVO</string>
     <string name="v870_ra_offline_active_desc">Los logros se guardan localmente y se sincronizan al conectarse</string>
     <string name="v870_ra_offline_login_desc">Inicia sesión en RetroAchievements para caché local</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">CASUAL</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d en cola</string>
     <string name="v870_ra_pending_send_label">Pendientes de envío</string>

@@ -32,11 +32,11 @@
     <string name="v780_mac_generated">जनरेट किया गया निनटेंडो मैक पता: %1$s</string>
     <string name="v780_mac_invalid_format">अमान्य MAC पता प्रारूप (XX:XX:XX:XX:XX:XX होना चाहिए)</string>
     <plurals name="v780_rom_folders_count">
-        <item quantity="one">%1$d folder</item>
-        <item quantity="other">%1$d folders</item>
+        <item quantity="one">%1$d फ़ोल्डर</item>
+        <item quantity="other">%1$d फ़ोल्डर</item>
     </plurals>
     <plurals name="v780_rewind_snapshots_count">
-        <item quantity="one">%1$d snapshot</item>
-        <item quantity="other">%1$d snapshots</item>
+        <item quantity="one">%1$d स्नैपशॉट</item>
+        <item quantity="other">%1$d स्नैपशॉट</item>
     </plurals>
 </resources>

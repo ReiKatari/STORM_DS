@@ -6,7 +6,7 @@
     <string name="right_stick_mode_value">Modalita stick: %s</string>
     <string name="right_stick_mode_dpad">Croce direzionale</string>
     <string name="right_stick_mode_abxy">Pulsanti ABXY</string>
-    <string name="right_stick_mode_touch_camera">Touch / Camera</string>
+    <string name="right_stick_mode_touch_camera">Touch / Fotocamera</string>
     <string name="right_stick_mode_lr">Grilletti L / R</string>
     <string name="pause_quick_keep_hotkeys_gamepad">Mantieni scorciatoie</string>
 </resources>

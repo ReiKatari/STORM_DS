@@ -36,7 +36,7 @@
     <string name="v870_rom_header_sav_none">AUCUN</string>
     <string name="v870_rom_header_passport">FICHE TECHNIQUE ET STATUT</string>
     <string name="v870_rom_header_platform">PLATEFORME</string>
-    <string name="v870_rom_header_format">FORMAT</string>
+    <string name="v870_rom_header_format">FORMAT ROM</string>
     <string name="v870_rom_header_sav_status">STATUT .SAV</string>
     <string name="v870_rom_header_size">TAILLE ROM</string>
     <string name="v870_rom_header_gamecode_copied">GameCode %1$s copié !</string>
@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">SYSTÈME RETROACHIEVEMENTS HORS LIGNE ACTIF</string>
     <string name="v870_ra_offline_active_desc">Les succès sont enregistrés localement puis synchronisés</string>
     <string name="v870_ra_offline_login_desc">Connectez-vous à RetroAchievements pour le cache local</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">DÉTENTE</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d en file</string>
     <string name="v870_ra_pending_send_label">En attente d\'envoi</string>
@@ -196,7 +196,7 @@
     <string name="v870_save_undo_banner">Annuler : %1$s (%2$s)</string>
     <string name="v870_save_empty_slot">EMPLACEMENT VIDE</string>
     <string name="v870_save_quick_badge">⚡ RAPIDE</string>
-    <string name="v870_save_slot_badge">SLOT %1$d</string>
+    <string name="v870_save_slot_badge">EMPL. %1$d</string>
     <string name="v870_save_backup_badge">↩️ SECOURS</string>
     <string name="v870_save_action_rename">Renommer</string>
     <string name="v870_save_action_duplicate">Dupliquer</string>
@@ -207,7 +207,7 @@
     <string name="v870_save_tag_secret">Secret</string>
     <string name="v870_save_tag_location">Nouveau lieu</string>
     <string name="v870_save_tag_fork">Avant choix</string>
-    <string name="v870_save_tag_test">Test</string>
+    <string name="v870_save_tag_test">Tester</string>
     <string name="v870_save_rename_quick_title">Renommer l\'emplacement rapide</string>
     <string name="v870_save_rename_slot_title">Renommer l\'emplacement %1$d</string>
     <string name="v870_save_name_label">Nom de sauvegarde</string>
@@ -224,7 +224,7 @@
     <string name="v870_save_dup_free">Libre</string>
     <string name="v870_save_copy_suffix">%1$s (Copie)</string>
     <string name="v870_timeline_autosave">Sauvegarde auto</string>
-    <string name="v870_timeline_sample_boss">Slot 1 (Boss)</string>
+    <string name="v870_timeline_sample_boss">Emplacement 1 (Boss)</string>
     <string name="v870_timeline_sample_dialog">Slot 2 (Avant dialogue)</string>
     <string name="v870_timeline_sample_location">Slot 3 (Nouveau lieu)</string>
     <string name="v870_timeline_title">CHRONOLOGIE DES SAUVEGARDES</string>

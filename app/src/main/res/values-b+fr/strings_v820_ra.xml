@@ -6,7 +6,7 @@
     <string name="ra_notification_position_bottom">En bas</string>
     <string name="ra_notification_style_title">Style des notifications</string>
     <string name="ra_notification_style_detailed">Détaillé</string>
-    <string name="ra_notification_style_compact">Compact</string>
+    <string name="ra_notification_style_compact">Style compact</string>
     <string name="ra_notification_sound_title">Son de notification</string>
     <string name="ra_notification_sound_chime">Carillon cristallin</string>
     <string name="ra_notification_sound_fanfare">Fanfare rétro</string>
@@ -41,4 +41,18 @@
     <string name="ra_test_connection_proxy_direct">Direct (serveur officiel)</string>
     <string name="ra_test_connection_proxy_active_fmt">Proxy actif (%1$s)</string>
     <string name="ra_test_connection_proxy_unavailable">Proxy sélectionné mais inactif</string>
+    <string-array name="ra_notification_position_options">
+        <item>@string/ra_notification_position_top</item>
+        <item>@string/ra_notification_position_bottom</item>
+    </string-array>
+    <string-array name="ra_notification_style_options">
+        <item>@string/ra_notification_style_detailed</item>
+        <item>@string/ra_notification_style_compact</item>
+    </string-array>
+    <string-array name="ra_notification_sound_options">
+        <item>@string/ra_notification_sound_chime</item>
+        <item>@string/ra_notification_sound_fanfare</item>
+        <item>@string/ra_notification_sound_classic</item>
+        <item>@string/ra_notification_sound_none</item>
+    </string-array>
 </resources>

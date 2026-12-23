@@ -121,7 +121,7 @@
     <string name="mp_open_now">Apri ora</string>
     <string name="mp_open_room">Apri stanza</string>
     <string name="mp_open_wifi">Apri Wi-Fi Android</string>
-    <string name="mp_password">Password</string>
+    <string name="mp_password">Chiave / Password</string>
     <string name="mp_pause_warning">Una pausa superiore a 3 s interrompe la connessione</string>
     <string name="mp_perm_body">Android richiederà «%1$s». STORM DS la usa solo per le stanze.</string>
     <string name="mp_perm_direct">Apri una stanza diretta, senza password</string>

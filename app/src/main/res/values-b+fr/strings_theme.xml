@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string-array name="theme_options" tools:ignore="InconsistentArrays">
-        <item>STORM NIGHT (OLED DARK)</item>
-        <item>STORM DAY (LIGHT)</item>
-        <item>STORM MIDNIGHT (DEEP VIOLET)</item>
-        <item>STORM CYBERPUNK (NEON NIGHT)</item>
-        <item>STORM GOTHIC (BLACK AND RED)</item>
-        <item>STORM MATRIX (EMERALD CYBER)</item>
-        <item>STORM SOLAR (PLASMA GOLD)</item>
-        <item>STORM SAKURA (CHERRY BLOSSOM)</item>
+        <item>STORM NIGHT (SOMBRE OLED)</item>
+        <item>STORM DAY (CLAIR)</item>
+        <item>STORM MIDNIGHT (VIOLET PROFOND)</item>
+        <item>STORM CYBERPUNK (NUIT NÉON)</item>
+        <item>STORM GOTHIC (NOIR ET ROUGE)</item>
+        <item>STORM MATRIX (CYBER ÉMERAUDE)</item>
+        <item>STORM SOLAR (OR PLASMA)</item>
+        <item>STORM SAKURA (FLEUR DE CERISIER)</item>
         <item>STORM CLASSIC OLED</item>
         <item>STORM SYSTEM</item>
     </string-array>

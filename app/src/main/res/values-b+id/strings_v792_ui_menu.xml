@@ -17,7 +17,7 @@
     <string name="v792_general_pause_menu_reset_done">Pengaturan submenu jeda dikembalikan ke bawaan</string>
 
     <string name="v793_summary_submenu_custom">Submenu: kustom</string>
-    <string name="v793_summary_submenu_default">Submenu: default</string>
+    <string name="v793_summary_submenu_default">Submenu: bawaan</string>
     <string name="v793_view_mode_grid">Kisi</string>
     <string name="v793_view_mode_list">Daftar</string>
     <string name="v793_summary_autosave">Penyimpanan otomatis</string>
@@ -38,7 +38,7 @@
     <string name="v793_status_enabled">Diaktifkan</string>
     <string name="v793_general_pause_summary_fmt">Item tersembunyi: %1$d • Urutan: %2$s</string>
     <string name="v793_general_order_custom">Kustom</string>
-    <string name="v793_general_order_default">Default</string>
+    <string name="v793_general_order_default">Bawaan</string>
     <string name="v793_general_snapshot_create_now">➕ Buat snapshot pengaturan sekarang</string>
     <string name="v793_general_snapshot_auto_before_import">Otomatis sebelum impor</string>
     <string name="v793_general_snapshot_manual">Manual</string>

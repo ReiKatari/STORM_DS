@@ -26,7 +26,7 @@
     <string name="v790_ram_enter_value">मान दर्ज करें...</string>
     <string name="v790_ram_cheat_name">रैम 0x%1$08X</string>
     <string name="v790_ram_hex_input">HEX</string>
-    <string name="v790_ram_dec_input">DEC</string>
+    <string name="v790_ram_dec_input">दिसंबर</string>
     <string name="v790_ram_not_ready">एमुलेटर RAM स्नैपशॉट उपलब्ध नहीं है</string>
     <string name="v790_ram_searching">मेमोरी स्कैन कर रहा है...</string>
     <string name="mic_agc_noise_gate_title">अनुकूली शोर गेट और माइक एजीसी</string>

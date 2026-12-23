@@ -41,4 +41,18 @@
     <string name="ra_test_connection_proxy_direct">Прямое подключение (Direct)</string>
     <string name="ra_test_connection_proxy_active_fmt">Прокси активен (%1$s)</string>
     <string name="ra_test_connection_proxy_unavailable">Прокси выбран, но не активен</string>
+    <string-array name="ra_notification_position_options">
+        <item>@string/ra_notification_position_top</item>
+        <item>@string/ra_notification_position_bottom</item>
+    </string-array>
+    <string-array name="ra_notification_style_options">
+        <item>@string/ra_notification_style_detailed</item>
+        <item>@string/ra_notification_style_compact</item>
+    </string-array>
+    <string-array name="ra_notification_sound_options">
+        <item>@string/ra_notification_sound_chime</item>
+        <item>@string/ra_notification_sound_fanfare</item>
+        <item>@string/ra_notification_sound_classic</item>
+        <item>@string/ra_notification_sound_none</item>
+    </string-array>
 </resources>

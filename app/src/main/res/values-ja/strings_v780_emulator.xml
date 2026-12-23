@@ -8,7 +8,7 @@
     <string name="relative_time_hours_ago">%d時間前</string>
     <string name="relative_time_yesterday">昨日</string>
     <string name="relative_time_days_ago">%d日前</string>
-    <string name="pause_session_duration_format">プレイ時間: %s</string>
+    <string name="pause_session_duration_format">プレイ時間: %1$s</string>
     <string name="pause_session_less_than_minute">&lt; 1分</string>
     <string name="pause_session_minutes">%d分</string>
     <string name="pause_session_hours_minutes">%1$d時間%2$d分</string>

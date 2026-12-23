@@ -45,8 +45,8 @@
     <string name="pokewalker_pref_enabled_summary">आधिकारिक पोकेवॉकर आईआर ट्रांसीवर और 64 केबी ईईपीरोम का अनुकरण करें</string>
     <string name="pokewalker_pref_skin_title">आधिकारिक पोकेवॉकर संस्करण</string>
     <string-array name="pokewalker_edition_entries">
-        <item>NTR-032 Classic</item>
-        <item>HeartGold Edition</item>
+        <item>NTR-032 क्लासिक</item>
+        <item>HeartGold एडिशन</item>
         <item>SoulSilver Edition</item>
     </string-array>
     <string-array name="pokewalker_edition_values">

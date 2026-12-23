@@ -3,7 +3,7 @@
     <string name="v792_pause_customizer_title">Pausemenü-Konfiguration</string>
     <string name="v792_pause_customizer_subtitle">Reihenfolge und Sichtbarkeit anpassen</string>
     <string name="v792_pause_customizer_btn">Menü anpassen</string>
-    <string name="v792_pause_badge_standard">Standard</string>
+    <string name="v792_pause_badge_standard">Standardmodus</string>
     <string name="v792_pause_badge_extended">Erweitert</string>
     <string name="v792_pause_reset_defaults">Standard wiederherstellen</string>
     <string name="v792_pause_done">Fertig</string>
@@ -27,7 +27,7 @@
     <string name="v793_summary_custom_bios">Benutzerdefiniertes BIOS</string>
     <string name="v793_summary_builtin_drastic_bios">Integriertes BIOS</string>
     <string name="v793_summary_skin">Skin</string>
-    <string name="v793_summary_touch">Touch</string>
+    <string name="v793_summary_touch">Berührung</string>
     <string name="v793_summary_vibration">Vibration</string>
     <string name="v793_summary_gyro">Gyroskop</string>
     <string name="v793_ra_login_required">Aktiviert • Anmeldung erforderlich</string>

@@ -83,30 +83,30 @@
         <item>🕊️ 女神 / 天使帕露蒂娜（神圣清亮）</item>
     </string-array>
     <string-array name="button_color_theme_options" tools:ignore="InconsistentArrays">
-        <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
-        <item>Nintendo DS Classic (Metallic Grey)</item>
-        <item>Nintendo DS Lite (Pure White)</item>
-        <item>Nintendo Famicom / NES (Gold and Maroon)</item>
-        <item>Nintendo Game Boy (DMG Retro Grey and Plum)</item>
-        <item>Nintendo Game Boy Advance (Glacier Indigo)</item>
-        <item>Nintendo GameCube (Indigo and Green/Red)</item>
-        <item>Nintendo Super Famicom / SNES (Four Colors)</item>
-        <item>Nintendo Switch Neon (Red and Blue)</item>
-        <item>Nintendo Switch OLED (Matte White)</item>
-        <item>Nintendo Virtual Boy (Laser Red and Void)</item>
-        <item>Nintendo Wii (Crystal White and Blue)</item>
-        <item>Nintendo Wii U (Dark Slate and Cyan)</item>
-        <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
-        <item>STORM AURORA SPECTRUM (Four Pastel Colors / Light)</item>
-        <item>STORM CYBER NEON (Cyan and Dark)</item>
-        <item>STORM CYBERPUNK 2077 (Neon / Multi-Color)</item>
-        <item>STORM FROST GLACIER (Ice Gradient / Light)</item>
-        <item>STORM GOTHIC CRIMSON (Ruby Red and Carbon)</item>
-        <item>STORM MATRIX EMERALD (Neon Green)</item>
-        <item>STORM MIDNIGHT AMETHYST (Deep Purple)</item>
-        <item>STORM ROYAL GOLD (Gold and Obsidian)</item>
-        <item>STORM SAKURA BLOSSOM (Cherry Blossom / Light)</item>
-        <item>STORM SOLAR FUSION (Solar Spectrum / Light)</item>
+        <item>Nintendo 3DS (宇宙水蓝)</item>
+        <item>Nintendo DS Classic (金属灰)</item>
+        <item>Nintendo DS Lite (纯白)</item>
+        <item>Nintendo Famicom / NES (金与栗红)</item>
+        <item>Nintendo Game Boy (DMG 复古灰与梅紫)</item>
+        <item>Nintendo Game Boy Advance (冰川靛蓝)</item>
+        <item>Nintendo GameCube (靛蓝与绿/红)</item>
+        <item>Nintendo Super Famicom / SNES (四色版)</item>
+        <item>Nintendo Switch 霓虹 (红与蓝)</item>
+        <item>Nintendo Switch OLED (磨砂白)</item>
+        <item>Nintendo Virtual Boy (激光红与虚空)</item>
+        <item>Nintendo Wii (水晶白与蓝)</item>
+        <item>Nintendo Wii U (深板岩与青)</item>
+        <item>STORM 复古街机 (经典街机机台 / 4 色)</item>
+        <item>STORM 极光光谱 (四色粉彩 / 浅色)</item>
+        <item>STORM 赛博霓虹 (青色与暗色)</item>
+        <item>STORM 赛博朋克 2077 (霓虹 / 多彩)</item>
+        <item>STORM 冰霜冰川 (冰蓝渐变 / 浅色)</item>
+        <item>STORM 哥特绯红 (红宝石红与碳黑)</item>
+        <item>STORM 矩阵翡翠 (霓虹绿)</item>
+        <item>STORM 午夜紫晶 (深紫)</item>
+        <item>STORM 皇家金 (金与黑曜石)</item>
+        <item>STORM 樱花盛开 (樱花 / 浅色)</item>
+        <item>STORM 耀阳聚变 (太阳光谱 / 浅色)</item>
         <item>Pokewalker (NTR-032 经典款)</item>
         <item>Pokewalker (心金与魂银)</item>
     </string-array>

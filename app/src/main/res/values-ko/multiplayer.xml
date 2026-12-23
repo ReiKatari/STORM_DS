@@ -44,7 +44,7 @@
     <string name="mp_tag_host">호스트</string>
     <string name="mp_tag_connecting">연결 중</string>
     <string name="mp_tag_left">연결 끊김</string>
-    <string name="mp_tag_you">YOU</string>
+    <string name="mp_tag_you">본인</string>
     <string name="mp_tag_ping">%1$d MS</string>
     <string name="mp_tag_in_game">게임 내</string>
     <string name="mp_free">자유</string>
@@ -95,7 +95,7 @@
     <string name="mp_hint_erase">지우기</string>
 
     <string name="mp_entering">%1$s 입력 중</string>
-    <string name="mp_you">You</string>
+    <string name="mp_you">나</string>
     <string name="mp_found">방을 찾았습니다</string>
     <string name="mp_joining_network">%1$s\'s 네트워크에 참여 중</string>
     <string name="mp_joining_network_sub">비밀번호가 없습니다. 평소 Wi-Fi는 연결 상태를 유지합니다.</string>
@@ -131,50 +131,50 @@
     <string name="mp_profile_room_note">다음에 방에 참여할 때 새 이름이 사용됩니다.</string>
     <string name="mp_hint_colour">색상</string>
     <string-array name="mp_colour_names">
-        <item>Grey</item>
-        <item>Brown</item>
-        <item>Red</item>
-        <item>Pink</item>
-        <item>Orange</item>
-        <item>Yellow</item>
-        <item>Lime</item>
-        <item>Green</item>
-        <item>Dark green</item>
-        <item>Turquoise</item>
-        <item>Light blue</item>
-        <item>Blue</item>
-        <item>Dark blue</item>
-        <item>Purple</item>
-        <item>Violet</item>
-        <item>Fuchsia</item>
+        <item>회색</item>
+        <item>갈색</item>
+        <item>레드</item>
+        <item>분홍색</item>
+        <item>주황색</item>
+        <item>노란색</item>
+        <item>라임색</item>
+        <item>그린</item>
+        <item>진한 녹색</item>
+        <item>청록색</item>
+        <item>연한 파란색</item>
+        <item>블루</item>
+        <item>진한 파란색</item>
+        <item>보라색</item>
+        <item>바이올렛</item>
+        <item>자홍색</item>
     </string-array>
     <string-array name="mp_symbol_names">
-        <item>Initial</item>
-        <item>Star</item>
-        <item>Heart</item>
-        <item>Note</item>
-        <item>Bolt</item>
-        <item>Moon</item>
-        <item>Crown</item>
-        <item>Smile</item>
-        <item>Flower</item>
-        <item>Leaf</item>
-        <item>Diamond</item>
-        <item>Controller</item>
+        <item>초기</item>
+        <item>별</item>
+        <item>하트</item>
+        <item>참고</item>
+        <item>번개</item>
+        <item>달</item>
+        <item>왕관</item>
+        <item>미소</item>
+        <item>꽃</item>
+        <item>나뭇잎</item>
+        <item>마름모</item>
+        <item>컨트롤러</item>
     </string-array>
     <string-array name="mp_months">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
+        <item>1월</item>
+        <item>2월</item>
+        <item>3월</item>
+        <item>4월</item>
+        <item>5월</item>
+        <item>6월</item>
+        <item>7월</item>
+        <item>8월</item>
+        <item>9월</item>
+        <item>10월</item>
+        <item>11월</item>
+        <item>12월</item>
     </string-array>
     <string name="mp_back_room">방으로 돌아가기</string>
     <string name="mp_birthday_value">%1$d %2$s</string>
@@ -220,24 +220,24 @@
     <string name="mp_tag_not_connected">연결 안 됨</string>
     <string name="mp_wifi_short">안드로이드 와이파이</string>
     <plurals name="mp_count_favorites">
-        <item quantity="one">%d favorite</item>
-        <item quantity="other">%d favorites</item>
+        <item quantity="one">즐겨찾기 %d개</item>
+        <item quantity="other">즐겨찾기 %d개</item>
     </plurals>
     <plurals name="mp_count_found">
-        <item quantity="one">%d found</item>
-        <item quantity="other">%d found</item>
+        <item quantity="one">%d개 발견</item>
+        <item quantity="other">%d개 발견</item>
     </plurals>
     <plurals name="mp_count_games">
-        <item quantity="one">%d game</item>
-        <item quantity="other">%d games</item>
+        <item quantity="one">게임 %d개</item>
+        <item quantity="other">게임 %d개</item>
     </plurals>
     <plurals name="mp_count_recent">
-        <item quantity="one">%d recent</item>
-        <item quantity="other">%d recent</item>
+        <item quantity="one">최근 %d개</item>
+        <item quantity="other">최근 %d개</item>
     </plurals>
     <plurals name="mp_rooms">
-        <item quantity="one">%d room</item>
-        <item quantity="other">%d rooms</item>
+        <item quantity="one">방 %d개</item>
+        <item quantity="other">방 %d개</item>
     </plurals>
     <string name="mp_hint_symbol">기호</string>
     <string name="mp_hint_profile">프로필</string>

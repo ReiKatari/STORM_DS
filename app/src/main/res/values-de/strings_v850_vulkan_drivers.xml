@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="video_vulkan_driver_mode_options">
-        <item>System</item>
+        <item>System &amp; Kern</item>
         <item>Benutzerdefiniert</item>
     </string-array>
     <string name="vulkan_driver_hub_title">Vulkan-Treiber-Hub</string>
@@ -9,10 +9,10 @@
     <string name="vulkan_driver_tab_repositories">Repositories (%1$d)</string>
     <string name="vulkan_driver_tab_recommended">Für Ihre GPU</string>
     <string name="vulkan_driver_gpu_chip_label">GPU</string>
-    <string name="vulkan_driver_api_label">Vulkan API</string>
+    <string name="vulkan_driver_api_label">Vulkan-API</string>
     <string name="vulkan_driver_active_label">Aktiver Treiber</string>
     <string name="vulkan_driver_custom_tag">Benutzerdefiniert</string>
-    <string name="vulkan_driver_system_tag">System</string>
+    <string name="vulkan_driver_system_tag">System &amp; Optimierung</string>
     <string name="vulkan_driver_blocked_title">Benutzerdefinierte Vulkan-Treiber blockiert</string>
     <string name="vulkan_driver_blocked_gpu_reason">Erkannte GPU: %1$s. Benutzerdefinierte Turnip- und Adrenotools-Treiber unterstützen nur Qualcomm Adreno 6xx, 7xx und 8xx. Ihr Gerät ist auf den sicheren Android-Systemtreiber beschränkt.</string>
     <string name="vulkan_driver_blocked_legacy_reason">Benutzerdefinierte Vulkan-Treiber sind im LEGACY-Build ohne Adrenotools deaktiviert. Installieren Sie den Standard-GitHub-arm64-Build.</string>
@@ -20,7 +20,7 @@
     <string name="vulkan_driver_prefs_blocked_summary">Blockiert für %1$s - nur Systemtreiber</string>
     <string name="vulkan_driver_prefs_blocked_legacy_summary">Im LEGACY-Build blockiert - nur Systemtreiber</string>
     <string name="vulkan_driver_prefs_blocked_abi_summary">Blockiert (arm64 und Android 9+ erforderlich)</string>
-    <string name="vulkan_driver_storm_quick_title">STORM DRIVER (All-in-One)</string>
+    <string name="vulkan_driver_storm_quick_title">STORM DRIVER (Komplettpaket)</string>
     <string name="vulkan_driver_storm_quick_subtitle">Wählt automatisch Adreno 6xx/7xx oder Gen8 über 4 schnelle Mirrors</string>
     <string name="vulkan_driver_install_storm">STORM DRIVER installieren</string>
     <string name="vulkan_driver_reinstall_storm">STORM DRIVER neu installieren</string>
@@ -62,7 +62,7 @@
     <string name="vulkan_driver_import_invalid_archive">Beschädigtes oder ungültiges Treiberarchiv.</string>
     <string name="vulkan_driver_download_error">Download fehlgeschlagen: %1$s</string>
     <string name="vulkan_driver_meta_author">Autor: %1$s</string>
-    <string name="vulkan_driver_meta_version">Version: %1$s</string>
+    <string name="vulkan_driver_meta_version">Treiberversion: %1$s</string>
     <string name="vulkan_driver_delete_confirm_title">Vulkan-Treiber löschen?</string>
     <string name="vulkan_driver_delete_confirm_message">%1$s vom Gerät entfernen?</string>
     <string name="vulkan_driver_adreno8xx_warn_title">Adreno 8xx Kompatibilitätswarnung</string>

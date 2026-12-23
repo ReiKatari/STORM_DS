@@ -23,7 +23,7 @@
     <string name="ra_sync_pending_result_success">Logros sincronizados: %1$d</string>
     <string name="ra_sync_pending_result_partial">Enviados: %1$d, fallidos: %2$d</string>
     <string name="ra_sync_pending_result_title">Resultado de sincronización</string>
-    <string name="ra_sync_pending_result_error_detail">Error: %1$s</string>
+    <string name="ra_sync_pending_result_error_detail">Fallo: %1$s</string>
     <string name="ra_test_connection_title">Probar conexión con RetroAchievements</string>
     <string name="ra_test_connection_summary">Comprobar cuenta, latencia HTTPS y modo proxy</string>
     <string name="ra_test_connection_dialog_title">Conexión a RetroAchievements</string>
@@ -41,4 +41,18 @@
     <string name="ra_test_connection_proxy_direct">Directo (servidor oficial)</string>
     <string name="ra_test_connection_proxy_active_fmt">Proxy activo (%1$s)</string>
     <string name="ra_test_connection_proxy_unavailable">Proxy seleccionado, pero inactivo</string>
+    <string-array name="ra_notification_position_options">
+        <item>@string/ra_notification_position_top</item>
+        <item>@string/ra_notification_position_bottom</item>
+    </string-array>
+    <string-array name="ra_notification_style_options">
+        <item>@string/ra_notification_style_detailed</item>
+        <item>@string/ra_notification_style_compact</item>
+    </string-array>
+    <string-array name="ra_notification_sound_options">
+        <item>@string/ra_notification_sound_chime</item>
+        <item>@string/ra_notification_sound_fanfare</item>
+        <item>@string/ra_notification_sound_classic</item>
+        <item>@string/ra_notification_sound_none</item>
+    </string-array>
 </resources>

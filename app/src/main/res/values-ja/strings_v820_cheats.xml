@@ -20,4 +20,10 @@
     <string name="cheats_clear_database_confirm_action">消去</string>
     <string name="cheats_clear_database_success">チートデータベースを消去しました</string>
     <string name="cheats_db_status_loaded_with_date">ゲーム: %1$d · チート: %2$d · 更新: %3$s</string>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
 </resources>

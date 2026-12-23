@@ -13,7 +13,7 @@
     <string name="rom_info_title_label">Judul</string>
     <string name="rom_info_file_name_label">Nama berkas</string>
     <string name="rom_info_file_size_label">Ukuran berkas</string>
-    <string name="rom_info_platform_label">Platform</string>
+    <string name="rom_info_platform_label">Sistem Platform</string>
     <string name="rom_info_game_code_label">Kode kartrid</string>
     <string name="rom_info_play_time_label">Waktu bermain</string>
     <string name="rom_info_last_played_label">Terakhir dimainkan</string>

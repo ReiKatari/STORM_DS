@@ -11,7 +11,7 @@
     <string name="update_dialog_open_page">रिलीज़ पृष्ठ खोलें</string>
     <string name="update_dialog_preparing">डाउनलोड की तैयारी...</string>
     <string name="update_dialog_speed_fmt">%1$.1f एमबी/सेकंड</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB</string>
     <string name="update_dialog_retry">पुनः प्रयास</string>
     <string name="update_install_permission_required">अपडेट लागू करने के लिए इस स्रोत से ऐप इंस्टॉल करने की अनुमति दें</string>
 </resources>

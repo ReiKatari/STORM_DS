@@ -11,7 +11,7 @@
     <string name="update_dialog_open_page">릴리스 페이지 열기</string>
     <string name="update_dialog_preparing">다운로드 준비 중...</string>
     <string name="update_dialog_speed_fmt">%1$.1f MB/초</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB</string>
     <string name="update_dialog_retry">다시 시도</string>
     <string name="update_install_permission_required">업데이트를 적용하려면 이 출처의 앱 설치를 허용하세요</string>
 </resources>

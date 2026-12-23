@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">SISTEMA RETROACHIEVEMENTS OFFLINE ATIVO</string>
     <string name="v870_ra_offline_active_desc">Conquistas salvas localmente e sincronizadas online</string>
     <string name="v870_ra_offline_login_desc">Entre no RetroAchievements para cache local</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">CASUAL</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d na fila</string>
     <string name="v870_ra_pending_send_label">Aguardando envio</string>
@@ -192,7 +192,7 @@
     <string name="v870_submenu_item_mic">Fonte do microfone DS</string>
     <string name="v870_submenu_item_rom">Configurações para o jogo atual</string>
     <string name="v870_save_quick_chip">⚡ Rápido</string>
-    <string name="v870_save_slot_chip">Slot %1$d</string>
+    <string name="v870_save_slot_chip">Espaço %1$d</string>
     <string name="v870_save_undo_banner">Desfazer: %1$s (%2$s)</string>
     <string name="v870_save_empty_slot">SLOT VAZIO</string>
     <string name="v870_save_quick_badge">⚡ RÁPIDO</string>
@@ -203,7 +203,7 @@
     <string name="v870_save_action_delete">Excluir</string>
     <string name="v870_save_unnamed">Sem nome</string>
     <string name="v870_save_tag_boss">Antes do chefe</string>
-    <string name="v870_save_tag_checkpoint">Checkpoint</string>
+    <string name="v870_save_tag_checkpoint">Ponto de Controle</string>
     <string name="v870_save_tag_secret">Segredo</string>
     <string name="v870_save_tag_location">Novo local</string>
     <string name="v870_save_tag_fork">Antes da escolha</string>

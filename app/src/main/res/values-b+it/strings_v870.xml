@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">SISTEMA RETROACHIEVEMENTS OFFLINE ATTIVO</string>
     <string name="v870_ra_offline_active_desc">Gli obiettivi vengono salvati localmente e sincronizzati online</string>
     <string name="v870_ra_offline_login_desc">Accedi a RetroAchievements per la cache locale</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">CASUALE</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d in coda</string>
     <string name="v870_ra_pending_send_label">In attesa di invio</string>
@@ -192,7 +192,7 @@
     <string name="v870_submenu_item_mic">Sorgente microfono DS</string>
     <string name="v870_submenu_item_rom">Impostazioni per il gioco corrente</string>
     <string name="v870_save_quick_chip">⚡ Rapido</string>
-    <string name="v870_save_slot_chip">Slot %1$d</string>
+    <string name="v870_save_slot_chip">Slot di salvataggio %1$d</string>
     <string name="v870_save_undo_banner">Annulla: %1$s (%2$s)</string>
     <string name="v870_save_empty_slot">SLOT VUOTO</string>
     <string name="v870_save_quick_badge">⚡ RAPIDO</string>
@@ -207,7 +207,7 @@
     <string name="v870_save_tag_secret">Segreto</string>
     <string name="v870_save_tag_location">Nuova area</string>
     <string name="v870_save_tag_fork">Prima del bivio</string>
-    <string name="v870_save_tag_test">Test</string>
+    <string name="v870_save_tag_test">Prova</string>
     <string name="v870_save_rename_quick_title">Rinomina slot rapido</string>
     <string name="v870_save_rename_slot_title">Rinomina slot %1$d</string>
     <string name="v870_save_name_label">Nome salvataggio</string>

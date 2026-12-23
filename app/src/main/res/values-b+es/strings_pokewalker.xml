@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pokewalker_title">Nintendo Pokewalker</string>
-    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_wearables_badge">VESTIBLES</string>
     <string name="pokewalker_model_code">NTR-032</string>
     <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
     <string name="pokewalker_layout_button">Pokewalker</string>
@@ -29,7 +29,7 @@
     <string name="pokewalker_edition_heartgold">HeartGold</string>
     <string name="pokewalker_edition_soulsilver">SoulSilver</string>
     <string name="pokewalker_mode_home">Paseo</string>
-    <string name="pokewalker_mode_radar">Pokeradar (10 W)</string>
+    <string name="pokewalker_mode_radar">Pokéradar (10 W)</string>
     <string name="pokewalker_mode_dowsing">Zahori (3 W)</string>
     <string name="pokewalker_mode_connect">Enlace IR</string>
     <string name="pokewalker_mode_trainer">Ficha de entrenador</string>

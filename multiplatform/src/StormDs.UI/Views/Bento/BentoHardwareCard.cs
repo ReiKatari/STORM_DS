@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Storm.AuroraFluid.Kit.Controls;
 using Storm.AuroraFluid.Kit.Icons;
 using Storm.AuroraFluid.Kit.Themes;
+using StormDs.Core.Localization;
 using StormDs.UI.Common;
 
 namespace StormDs.UI.Views.Bento;
@@ -48,14 +49,15 @@ public class BentoHardwareCard : AuroraGlassCard
             VerticalAlignment = VerticalAlignment.Center
         });
 
-        headerRow.Children.Add(new TextBlock
+        var titleText = new TextBlock
         {
-            Text = "АППАРАТНЫЙ VULKAN МОНИТОР",
+            Text = LocOrFallback("HardwareVulkanMonitor", "HARDWARE VULKAN MONITOR"),
             FontSize = 10.5,
             FontWeight = FontWeight.Bold,
             Foreground = new SolidColorBrush(Color.Parse("#D97706")),
             VerticalAlignment = VerticalAlignment.Center
-        });
+        };
+        headerRow.Children.Add(titleText);
 
         stack.Children.Add(headerRow);
 
@@ -87,16 +89,16 @@ public class BentoHardwareCard : AuroraGlassCard
         };
         var latValText = new TextBlock
         {
-            Text = $"{StormDsUiState.Instance.AppConfig.AudioLatency} мс DSP",
+            Text = $"{StormDsUiState.Instance.AppConfig.AudioLatency} ms DSP",
             FontSize = 10.5,
             FontWeight = FontWeight.SemiBold,
             Foreground = new SolidColorBrush(Color.Parse("#A855F7")),
             TextTrimming = TextTrimming.CharacterEllipsis
         };
-        detailsGrid.Children.Add(CreateStatRow("Профиль:", profileValText, statLabels));
-        detailsGrid.Children.Add(CreateStatRow("Шейдеры:", new TextBlock { Text = "SPIR-V Ready", FontSize = 10.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#0284C7")) }, statLabels));
-        detailsGrid.Children.Add(CreateStatRow("Память:", new TextBlock { Text = "Zero-Copy 4MB VRAM", FontSize = 10.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#6366F1")) }, statLabels));
-        detailsGrid.Children.Add(CreateStatRow("Задержка:", latValText, statLabels));
+        detailsGrid.Children.Add(CreateStatRow(LocOrFallback("HardwareProfileLabel", "Profile:"), profileValText, statLabels));
+        detailsGrid.Children.Add(CreateStatRow(LocOrFallback("HardwareShadersLabel", "Shaders:"), new TextBlock { Text = "SPIR-V Ready", FontSize = 10.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#0284C7")) }, statLabels));
+        detailsGrid.Children.Add(CreateStatRow(LocOrFallback("HardwareMemoryLabel", "Memory:"), new TextBlock { Text = "Zero-Copy 4MB VRAM", FontSize = 10.5, FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.Parse("#6366F1")) }, statLabels));
+        detailsGrid.Children.Add(CreateStatRow(LocOrFallback("HardwareLatencyLabel", "Latency:"), latValText, statLabels));
 
         stack.Children.Add(detailsGrid);
 
@@ -122,7 +124,7 @@ public class BentoHardwareCard : AuroraGlassCard
         });
         var testBtnText = new TextBlock
         {
-            Text = "Тест прошивки FreeBIOS",
+            Text = LocOrFallback("LaunchBios", "Test FreeBIOS Firmware"),
             FontSize = 11.5,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center
@@ -139,9 +141,20 @@ public class BentoHardwareCard : AuroraGlassCard
 
         void RefreshStats()
         {
+            titleText.Text = LocOrFallback("HardwareVulkanMonitor", "HARDWARE VULKAN MONITOR");
+            testBtnText.Text = LocOrFallback("LaunchBios", "Test FreeBIOS Firmware");
             profileValText.Text = StormDsUiState.Instance.VulkanTierBadge;
-            latValText.Text = $"{StormDsUiState.Instance.AppConfig.AudioLatency} мс DSP";
+            latValText.Text = $"{StormDsUiState.Instance.AppConfig.AudioLatency} ms DSP";
         }
+
+        void OnLanguageChanged(string _) => RefreshStats();
+        StormDsLoc.LanguageChanged += OnLanguageChanged;
+        DetachedFromVisualTree += (_, _) =>
+        {
+            StormDsUiState.Instance.SettingsSaved -= RefreshStats;
+            StormDsUiState.Instance.DisplayConfigChanged -= RefreshStats;
+            StormDsLoc.LanguageChanged -= OnLanguageChanged;
+        };
 
         StormDsUiState.Instance.SettingsSaved += RefreshStats;
         StormDsUiState.Instance.DisplayConfigChanged += RefreshStats;
@@ -155,6 +168,12 @@ public class BentoHardwareCard : AuroraGlassCard
                 lbl.Foreground = StormThemeBrushes.SecondaryText;
             }
         });
+    }
+
+    private static string LocOrFallback(string key, string enFallback)
+    {
+        string value = StormDsLoc.T(key);
+        return string.Equals(value, key, StringComparison.Ordinal) ? enFallback : value;
     }
 
     private static StackPanel CreateStatRow(string label, TextBlock valueBlock, List<TextBlock> statLabels)

@@ -9,7 +9,7 @@
     <string name="v780_video_reset_enhancements_title">Reset peningkatan grafis ke default</string>
     <string name="v780_video_reset_enhancements_summary">Mengembalikan skala resolusi, filter, shader, dan peretasan 3D ke default yang aman</string>
     <string name="v780_video_reset_enhancements_confirm_message">Reset semua peningkatan grafis, filter, shader, dan peretasan video eksperimental ke nilai default yang aman?</string>
-    <string name="v780_video_reset_enhancements_action">Reset</string>
+    <string name="v780_video_reset_enhancements_action">Atur Ulang</string>
     <string name="v780_video_reset_enhancements_success">Peningkatan grafis direset ke default</string>
     <string name="v780_audio_latency_approx_low">~12 ms</string>
     <string name="v780_audio_latency_approx_medium">~24 ms</string>

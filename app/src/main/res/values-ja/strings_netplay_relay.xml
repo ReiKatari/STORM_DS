@@ -7,7 +7,7 @@
     <string name="mp_local_over_internet_code_hint">ルームコード</string>
     <string name="mp_local_over_internet_rooms_empty">公開トンネルルームが見つかりません。更新または作成してください。</string>
     <string name="mp_local_over_internet_refresh">更新</string>
-    <string name="mp_tag_internet_tunnel">INTERNET</string>
+    <string name="mp_tag_internet_tunnel">インターネット</string>
     <string name="mp_transport_direct">Wi-Fi Direct / LAN</string>
     <string name="mp_transport_internet">インターネット経由ローカル</string>
 </resources>

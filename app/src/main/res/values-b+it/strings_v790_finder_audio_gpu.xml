@@ -17,7 +17,7 @@
     <string name="v790_ram_no_results">Nessuna corrispondenza trovata</string>
     <string name="v790_ram_current_val">Corr: %1$s</string>
     <string name="v790_ram_prev_val">Prec: %1$s</string>
-    <string name="v790_ram_btn_test">Test</string>
+    <string name="v790_ram_btn_test">Prova</string>
     <string name="v790_ram_btn_create_cheat">Crea cheat</string>
     <string name="v790_ram_test_success">Scritto nella RAM</string>
     <string name="v790_ram_test_fail">Scrittura fallita</string>

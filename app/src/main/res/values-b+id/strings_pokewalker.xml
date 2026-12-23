@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pokewalker_title">Nintendo Pokewalker</string>
-    <string name="pokewalker_wearables_badge">WEARABLES</string>
+    <string name="pokewalker_wearables_badge">PERANGKAT SANDANG</string>
     <string name="pokewalker_model_code">NTR-032</string>
     <string name="pokewalker_pause_menu">Pokewalker (NTR-032)</string>
     <string name="pokewalker_layout_button">Pokewalker</string>
@@ -39,7 +39,7 @@
     <string name="pokewalker_add_steps_5000">+5000 langkah</string>
     <string name="pokewalker_sensor_start">Mulai sensor langkah ponsel</string>
     <string name="pokewalker_sensor_stop">Hentikan sensor langkah ponsel</string>
-    <string name="pokewalker_reset">Reset Pokewalker</string>
+    <string name="pokewalker_reset">Atur Ulang Pokewalker</string>
     <string name="pokewalker_pref_category">Aksesori wearable (WEARABLES)</string>
     <string name="pokewalker_pref_enabled">Aktifkan Nintendo Pokewalker (NTR-032)</string>
     <string name="pokewalker_pref_enabled_summary">Emulasi transceiver IR resmi Pokewalker dan EEPROM 64 KB</string>

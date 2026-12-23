@@ -23,7 +23,7 @@
     <string name="pokewalker_steps_label">%1$d Schritte</string>
     <string name="pokewalker_watts_label">%1$d W</string>
     <string name="pokewalker_caught_label">Gefangen: %1$d</string>
-    <string name="pokewalker_items_label">Items: %1$d</string>
+    <string name="pokewalker_items_label">Elemente: %1$d</string>
     <string name="pokewalker_packets_label">IR-Pakete: %1$d</string>
     <string name="pokewalker_edition_classic">Klassisch</string>
     <string name="pokewalker_edition_heartgold">HeartGold</string>

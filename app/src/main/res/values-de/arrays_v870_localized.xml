@@ -64,7 +64,7 @@
     <string-array name="gba_slot_options" tools:ignore="InconsistentArrays">
         <item>Keine</item>
         <item>GBA-ROM</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibration)</item>
         <item>Speichererweiterung</item>
         <item>Analogeingabe</item>
         <item>Motion Pak (Homebrew)</item>
@@ -137,22 +137,22 @@
     </string-array>
     <string-array name="video_filtering_options" tools:ignore="InconsistentArrays">
         <item>Keine</item>
-        <item>Linear</item>
+        <item>Lineare Glättung</item>
         <item>2xBR</item>
         <item>HQ2X</item>
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
-        <item>Scanlines</item>
+        <item>CRT-Scanlines</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>KI-Upscaling (Anime4K)</item>
         <item>RetroArch (.slangp)</item>
-            <item>AMD FSR 1 (EASU + RCAS)</item>
+        <item>AMD FSR 1 (EASU + RCAS)</item>
         <item>AMD FSR 3 (Temporal + RCAS)</item>
     </string-array>
     <string-array name="audio_interpolation_options" tools:ignore="InconsistentArrays">
         <item>Keine</item>
-        <item>Linear</item>
+        <item>Lineare Glättung</item>
         <item>Kosinus</item>
         <item>Kubisch</item>
     </string-array>
@@ -220,30 +220,30 @@
         <item>🕊️ Göttin / Engel Palutena (Kristallklar)</item>
     </string-array>
     <string-array name="button_color_theme_options" tools:ignore="InconsistentArrays">
-        <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
-        <item>Nintendo DS Classic (Metallic Grey)</item>
-        <item>Nintendo DS Lite (Pure White)</item>
-        <item>Nintendo Famicom / NES (Gold and Maroon)</item>
-        <item>Nintendo Game Boy (DMG Retro Grey and Plum)</item>
-        <item>Nintendo Game Boy Advance (Glacier Indigo)</item>
-        <item>Nintendo GameCube (Indigo and Green/Red)</item>
-        <item>Nintendo Super Famicom / SNES (Four Colors)</item>
-        <item>Nintendo Switch Neon (Red and Blue)</item>
-        <item>Nintendo Switch OLED (Matte White)</item>
-        <item>Nintendo Virtual Boy (Laser Red and Void)</item>
-        <item>Nintendo Wii (Crystal White and Blue)</item>
-        <item>Nintendo Wii U (Dark Slate and Cyan)</item>
-        <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
-        <item>STORM AURORA SPECTRUM (Four Pastel Colors / Light)</item>
-        <item>STORM CYBER NEON (Cyan and Dark)</item>
-        <item>STORM CYBERPUNK 2077 (Neon / Multi-Color)</item>
-        <item>STORM FROST GLACIER (Ice Gradient / Light)</item>
-        <item>STORM GOTHIC CRIMSON (Ruby Red and Carbon)</item>
-        <item>STORM MATRIX EMERALD (Neon Green)</item>
-        <item>STORM MIDNIGHT AMETHYST (Deep Purple)</item>
-        <item>STORM ROYAL GOLD (Gold and Obsidian)</item>
-        <item>STORM SAKURA BLOSSOM (Cherry Blossom / Light)</item>
-        <item>STORM SOLAR FUSION (Solar Spectrum / Light)</item>
+        <item>Nintendo 3DS (Cosmo Aquablau)</item>
+        <item>Nintendo DS Classic (Metallic-Grau)</item>
+        <item>Nintendo DS Lite (Reinweiß)</item>
+        <item>Nintendo Famicom / NES (Gold und Kastanienbraun)</item>
+        <item>Nintendo Game Boy (DMG Retro Grau und Pflaume)</item>
+        <item>Nintendo Game Boy Advance (Gletscher-Indigo)</item>
+        <item>Nintendo GameCube (Indigo und Grün/Rot)</item>
+        <item>Nintendo Super Famicom / SNES (Vier Farben)</item>
+        <item>Nintendo Switch Neon (Rot und Blau)</item>
+        <item>Nintendo Switch OLED (Mattweiß)</item>
+        <item>Nintendo Virtual Boy (Laser-Rot und Void)</item>
+        <item>Nintendo Wii (Kristallweiß und Blau)</item>
+        <item>Nintendo Wii U (Dunkelschiefer und Cyan)</item>
+        <item>STORM ARCADE RETRO (Klassischer Arcade-Automat / 4 Farben)</item>
+        <item>STORM AURORA SPECTRUM (Vier Pastellfarben / Hell)</item>
+        <item>STORM CYBER NEON (Cyan und Dunkel)</item>
+        <item>STORM CYBERPUNK 2077 (Neon / Mehrfarbig)</item>
+        <item>STORM FROST GLACIER (Eisverlauf / Hell)</item>
+        <item>STORM GOTHIC CRIMSON (Rubinrot und Carbon)</item>
+        <item>STORM MATRIX EMERALD (Neongrün)</item>
+        <item>STORM MIDNIGHT AMETHYST (Tiefpurpur)</item>
+        <item>STORM ROYAL GOLD (Gold und Obsidian)</item>
+        <item>STORM SAKURA BLOSSOM (Kirschblüte / Hell)</item>
+        <item>STORM SOLAR FUSION (Sonnenspektrum / Hell)</item>
         <item>Pokewalker (NTR-032 Klassisch)</item>
         <item>Pokewalker (HeartGold und SoulSilver)</item>
     </string-array>

@@ -8,7 +8,7 @@
     <string name="relative_time_hours_ago">%d ore fa</string>
     <string name="relative_time_yesterday">ieri</string>
     <string name="relative_time_days_ago">%d giorni fa</string>
-    <string name="pause_session_duration_format">Sessione: %s</string>
+    <string name="pause_session_duration_format">Sessione: %1$s</string>
     <string name="pause_session_less_than_minute">&lt; 1 min</string>
     <string name="pause_session_minutes">%d min</string>
     <string name="pause_session_hours_minutes">%1$d ore %2$d min</string>

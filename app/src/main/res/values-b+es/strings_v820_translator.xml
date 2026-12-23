@@ -11,7 +11,7 @@
     <string name="translator_test_api_engine_label">Motor</string>
     <string name="translator_test_api_status_label">Estado</string>
     <string name="translator_test_api_status_ok">OK</string>
-    <string name="translator_test_api_status_error">Error</string>
+    <string name="translator_test_api_status_error">Error inesperado</string>
     <string name="translator_test_api_latency_label">Latencia</string>
     <string name="translator_test_api_latency_value">%d ms</string>
     <string name="translator_test_api_original_label">Texto original</string>
@@ -38,4 +38,14 @@
     <string name="translator_mlkit_lang_zh">Chino (ZH)</string>
     <string name="translator_mlkit_lang_ko">Coreano (KO)</string>
     <string name="translator_mlkit_lang_ru">Ruso (RU)</string>
+    <string-array name="translator_default_zone_options">
+        <item>@string/translator_default_zone_both</item>
+        <item>@string/translator_default_zone_top</item>
+        <item>@string/translator_default_zone_bottom</item>
+    </string-array>
+    <string-array name="translator_default_zone_values">
+        <item>both</item>
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
 </resources>

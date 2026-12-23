@@ -2,7 +2,7 @@
 <resources>
     <string name="sgw_status_installed">Installiert</string>
     <string name="sgw_trans_type_text_and_textures">Text und Texturen</string>
-    <string name="sgw_trans_type_text_only">Text</string>
+    <string name="sgw_trans_type_text_only">Textübersetzung</string>
     <string name="sgw_trans_type_text_and_voice">Text und Sprachausgabe</string>
     <string name="sgw_trans_type_voice">Sprachausgabe</string>
     <string name="sgw_trans_type_full">Vollständige Übersetzung</string>
@@ -13,8 +13,8 @@
     <string name="sgw_filter_all_regions">Alle Regionen</string>
     <string name="sgw_filter_reset">Zurücksetzen</string>
     <string name="sgw_sort_dialog_title">Katalog sortieren</string>
-    <string name="sgw_sort_title_asc">Name A-Z</string>
-    <string name="sgw_sort_title_desc">Name Z-A</string>
+    <string name="sgw_sort_title_asc">Titel (A-Z)</string>
+    <string name="sgw_sort_title_desc">Titel (Z-A)</string>
     <string name="sgw_sort_translations_first">Übersetzungen zuerst</string>
     <string name="sgw_sort_installed_first">Installierte zuerst</string>
     <string name="sgw_sort_size_desc">Größte zuerst</string>

@@ -18,7 +18,7 @@
     <string name="quick_slot_carousel_title">Carosello slot rapidi</string>
     <string name="quick_slot_active_badge">ATTIVO</string>
     <string name="quick_slot_active_slot_header">Slot attivo: Slot %1$d</string>
-    <string name="quick_slot_slot_format">Slot %1$d</string>
+    <string name="quick_slot_slot_format">Slot di salvataggio %1$d</string>
     <string name="quick_slot_empty">Vuoto</string>
     <string name="quick_slot_btn_select">Seleziona</string>
     <string name="quick_slot_btn_save">Salva</string>

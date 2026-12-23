@@ -4,7 +4,7 @@
     <string name="app_orientation_summary">앱과 게임 전반에 걸친 잠금 화면 방향</string>
     <string-array name="app_orientation_options">
         <item>Auto</item>
-        <item>Always vertical</item>
-        <item>Always horizontal</item>
+        <item>항상 세로</item>
+        <item>항상 가로</item>
     </string-array>
 </resources>

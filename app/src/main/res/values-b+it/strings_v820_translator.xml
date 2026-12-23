@@ -38,4 +38,14 @@
     <string name="translator_mlkit_lang_zh">Cinese (ZH)</string>
     <string name="translator_mlkit_lang_ko">Coreano (KO)</string>
     <string name="translator_mlkit_lang_ru">Russo (RU)</string>
+    <string-array name="translator_default_zone_options">
+        <item>@string/translator_default_zone_both</item>
+        <item>@string/translator_default_zone_top</item>
+        <item>@string/translator_default_zone_bottom</item>
+    </string-array>
+    <string-array name="translator_default_zone_values">
+        <item>both</item>
+        <item>top</item>
+        <item>bottom</item>
+    </string-array>
 </resources>

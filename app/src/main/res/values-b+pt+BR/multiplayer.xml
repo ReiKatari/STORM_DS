@@ -172,7 +172,7 @@
     <string name="mp_tab_ip">IP</string>
     <string name="mp_tag_connecting">CONECTANDO</string>
     <string name="mp_tag_direct">DIRETA</string>
-    <string name="mp_tag_download">DOWNLOAD</string>
+    <string name="mp_tag_download">BAIXAR</string>
     <string name="mp_tag_host">ANFITRIÃO</string>
     <string name="mp_tag_in_game">EM JOGO</string>
     <string name="mp_tag_left">DESCONECTADO</string>

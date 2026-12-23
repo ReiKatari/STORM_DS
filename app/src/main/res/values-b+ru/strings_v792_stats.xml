@@ -47,7 +47,7 @@
     <string name="v792_stats_biorhythm_night">Ночь (00:00-06:00)</string>
     <string name="v792_stats_biorhythm_peak">Пиковое время активности: %1$s</string>
     <string name="v792_stats_platform_title">Распределение по платформам</string>
-    <string name="v792_stats_platform_nds_label">Nintendo DS</string>
+    <string name="v792_stats_platform_nds_label">Игры Nintendo 3DS</string>
     <string name="v792_stats_platform_dsi_label">Nintendo DSi</string>
     <string name="v792_stats_platform_games_count">%1$d игр</string>
     <string name="v792_stats_milestones_title">Этапы и рекорды</string>

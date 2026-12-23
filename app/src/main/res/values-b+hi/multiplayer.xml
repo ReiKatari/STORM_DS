@@ -44,7 +44,7 @@
     <string name="mp_tag_host">मेज़बान</string>
     <string name="mp_tag_connecting">कनेक्ट</string>
     <string name="mp_tag_left">डिस्कनेक्टेड</string>
-    <string name="mp_tag_you">YOU</string>
+    <string name="mp_tag_you">आप</string>
     <string name="mp_tag_ping">%1$d एमएस</string>
     <string name="mp_tag_in_game">खेल में</string>
     <string name="mp_free">मुक्त</string>
@@ -95,7 +95,7 @@
     <string name="mp_hint_erase">मिटाएं</string>
 
     <string name="mp_entering">%1$s प्रविष्ट करना</string>
-    <string name="mp_you">You</string>
+    <string name="mp_you">आप</string>
     <string name="mp_found">कमरा मिल गया</string>
     <string name="mp_joining_network">%1$s\'s नेटवर्क से जुड़ना</string>
     <string name="mp_joining_network_sub">कोई पासवर्ड नहीं. आपका सामान्य वाई-फ़ाई कनेक्ट रहता है.</string>
@@ -131,50 +131,50 @@
     <string name="mp_profile_room_note">अगली बार जब आप किसी कमरे में शामिल होते हैं तो एक नया नाम उपयोग किया जाता है।</string>
     <string name="mp_hint_colour">रंग</string>
     <string-array name="mp_colour_names">
-        <item>Grey</item>
-        <item>Brown</item>
-        <item>Red</item>
-        <item>Pink</item>
-        <item>Orange</item>
-        <item>Yellow</item>
-        <item>Lime</item>
-        <item>Green</item>
-        <item>Dark green</item>
-        <item>Turquoise</item>
-        <item>Light blue</item>
-        <item>Blue</item>
-        <item>Dark blue</item>
-        <item>Purple</item>
-        <item>Violet</item>
-        <item>Fuchsia</item>
+        <item>ग्रे</item>
+        <item>भूरा</item>
+        <item>लाल</item>
+        <item>गुलाबी</item>
+        <item>नारंगी</item>
+        <item>पीला</item>
+        <item>लाइम</item>
+        <item>हरा</item>
+        <item>गहरा हरा</item>
+        <item>फ़ीरोज़ी</item>
+        <item>हल्का नीला</item>
+        <item>नीला</item>
+        <item>गहरा नीला</item>
+        <item>बैंगनी</item>
+        <item>बैंगनी</item>
+        <item>फ़्यूशिया</item>
     </string-array>
     <string-array name="mp_symbol_names">
-        <item>Initial</item>
-        <item>Star</item>
-        <item>Heart</item>
-        <item>Note</item>
-        <item>Bolt</item>
-        <item>Moon</item>
-        <item>Crown</item>
-        <item>Smile</item>
-        <item>Flower</item>
-        <item>Leaf</item>
-        <item>Diamond</item>
-        <item>Controller</item>
+        <item>प्रारंभिक</item>
+        <item>तारा</item>
+        <item>दिल</item>
+        <item>टिप्पणी</item>
+        <item>बिजली</item>
+        <item>चाँद</item>
+        <item>क्राउन</item>
+        <item>मुस्कान</item>
+        <item>फूल</item>
+        <item>पत्ती</item>
+        <item>डायमंड</item>
+        <item>नियंत्रक</item>
     </string-array>
     <string-array name="mp_months">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
+        <item>जनवरी</item>
+        <item>फ़रवरी</item>
+        <item>मार्च</item>
+        <item>अप्रैल</item>
+        <item>मई</item>
+        <item>जून</item>
+        <item>जुलाई</item>
+        <item>अगस्त</item>
+        <item>सितंबर</item>
+        <item>अक्टूबर</item>
+        <item>नवंबर</item>
+        <item>दिसंबर</item>
     </string-array>
     <string name="mp_back_room">वापस कमरे में</string>
     <string name="mp_birthday_value">%1$d %2$s</string>
@@ -220,24 +220,24 @@
     <string name="mp_tag_not_connected">कनेक्ट नहीं है</string>
     <string name="mp_wifi_short">एंड्रॉइड वाई-फ़ाई</string>
     <plurals name="mp_count_favorites">
-        <item quantity="one">%d favorite</item>
-        <item quantity="other">%d favorites</item>
+        <item quantity="one">%d पसंदीदा</item>
+        <item quantity="other">%d पसंदीदा</item>
     </plurals>
     <plurals name="mp_count_found">
-        <item quantity="one">%d found</item>
-        <item quantity="other">%d found</item>
+        <item quantity="one">%d मिला</item>
+        <item quantity="other">%d मिले</item>
     </plurals>
     <plurals name="mp_count_games">
-        <item quantity="one">%d game</item>
-        <item quantity="other">%d games</item>
+        <item quantity="one">%d गेम</item>
+        <item quantity="other">%d गेम</item>
     </plurals>
     <plurals name="mp_count_recent">
-        <item quantity="one">%d recent</item>
-        <item quantity="other">%d recent</item>
+        <item quantity="one">%d हालिया</item>
+        <item quantity="other">%d हालिया</item>
     </plurals>
     <plurals name="mp_rooms">
-        <item quantity="one">%d room</item>
-        <item quantity="other">%d rooms</item>
+        <item quantity="one">%d रूम</item>
+        <item quantity="other">%d रूम</item>
     </plurals>
     <string name="mp_hint_symbol">प्रतीक</string>
     <string name="mp_hint_profile">प्रोफ़ाइल</string>

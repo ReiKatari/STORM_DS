@@ -23,6 +23,6 @@
     <string name="translator_glossary_game_specific">Hanya untuk game ini</string>
     <string name="translator_glossary_saved_toast">Istilah \'%s\' disimpan ke glosarium</string>
     <string name="translator_glossary_deleted_toast">Istilah dihapus dari glosarium</string>
-    <string name="translator_glossary_scope_global">Global</string>
+    <string name="translator_glossary_scope_global">Utama</string>
     <string name="translator_glossary_scope_game">Khusus game</string>
 </resources>

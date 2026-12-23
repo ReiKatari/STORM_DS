@@ -11,7 +11,7 @@
     <string name="compat_slot2_addon_title">Slot-2-Zubehör (GBA)</string>
     <string name="compat_slot2_addon_disabled">Deaktiviert</string>
     <string name="compat_slot2_addon_rumble_pak">Rumble Pak (DS-Vibrationsmodul)</string>
-    <string name="compat_slot2_addon_memory_expansion">Memory Expansion Pak (8 MB RAM)</string>
+    <string name="compat_slot2_addon_memory_expansion">Speichererweiterungspaket (8 MB RAM)</string>
     <string name="compat_slot2_addon_solar_sensor">Solar Sensor (Boktai-Lichtsensor)</string>
     <string name="compat_slot2_addon_motion_pak">Motion Pak (Gyroskop und Beschleunigungssensor)</string>
     <string name="compat_slot2_addon_guitar_grip">Guitar Grip (4 Guitar-Hero-Tasten)</string>

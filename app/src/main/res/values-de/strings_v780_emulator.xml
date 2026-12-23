@@ -8,7 +8,7 @@
     <string name="relative_time_hours_ago">vor %d Std</string>
     <string name="relative_time_yesterday">gestern</string>
     <string name="relative_time_days_ago">vor %d Tagen</string>
-    <string name="pause_session_duration_format">Sitzung: %s</string>
+    <string name="pause_session_duration_format">Sitzung: %1$s</string>
     <string name="pause_session_less_than_minute">&lt; 1 Min</string>
     <string name="pause_session_minutes">%d Min</string>
     <string name="pause_session_hours_minutes">%1$d Std %2$d Min</string>

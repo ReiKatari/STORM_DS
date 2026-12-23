@@ -20,4 +20,10 @@
     <string name="cheats_clear_database_confirm_action">Limpar</string>
     <string name="cheats_clear_database_success">Banco de trapaças limpo</string>
     <string name="cheats_db_status_loaded_with_date">Jogos: %1$d · Trapaças: %2$d · Atualizado: %3$s</string>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
 </resources>

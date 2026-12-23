@@ -36,7 +36,7 @@
     <string name="v870_rom_header_sav_none">KEIN .SAV</string>
     <string name="v870_rom_header_passport">TECHNISCHE DATEN UND STATUS</string>
     <string name="v870_rom_header_platform">PLATTFORM</string>
-    <string name="v870_rom_header_format">FORMAT</string>
+    <string name="v870_rom_header_format">DATEIFORMAT</string>
     <string name="v870_rom_header_sav_status">SPEICHERSTATUS</string>
     <string name="v870_rom_header_size">ROM-GRÖSSE</string>
     <string name="v870_rom_header_gamecode_copied">GameCode %1$s kopiert!</string>
@@ -52,7 +52,7 @@
     <string name="v870_ra_offline_active_title">OFFLINE-RETROACHIEVEMENTS AKTIV</string>
     <string name="v870_ra_offline_active_desc">Erfolge werden lokal gespeichert und online synchronisiert</string>
     <string name="v870_ra_offline_login_desc">Bei RetroAchievements anmelden für lokales Caching</string>
-    <string name="v870_ra_mode_softcore">SOFTCORE</string>
+    <string name="v870_ra_mode_softcore">CASUAL</string>
     <string name="v870_ra_mode_hardcore_2x">HARDCORE (x2)</string>
     <string name="v870_ra_queued_count">%1$d in Warteschlange</string>
     <string name="v870_ra_pending_send_label">Ausstehende Übermittlung</string>
@@ -192,12 +192,12 @@
     <string name="v870_submenu_item_mic">DS-Mikrofonquelle wählen</string>
     <string name="v870_submenu_item_rom">Einstellungen für aktuelles Spiel</string>
     <string name="v870_save_quick_chip">⚡ Schnell</string>
-    <string name="v870_save_slot_chip">Slot %1$d</string>
+    <string name="v870_save_slot_chip">Platz %1$d</string>
     <string name="v870_save_undo_banner">Rückgängig: %1$s (%2$s)</string>
     <string name="v870_save_empty_slot">LEERER SLOT</string>
     <string name="v870_save_quick_badge">⚡ SCHNELL</string>
-    <string name="v870_save_slot_badge">SLOT %1$d</string>
-    <string name="v870_save_backup_badge">↩️ BACKUP</string>
+    <string name="v870_save_slot_badge">PLATZ %1$d</string>
+    <string name="v870_save_backup_badge">↩️ SICHERUNG</string>
     <string name="v870_save_action_rename">Umbenennen</string>
     <string name="v870_save_action_duplicate">Duplizieren</string>
     <string name="v870_save_action_delete">Löschen</string>
@@ -207,7 +207,7 @@
     <string name="v870_save_tag_secret">Geheimnis</string>
     <string name="v870_save_tag_location">Neuer Ort</string>
     <string name="v870_save_tag_fork">Vor Abzweigung</string>
-    <string name="v870_save_tag_test">Test</string>
+    <string name="v870_save_tag_test">Testen</string>
     <string name="v870_save_rename_quick_title">Schnellspeicher-Slot umbenennen</string>
     <string name="v870_save_rename_slot_title">Slot %1$d umbenennen</string>
     <string name="v870_save_name_label">Speichername</string>

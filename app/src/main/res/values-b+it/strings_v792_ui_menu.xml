@@ -3,7 +3,7 @@
     <string name="v792_pause_customizer_title">Configurazione menu di pausa</string>
     <string name="v792_pause_customizer_subtitle">Personalizza ordine e visibilità delle voci</string>
     <string name="v792_pause_customizer_btn">Configura</string>
-    <string name="v792_pause_badge_standard">Standard</string>
+    <string name="v792_pause_badge_standard">Modalità standard</string>
     <string name="v792_pause_badge_extended">Esteso</string>
     <string name="v792_pause_reset_defaults">Ripristina predefiniti</string>
     <string name="v792_pause_done">Fatto</string>

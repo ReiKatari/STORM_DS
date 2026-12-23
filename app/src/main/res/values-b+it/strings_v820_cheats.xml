@@ -20,4 +20,10 @@
     <string name="cheats_clear_database_confirm_action">Svuota</string>
     <string name="cheats_clear_database_success">Database trucchi svuotato</string>
     <string name="cheats_db_status_loaded_with_date">Giochi: %1$d · Trucchi: %2$d · Aggiornato: %3$s</string>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
 </resources>

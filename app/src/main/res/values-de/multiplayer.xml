@@ -144,7 +144,7 @@
         <item>Initiale</item>
         <item>Stern</item>
         <item>Herz</item>
-        <item>Note</item>
+        <item>Hinweis</item>
         <item>Blitz</item>
         <item>Mond</item>
         <item>Krone</item>
@@ -185,7 +185,7 @@
     <string name="mp_meta_chat_locked">Benötigt dein DS-BIOS und Firmware · Einrichten</string>
     <string name="mp_meta_download">Bis zu 8 Spieler · Gäste benötigen DS-BIOS</string>
     <string name="mp_meta_rom">Bis zu 8 Spieler · Kein BIOS nötig</string>
-    <string name="mp_name">Name</string>
+    <string name="mp_name">Cheat-Bezeichnung</string>
     <string name="mp_need_menu">DS-MENÜ</string>
     <string name="mp_need_receives">EMPFÄNGT</string>
     <string name="mp_net_wifi">WLAN-Raum</string>

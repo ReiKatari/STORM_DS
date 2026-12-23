@@ -20,4 +20,10 @@
     <string name="cheats_clear_database_confirm_action">Hapus</string>
     <string name="cheats_clear_database_success">Basis data cheat dihapus</string>
     <string name="cheats_db_status_loaded_with_date">Game: %1$d · Cheat: %2$d · Diperbarui: %3$s</string>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
 </resources>

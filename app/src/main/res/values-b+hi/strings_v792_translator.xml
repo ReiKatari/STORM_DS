@@ -1,18 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="translator_tts_voices_entries_v792">
-        <item>Auto Director (Male and female voice by character gender)</item>
-        <item>Svetlana Neural HD (Female, warm)</item>
-        <item>Dmitry Neural HD (Male, deep)</item>
-        <item>Ava Multilingual HD (Female, expressive anime/JRPG)</item>
-        <item>Andrew Multilingual HD (Male, cinematic)</item>
-        <item>Emma Multilingual HD (Young / bright timbre)</item>
-        <item>Brian Multilingual HD (Calm narrator)</item>
-        <item>Vivienne Multilingual HD (Soft velvety female)</item>
-        <item>Florian Multilingual HD (Charismatic baritone)</item>
-        <item>JRPG Heroine (Svetlana HD - Bright lively tone)</item>
-        <item>Antagonist / Knight (Dmitry HD - Deep dramatic tone)</item>
-        <item>Device offline system voice (No internet required)</item>
+        <item>ऑटो डायरेक्टर (पात्र के लिंग के अनुसार पुरुष और महिला आवाज़)</item>
+        <item>Svetlana Neural HD (महिला, स्नेहपूर्ण)</item>
+        <item>Dmitry Neural HD (पुरुष, गहरी आवाज़)</item>
+        <item>Ava Multilingual HD (महिला, अभिव्यक्तिपूर्ण एनीमे/JRPG)</item>
+        <item>Andrew Multilingual HD (पुरुष, सिनेमैटिक)</item>
+        <item>Emma Multilingual HD (युवा / स्पष्ट स्वर)</item>
+        <item>Brian Multilingual HD (शांत कथावाचक)</item>
+        <item>Vivienne Multilingual HD (कोमल मखमली महिला स्वर)</item>
+        <item>Florian Multilingual HD (आकर्षक बैरिटोन)</item>
+        <item>JRPG नायिका (Svetlana HD - उज्ज्वल और जीवंत स्वर)</item>
+        <item>प्रतिनायक / शूरवीर (Dmitry HD - गहरी नाटकीय आवाज़)</item>
+        <item>डिवाइस ऑफ़लाइन सिस्टम आवाज़ (इंटरनेट की आवश्यकता नहीं)</item>
     </string-array>
     <string-array name="translator_tts_voices_values_v792">
         <item>auto_gender_neural</item>

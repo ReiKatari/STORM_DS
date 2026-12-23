@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
@@ -73,6 +74,7 @@ public class DualScreenSessionView : Grid
     private readonly Image _bezelWebpImage;
     private Bitmap? _loadedBezelBitmap;
     private string? _loadedBezelPath;
+    private bool? _lastBezelPortrait;
     private readonly Border _speedWheelOverlay;
     private readonly HashSet<string> _prevXInputActions = new(StringComparer.OrdinalIgnoreCase);
     private int _xinputTicks;
@@ -509,9 +511,9 @@ public class DualScreenSessionView : Grid
         {
             IsVisible = false,
             IsHitTestVisible = false,
-            Stretch = Stretch.Fill,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch
+            Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
         };
 
         viewportHost.Children.Add(_bezelOuterBorder);
@@ -991,11 +993,13 @@ public class DualScreenSessionView : Grid
         if (cfg.BezelEnabled)
         {
             double opacity = Math.Clamp(cfg.BezelOpacity, 20, 100) / 100.0;
-            var entry = BezelCatalogLoader.FindById(cfg.BezelStyle);
             bool portrait = _viewportCanvas.Bounds.Height > _viewportCanvas.Bounds.Width && _viewportCanvas.Bounds.Width > 10;
-            string? assetRel = entry != null
-                ? (portrait && !string.IsNullOrWhiteSpace(entry.PortraitAssetFile) ? entry.PortraitAssetFile : entry.AssetFile)
-                : null;
+            _lastBezelPortrait = portrait;
+            var manifestSpec = BezelManifestHelper.FindById(cfg.BezelStyle);
+            var entry = BezelCatalogLoader.FindById(cfg.BezelStyle);
+            string? assetRel = manifestSpec != null
+                ? (portrait && !string.IsNullOrWhiteSpace(manifestSpec.PortraitAssetFile) ? manifestSpec.PortraitAssetFile : manifestSpec.AssetFile)
+                : (entry != null ? (portrait && !string.IsNullOrWhiteSpace(entry.PortraitAssetFile) ? entry.PortraitAssetFile : entry.AssetFile) : null);
             string? resolved = BezelCatalogLoader.ResolveBezelAssetPath(assetRel);
             if (!string.IsNullOrWhiteSpace(resolved))
             {
@@ -1015,7 +1019,7 @@ public class DualScreenSessionView : Grid
                 _bezelOuterBorder.Opacity = opacity;
                 _bezelOuterBorder.BorderBrush = new SolidColorBrush(Color.Parse(entry?.AccentHex ?? "#38BDF8"));
                 _bezelOuterBorder.Background = new SolidColorBrush(Color.FromArgb(25, 56, 189, 248));
-                _bezelBadgeText.Text = entry?.Title ?? "NINTENDO DS";
+                _bezelBadgeText.Text = manifestSpec?.Name ?? entry?.Title ?? "NINTENDO DS";
             }
         }
 
@@ -1141,20 +1145,68 @@ public class DualScreenSessionView : Grid
 
         if (cfg.BezelEnabled && _bezelWebpImage.IsVisible)
         {
-            var bezel = BezelCatalogLoader.FindById(cfg.BezelStyle);
-            if (bezel != null)
+            bool portrait = vh > vw;
+            var manifestSpec = BezelManifestHelper.FindById(cfg.BezelStyle);
+            if (_lastBezelPortrait != portrait)
             {
-                bool portrait = vh > vw;
-                double cw = portrait ? Math.Max(1, bezel.PortraitCanvasW) : Math.Max(1, bezel.CanvasW);
-                double ch = portrait ? Math.Max(1, bezel.PortraitCanvasH) : Math.Max(1, bezel.CanvasH);
-                double cl = portrait ? bezel.PortraitCutLeft : bezel.CutLeft;
-                double ct = portrait ? bezel.PortraitCutTop : bezel.CutTop;
-                double cr = portrait ? bezel.PortraitCutRight : bezel.CutRight;
-                double cb = portrait ? bezel.PortraitCutBottom : bezel.CutBottom;
-                minX = vw * (cl / cw);
-                minY = vh * (ct / ch);
-                availW = Math.Max(64, vw * ((cr - cl) / cw));
-                availH = Math.Max(64, vh * ((cb - ct) / ch));
+                _lastBezelPortrait = portrait;
+                var catalogFallback = BezelCatalogLoader.FindById(cfg.BezelStyle);
+                string? assetRel = manifestSpec != null
+                    ? (portrait && !string.IsNullOrWhiteSpace(manifestSpec.PortraitAssetFile) ? manifestSpec.PortraitAssetFile : manifestSpec.AssetFile)
+                    : (catalogFallback != null ? (portrait && !string.IsNullOrWhiteSpace(catalogFallback.PortraitAssetFile) ? catalogFallback.PortraitAssetFile : catalogFallback.AssetFile) : null);
+                string? resolved = BezelCatalogLoader.ResolveBezelAssetPath(assetRel);
+                if (!string.IsNullOrWhiteSpace(resolved) && !string.Equals(_loadedBezelPath, resolved, StringComparison.OrdinalIgnoreCase))
+                {
+                    _loadedBezelBitmap?.Dispose();
+                    _loadedBezelBitmap = new Bitmap(resolved);
+                    _loadedBezelPath = resolved;
+                    _bezelWebpImage.Source = _loadedBezelBitmap;
+                }
+            }
+
+            if (manifestSpec != null)
+            {
+                double cw = portrait ? Math.Max(1, manifestSpec.PortraitWidth) : Math.Max(1, manifestSpec.Width);
+                double ch = portrait ? Math.Max(1, manifestSpec.PortraitHeight) : Math.Max(1, manifestSpec.Height);
+                double clFrac = portrait ? manifestSpec.PortraitCutoutLeft : manifestSpec.CutoutLeft;
+                double ctFrac = portrait ? manifestSpec.PortraitCutoutTop : manifestSpec.CutoutTop;
+                double crFrac = portrait ? manifestSpec.PortraitCutoutRight : manifestSpec.CutoutRight;
+                double cbFrac = portrait ? manifestSpec.PortraitCutoutBottom : manifestSpec.CutoutBottom;
+
+                double scale = Math.Min(vw / cw, vh / ch);
+                double bezelW = cw * scale;
+                double bezelH = ch * scale;
+                double bezelX = (vw - bezelW) * 0.5;
+                double bezelY = (vh - bezelH) * 0.5;
+
+                minX = bezelX + bezelW * clFrac;
+                minY = bezelY + bezelH * ctFrac;
+                availW = Math.Max(64, bezelW * (crFrac - clFrac));
+                availH = Math.Max(64, bezelH * (cbFrac - ctFrac));
+            }
+            else
+            {
+                var bezel = BezelCatalogLoader.FindById(cfg.BezelStyle);
+                if (bezel != null)
+                {
+                    double cw = portrait ? Math.Max(1, bezel.PortraitCanvasW) : Math.Max(1, bezel.CanvasW);
+                    double ch = portrait ? Math.Max(1, bezel.PortraitCanvasH) : Math.Max(1, bezel.CanvasH);
+                    double clFrac = (portrait ? bezel.PortraitCutLeft : bezel.CutLeft) / cw;
+                    double ctFrac = (portrait ? bezel.PortraitCutTop : bezel.CutTop) / ch;
+                    double crFrac = (portrait ? bezel.PortraitCutRight : bezel.CutRight) / cw;
+                    double cbFrac = (portrait ? bezel.PortraitCutBottom : bezel.CutBottom) / ch;
+
+                    double scale = Math.Min(vw / cw, vh / ch);
+                    double bezelW = cw * scale;
+                    double bezelH = ch * scale;
+                    double bezelX = (vw - bezelW) * 0.5;
+                    double bezelY = (vh - bezelH) * 0.5;
+
+                    minX = bezelX + bezelW * clFrac;
+                    minY = bezelY + bezelH * ctFrac;
+                    availW = Math.Max(64, bezelW * (crFrac - clFrac));
+                    availH = Math.Max(64, bezelH * (cbFrac - ctFrac));
+                }
             }
         }
         double gap = Math.Clamp(cfg.ScreenGap, 0, 64);
@@ -2517,5 +2569,94 @@ public class DualScreenSessionView : Grid
             return false;
         }
         return pressed == fallback;
+    }
+
+    private sealed record ManifestBezelSpec(
+        string Id,
+        string Name,
+        string AssetFile,
+        string PortraitAssetFile,
+        int Width,
+        int Height,
+        double CutoutLeft,
+        double CutoutTop,
+        double CutoutRight,
+        double CutoutBottom,
+        int PortraitWidth,
+        int PortraitHeight,
+        double PortraitCutoutLeft,
+        double PortraitCutoutTop,
+        double PortraitCutoutRight,
+        double PortraitCutoutBottom);
+
+    private static class BezelManifestHelper
+    {
+        private static Dictionary<string, ManifestBezelSpec>? s_byId;
+
+        private static Dictionary<string, ManifestBezelSpec> Load()
+        {
+            if (s_byId != null) return s_byId;
+
+            var map = new Dictionary<string, ManifestBezelSpec>(StringComparer.OrdinalIgnoreCase);
+            string[] candidates =
+            [
+                Path.Combine(AppContext.BaseDirectory, "assets", "bezels", "bezel_manifest.json"),
+                Path.Combine(StormDsPlatformPaths.BezelsDirectory, "bezel_manifest.json")
+            ];
+
+            foreach (string path in candidates)
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(path));
+                    if (!doc.RootElement.TryGetProperty("bezels", out var arr) || arr.ValueKind != JsonValueKind.Array)
+                        continue;
+
+                    foreach (var el in arr.EnumerateArray())
+                    {
+                        string id = el.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? string.Empty) : string.Empty;
+                        if (string.IsNullOrWhiteSpace(id)) continue;
+
+                        var spec = new ManifestBezelSpec(
+                            Id: id,
+                            Name: el.TryGetProperty("name", out var nEl) ? (nEl.GetString() ?? id) : id,
+                            AssetFile: el.TryGetProperty("assetFile", out var aEl) ? (aEl.GetString() ?? string.Empty) : string.Empty,
+                            PortraitAssetFile: el.TryGetProperty("portraitAssetFile", out var paEl) ? (paEl.GetString() ?? string.Empty) : string.Empty,
+                            Width: el.TryGetProperty("width", out var wEl) && wEl.TryGetInt32(out int wv) && wv > 0 ? wv : 1600,
+                            Height: el.TryGetProperty("height", out var hEl) && hEl.TryGetInt32(out int hv) && hv > 0 ? hv : 900,
+                            CutoutLeft: el.TryGetProperty("cutoutLeft", out var clEl) && clEl.TryGetDouble(out double clv) ? clv : 0.1719,
+                            CutoutTop: el.TryGetProperty("cutoutTop", out var ctEl) && ctEl.TryGetDouble(out double ctv) ? ctv : 0.0622,
+                            CutoutRight: el.TryGetProperty("cutoutRight", out var crEl) && crEl.TryGetDouble(out double crv) ? crv : 0.8281,
+                            CutoutBottom: el.TryGetProperty("cutoutBottom", out var cbEl) && cbEl.TryGetDouble(out double cbv) ? cbv : 0.9378,
+                            PortraitWidth: el.TryGetProperty("portraitWidth", out var pwEl) && pwEl.TryGetInt32(out int pwv) && pwv > 0 ? pwv : 720,
+                            PortraitHeight: el.TryGetProperty("portraitHeight", out var phEl) && phEl.TryGetInt32(out int phv) && phv > 0 ? phv : 1600,
+                            PortraitCutoutLeft: el.TryGetProperty("portraitCutoutLeft", out var pclEl) && pclEl.TryGetDouble(out double pclv) ? pclv : 0.0597,
+                            PortraitCutoutTop: el.TryGetProperty("portraitCutoutTop", out var pctEl) && pctEl.TryGetDouble(out double pctv) ? pctv : 0.17,
+                            PortraitCutoutRight: el.TryGetProperty("portraitCutoutRight", out var pcrEl) && pcrEl.TryGetDouble(out double pcrv) ? pcrv : 0.9403,
+                            PortraitCutoutBottom: el.TryGetProperty("portraitCutoutBottom", out var pcbEl) && pcbEl.TryGetDouble(out double pcbv) ? pcbv : 0.4675
+                        );
+                        map[id] = spec;
+                    }
+                    if (map.Count > 0) break;
+                }
+                catch
+                {
+                }
+            }
+
+            s_byId = map;
+            return s_byId;
+        }
+
+        public static ManifestBezelSpec? FindById(string? idOrLegacy)
+        {
+            var map = Load();
+            if (map.Count == 0) return null;
+            string normalized = StormDsAppConfig.NormalizeBezelStyle(idOrLegacy);
+            if (map.TryGetValue(normalized, out var spec)) return spec;
+            foreach (var v in map.Values) return v;
+            return null;
+        }
     }
 }

@@ -264,7 +264,7 @@ public sealed class StormDsAppConfig
     public int UpdateDownloadSource { get; set; } = 0; // 0 = Ask, 1 = GitHub, 2 = STORM GAMES WORLD
     public string SkippedUpdateVersion { get; set; } = string.Empty;
     public bool FirstRomAutoSelect { get; set; } = true;
-    public bool MinimizeToTrayOnClose { get; set; } = false;
+    public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool SgwDirectPlayEnabled { get; set; } = false;
     public Dictionary<string, string> KeyMap { get; set; } = GetDefaultKeyMap();
     public List<string> RecentRoms { get; set; } = [];
