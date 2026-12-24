@@ -146,6 +146,10 @@ class ModernDpadView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
     private val cradleBounds = RectF()
+    private val arrowPathCache = Path()
+    private var cachedArrowSize = -1f
+    private var cachedArrowX = -1f
+    private var cachedArrowY = -1f
 
     private var floatingOriginX = 0f
     private var floatingOriginY = 0f
@@ -811,24 +815,28 @@ class ModernDpadView @JvmOverloads constructor(
         canvas.save()
         canvas.rotate(angle, x, y)
 
-        val path = Path().apply {
-            moveTo(x, y - size * 1.05f)
-            lineTo(x + size * 0.88f, y + size * 0.65f)
-            lineTo(x - size * 0.88f, y + size * 0.65f)
-            close()
+        if (cachedArrowSize != size || cachedArrowX != x || cachedArrowY != y) {
+            arrowPathCache.reset()
+            arrowPathCache.moveTo(x, y - size * 1.05f)
+            arrowPathCache.lineTo(x + size * 0.88f, y + size * 0.65f)
+            arrowPathCache.lineTo(x - size * 0.88f, y + size * 0.65f)
+            arrowPathCache.close()
+            cachedArrowSize = size
+            cachedArrowX = x
+            cachedArrowY = y
         }
 
         canvas.save()
         canvas.translate(0f, 1.2f)
-        canvas.drawPath(path, arrowShadowPaint)
+        canvas.drawPath(arrowPathCache, arrowShadowPaint)
         canvas.restore()
 
         arrowPaint.color = lerpColor(idleColor, glowColor, glow)
-        canvas.drawPath(path, arrowPaint)
+        canvas.drawPath(arrowPathCache, arrowPaint)
         if (glow > 0.01f) {
             arrowActiveStrokePaint.strokeWidth = 1.6f
             arrowActiveStrokePaint.color = withAlpha(glowColor, 0.85f * glow)
-            canvas.drawPath(path, arrowActiveStrokePaint)
+            canvas.drawPath(arrowPathCache, arrowActiveStrokePaint)
         }
 
         canvas.restore()

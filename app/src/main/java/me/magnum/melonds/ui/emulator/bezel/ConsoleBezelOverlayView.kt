@@ -313,16 +313,8 @@ fun ConsoleBezelOverlayView(
     val screenFrame by animateColorAsState(rawPalette.screenFrame, tween(250), label = "bezelFrame")
     val ledColor by animateColorAsState(rawPalette.ledColor, tween(250), label = "bezelLed")
 
-    val transition = rememberInfiniteTransition(label = "bezelLedPulse")
-    val ledPulse by transition.animateFloat(
-        initialValue = 0.60f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1900),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "ledAlpha",
-    )
+    // Static LED avoids continuous 60fps Compose recomposition churn over active game surface
+    val ledPulse = 0.90f
 
     val density = LocalDensity.current.density
     val alpha = opacity.coerceIn(0.25f, 1.0f)
@@ -384,10 +376,18 @@ fun ConsoleBezelOverlayView(
         clipPath(cutoutPath, clipOp = ClipOp.Difference) {
             val chosenStudio = if (h > w) (studioDsPortBmp ?: studioDsBezelBmp) else studioDsBezelBmp
             if (chosenStudio != null) {
+                drawRect(color = outerShade.copy(alpha = alpha), topLeft = Offset.Zero, size = size)
+                val imgW = chosenStudio.width.toFloat().coerceAtLeast(1f)
+                val imgH = chosenStudio.height.toFloat().coerceAtLeast(1f)
+                val coverScale = maxOf(w / imgW, h / imgH)
+                val dstW = (imgW * coverScale).toInt().coerceAtLeast(1)
+                val dstH = (imgH * coverScale).toInt().coerceAtLeast(1)
+                val dstX = ((w - dstW) * 0.5f).toInt()
+                val dstY = ((h - dstH) * 0.5f).toInt()
                 drawImage(
                     image = chosenStudio,
-                    dstOffset = androidx.compose.ui.unit.IntOffset.Zero,
-                    dstSize = androidx.compose.ui.unit.IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+                    dstOffset = androidx.compose.ui.unit.IntOffset(dstX, dstY),
+                    dstSize = androidx.compose.ui.unit.IntSize(dstW, dstH),
                     alpha = alpha * 0.92f,
                 )
             } else {

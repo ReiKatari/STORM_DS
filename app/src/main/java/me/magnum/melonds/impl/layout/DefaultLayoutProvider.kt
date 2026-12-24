@@ -63,68 +63,129 @@ class DefaultLayoutProvider(
         val bottomAnchor = height - safeBottom
         val centerX = safeLeft + safeWidth / 2
 
-        val compactHeight = safeHeight < dp(320f)
-        val edgeAnchorMargin = dp(6f)
-        val bezelInvariantRail = dp(if (compactHeight) 120f else 132f)
+        val compactHeight = safeHeight < dp(365f)
+        val bezelInvariantRail = dp(if (compactHeight) 118f else 128f)
         val dpadSize = bezelInvariantRail
         val faceButtonsSize = dpadSize
-        val lrWidth = dp(56f)
-        val lrHeight = dp(38f)
-        val selectStartWidth = dp(54f)
-        val selectStartHeight = dp(32f)
+        val lrWidth = dp(60f)
+        val lrHeight = dp(if (compactHeight) 32f else 36f)
+        val selectStartWidth = dp(56f)
+        val selectStartHeight = dp(if (compactHeight) 28f else 32f)
+        val hkGap = dp(6f)
+        val hkShoulderClearance = dp(12f)
         val spacing4dp = dp(4f)
 
         val controls = mutableListOf<PositionedLayoutComponent>()
-        controls += PositionedLayoutComponent(Rect(safeLeft, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
-        controls += PositionedLayoutComponent(Rect(width - safeRight - lrWidth, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
-
         val shouldReserveSideRails = safeWidth >= dp(480f)
         if (shouldReserveSideRails) {
-            val hotkeysPerSide = (UNIFIED_BASE_HOTKEYS.size + 1) / 2
-            val leftHotkeys = UNIFIED_BASE_HOTKEYS.take(hotkeysPerSide)
-            val rightHotkeys = UNIFIED_BASE_HOTKEYS.drop(hotkeysPerSide)
+            val leftClusterComps = listOf(
+                LayoutComponent.BUTTON_PAUSE,
+                LayoutComponent.BUTTON_QUICK_SAVE,
+                LayoutComponent.BUTTON_QUICK_LOAD,
+                LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
+            )
+            val rightClusterComps = listOf(
+                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
+                LayoutComponent.BUTTON_REWIND,
+                LayoutComponent.BUTTON_SWAP_SCREENS,
+                LayoutComponent.BUTTON_SCREENSHOT,
+            )
+            val extraLeftComps = listOf(
+                LayoutComponent.BUTTON_TRANSLATE,
+                LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
+            )
+            val extraRightComps = listOf(
+                LayoutComponent.BUTTON_HINGE,
+                LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+            )
 
-            val utilGap = dp(4f)
-            val cols = 3
-            val maxPillarUtilByW = ((dpadSize - (cols - 1) * utilGap) / cols).coerceAtLeast(dp(26f))
-            val availRailH = (bottomAnchor - dpadSize - selectStartHeight - dp(8f) - (safeTop + lrHeight + dp(6f))).coerceAtLeast(dp(56f))
-            val maxPillarUtilByH = ((availRailH - utilGap) / 2).coerceAtLeast(dp(26f))
-            val utilSize = dp(LANDSCAPE_HOTKEY_MIN_DP).coerceAtMost(min(maxPillarUtilByW, maxPillarUtilByH))
-            val gridW = cols * utilSize + (cols - 1) * utilGap
-            val leftPillarCenterX = safeLeft + max(dpadSize, gridW) / 2
-            val rightPillarCenterX = width - safeRight - max(faceButtonsSize, gridW) / 2
+            // Fit top-left 2x2 and top-right 2x2 clusters cleanly >= 12dp ABOVE L/R shoulders and SELECT/START + DPAD/ABXY
+            val verticalBudgetForCluster = bottomAnchor - dpadSize - selectStartHeight - lrHeight - dp(12f) - hkShoulderClearance - safeTop
+            val preferredHk = dp(if (compactHeight) 40f else 44f)
+            val hkSize = min(preferredHk, ((verticalBudgetForCluster - hkGap) / 2).coerceAtLeast(dp(34f)))
+            val clusterW = hkSize * 2 + hkGap
+            val clusterH = hkSize * 2 + hkGap
+            val railW = max(dpadSize, clusterW)
+            val leftClusterX = safeLeft + ((railW - clusterW) / 2).coerceAtLeast(0)
+            val rightRailLeft = width - safeRight - railW
+            val rightClusterX = rightRailLeft + ((railW - clusterW) / 2).coerceAtLeast(0)
 
-            val leftGridTop = safeTop + lrHeight + dp(6f)
-            val rightGridTop = safeTop + lrHeight + dp(6f)
+            leftClusterComps.forEachIndexed { idx, comp ->
+                val r = idx / 2
+                val c = idx % 2
+                controls += PositionedLayoutComponent(
+                    Rect(leftClusterX + c * (hkSize + hkGap), safeTop + r * (hkSize + hkGap), hkSize, hkSize),
+                    comp,
+                )
+            }
+            rightClusterComps.forEachIndexed { idx, comp ->
+                val r = idx / 2
+                val c = idx % 2
+                controls += PositionedLayoutComponent(
+                    Rect(rightClusterX + c * (hkSize + hkGap), safeTop + r * (hkSize + hkGap), hkSize, hkSize),
+                    comp,
+                )
+            }
 
-            val placePillarGrid = { centerColX: Int, startY: Int, items: List<LayoutComponent> ->
-                items.chunked(cols).forEachIndexed { rowIdx, rowItems ->
-                    controls += buildCenteredStrip(centerColX, startY + rowIdx * (utilSize + utilGap), utilSize, utilGap, rowItems)
+            val shoulderTopY = safeTop + clusterH + hkShoulderClearance
+            controls += PositionedLayoutComponent(Rect(safeLeft, shoulderTopY, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
+            controls += PositionedLayoutComponent(Rect(width - safeRight - lrWidth, shoulderTopY, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
+
+            val dpadTopY = bottomAnchor - dpadSize
+            val selectY = (shoulderTopY + lrHeight + ((dpadTopY - (shoulderTopY + lrHeight) - selectStartHeight) / 2)).coerceIn(
+                shoulderTopY + lrHeight + dp(4f),
+                (dpadTopY - selectStartHeight - dp(4f)).coerceAtLeast(shoulderTopY + lrHeight + dp(4f)),
+            )
+            controls += PositionedLayoutComponent(Rect(safeLeft, selectY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_SELECT)
+            controls += PositionedLayoutComponent(Rect(width - safeRight - selectStartWidth, selectY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_START)
+
+            // Extra toggleable hotkeys placed strictly inside wide side margins beside the vertically stacked screens
+            val (topScr, _) = computeLandscapeDualScreenRects(
+                width = width,
+                height = height,
+                insets = insets,
+                reserveRails = true,
+                reserveTopHotkeys = true,
+                dpFn = ::dp,
+            )
+            val leftMarginStart = safeLeft + railW + dp(8f)
+            val leftMarginW = (topScr.x - dp(6f) - leftMarginStart).coerceAtLeast(0)
+            val rightMarginStart = topScr.right + dp(6f)
+            val rightMarginW = (rightRailLeft - dp(8f) - rightMarginStart).coerceAtLeast(0)
+            val extraBtnSize = min(hkSize, dp(42f))
+            if (leftMarginW >= extraBtnSize * 2 + hkGap) {
+                val exLeftX = topScr.x - dp(6f) - (extraBtnSize * 2 + hkGap)
+                extraLeftComps.forEachIndexed { idx, comp ->
+                    controls += PositionedLayoutComponent(Rect(exLeftX + idx * (extraBtnSize + hkGap), safeTop, extraBtnSize, extraBtnSize), comp)
+                }
+            } else if (leftMarginW >= extraBtnSize && safeHeight >= extraBtnSize * 2 + hkGap + dp(8f)) {
+                val exLeftX = leftMarginStart + (leftMarginW - extraBtnSize) / 2
+                extraLeftComps.forEachIndexed { idx, comp ->
+                    controls += PositionedLayoutComponent(Rect(exLeftX, safeTop + idx * (extraBtnSize + hkGap), extraBtnSize, extraBtnSize), comp)
                 }
             }
-            placePillarGrid(leftPillarCenterX, leftGridTop, leftHotkeys)
-            placePillarGrid(rightPillarCenterX, rightGridTop, rightHotkeys)
-
-            val rowsLeft = (leftHotkeys.size + cols - 1) / cols
-            val rowsRight = (rightHotkeys.size + cols - 1) / cols
-            val selectY = min(leftGridTop + rowsLeft * (utilSize + utilGap) + dp(2f), bottomAnchor - dpadSize - selectStartHeight - dp(4f))
-            val startY = min(rightGridTop + rowsRight * (utilSize + utilGap) + dp(2f), bottomAnchor - faceButtonsSize - selectStartHeight - dp(4f))
-            controls += PositionedLayoutComponent(
-                Rect(safeLeft, selectY, selectStartWidth, selectStartHeight),
-                LayoutComponent.BUTTON_SELECT,
-            )
-            controls += PositionedLayoutComponent(
-                Rect(width - safeRight - selectStartWidth, startY, selectStartWidth, selectStartHeight),
-                LayoutComponent.BUTTON_START,
-            )
+            if (rightMarginW >= extraBtnSize * 2 + hkGap) {
+                extraRightComps.forEachIndexed { idx, comp ->
+                    controls += PositionedLayoutComponent(Rect(rightMarginStart + idx * (extraBtnSize + hkGap), safeTop, extraBtnSize, extraBtnSize), comp)
+                }
+            } else if (rightMarginW >= extraBtnSize && safeHeight >= extraBtnSize * 2 + hkGap + dp(8f)) {
+                val exRightX = rightMarginStart + (rightMarginW - extraBtnSize) / 2
+                extraRightComps.forEachIndexed { idx, comp ->
+                    controls += PositionedLayoutComponent(Rect(exRightX, safeTop + idx * (extraBtnSize + hkGap), extraBtnSize, extraBtnSize), comp)
+                }
+            }
         } else {
             val betweenLR = (safeWidth - 2 * (lrWidth + dp(8f))).coerceAtLeast(dp(120f))
-            controls += buildTopHotkeyStrips(centerX, safeTop, betweenLR, lrHeight)
+            val strips = buildTopHotkeyStrips(centerX, safeTop, betweenLR, lrHeight)
+            val stripsBottom = strips.maxOfOrNull { it.rect.bottom } ?: safeTop
+            val shoulderTopY = stripsBottom + hkShoulderClearance
+            controls += strips
+            controls += PositionedLayoutComponent(Rect(safeLeft, shoulderTopY, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
+            controls += PositionedLayoutComponent(Rect(width - safeRight - lrWidth, shoulderTopY, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
             val bottomGroupWidth = selectStartWidth * 2 + spacing4dp
-            val targetBottomCenterX = (bottomSystemCenterX ?: centerX).coerceIn(
-                safeLeft + dpadSize + dp(8f) + bottomGroupWidth / 2,
-                (width - safeRight - faceButtonsSize - dp(8f) - bottomGroupWidth / 2).coerceAtLeast(safeLeft + dpadSize + dp(8f) + bottomGroupWidth / 2),
-            )
+            val minCenter = safeLeft + dpadSize + dp(8f) + bottomGroupWidth / 2
+            val maxCenter = (width - safeRight - faceButtonsSize - dp(8f) - bottomGroupWidth / 2).coerceAtLeast(minCenter)
+            val targetBottomCenterX = (bottomSystemCenterX ?: centerX).coerceIn(minCenter, maxCenter)
             controls += PositionedLayoutComponent(
                 Rect(targetBottomCenterX - selectStartWidth - spacing4dp / 2, bottomAnchor - selectStartHeight, selectStartWidth, selectStartHeight),
                 LayoutComponent.BUTTON_SELECT,
@@ -577,7 +638,7 @@ class DefaultLayoutProvider(
     )
 
     companion object {
-        const val LANDSCAPE_HOTKEY_MIN_DP = 46f
+        const val LANDSCAPE_HOTKEY_MIN_DP = 44f
         const val LANDSCAPE_HOTKEY_TOP_RESERVE_DP = 102f
 
         fun buildCenteredStrip(
@@ -782,8 +843,8 @@ class DefaultLayoutProvider(
             val bottomReserve = 0
 
             val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dpFn(200f))
-            val fullScreenTop = insets.top
-            val fullScreenHeight = (height - insets.top - insets.bottom).coerceAtLeast(1)
+            val fullScreenTop = safeTop
+            val fullScreenHeight = (height - safeTop - safeBottom).coerceAtLeast(1)
             val centerAreaHeight = if (topReserve == 0 && bottomReserve == 0) {
                 fullScreenHeight
             } else {
@@ -806,6 +867,8 @@ class DefaultLayoutProvider(
             )
         }
 
+        const val LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY = "pref_ds_landscape_vertical_default_v1"
+
         fun computeLandscapeDualScreenRects(
             width: Int,
             height: Int,
@@ -815,17 +878,18 @@ class DefaultLayoutProvider(
             dpFn: (Float) -> Int,
         ): Pair<Rect, Rect> {
             val m = computeLandscapeRailMetrics(width, height, insets, reserveRails, reserveTopHotkeys, dpFn)
-            var screenHeight = m.centerAreaHeight
+            val gapPx = dpFn(2f)
+            var screenHeight = ((m.centerAreaHeight - gapPx) / 2).coerceAtLeast(60)
             var screenWidth = (screenHeight * consoleAspectRatio).toInt()
-            if (screenWidth * 2 > m.centerAreaWidth) {
-                screenWidth = m.centerAreaWidth / 2
-                screenHeight = (screenWidth / consoleAspectRatio).toInt()
+            if (screenWidth > m.centerAreaWidth) {
+                screenWidth = m.centerAreaWidth
+                screenHeight = (screenWidth / consoleAspectRatio).toInt().coerceAtLeast(48)
             }
-            val totalWidth = screenWidth * 2
-            val alignedLeft = m.safeLeft + m.leftRail + ((m.centerAreaWidth - totalWidth) / 2).coerceAtLeast(0)
-            val alignedTop = m.centerAreaTop + ((m.centerAreaHeight - screenHeight) / 2).coerceAtLeast(0)
+            val totalHeight = screenHeight * 2 + gapPx
+            val alignedLeft = m.safeLeft + m.leftRail + ((m.centerAreaWidth - screenWidth) / 2).coerceAtLeast(0)
+            val alignedTop = m.centerAreaTop + ((m.centerAreaHeight - totalHeight) / 2).coerceAtLeast(0)
             return Rect(alignedLeft, alignedTop, screenWidth, screenHeight) to
-                Rect(alignedLeft + screenWidth, alignedTop, screenWidth, screenHeight)
+                Rect(alignedLeft, alignedTop + screenHeight + gapPx, screenWidth, screenHeight)
         }
 
         fun computeUnevenLandscapeScreenRects(

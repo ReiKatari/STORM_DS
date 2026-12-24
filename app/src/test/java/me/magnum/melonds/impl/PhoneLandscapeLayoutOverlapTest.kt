@@ -62,6 +62,8 @@ class PhoneLandscapeLayoutOverlapTest {
             assertWithinViewport(top, w, h, "Landscape TOP_SCREEN ${w}x$h")
             assertWithinViewport(bottom, w, h, "Landscape BOTTOM_SCREEN ${w}x$h")
             assertFalse("Dual screens must not overlap in ${w}x$h", rectsOverlap(top, bottom))
+            assertTrue("Landscape default must stack TOP over BOTTOM in ${w}x$h (top=$top, bot=$bottom)", top.bottom <= bottom.y)
+            assertEquals("Stacked dual screens must align horizontally in ${w}x$h", top.x, bottom.x)
             assertTrue("Left rail must stay clear of screens for ${w}x$h", top.x >= metrics.safeLeft + metrics.leftRail)
             assertTrue("Right rail must stay clear of screens for ${w}x$h", bottom.right <= w - metrics.safeRight - metrics.rightRail)
             assertTrue("Top hotkeys must stay clear of screens for ${w}x$h", top.y >= metrics.safeTop + metrics.topReserve)
@@ -77,7 +79,42 @@ class PhoneLandscapeLayoutOverlapTest {
             assertFalse(rectsOverlap(top, lRect))
             assertFalse(rectsOverlap(bottom, rRect))
 
-            // Verify all 12 top hotkeys stay within viewport and clear of L/R and screens
+            // Side-rail 2x2 hotkey clusters (used when safeWidth >= 480dp, matching buildLandscapeControls)
+            val safeHeight = (h - metrics.safeTop - metrics.safeBottom).coerceAtLeast(dpFn(180f))
+            val compactH = safeHeight < dpFn(365f)
+            val ctrlDpad = dpFn(if (compactH) 118f else 128f)
+            val ctrlLrW = dpFn(60f)
+            val ctrlLrH = dpFn(if (compactH) 32f else 36f)
+            val ctrlSelH = dpFn(if (compactH) 28f else 32f)
+            val hkGap = dpFn(6f)
+            val hkClr = dpFn(12f)
+            val vertBudget = (h - metrics.safeBottom) - ctrlDpad - ctrlSelH - ctrlLrH - dpFn(12f) - hkClr - metrics.safeTop
+            val hkSize = minOf(dpFn(if (compactH) 40f else 44f), ((vertBudget - hkGap) / 2).coerceAtLeast(dpFn(34f)))
+            val clusterW = hkSize * 2 + hkGap
+            val clusterH = hkSize * 2 + hkGap
+            val railW = maxOf(ctrlDpad, clusterW)
+            val leftClusterX = metrics.safeLeft + ((railW - clusterW) / 2).coerceAtLeast(0)
+            val rightClusterX = w - metrics.safeRight - railW + ((railW - clusterW) / 2).coerceAtLeast(0)
+            val shoulderTopY = metrics.safeTop + clusterH + hkClr
+            val ctrlLRect = Rect(metrics.safeLeft, shoulderTopY, ctrlLrW, ctrlLrH)
+            val ctrlRRect = Rect(w - metrics.safeRight - ctrlLrW, shoulderTopY, ctrlLrW, ctrlLrH)
+
+            for (idx in 0 until 4) {
+                val r = idx / 2
+                val c = idx % 2
+                val lHk = Rect(leftClusterX + c * (hkSize + hkGap), metrics.safeTop + r * (hkSize + hkGap), hkSize, hkSize)
+                val rHk = Rect(rightClusterX + c * (hkSize + hkGap), metrics.safeTop + r * (hkSize + hkGap), hkSize, hkSize)
+                assertWithinViewport(lHk, w, h, "Left 2x2 hotkey #$idx ${w}x$h")
+                assertWithinViewport(rHk, w, h, "Right 2x2 hotkey #$idx ${w}x$h")
+                assertFalse("Left 2x2 hotkey #$idx overlaps TOP_SCREEN", rectsOverlap(lHk, top))
+                assertFalse("Left 2x2 hotkey #$idx overlaps BOTTOM_SCREEN", rectsOverlap(lHk, bottom))
+                assertFalse("Right 2x2 hotkey #$idx overlaps TOP_SCREEN", rectsOverlap(rHk, top))
+                assertFalse("Right 2x2 hotkey #$idx overlaps BOTTOM_SCREEN", rectsOverlap(rHk, bottom))
+                assertTrue("Left 2x2 hotkey #$idx must clear L by >=12dp", ctrlLRect.y - lHk.bottom >= hkClr)
+                assertTrue("Right 2x2 hotkey #$idx must clear R by >=12dp", ctrlRRect.y - rHk.bottom >= hkClr)
+            }
+
+            // Fallback top hotkey strips (used only on ultra-narrow non-side-rail layouts) remain bounded & non-overlapping
             val betweenLR = (w - metrics.safeLeft - metrics.safeRight - 2 * (dpFn(56f) + dpFn(8f))).coerceAtLeast(dpFn(120f))
             val hotkeys = DefaultLayoutProvider.buildTopHotkeyStrips(
                 centerX = metrics.safeLeft + (w - metrics.safeLeft - metrics.safeRight) / 2,
@@ -87,12 +124,14 @@ class PhoneLandscapeLayoutOverlapTest {
                 dpFn = dpFn,
             )
             assertEquals(DefaultLayoutProvider.UNIFIED_BASE_HOTKEYS.size, hotkeys.size)
-            for (hk in hotkeys) {
-                assertWithinViewport(hk.rect, w, h, "Landscape hotkey ${hk.component} ${w}x$h")
-                assertFalse("Hotkey ${hk.component} overlaps TOP_SCREEN", rectsOverlap(hk.rect, top))
-                assertFalse("Hotkey ${hk.component} overlaps BOTTOM_SCREEN", rectsOverlap(hk.rect, bottom))
-                assertFalse("Hotkey ${hk.component} overlaps L", rectsOverlap(hk.rect, lRect))
-                assertFalse("Hotkey ${hk.component} overlaps R", rectsOverlap(hk.rect, rRect))
+            for (i in hotkeys.indices) {
+                val hk = hotkeys[i]
+                assertWithinViewport(hk.rect, w, h, "Fallback hotkey ${hk.component} ${w}x$h")
+                assertFalse("Fallback hotkey ${hk.component} overlaps L", rectsOverlap(hk.rect, lRect))
+                assertFalse("Fallback hotkey ${hk.component} overlaps R", rectsOverlap(hk.rect, rRect))
+                for (j in i + 1 until hotkeys.size) {
+                    assertFalse("Fallback hotkey ${hk.component} overlaps ${hotkeys[j].component}", rectsOverlap(hk.rect, hotkeys[j].rect))
+                }
             }
         }
     }

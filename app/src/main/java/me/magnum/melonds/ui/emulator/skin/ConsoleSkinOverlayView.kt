@@ -1287,34 +1287,10 @@ fun ConsoleSkinFullFrame(
 
     val effectiveBrightness = (brightnessOverride ?: savedBrightness).coerceIn(30, 100)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "consoleSkinAnim")
-    val ledBreath by infiniteTransition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "ledBreath",
-    )
-    val wifiPulse by infiniteTransition.animateFloat(
-        initialValue = 0.30f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 420, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "wifiFlicker",
-    )
-    val rimPulse by infiniteTransition.animateFloat(
-        initialValue = 0.65f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "rimGlow",
-    )
+    // Static LED values avoid continuous 60fps Compose recomposition churn during gameplay
+    val ledBreath = 0.85f
+    val wifiPulse = 0.90f
+    val rimPulse = 0.92f
 
     val ledAlpha = ledBreath
     val wifiAlpha = wifiPulse
@@ -1443,19 +1419,8 @@ fun ConsoleSkinFullFrame(
             else -> null
         }
         val isDualScreen = primaryA != null && primaryB != null
-        val isVertical = if (isDualScreen) {
-            val a = primaryA!!
-            val b = primaryB!!
-            val stackedVertically = minOf(a.bottom, b.bottom) <= maxOf(a.y, b.y) + 24
-            val sideBySideHorizontally = minOf(a.right, b.right) <= maxOf(a.x, b.x) + 24
-            when {
-                sideBySideHorizontally && !stackedVertically -> false
-                stackedVertically && !sideBySideHorizontally -> true
-                else -> w <= h
-            }
-        } else {
-            w <= h
-        }
+        // Use viewport orientation so landscape stacked-vertical renders inside landscape chassis
+        val isVertical = w <= h
 
         val outerBezelPx = 3.0f * density.density
 
@@ -1560,11 +1525,13 @@ private fun DrawScope.drawLandscapeLayout(
     outerBezelPx: Float,
     density: Float
 ) {
-    val leftScreen = if (s1.x <= s2.x) s1 else s2
-    val rightScreen = if (s1.x <= s2.x) s2 else s1
+    val stackedVert = minOf(s1.bottom, s2.bottom) <= maxOf(s1.y, s2.y) + 24 &&
+        minOf(s1.right, s2.right) > maxOf(s1.x, s2.x) + 24
+    val leftScreen = if (stackedVert) (if (s1.y <= s2.y) s1 else s2) else (if (s1.x <= s2.x) s1 else s2)
+    val rightScreen = if (stackedVert) (if (s1.y <= s2.y) s2 else s1) else (if (s1.x <= s2.x) s2 else s1)
 
-    val minScreenLeft = leftScreen.x.toFloat()
-    val maxScreenRight = rightScreen.right.toFloat()
+    val minScreenLeft = minOf(leftScreen.x, rightScreen.x).toFloat()
+    val maxScreenRight = maxOf(leftScreen.right, rightScreen.right).toFloat()
     val minScreenTop = minOf(leftScreen.y, rightScreen.y).toFloat()
     val maxScreenBottom = maxOf(leftScreen.bottom, rightScreen.bottom).toFloat()
 
@@ -1714,8 +1681,31 @@ private fun DrawScope.drawLandscapeLayout(
         )
     }
 
-    // Central Bridge / Divider Between Screens
-    val horizontalGap = rightScreen.x - leftScreen.right
+    // Central Bridge / Hinge Between Screens (supports both side-by-side and stacked-vertical landscape)
+    if (stackedVert) {
+        val vGap = rightScreen.y - leftScreen.bottom
+        if (vGap >= 3f * density) {
+            val hTop = leftScreen.bottom.toFloat()
+            val hLeft = minScreenLeft
+            val hW = (maxScreenRight - minScreenLeft).coerceAtLeast(1f)
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(palette.secondaryBody, palette.primaryBody, palette.secondaryBody),
+                    startY = hTop,
+                    endY = hTop + vGap,
+                ),
+                topLeft = Offset(hLeft, hTop),
+                size = Size(hW, vGap.toFloat()),
+            )
+            drawLine(
+                color = palette.hingeShadow.copy(alpha = 0.65f),
+                start = Offset(hLeft, hTop + vGap * 0.5f),
+                end = Offset(hLeft + hW, hTop + vGap * 0.5f),
+                strokeWidth = 1.2f * density,
+            )
+        }
+    }
+    val horizontalGap = if (stackedVert) 0 else (rightScreen.x - leftScreen.right)
     if (horizontalGap >= 4f * density) {
         val bridgeX = leftScreen.right.toFloat()
         val bridgeW = horizontalGap.toFloat()
