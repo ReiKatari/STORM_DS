@@ -1890,7 +1890,7 @@
     <string name="opt_accuracy_desc">Точная синхронизация оборудования, чистый звук SPU и расширенный буфер перемотки</string>
     <string name="library_sort_label">Сортировка</string>
     <string name="library_sort_platform_chip">По платформе</string>
-    <string name="platform_filter_all">Платформа: Все</string>
+    <string name="platform_filter_all">Все платформы</string>
     <string name="skin_3d_classic">3D Классический корпус</string>
     <string name="skin_3d_pearl_white">3D Жемчужно-белый</string>
     <string name="skin_3d_cobalt_matte">3D Кобальтовый матовый</string>

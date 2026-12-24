@@ -1872,7 +1872,7 @@
     <string name="opt_accuracy_desc">厳密なハードウェア同期、高精度SPU音声、拡張巻き戻しバッファ</string>
     <string name="library_sort_label">並び替え</string>
     <string name="library_sort_platform_chip">プラットフォーム別</string>
-    <string name="platform_filter_all">プラットフォーム: すべて</string>
+    <string name="platform_filter_all">すべてのプラットフォーム</string>
     <string name="skin_3d_classic">3D クラシック本体</string>
     <string name="skin_3d_pearl_white">3D パールホワイト</string>
     <string name="skin_3d_cobalt_matte">3D コバルトマット</string>

@@ -1854,7 +1854,7 @@
     <string name="opt_accuracy_desc">सटीक हार्डवेयर टाइमिंग, स्पष्ट SPU ऑडियो और विस्तारित रिवाइंड बफर</string>
     <string name="library_sort_label">क्रमबद्ध</string>
     <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
-    <string name="platform_filter_all">प्लेटफ़ॉर्म: सभी</string>
+    <string name="platform_filter_all">सभी प्लेटफ़ॉर्म</string>
     <string name="skin_3d_classic">3D क्लासिक मूल</string>
     <string name="skin_3d_pearl_white">3D पर्ल सिरेमिक सफेद</string>
     <string name="skin_3d_cobalt_matte">3D कोबाल्ट मैट</string>

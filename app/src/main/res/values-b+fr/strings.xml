@@ -1771,7 +1771,7 @@ Les importer dans STORM DS ?</string>
     <string name="opt_accuracy_desc">Synchronisation materielle stricte, audio SPU precis et tampon etendu</string>
     <string name="library_sort_label">Tri</string>
     <string name="library_sort_platform_chip">Par plateforme</string>
-    <string name="platform_filter_all">Plateforme : Toutes</string>
+    <string name="platform_filter_all">Toutes les plateformes</string>
     <string name="skin_3d_classic">3D Classique Origine</string>
     <string name="skin_3d_pearl_white">3D Blanc Perle</string>
     <string name="skin_3d_cobalt_matte">3D Cobalt Mat</string>

@@ -1813,7 +1813,7 @@
     <string name="opt_accuracy_desc">严格硬件同步、高精度 SPU 音频与扩展倒带缓存</string>
     <string name="library_sort_label">排序</string>
     <string name="library_sort_platform_chip">按平台</string>
-    <string name="platform_filter_all">平台: 全部</string>
+    <string name="platform_filter_all">所有平台</string>
     <string name="skin_3d_classic">3D 经典原厂外壳</string>
     <string name="skin_3d_pearl_white">3D 珍珠陶瓷白</string>
     <string name="skin_3d_cobalt_matte">3D 钴蓝磨砂</string>

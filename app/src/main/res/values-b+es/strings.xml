@@ -1785,7 +1785,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="opt_accuracy_desc">Sincronizacion exacta de hardware, audio SPU preciso y bufer ampliado</string>
     <string name="library_sort_label">Ordenar</string>
     <string name="library_sort_platform_chip">Por plataforma</string>
-    <string name="platform_filter_all">Plataforma: Todas</string>
+    <string name="platform_filter_all">Todas las plataformas</string>
     <string name="skin_3d_classic">3D Clasico Original</string>
     <string name="skin_3d_pearl_white">3D Blanco Perla</string>
     <string name="skin_3d_cobalt_matte">3D Cobalto Mate</string>

@@ -1854,7 +1854,7 @@
     <string name="opt_accuracy_desc">정밀한 하드웨어 타이밍, 정확한 SPU 오디오 및 확장 되감기 버퍼</string>
     <string name="library_sort_label">정렬</string>
     <string name="library_sort_platform_chip">플랫폼별</string>
-    <string name="platform_filter_all">플랫폼: 전체</string>
+    <string name="platform_filter_all">모든 플랫폼</string>
     <string name="skin_3d_classic">3D 클래식 오리지널</string>
     <string name="skin_3d_pearl_white">3D 펄 화이트</string>
     <string name="skin_3d_cobalt_matte">3D 코발트 매트</string>

@@ -1644,7 +1644,7 @@
     <string name="opt_accuracy_desc">Praezises Hardware-Timing, akkurates SPU-Audio und erweiterter Rueckspulpuffer</string>
     <string name="library_sort_label">Sortieren</string>
     <string name="library_sort_platform_chip">Nach Plattform</string>
-    <string name="platform_filter_all">Plattform: Alle</string>
+    <string name="platform_filter_all">Alle Plattformen</string>
     <string name="skin_3d_classic">3D Klassik Original</string>
     <string name="skin_3d_pearl_white">3D Perlweiss Keramik</string>
     <string name="skin_3d_cobalt_matte">3D Kobalt Matt</string>

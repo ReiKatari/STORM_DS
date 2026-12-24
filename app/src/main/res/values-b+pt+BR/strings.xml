@@ -1769,7 +1769,7 @@ Importá-los para o STORM DS?</string>
     <string name="opt_accuracy_desc">Sincronizacao precisa de hardware, audio SPU fiel e buffer estendido</string>
     <string name="library_sort_label">Ordenar</string>
     <string name="library_sort_platform_chip">Por plataforma</string>
-    <string name="platform_filter_all">Plataforma: Todas</string>
+    <string name="platform_filter_all">Todas as plataformas</string>
     <string name="skin_3d_classic">3D Classico Original</string>
     <string name="skin_3d_pearl_white">3D Branco Perola</string>
     <string name="skin_3d_cobalt_matte">3D Cobalto Fosco</string>

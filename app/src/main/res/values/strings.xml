@@ -1978,7 +1978,7 @@
     <string name="opt_accuracy_desc">Strict hardware timing, accurate SPU audio and extended rewind buffer for maximum precision</string>
     <string name="library_sort_label">Sort</string>
     <string name="library_sort_platform_chip">By platform</string>
-    <string name="platform_filter_all">Platform: All</string>
+    <string name="platform_filter_all">All Platforms</string>
     <string name="skin_3d_classic">3D Classic Factory</string>
     <string name="skin_3d_pearl_white">3D Pearl Ceramic White</string>
     <string name="skin_3d_cobalt_matte">3D Cobalt Matte</string>
