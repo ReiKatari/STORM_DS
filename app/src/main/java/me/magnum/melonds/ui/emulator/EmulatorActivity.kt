@@ -1000,6 +1000,16 @@ open class EmulatorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         me.magnum.melonds.ui.theme.AppThemeManager.init(this)
+        runCatching {
+            val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+            if (!sp.getBoolean(me.magnum.melonds.impl.layout.DefaultLayoutProvider.LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY, false)) {
+                sp.edit()
+                    .putBoolean(me.magnum.melonds.impl.layout.DefaultLayoutProvider.LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY, true)
+                    .putInt("pref_layout_version", 2)
+                    .putString("input_layout_id", me.magnum.melonds.domain.model.layout.LayoutConfiguration.DEFAULT_ID.toString())
+                    .apply()
+            }
+        }
         runCatching { me.magnum.melonds.StormUserStorage.resolveSubdir(this, "bios") }
         handler = Handler(mainLooper)
         externalDisplayMode = settingsRepository.getExternalDisplayMode()
@@ -3748,7 +3758,7 @@ open class EmulatorActivity : AppCompatActivity() {
 
         when (currentScreenLayoutMode) {
             me.magnum.melonds.ui.emulator.ui.ScreenLayoutMode.EVEN_LANDSCAPE -> {
-                // 1. Ровная альбомная: 2 экрана в альбомном режиме одинакового размера (Side-by-Side) в чистой центральной зоне
+                // 1. Ровная альбомная: 2 экрана друг под другом (вертикально) в чистой центральной зоне
                 val (first, second) = me.magnum.melonds.impl.layout.DefaultLayoutProvider.computeLandscapeDualScreenRects(
                     width = surfaceW,
                     height = surfaceH,

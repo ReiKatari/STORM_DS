@@ -258,7 +258,7 @@ bool OpenGlRetroArchFilter::prewarm(melonDS::u32 atlasWidth, melonDS::u32 atlasH
 
     GlStateGuard stateGuard;
     const bool ready = ensureChains(sizing, configKey, atlasWidth, atlasHeight);
-    glFinish();
+    glFlush();
     return ready;
 }
 

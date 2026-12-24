@@ -87,6 +87,7 @@ public sealed class RomLibraryService
     {
         var scanPaths = customPaths?.ToList() ?? StormDsPlatformPaths.DiscoverRomDirectories().ToList();
         var discovered = new List<RomMetadataRecord>();
+        var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         await Task.Run(() =>
         {
@@ -103,9 +104,22 @@ public sealed class RomLibraryService
                     foreach (string file in files)
                     {
                         if (cancellationToken.IsCancellationRequested) break;
+                        string canonicalPath;
                         try
                         {
-                            var record = NdsCartridgeParser.ParseFile(file, out byte[]? iconBgra);
+                            canonicalPath = Path.GetFullPath(file);
+                        }
+                        catch
+                        {
+                            canonicalPath = file;
+                        }
+                        if (!seenPaths.Add(canonicalPath))
+                        {
+                            continue;
+                        }
+                        try
+                        {
+                            var record = NdsCartridgeParser.ParseFile(canonicalPath, out byte[]? iconBgra);
                             if (record != null)
                             {
                                 discovered.Add(record);
@@ -134,8 +148,11 @@ public sealed class RomLibraryService
 
         lock (_syncLock)
         {
-            // Preserve play history on rescan
-            var existingMap = _roms.ToDictionary(r => r.FilePath, StringComparer.OrdinalIgnoreCase);
+            // Preserve play history on rescan (safe against duplicate FilePath keys in legacy caches)
+            var existingMap = _roms
+                .Where(r => !string.IsNullOrWhiteSpace(r.FilePath))
+                .GroupBy(r => r.FilePath, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
             foreach (var item in discovered)
             {
                 if (existingMap.TryGetValue(item.FilePath, out var existing))
