@@ -9,7 +9,7 @@
 
 > Кроссплатформенный двухэкранный эмулятор Nintendo DS и Nintendo DSi для Android и Windows x64 с двухпрофильным рендерером Vulkan, OpenGL ES 3.0+, 3D-глубиной, librashader (Slang), Nintendo Pokewalker, RetroAchievements и встроенным AI-переводчиком с озвучкой.
 
-**Версия:** `9.8.8` | **GitHub:** [ReiKatari/STORM_DS](https://github.com/ReiKatari/STORM_DS) | **Релизы:** [9.8.8](https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.8) | **STORM GAMES WORLD:** [STORM_DS](https://stormgamesworld.ru/programs?repo=STORM_DS) | **Конфиденциальность:** [PRIVACY.md](PRIVACY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
+**Версия:** `9.8.9` | **GitHub:** [ReiKatari/STORM_DS](https://github.com/ReiKatari/STORM_DS) | **Релизы:** [9.8.9](https://github.com/ReiKatari/STORM_DS/releases/tag/9.8.9) | **STORM GAMES WORLD:** [STORM_DS](https://stormgamesworld.ru/programs?repo=STORM_DS) | **Конфиденциальность:** [PRIVACY.md](PRIVACY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
 
 ## О проекте
 

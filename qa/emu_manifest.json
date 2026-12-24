@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.7",
-  "version_code": 930,
-  "artifact_path": "releases/STORM_DS_9.8.7.apk",
+  "version": "9.8.9",
+  "version_code": 932,
+  "artifact_path": "F:\\STORM DS\\app\\build\\outputs\\apk\\gitHubProd\\release\\STORM_DS_9.8.9.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -80,7 +80,7 @@
     }
   ],
   "status": "READY_FOR_BUILD",
-  "artifact_sha256": "c5c44a45418655b15f693fc2989120cf4544cb33a6d23311ec97b056c44f5541",
+  "artifact_sha256": "239349ba0319a07bceaa13e66b266817d75e5af62513de1b66aa937086cb4da4",
   "release_artifacts": {
     "android_apk": {
       "path": "releases/STORM_DS_9.8.7.apk",
