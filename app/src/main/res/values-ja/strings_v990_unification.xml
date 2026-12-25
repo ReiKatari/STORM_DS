@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">十字キーのスタイル</string>
+    <string name="dpad_style_cross">3D十字キー</string>
+    <string name="dpad_style_stick">アナログスティック</string>
+    <string name="dpad_style_floating">フローティングスティック</string>
+    <string name="dpad_style_summary">十字キー、固定スティック、フローティングを選択</string>
+    <string name="hint_settings_home">設定は既存のキーに保存され、内容は失われません。</string>
+    <string name="hint_settings_system">STORM Core、STORM Compiler、BIOS/ファームウェア、WFC通信、ログ設定。</string>
+    <string name="hint_settings_video">レンダラー、内部解像度、シェーダー、スキン、ベゼル、HUD設定。</string>
+    <string name="hint_settings_audio">音質、DSP効果、遅延、DSマイクフィルタ設定。</string>
+    <string name="hint_settings_controls">仮想パッド、ボタン、透過率、振動、ジャイロ、レイアウト設定。</string>
+    <string name="hint_settings_gamepad">物理コントローラーの割当、デッドゾーン、動作確認。</string>
+    <string name="hint_settings_saves">セーブデータ、ステート保存先、自動セーブ間隔の設定。</string>
+    <string name="hint_settings_multiplayer">WFC DNSサーバー、接続テスト、ネット対戦ハブ。</string>
+    <string name="hint_settings_ra">RetroAchievementsアカウント、ハードコア、オフライン同期、通知。</string>
+    <string name="hint_settings_library">ROMフォルダ、カバー画像、表示モード、キャッシュ管理。</string>
+    <string name="hint_settings_general">テーマ、言語、画面向き、巻き戻し、チート、翻訳、バックアップ。</string>
+    <string name="hint_settings_about">バージョン、更新確認、診断情報、クレジット。</string>
+    <string name="hint_pause_title">ポーズメニューのヒント</string>
+    <string name="hint_pause_message">情報アイコンでヒントを表示できます。タイルの並び替えも可能です。</string>
+    <string name="hint_layout_editor_title">レイアウト編集のヒント</string>
+    <string name="hint_layout_editor_message">画面やボタンをドラッグして移動し、スライダーでサイズ調整して保存します。</string>
+    <string name="settings_page_gamepad_title">物理ゲームパッド</string>
+    <string name="settings_page_multiplayer_title">マルチプレイヤー</string>
+</resources>

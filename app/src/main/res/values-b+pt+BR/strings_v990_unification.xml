@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Estilo do direcional</string>
+    <string name="dpad_style_cross">Cruz 3D</string>
+    <string name="dpad_style_stick">Analogico fixo</string>
+    <string name="dpad_style_floating">Analogico flutuante</string>
+    <string name="dpad_style_summary">Escolha cruz, analogico fixo ou analogico flutuante</string>
+    <string name="hint_settings_home">As configuracoes usam exatamente as mesmas chaves sem perda de dados.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/firmware, rede WFC e logs.</string>
+    <string name="hint_settings_video">Renderizador, resolucao interna, shaders, skins, molduras e HUD.</string>
+    <string name="hint_settings_audio">Qualidade de audio, efeitos DSP, latencia e filtro do microfone DS.</string>
+    <string name="hint_settings_controls">Estilo do controle virtual, botoes, opacidade, vibracao, giroscopio e layouts.</string>
+    <string name="hint_settings_gamepad">Mapeie controles fisicos, zona morta e teste de gamepad.</string>
+    <string name="hint_settings_saves">Saves, pastas de estados, salvamento automatico e intervalos.</string>
+    <string name="hint_settings_multiplayer">Servidores DNS WFC, teste de conexao e multiplayer online.</string>
+    <string name="hint_settings_ra">Conta RetroAchievements, modo hardcore, cache offline e notificacoes.</string>
+    <string name="hint_settings_library">Pastas ROM, capas, modo de exibicao e cache.</string>
+    <string name="hint_settings_general">Tema, idioma, orientacao, retrocesso, cheats, tradutor e backups.</string>
+    <string name="hint_settings_about">Versao, verificacao de atualizacoes, diagnostico e creditos.</string>
+    <string name="hint_pause_title">Dica do menu de pausa</string>
+    <string name="hint_pause_message">Toque no icone de informacao para dicas ou personalize os atalhos.</string>
+    <string name="hint_layout_editor_title">Dica do editor de layout</string>
+    <string name="hint_layout_editor_message">Arraste telas e controles, redimensione e salve pelo menu.</string>
+    <string name="settings_page_gamepad_title">Controle fisico</string>
+    <string name="settings_page_multiplayer_title">Multijogador</string>
+</resources>

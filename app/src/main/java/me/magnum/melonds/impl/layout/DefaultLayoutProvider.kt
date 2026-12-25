@@ -638,7 +638,10 @@ class DefaultLayoutProvider(
     )
 
     companion object {
-        const val LANDSCAPE_HOTKEY_MIN_DP = 44f
+        const val HOTKEY_BASE_DP = 44f
+        const val HOTKEY_MIN_DP = 36f
+        const val HOTKEY_SYM_MIN_DP = 34f
+        const val LANDSCAPE_HOTKEY_MIN_DP = HOTKEY_BASE_DP
         const val LANDSCAPE_HOTKEY_TOP_RESERVE_DP = 102f
 
         fun buildCenteredStrip(
@@ -666,7 +669,9 @@ class DefaultLayoutProvider(
             rowHeightForCentering: Int,
             dpFn: (Float) -> Int,
         ): List<PositionedLayoutComponent> {
-            val baseSize = dpFn(34f)
+            val baseSize = dpFn(HOTKEY_BASE_DP)
+            val minSize = dpFn(HOTKEY_MIN_DP)
+            val symMinSize = dpFn(HOTKEY_SYM_MIN_DP)
             val gap = dpFn(5f)
             val all = UNIFIED_BASE_HOTKEYS
             val singleRowW = all.size * baseSize + (all.size - 1) * gap
@@ -678,10 +683,15 @@ class DefaultLayoutProvider(
             val row1 = all.take(half)
             val row2 = all.drop(half)
             val maxRowCount = max(row1.size, row2.size)
-            val maxItemSize = ((betweenWidth - (maxRowCount - 1) * gap) / maxRowCount).coerceIn(dpFn(22f), baseSize)
+            val fitSize = ((betweenWidth - (maxRowCount - 1) * gap) / maxRowCount).coerceAtLeast(1)
+            val itemSize = when {
+                fitSize >= minSize -> fitSize.coerceAtMost(baseSize)
+                fitSize >= symMinSize -> fitSize
+                else -> fitSize.coerceAtLeast(dpFn(22f))
+            }
             val rowGap = dpFn(4f)
-            return buildCenteredStrip(centerX, topY, maxItemSize, gap, row1) +
-                buildCenteredStrip(centerX, topY + maxItemSize + rowGap, maxItemSize, gap, row2)
+            return buildCenteredStrip(centerX, topY, itemSize, gap, row1) +
+                buildCenteredStrip(centerX, topY + itemSize + rowGap, itemSize, gap, row2)
         }
 
         fun computePortraitDualScreenAndControls(
@@ -697,29 +707,48 @@ class DefaultLayoutProvider(
             val safeRight = insets.right
             val safeBottom = insets.bottom
             val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(dpFn(160f))
+            val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(dpFn(240f))
 
             val spacing4dp = dpFn(4f)
             val lrWidth = dpFn(56f)
-            val lrHeight = dpFn(44f)
+            val lrHeight = dpFn(36f)
             val selectStartWidth = dpFn(48f)
             val selectStartHeight = dpFn(32f)
             val maxDpadByWidth = ((safeWidth - selectStartWidth * 2 - spacing4dp - dpFn(12f)) / 2).coerceAtLeast(dpFn(96f))
             val dpadSize = dpFn(124f).coerceAtMost(maxDpadByWidth)
 
+            // Full-width edge-to-edge sharp rectangular horizontal hotkeys dock BELOW bottom screen,
+            // strictly ABOVE L/R shoulders and virtual gamepad controls.
             val portraitCenterX = safeLeft + safeWidth / 2
-            val portraitBetweenLR = (safeWidth - 2 * (lrWidth + dpFn(6f))).coerceAtLeast(dpFn(120f))
-            val baseUtilSize = dpFn(34f)
+            val dockPadX = dpFn(8f)
+            val dockPadY = dpFn(4f)
+            val dockAvailW = (safeWidth - dockPadX * 2).coerceAtLeast(dpFn(160f))
+            val baseUtilSize = dpFn(HOTKEY_BASE_DP)
+            val minUtilSize = dpFn(HOTKEY_MIN_DP)
+            val symMinUtilSize = dpFn(HOTKEY_SYM_MIN_DP)
             val utilGap = dpFn(5f)
-            val singleRowW = UNIFIED_BASE_HOTKEYS.size * baseUtilSize + (UNIFIED_BASE_HOTKEYS.size - 1) * utilGap
-            val hotkeysBandHeight = if (singleRowW <= portraitBetweenLR) {
-                max(lrHeight, baseUtilSize)
+            val preferredUtilSize = if (safeHeight >= dpFn(680f)) baseUtilSize else minUtilSize
+            val singleRowW = UNIFIED_BASE_HOTKEYS.size * preferredUtilSize + (UNIFIED_BASE_HOTKEYS.size - 1) * utilGap
+            val isSingleRowDock = singleRowW <= dockAvailW
+            val halfCount = (UNIFIED_BASE_HOTKEYS.size + 1) / 2
+            val dockItemSize = if (isSingleRowDock) {
+                preferredUtilSize
             } else {
-                val half = (UNIFIED_BASE_HOTKEYS.size + 1) / 2
-                val itemSize = ((portraitBetweenLR - (half - 1) * utilGap) / half).coerceIn(dpFn(22f), baseUtilSize)
-                max(lrHeight, itemSize * 2 + dpFn(4f))
+                val fit = ((dockAvailW - (halfCount - 1) * utilGap) / halfCount).coerceAtLeast(1)
+                fit.coerceIn(min(symMinUtilSize, fit), preferredUtilSize)
+            }
+            val rowGap = dpFn(4f)
+            val dockBarHeight = if (isSingleRowDock) {
+                dockItemSize + dockPadY * 2
+            } else {
+                dockItemSize * 2 + rowGap + dockPadY * 2
             }
 
-            val controlsReserve = if (reserveControls) hotkeysBandHeight + dpFn(6f) + dpadSize + dpFn(4f) else 0
+            val controlsReserve = if (reserveControls) {
+                dockBarHeight + spacing4dp + lrHeight + spacing4dp + dpadSize + spacing4dp
+            } else {
+                0
+            }
 
             val skinTopInset = if (skinEnabled) dpFn(28f) else 0
             val skinSideInset = if (skinEnabled) dpFn(6f) else 0
@@ -744,20 +773,34 @@ class DefaultLayoutProvider(
             val bottomScreen = Rect(screenSafeLeft + screenMargin, screenSafeTop + screenHeight + skinHingeGap, screenWidth, screenHeight)
 
             val screensBottom = bottomScreen.bottom
-            val maxUtilityTop = (height - safeBottom - dpadSize - dpFn(4f) - hotkeysBandHeight).coerceAtLeast(safeTop)
-            val utilityButtonsTop = (screensBottom + dpFn(4f)).coerceAtMost(maxUtilityTop)
+            val maxDockTop = (height - safeBottom - dpadSize - spacing4dp - lrHeight - spacing4dp - dockBarHeight).coerceAtLeast(screenSafeTop)
+            val dockTop = (screensBottom + spacing4dp).coerceAtMost(maxDockTop)
+            val dockBarRect = Rect(safeLeft, dockTop, safeWidth, dockBarHeight)
+            val lrTop = dockBarRect.bottom + spacing4dp
+
+            val portraitHotkeys = if (isSingleRowDock) {
+                buildCenteredStrip(
+                    centerX = portraitCenterX,
+                    y = dockBarRect.y + dockPadY,
+                    itemSize = dockItemSize,
+                    gap = utilGap,
+                    components = UNIFIED_BASE_HOTKEYS,
+                )
+            } else {
+                val row1 = UNIFIED_BASE_HOTKEYS.take(halfCount)
+                val row2 = UNIFIED_BASE_HOTKEYS.drop(halfCount)
+                buildCenteredStrip(portraitCenterX, dockBarRect.y + dockPadY, dockItemSize, utilGap, row1) +
+                    buildCenteredStrip(portraitCenterX, dockBarRect.y + dockPadY + dockItemSize + rowGap, dockItemSize, utilGap, row2)
+            }
 
             val dpadView = Rect(safeLeft, height - safeBottom - dpadSize, dpadSize, dpadSize)
             val buttonsView = Rect(width - safeRight - dpadSize, height - safeBottom - dpadSize, dpadSize, dpadSize)
-            // PortraitDockBar: unified edge-to-edge sharp rectangular hotkey dock bar
-            val dockBarRect = Rect(safeLeft, utilityButtonsTop, safeWidth, hotkeysBandHeight)
-            val portraitHotkeys = buildTopHotkeyStrips(portraitCenterX, utilityButtonsTop, portraitBetweenLR, lrHeight, dpFn)
 
             val controls = listOf(
                 PositionedLayoutComponent(dpadView, LayoutComponent.DPAD),
                 PositionedLayoutComponent(buttonsView, LayoutComponent.BUTTONS),
-                PositionedLayoutComponent(Rect(safeLeft, utilityButtonsTop, lrWidth, lrHeight), LayoutComponent.BUTTON_L),
-                PositionedLayoutComponent(Rect(width - safeRight - lrWidth, utilityButtonsTop, lrWidth, lrHeight), LayoutComponent.BUTTON_R),
+                PositionedLayoutComponent(Rect(safeLeft, lrTop, lrWidth, lrHeight), LayoutComponent.BUTTON_L),
+                PositionedLayoutComponent(Rect(width - safeRight - lrWidth, lrTop, lrWidth, lrHeight), LayoutComponent.BUTTON_R),
                 PositionedLayoutComponent(Rect(portraitCenterX - selectStartWidth - spacing4dp / 2, height - safeBottom - selectStartHeight, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_SELECT),
                 PositionedLayoutComponent(Rect(portraitCenterX + spacing4dp / 2, height - safeBottom - selectStartHeight, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_START),
             ) + portraitHotkeys

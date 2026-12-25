@@ -4,7 +4,11 @@ import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.MenuItem
+import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -123,6 +127,58 @@ class SettingsActivity :
     }
 
     private lateinit var binding: ActivitySettingsBinding
+
+    private val biosDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistSingleDirectoryPref("bios_dir", uri)
+        }
+    }
+
+    private val dsiBiosDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistSingleDirectoryPref("dsi_bios_dir", uri)
+        }
+    }
+
+    private val sramDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistSingleDirectoryPref("sram_dir", uri)
+        }
+    }
+
+    private val saveStateCustomDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistSingleDirectoryPref("save_state_custom_dir", uri)
+        }
+    }
+
+    private val romSearchDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+            val updated = prefs.getStringSet("rom_search_dirs", emptySet())?.toMutableSet() ?: mutableSetOf()
+            updated.add(uri.toString())
+            prefs.edit().putStringSet("rom_search_dirs", updated).apply()
+            Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun persistTreePermission(uri: Uri) {
+        runCatching {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }
+    }
+
+    private fun persistSingleDirectoryPref(key: String, uri: Uri) {
+        persistTreePermission(uri)
+        PreferenceManager.getDefaultSharedPreferences(this).edit()
+            .putStringSet(key, setOf(uri.toString()))
+            .apply()
+        Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+    }
     private var accentChangeListener: ((String) -> Unit)? = null
     private var tvCalibrationOverlayView: StormTvCalibrationOverlayView? = null
     private var tvCalibrationPrefs: SharedPreferences? = null
@@ -137,107 +193,55 @@ class SettingsActivity :
         me.magnum.melonds.ui.theme.AppThemeManager.applyEdgeToEdgeTheme(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setupTvCalibrationOverlay()
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        val initialPage = when (intent.extras?.getString(KEY_ENTRY_POINT)) {
+            CUSTOM_FIRMWARE_ENTRY_POINT -> SettingsPage.SYSTEM
+            TRANSLATOR_ENTRY_POINT -> SettingsPage.GENERAL
+            else -> SettingsPage.HOME
+        }
+        val isInGame = intent.getBooleanExtra(KEY_IN_GAME, false)
+        val lockInputMapping = intent.getBooleanExtra(KEY_LOCK_INPUT_MAPPING, false)
+        val lockInputLayout = intent.getBooleanExtra(KEY_LOCK_INPUT_LAYOUT, false)
+        val lockVideoFiltering = intent.getBooleanExtra(KEY_LOCK_VIDEO_FILTERING, false)
+        val raIdentityLocked = intent.getBooleanExtra(KEY_RA_RUNTIME_IDENTITY_LOCKED, false)
 
-        val updateThemeStyles: (String) -> Unit = { _ ->
-            val colors = me.magnum.melonds.ui.theme.AppThemeManager.getCurrentWatermelonColors(this)
-            val bgInt = colors.bg.toArgb()
-            currentThemeBgInt = bgInt
-            val surface2Int = colors.surface2.toArgb()
-            val accentInt = colors.green.toArgb()
-            val textInt = colors.text.toArgb()
-            val text2Int = colors.text2.toArgb()
-            val lineInt = colors.line.toArgb()
-            val density = resources.displayMetrics.density
-
-            binding.root.setBackgroundColor(bgInt)
-            binding.viewStatusBarBackground.setBackgroundColor(bgInt)
-            binding.toolbar.setBackgroundColor(bgInt)
-            refreshTvCalibrationBackground()
-            binding.toolbarDivider.setBackgroundColor(lineInt)
-            binding.textSettingsTitle.setTextColor(textInt)
-            binding.textSettingsSubtitle.setTextColor(text2Int)
-            androidx.core.widget.ImageViewCompat.setImageTintList(
-                binding.imgSettingsIcon,
-                ColorStateList.valueOf(accentInt),
-            )
-
-            binding.btnReturnToGame.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 8f * density
-                setColor(colors.greenDim.toArgb())
-                setStroke((1f * density).toInt().coerceAtLeast(1), accentInt)
-            }
-            (binding.btnReturnToGame.getChildAt(0) as? ImageView)?.let {
-                androidx.core.widget.ImageViewCompat.setImageTintList(it, ColorStateList.valueOf(accentInt))
-            }
-            (binding.btnReturnToGame.getChildAt(1) as? TextView)?.setTextColor(accentInt)
-
-            binding.settingsFooter.btnSettingsBack.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(surface2Int)
-                setStroke((1.5f * density).toInt().coerceAtLeast(1), accentInt)
-            }
-            (binding.settingsFooter.btnSettingsBack.getChildAt(0) as? ImageView)?.let {
-                androidx.core.widget.ImageViewCompat.setImageTintList(it, ColorStateList.valueOf(textInt))
+        val composeRoot = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                me.magnum.melonds.ui.theme.MelonTheme {
+                    me.magnum.melonds.ui.settings.compose.StormSettingsScreen(
+                        initialPage = initialPage,
+                        launchedInGame = isInGame,
+                        lockInputMapping = lockInputMapping,
+                        lockInputLayout = lockInputLayout,
+                        lockVideoFiltering = lockVideoFiltering,
+                        raIdentityLocked = raIdentityLocked,
+                        onReturnToGame = {
+                            val returnIntent = android.content.Intent().apply {
+                                putExtra(KEY_RETURN_DIRECT_TO_GAME, true)
+                            }
+                            setResult(RESULT_OK, returnIntent)
+                            finish()
+                        },
+                        onOpenInputSetup = {
+                            startActivity(me.magnum.melonds.ui.inputsetup.InputSetupActivity.getGlobalIntent(this@SettingsActivity))
+                        },
+                        onOpenLayoutSelector = {
+                            startActivity(android.content.Intent(this@SettingsActivity, me.magnum.melonds.ui.layouts.LayoutSelectorActivity::class.java))
+                        },
+                        onOpenMultiplayerHub = {
+                            startActivity(android.content.Intent(this@SettingsActivity, me.magnum.melonds.multiplayer.MultiplayerActivity::class.java))
+                        },
+                        onPickBiosDir = { biosDirLauncher.launch(null) },
+                        onPickDsiBiosDir = { dsiBiosDirLauncher.launch(null) },
+                        onPickSramDir = { sramDirLauncher.launch(null) },
+                        onPickSaveStateCustomDir = { saveStateCustomDirLauncher.launch(null) },
+                        onPickRomSearchDir = { romSearchDirLauncher.launch(null) },
+                        onCloseActivity = { finish() },
+                    )
+                }
             }
         }
-        accentChangeListener = updateThemeStyles
-        updateThemeStyles("")
-        me.magnum.melonds.ui.theme.AppThemeManager.addAccentChangeListener(updateThemeStyles)
-
-        binding.settingsFooter.btnSettingsBack.setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
-
-        var defaultContentInsetStartWithNavigation = -1
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            if (defaultContentInsetStartWithNavigation == -1) {
-                defaultContentInsetStartWithNavigation = binding.toolbar.contentInsetStartWithNavigation
-            }
-
-            val startInset = if (binding.toolbar.layoutDirection == View.LAYOUT_DIRECTION_LTR) insets.left else insets.right
-            binding.toolbar.contentInsetStartWithNavigation = defaultContentInsetStartWithNavigation + startInset
-            binding.toolbar.updatePadding(
-                left = insets.left,
-                right = insets.right,
-            )
-            binding.viewStatusBarBackground.updateLayoutParams {
-                height = insets.top
-            }
-            binding.settingsContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                leftMargin = insets.left
-                rightMargin = insets.right
-            }
-            binding.settingsFooter.root.updatePadding(
-                left = insets.left,
-                right = insets.right,
-                bottom = insets.bottom,
-            )
-
-            windowInsets.inset(insets.left, insets.top, insets.right, insets.bottom)
-        }
-
-        supportFragmentManager.addOnBackStackChangedListener {
-            updateTitle()
-        }
-
-        if (savedInstanceState == null) {
-            val entryPoint = when (intent.extras?.getString(KEY_ENTRY_POINT)) {
-                CUSTOM_FIRMWARE_ENTRY_POINT -> CustomFirmwarePreferencesFragment::class
-                TRANSLATOR_ENTRY_POINT -> me.magnum.melonds.ui.settings.fragments.TranslatorPreferencesFragment::class
-                else -> MainPreferencesFragment::class
-            }
-
-            supportFragmentManager.commitNow {
-                replace(binding.settingsContainer.id, entryPoint.java, null)
-            }
-        }
-        updateTitle()
+        setContentView(composeRoot)
         applyImmersiveMode()
     }
 
@@ -290,6 +294,10 @@ class SettingsActivity :
     }
 
     private fun cycleFocusBlock(forward: Boolean): Boolean {
+        val composeOverride = findViewById<android.view.View>(android.R.id.content)
+        if (composeOverride != null && binding.settingsContainer.parent == null) {
+            return false
+        }
         val returnBtn = binding.btnReturnToGame.takeIf { it.visibility == View.VISIBLE && it.isFocusable }
         val listBlock: View? = findFirstRecyclerView(binding.settingsContainer) ?: binding.settingsContainer
         val backBtn = binding.settingsFooter.btnSettingsBack.takeIf { it.visibility == View.VISIBLE && it.isFocusable }

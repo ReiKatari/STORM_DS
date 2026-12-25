@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">방향키 스타일</string>
+    <string name="dpad_style_cross">3D 십자키</string>
+    <string name="dpad_style_stick">아날로그 스틱</string>
+    <string name="dpad_style_floating">플로팅 스틱</string>
+    <string name="dpad_style_summary">십자키, 고정 스틱 또는 플로팅 스틱 선택</string>
+    <string name="hint_settings_home">설정은 기존 키에 그대로 저장되어 사용자 데이터가 유지됩니다.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/펌웨어, WFC 네트워크 및 로그.</string>
+    <string name="hint_settings_video">렌더러, 내부 해상도, 셰이더, 스킨, 베젤 및 HUD 설정.</string>
+    <string name="hint_settings_audio">오디오 품질, DSP 효과, 지연 시간 및 DS 마이크 필터.</string>
+    <string name="hint_settings_controls">가상 게임패드 스타일, 버튼, 투명도, 진동, 자이로 및 레이아웃.</string>
+    <string name="hint_settings_gamepad">물리 컨트롤러 매핑, 데드존 조정 및 게임패드 테스트.</string>
+    <string name="hint_settings_saves">저장 파일, 세이브 스테이트 폴더, 자동 저장 및 주기 설정.</string>
+    <string name="hint_settings_multiplayer">WFC DNS 서버, 연결 테스트 및 네트워크 멀티플레이.</string>
+    <string name="hint_settings_ra">RetroAchievements 계정, 하드코어, 오프라인 캐시 및 알림.</string>
+    <string name="hint_settings_library">ROM 폴더, 커버 아트, 보기 모드 및 캐시 관리.</string>
+    <string name="hint_settings_general">테마, 언어, 화면 방향, 되감기, 치트, 번역기 및 백업.</string>
+    <string name="hint_settings_about">버전 정보, 업데이트 확인, 진단 복사 및 크레딧.</string>
+    <string name="hint_pause_title">일시정지 메뉴 도움말</string>
+    <string name="hint_pause_message">정보 아이콘을 눌러 도움말을 보거나 타일 구성을 편집할 수 있습니다.</string>
+    <string name="hint_layout_editor_title">레이아웃 편집기 도움말</string>
+    <string name="hint_layout_editor_message">화면과 버튼을 드래그해 이동하고 슬라이더로 크기를 조정한 뒤 메뉴에서 저장하세요.</string>
+    <string name="settings_page_gamepad_title">물리 게임패드</string>
+    <string name="settings_page_multiplayer_title">멀티플레이어</string>
+</resources>

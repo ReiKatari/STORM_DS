@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Stile croce direzionale</string>
+    <string name="dpad_style_cross">Croce 3D</string>
+    <string name="dpad_style_stick">Stick analogico</string>
+    <string name="dpad_style_floating">Stick mobile</string>
+    <string name="dpad_style_summary">Scegli croce, stick fisso o stick virtuale mobile</string>
+    <string name="hint_settings_home">Le impostazioni usano le stesse chiavi esistenti senza perdere dati.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/firmware, rete WFC e log.</string>
+    <string name="hint_settings_video">Renderer, risoluzione interna, shader, skin, cornici e HUD.</string>
+    <string name="hint_settings_audio">Qualita audio, effetti DSP, latenza e filtro microfono DS.</string>
+    <string name="hint_settings_controls">Stile gamepad virtuale, tasti, opacita, vibrazione, giroscopio e layout.</string>
+    <string name="hint_settings_gamepad">Mappa controller fisici, zona morta e test gamepad.</string>
+    <string name="hint_settings_saves">Salvataggi, cartelle stati, salvataggio auto e intervalli.</string>
+    <string name="hint_settings_multiplayer">Server DNS WFC, test connessione e multiplayer in rete.</string>
+    <string name="hint_settings_ra">Account RetroAchievements, modalita hardcore, cache offline e avvisi.</string>
+    <string name="hint_settings_library">Cartelle ROM, copertine, vista e cache dei giochi.</string>
+    <string name="hint_settings_general">Tema, lingua, orientamento, riavvolgimento, trucchi, traduttore e backup.</string>
+    <string name="hint_settings_about">Versione, aggiornamenti, diagnostica e crediti.</string>
+    <string name="hint_pause_title">Suggerimento pausa</string>
+    <string name="hint_pause_message">Tocca l\'icona info per suggerimenti rapidi o personalizza le tessere.</string>
+    <string name="hint_layout_editor_title">Suggerimento editor layout</string>
+    <string name="hint_layout_editor_message">Trascina schermi e tasti, ridimensiona e salva dal menu.</string>
+    <string name="settings_page_gamepad_title">Gamepad fisico</string>
+    <string name="settings_page_multiplayer_title">Multigiocatore</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Стиль крестовины</string>
+    <string name="dpad_style_cross">3D-крестовина</string>
+    <string name="dpad_style_stick">Аналоговый стик</string>
+    <string name="dpad_style_floating">Плавающий стик</string>
+    <string name="dpad_style_summary">Выберите крестовину, фиксированный стик или плавающий стик</string>
+    <string name="hint_settings_home">Настройки автоматически сохраняются в прежние ключи и применяются без потери данных.</string>
+    <string name="hint_settings_system">Параметры ядра STORM Core, STORM Compiler, BIOS/прошивки, сети WFC и логов.</string>
+    <string name="hint_settings_video">Выбор рендера, внутреннего разрешения, шейдеров, скинов, безелей и HUD.</string>
+    <string name="hint_settings_audio">Качество звука, DSP-эффекты, задержка и фильтрация микрофона DS.</string>
+    <string name="hint_settings_controls">Стиль виртуального геймпада, кнопки, прозрачность, вибрация, гироскоп и раскладки.</string>
+    <string name="hint_settings_gamepad">Назначение физических контроллеров, мёртвая зона стиков и тест геймпадов.</string>
+    <string name="hint_settings_saves">Пути сохранений, папки состояний, автосохранение и периодические копии.</string>
+    <string name="hint_settings_multiplayer">Серверы WFC DNS, проверка соединения и запуск сетевого мультиплеера.</string>
+    <string name="hint_settings_ra">Аккаунт RetroAchievements, режим хардкор, офлайн-кэш и уведомления.</string>
+    <string name="hint_settings_library">Папки с ROM, обложки, режим отображения и кэш распакованных игр.</string>
+    <string name="hint_settings_general">Тема, язык, ориентация, перемотка, читы, переводчик и резервные копии.</string>
+    <string name="hint_settings_about">Версия приложения, проверка обновлений, диагностика и авторы.</string>
+    <string name="hint_pause_title">Подсказка меню паузы</string>
+    <string name="hint_pause_message">Нажимайте значок информации для подсказок, используйте быстрые ползунки скорости или настройку плиток.</string>
+    <string name="hint_layout_editor_title">Подсказка редактора раскладки</string>
+    <string name="hint_layout_editor_message">Перетаскивайте экраны и кнопки, меняйте размер ползунками, включайте привязку к сетке и сохраняйте через меню.</string>
+    <string name="settings_page_gamepad_title">Физический геймпад</string>
+    <string name="settings_page_multiplayer_title">Мультиплеер</string>
+</resources>

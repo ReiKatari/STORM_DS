@@ -1181,6 +1181,10 @@ open class EmulatorActivity : AppCompatActivity() {
             setRenderer(mainScreenRenderer)
         }
 
+        val hudTypeface = me.magnum.melonds.ui.theme.spaceGroteskExtraBoldTypeface(this)
+        binding.textFps.typeface = hudTypeface
+        binding.textResolution.typeface = hudTypeface
+        binding.textRenderedIr.typeface = hudTypeface
         binding.textFps.visibility = View.INVISIBLE
         binding.textRenderedIr.visibility = View.INVISIBLE
         binding.viewLayoutControls.setLayoutComponentViewBuilderFactory(RuntimeLayoutComponentViewBuilderFactory())
@@ -1193,7 +1197,64 @@ open class EmulatorActivity : AppCompatActivity() {
             addItemDecoration(EdgeSpacingDecorator())
             adapter = rewindSaveStateAdapter
         }
+        val composeOverlaySnapshotState = mutableStateOf(me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot())
+        binding.layoutComposeGamepadOverlay.setViewCompositionStrategy(
+            androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.layoutComposeGamepadOverlay.setContent {
+            val composePrefs = remember { PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity) }
+            var composeDpadStyle by remember {
+                mutableStateOf(me.magnum.melonds.ui.emulator.ui.DpadStyle.read(composePrefs))
+            }
+            var composeButtonTheme by remember {
+                me.magnum.melonds.ui.common.views.ButtonThemeManager.init(this@EmulatorActivity)
+                mutableStateOf(me.magnum.melonds.ui.common.views.ButtonThemeManager.currentStyle)
+            }
+            androidx.compose.runtime.DisposableEffect(composePrefs) {
+                val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+                    when (key) {
+                        me.magnum.melonds.ui.emulator.ui.DpadStyle.PREF_LEFT_CONTROL_MODE,
+                        me.magnum.melonds.ui.emulator.ui.DpadStyle.PREF_DPAD_STYLE,
+                        me.magnum.melonds.ui.emulator.ui.DpadStyle.PREF_LEGACY_STICK_BOOL,
+                        -> composeDpadStyle = me.magnum.melonds.ui.emulator.ui.DpadStyle.read(sp)
+                        "button_color_theme" -> {
+                            me.magnum.melonds.ui.common.views.ButtonThemeManager.init(this@EmulatorActivity)
+                            composeButtonTheme = me.magnum.melonds.ui.common.views.ButtonThemeManager.currentStyle
+                        }
+                    }
+                }
+                composePrefs.registerOnSharedPreferenceChangeListener(listener)
+                onDispose {
+                    composePrefs.unregisterOnSharedPreferenceChangeListener(listener)
+                }
+            }
+            me.magnum.melonds.ui.emulator.ui.StormComposeGamepadOverlay(
+                snapshot = composeOverlaySnapshotState.value,
+                dpadStyle = composeDpadStyle,
+                buttonColorStyle = composeButtonTheme,
+                systemInputListener = melonTouchHandler,
+                frontendInputListener = frontendInputHandler,
+                onQuickSlotCarouselRequested = { openQuickSlotCarousel(fromPauseMenu = false) },
+                onRewindRadialMenuRequested = {
+                    stopContinuousRewind()
+                    viewModel.pauseEmulator(false)
+                    showRewindRadialMenu.value = true
+                    requestOverlayHostFocus()
+                },
+                onFastForwardRadialMenuRequested = {
+                    stopContinuousRewind()
+                    viewModel.pauseEmulator(false)
+                    showFastForwardRadialMenu.value = true
+                    requestOverlayHostFocus()
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         binding.viewLayoutControls.apply {
+            useComposeGamepadOverlay = true
+            onOverlaySnapshotChanged = { snap ->
+                composeOverlaySnapshotState.value = snap
+            }
             setFrontendInputHandler(frontendInputHandler)
             setSystemInputHandler(melonTouchHandler)
             setSlot2AnalogInput(slot2AnalogInput)
@@ -2393,6 +2454,7 @@ open class EmulatorActivity : AppCompatActivity() {
                             bootRom.value = null
                             bootBoxArtUrl.value = null
                             binding.viewLayoutControls.isInvisible = true
+                            binding.layoutComposeGamepadOverlay.isInvisible = true
                             binding.textFps.isGone = true
                             binding.textRenderedIr.isGone = true
                             binding.textLoading.isGone = true
@@ -2470,6 +2532,7 @@ open class EmulatorActivity : AppCompatActivity() {
                             setupConsoleSkin()
                             binding.surfaceMain.visibility = View.VISIBLE
                             binding.viewLayoutControls.visibility = View.VISIBLE
+                            binding.layoutComposeGamepadOverlay.visibility = View.VISIBLE
                             backPressedCallback.isEnabled = true
                             (frameRenderCoordinator as? me.magnum.melonds.ui.emulator.render.VulkanFrameRenderCoordinator)?.reattachPendingSurfaces()
                             scheduleStartupPresentationRefreshes()
@@ -2484,6 +2547,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.RomLoadError -> {
                             binding.viewLayoutControls.isInvisible = true
+                            binding.layoutComposeGamepadOverlay.isInvisible = true
                             binding.textFps.isGone = true
                             binding.textRenderedIr.isGone = true
                             binding.textLoading.isGone = true
@@ -2495,6 +2559,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.FirmwareLoadError -> {
                             binding.viewLayoutControls.isInvisible = true
+                            binding.layoutComposeGamepadOverlay.isInvisible = true
                             binding.textFps.isGone = true
                             binding.textRenderedIr.isGone = true
                             binding.textLoading.isGone = true
@@ -2506,6 +2571,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.RomNotFoundError -> {
                             binding.viewLayoutControls.isInvisible = true
+                            binding.layoutComposeGamepadOverlay.isInvisible = true
                             binding.textFps.isGone = true
                             binding.textRenderedIr.isGone = true
                             binding.textLoading.isGone = true
@@ -2552,6 +2618,7 @@ open class EmulatorActivity : AppCompatActivity() {
     private fun showLoadingState() {
         if (!bootRomReady.value) {
             binding.viewLayoutControls.isInvisible = true
+            binding.layoutComposeGamepadOverlay.isInvisible = true
             binding.textFps.isGone = true
             binding.textRenderedIr.isGone = true
             binding.textLoading.isVisible = !showBootAnimation.value
@@ -3426,10 +3493,7 @@ open class EmulatorActivity : AppCompatActivity() {
                 val activeConfig = runCatching { layoutsRepository.getLayout(viewModel.getActiveLayoutId()) }.getOrNull()
                 val spread = activeConfig?.buttonSpread ?: 1.0f
                 val innerScale = activeConfig?.buttonInnerScale ?: 1.0f
-                (binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.BUTTONS)?.view as? me.magnum.melonds.ui.common.views.ModernButtonsView)?.let { buttonsView ->
-                    buttonsView.buttonSpread = spread
-                    buttonsView.buttonInnerScale = innerScale
-                }
+                binding.viewLayoutControls.setButtonClusterAppearance(spread, innerScale)
             }
             instantiatedLayoutIsLandscape = when (layoutConfiguration.layoutOrientation) {
                 me.magnum.melonds.domain.model.layout.LayoutConfiguration.LayoutOrientation.PORTRAIT -> false

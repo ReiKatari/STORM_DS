@@ -61,6 +61,21 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
 
+    var useComposeGamepadOverlay: Boolean = false
+        set(value) {
+            field = value
+            if (currentRuntimeLayout != null) {
+                updateVisibility()
+            }
+        }
+
+    var onOverlaySnapshotChanged: ((me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot) -> Unit)? = null
+    var portraitDockBarRectOverride: me.magnum.melonds.domain.model.Rect? = null
+    private val componentToggleStates = mutableMapOf<LayoutComponent, Boolean>()
+    private var lastVisibleComponents: Set<LayoutComponent> = emptySet()
+    private var overlayButtonSpread: Float = 1.0f
+    private var overlayButtonInnerScale: Float = 1.0f
+
     private var currentRuntimeLayout: RuntimeInputLayoutConfiguration? = null
     private var frontendInputHandler: IInputListener? = null
     private var systemInputHandler: IInputListener? = null
@@ -174,9 +189,89 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     }
 
     fun setLayoutComponentToggleState(layoutComponent: LayoutComponent, isEnabled: Boolean) {
+        componentToggleStates[layoutComponent] = isEnabled
         val view = getLayoutComponentView(layoutComponent)?.view
         (view as? me.magnum.melonds.ui.common.views.ModernSingleButtonView)?.setToggleState(isEnabled)
         (view as? ToggleableImageView)?.setToggleState(isEnabled)
+        emitOverlaySnapshot()
+    }
+
+    fun setButtonClusterAppearance(spread: Float, innerScale: Float) {
+        overlayButtonSpread = spread.coerceIn(0.6f, 1.6f)
+        overlayButtonInnerScale = innerScale.coerceIn(0.6f, 1.4f)
+        (getLayoutComponentView(LayoutComponent.BUTTONS)?.view as? me.magnum.melonds.ui.common.views.ModernButtonsView)?.let { buttonsView ->
+            buttonsView.buttonSpread = overlayButtonSpread
+            buttonsView.buttonInnerScale = overlayButtonInnerScale
+        }
+        emitOverlaySnapshot()
+    }
+
+    fun emitOverlaySnapshot() {
+        val cb = onOverlaySnapshotChanged ?: return
+        val runtime = currentRuntimeLayout
+        if (runtime == null) {
+            cb(me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot(isOverlayHidden = true))
+            return
+        }
+        val components = getLayoutComponentViews().map { cv ->
+            val lp = cv.view.layoutParams as? FrameLayout.LayoutParams
+            val rect = if (lp != null && lp.width > 0 && lp.height > 0) {
+                me.magnum.melonds.domain.model.Rect(lp.leftMargin, lp.topMargin, lp.width, lp.height)
+            } else {
+                cv.initialRect ?: me.magnum.melonds.domain.model.Rect(0, 0, 0, 0)
+            }
+            me.magnum.melonds.domain.model.layout.PositionedLayoutComponent(
+                rect = rect,
+                component = cv.component,
+                alpha = cv.baseAlpha,
+                onTop = cv.onTop,
+                locked = cv.locked,
+                buttonMode = cv.buttonMode,
+                screenAspectRatio = cv.screenAspectRatio,
+                rightStickMode = cv.rightStickMode,
+            )
+        }
+        val isPortrait = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+        val baseAlpha = (runtime.softInputOpacity.toFloat() / 100f).coerceIn(0.15f, 1.0f)
+        val explicitDockRect = (portraitDockBarRectOverride ?: runtime.portraitDockBarRect)
+            ?.takeIf { it.width > 0 && it.height > 0 }
+        val resolvedDockRect = explicitDockRect ?: if (isPortrait && !runtime.isCustomLayout && width > 0 && height > 0) {
+            val rootInsets = androidx.core.view.ViewCompat.getRootWindowInsets(this)
+                ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
+            val layoutInsets = if (rootInsets != null) {
+                me.magnum.melonds.domain.model.layout.Insets(rootInsets.left, rootInsets.top, rootInsets.right, rootInsets.bottom)
+            } else {
+                me.magnum.melonds.domain.model.layout.Insets(0, 0, 0, 0)
+            }
+            val skinEnabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("video_console_skin_enabled", false)
+            val density = resources.displayMetrics.density
+            me.magnum.melonds.impl.layout.DefaultLayoutProvider.computePortraitDualScreenAndControls(
+                width = width,
+                height = height,
+                insets = layoutInsets,
+                skinEnabled = skinEnabled,
+                reserveControls = true,
+                dpFn = { dp -> (dp * density).toInt() },
+            ).dockBarRect.takeIf { it.width > 0 && it.height > 0 }
+        } else {
+            null
+        }
+        cb(
+            me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot(
+                components = components,
+                visibleComponents = lastVisibleComponents,
+                toggleStates = componentToggleStates.toMap(),
+                baseAlpha = baseAlpha,
+                hapticsEnabled = runtime.isHapticFeedbackEnabled,
+                buttonSpread = overlayButtonSpread,
+                buttonInnerScale = overlayButtonInnerScale,
+                isPortrait = isPortrait,
+                portraitDockBarRect = resolvedDockRect,
+                isCustomLayout = runtime.isCustomLayout,
+                isOverlayHidden = visibility != View.VISIBLE,
+            )
+        )
     }
 
     fun instantiateLayout(runtimeLayout: RuntimeInputLayoutConfiguration, layoutTarget: LayoutTarget) {
@@ -368,7 +463,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         buttonsHandler = null
         screenTouchHandlers.clear()
         hybridTouchHandler = null
+        lastVisibleComponents = emptySet()
         super.destroyLayout()
+        emitOverlaySnapshot()
     }
 
     fun toggleExtraButtonsVisibility() {
@@ -509,6 +606,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             }
         }
         val baseAlpha = ((currentRuntimeLayout?.softInputOpacity ?: 85).toFloat() / 100f).coerceIn(0.15f, 1.0f)
+        lastVisibleComponents = visibleComponents.toSet()
         hiddenComponents.forEach { component ->
             if (!component.isScreen()) {
                 if (component == LayoutComponent.SLOT2_ANALOG) slot2AnalogHandler?.release()
@@ -521,14 +619,25 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         }
         visibleComponents.forEach { component ->
             if (!component.isScreen()) {
-                val targetAlpha = if (component == LayoutComponent.BUTTON_PAUSE || component == LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS) {
-                    baseAlpha.coerceAtLeast(0.75f)
+                val handledByCompose = useComposeGamepadOverlay &&
+                    component != LayoutComponent.SLOT2_ANALOG &&
+                    component != LayoutComponent.RIGHT_STICK
+                if (handledByCompose) {
+                    val v = getLayoutComponentView(component)?.view
+                    v?.animate()?.cancel()
+                    v?.isVisible = false
+                    v?.setOnTouchListener(null)
                 } else {
-                    baseAlpha
+                    val targetAlpha = if (component == LayoutComponent.BUTTON_PAUSE || component == LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS) {
+                        baseAlpha.coerceAtLeast(0.75f)
+                    } else {
+                        baseAlpha
+                    }
+                    animateComponentVisibility(getLayoutComponentView(component)?.view, true, targetAlpha)
                 }
-                animateComponentVisibility(getLayoutComponentView(component)?.view, true, targetAlpha)
             }
         }
+        emitOverlaySnapshot()
     }
 
     fun applyConsoleSkinButtonShift(isConsoleSkinEnabled: Boolean, shiftPx: Int) {
@@ -572,5 +681,6 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 compView.view.invalidate()
             }
         }
+        emitOverlaySnapshot()
     }
 }

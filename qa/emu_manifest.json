@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.9",
-  "version_code": 932,
-  "artifact_path": "F:\\STORM DS\\app\\build\\outputs\\apk\\gitHubProd\\release\\STORM_DS_9.8.9.apk",
+  "version": "9.8.10",
+  "version_code": 933,
+  "artifact_path": "F:\\STORM DS\\Files\\STORM_DS_9.8.10.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -51,8 +51,8 @@
     "Nintendo DSiWare": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-22T21:44:09Z",
-  "previous_version": "9.8.6",
+  "verified_at_utc": "2026-12-25T09:33:37Z",
+  "previous_version": "9.8.9",
   "platforms_verified": [
     {
       "platform": "Nintendo DS",
@@ -80,22 +80,22 @@
     }
   ],
   "status": "READY_FOR_BUILD",
-  "artifact_sha256": "239349ba0319a07bceaa13e66b266817d75e5af62513de1b66aa937086cb4da4",
+  "artifact_sha256": "dcb00377008ef803fe336306bb9dd5cc80cda43c39a4e97863e211490e8055e2",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_DS_9.8.7.apk",
-      "sha256": "c5c44a45418655b15f693fc2989120cf4544cb33a6d23311ec97b056c44f5541",
-      "size_bytes": 85058486
+      "path": "Files/STORM_DS_9.8.10.apk",
+      "sha256": "dcb00377008ef803fe336306bb9dd5cc80cda43c39a4e97863e211490e8055e2",
+      "size_bytes": 85750002
     },
     "windows_setup": {
-      "path": "releases/STORM_DS_9.8.7_Setup.exe",
-      "sha256": "faa98d6a022f76d26d5610c159c519cab254dca37d4ad7efd7f0326b77dc6ac8",
-      "size_bytes": 131721120
+      "path": "Files/STORM_DS_9.8.10_Setup.exe",
+      "sha256": "9076b8697c1ef2087d3ed23172656cac0e27dc13aeb398be7566c98b0a6f57ef",
+      "size_bytes": 61610448
     },
     "windows_zip": {
-      "path": "releases/STORM_DS_9.8.7_Windows.zip",
-      "sha256": "2bed74df933b7b936a21c93d143336247cedac8b8d3739115fcc7b47b2aecc22",
-      "size_bytes": 79653223
+      "path": "Files/STORM_DS_9.8.10_Portable.zip",
+      "sha256": "3e4ac8953aca6c9bcc3ced87e5a7a10a06dbd62ce7930572ca3f96e82a4ad165",
+      "size_bytes": 9320797
     }
   }
 }

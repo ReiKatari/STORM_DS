@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Gaya D-Pad</string>
+    <string name="dpad_style_cross">Silang 3D</string>
+    <string name="dpad_style_stick">Stik analog</string>
+    <string name="dpad_style_floating">Stik mengambang</string>
+    <string name="dpad_style_summary">Pilih silang, stik tetap, atau stik virtual mengambang</string>
+    <string name="hint_settings_home">Pengaturan memakai kunci yang sama persis tanpa kehilangan data.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/firmware, jaringan WFC, dan log.</string>
+    <string name="hint_settings_video">Renderer, resolusi internal, shader, skin, bingkai, dan HUD.</string>
+    <string name="hint_settings_audio">Kualitas audio, efek DSP, latensi, dan filter mikrofon DS.</string>
+    <string name="hint_settings_controls">Gaya gamepad virtual, tombol, opasitas, getaran, giro, dan tata letak.</string>
+    <string name="hint_settings_gamepad">Petakan kontroler fisik, deadzone analog, dan uji gamepad.</string>
+    <string name="hint_settings_saves">Data simpanan, folder state, simpan otomatis, dan interval.</string>
+    <string name="hint_settings_multiplayer">Server DNS WFC, uji koneksi, dan multipemain jaringan.</string>
+    <string name="hint_settings_ra">Akun RetroAchievements, mode hardcore, cache offline, dan notifikasi.</string>
+    <string name="hint_settings_library">Folder ROM, sampul game, tampilan, dan cache.</string>
+    <string name="hint_settings_general">Tema, bahasa, orientasi, rewind, cheat, penerjemah, dan cadangan.</string>
+    <string name="hint_settings_about">Versi, periksa pembaruan, diagnostik, dan kredit.</string>
+    <string name="hint_pause_title">Tips menu jeda</string>
+    <string name="hint_pause_message">Ketuk ikon info untuk tips cepat atau atur urutan ubin.</string>
+    <string name="hint_layout_editor_title">Tips editor tata letak</string>
+    <string name="hint_layout_editor_message">Seret layar dan tombol, ubah ukuran, lalu simpan lewat menu.</string>
+    <string name="settings_page_gamepad_title">Gamepad fisik</string>
+    <string name="settings_page_multiplayer_title">Multipemain</string>
+</resources>

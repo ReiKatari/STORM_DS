@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">方向键样式</string>
+    <string name="dpad_style_cross">3D十字键</string>
+    <string name="dpad_style_stick">模拟摇杆</string>
+    <string name="dpad_style_floating">浮动摇杆</string>
+    <string name="dpad_style_summary">选择十字键、固定摇杆或浮动虚拟摇杆</string>
+    <string name="hint_settings_home">设置复用原有偏好键名，不会丢失任何用户配置。</string>
+    <string name="hint_settings_system">配置 STORM Core、STORM Compiler、BIOS/固件、WFC 网络和日志。</string>
+    <string name="hint_settings_video">选择渲染器、内部分辨率、着色器、外观皮肤、边框和 HUD。</string>
+    <string name="hint_settings_audio">配置音质、DSP 音效、延迟与 DS 麦克风降噪。</string>
+    <string name="hint_settings_controls">自定义虚拟手柄样式、按键、透明度、震动、陀螺仪和布局。</string>
+    <string name="hint_settings_gamepad">映射实体手柄按键、设置摇杆死区并测试控制器。</string>
+    <string name="hint_settings_saves">管理存档、即时存档目录、自动保存与定时备份。</string>
+    <string name="hint_settings_multiplayer">配置 WFC DNS 服务器、测试连接并打开联机大厅。</string>
+    <string name="hint_settings_ra">管理 RetroAchievements 账号、硬核模式、离线缓存与通知。</string>
+    <string name="hint_settings_library">管理 ROM 文件夹、封面、显示方式与解压缓存。</string>
+    <string name="hint_settings_general">调整主题、语言、方向、回溯、金手指、翻译器与备份。</string>
+    <string name="hint_settings_about">查看版本、检查更新、复制诊断信息与致谢列表。</string>
+    <string name="hint_pause_title">暂停菜单提示</string>
+    <string name="hint_pause_message">点击信息图标查看提示，也可在自定义中调整快捷项顺序。</string>
+    <string name="hint_layout_editor_title">布局编辑器提示</string>
+    <string name="hint_layout_editor_message">拖动屏幕或按键调整位置，使用滑块缩放并在菜单中保存。</string>
+    <string name="settings_page_gamepad_title">实体手柄</string>
+    <string name="settings_page_multiplayer_title">多人联机</string>
+</resources>

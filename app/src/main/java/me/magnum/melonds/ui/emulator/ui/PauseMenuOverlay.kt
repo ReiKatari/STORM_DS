@@ -530,6 +530,12 @@ fun PauseMenuOverlay(
                                 )
                             }
                             Spacer(Modifier.width(6.dp))
+                            me.magnum.melonds.ui.common.StormHintTrigger(
+                                title = stringResource(R.string.hint_pause_title),
+                                message = stringResource(R.string.hint_pause_message),
+                                tint = colors.text2,
+                            )
+                            Spacer(Modifier.width(4.dp))
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))

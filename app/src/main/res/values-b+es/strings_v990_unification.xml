@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Estilo de cruceta</string>
+    <string name="dpad_style_cross">Cruz 3D</string>
+    <string name="dpad_style_stick">Stick analogico</string>
+    <string name="dpad_style_floating">Stick flotante</string>
+    <string name="dpad_style_summary">Elige cruz, stick fijo o stick virtual flotante</string>
+    <string name="hint_settings_home">Los ajustes conservan las mismas claves y no se pierde ninguna configuracion.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/firmware, red WFC y registros.</string>
+    <string name="hint_settings_video">Renderizador, resolucion interna, shaders, carcasas, marcos y HUD.</string>
+    <string name="hint_settings_audio">Calidad de audio, efectos DSP, latencia y filtro del microfono DS.</string>
+    <string name="hint_settings_controls">Estilo del mando virtual, botones, opacidad, vibracion, giroscopio y disenos.</string>
+    <string name="hint_settings_gamepad">Asigna mandos fisicos, ajusta la zona muerta y prueba controles.</string>
+    <string name="hint_settings_saves">Guardados, carpetas de estados, autoguardado e intervalos.</string>
+    <string name="hint_settings_multiplayer">Servidores DNS WFC, prueba de conexion y multijugador en red.</string>
+    <string name="hint_settings_ra">Cuenta de RetroAchievements, modo hardcore, cache sin conexion y avisos.</string>
+    <string name="hint_settings_library">Carpetas de ROM, portadas, vista y cache de juegos.</string>
+    <string name="hint_settings_general">Tema, idioma, orientacion, rebobinado, trucos, traductor y copias.</string>
+    <string name="hint_settings_about">Version, buscar actualizaciones, diagnosticos y creditos.</string>
+    <string name="hint_pause_title">Consejo del menu de pausa</string>
+    <string name="hint_pause_message">Toca el icono de informacion para ver consejos o personaliza los botones.</string>
+    <string name="hint_layout_editor_title">Consejo del editor de diseno</string>
+    <string name="hint_layout_editor_message">Arrastra pantallas y controles, cambia el tamano y guarda desde el menu.</string>
+    <string name="settings_page_gamepad_title">Mando fisico</string>
+    <string name="settings_page_multiplayer_title">Multijugador</string>
+</resources>

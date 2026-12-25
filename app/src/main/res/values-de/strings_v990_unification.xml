@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">Steuerkreuz-Stil</string>
+    <string name="dpad_style_cross">3D-Kreuz</string>
+    <string name="dpad_style_stick">Analog-Stick</string>
+    <string name="dpad_style_floating">Schwebender Stick</string>
+    <string name="dpad_style_summary">Kreuz, festen Stick oder schwebenden Stick waehlen</string>
+    <string name="hint_settings_home">Einstellungen nutzen exakt dieselben Schluessel und bleiben vollstaendig erhalten.</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/Firmware, WFC-Netzwerk und Diagnose.</string>
+    <string name="hint_settings_video">Renderer, interne Aufloesung, Shader, Skins, Rahmen und HUD.</string>
+    <string name="hint_settings_audio">Audioqualitaet, DSP-Effekte, Latenz und DS-Mikrofonfilter.</string>
+    <string name="hint_settings_controls">Virtuelles Gamepad, Tasten, Deckkraft, Haptik, Gyro und Layouts.</string>
+    <string name="hint_settings_gamepad">Physische Controller belegen, Totzone anpassen und testen.</string>
+    <string name="hint_settings_saves">Speicherdaten, Save-State-Ordner, Auto-Save und Intervalle.</string>
+    <string name="hint_settings_multiplayer">WFC-DNS-Server, Verbindungstest und Netzwerk-Multiplayer.</string>
+    <string name="hint_settings_ra">RetroAchievements-Konto, Hardcore-Modus, Offline-Cache und Hinweise.</string>
+    <string name="hint_settings_library">ROM-Ordner, Cover, Ansichtsmodus und Cache verwalten.</string>
+    <string name="hint_settings_general">Design, Sprache, Ausrichtung, Rueckspulen, Cheats, Uebersetzer und Backups.</string>
+    <string name="hint_settings_about">Version, Updates pruefen, Diagnose kopieren und Mitwirkende.</string>
+    <string name="hint_pause_title">Pausemenue-Hinweis</string>
+    <string name="hint_pause_message">Tippe auf das Info-Symbol fuer Hinweise oder passe die Kacheln an.</string>
+    <string name="hint_layout_editor_title">Layout-Editor-Hinweis</string>
+    <string name="hint_layout_editor_message">Bildschirme und Tasten ziehen, per Regler skalieren und im Menue speichern.</string>
+    <string name="settings_page_gamepad_title">Physisches Gamepad</string>
+    <string name="settings_page_multiplayer_title">Multiplayer</string>
+</resources>

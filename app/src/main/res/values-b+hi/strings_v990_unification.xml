@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_style_title">डी-पैड शैली</string>
+    <string name="dpad_style_cross">3D क्रॉस</string>
+    <string name="dpad_style_stick">एनालॉग स्टिक</string>
+    <string name="dpad_style_floating">फ्लोटिंग स्टिक</string>
+    <string name="dpad_style_summary">क्रॉस, फिक्स्ड स्टिक या फ्लोटिंग वर्चुअल स्टिक चुनें</string>
+    <string name="hint_settings_home">सेटिंग्स पुरानी कुंजियों के साथ सहेजी जाती हैं और कोई भी डेटा नहीं खोता।</string>
+    <string name="hint_settings_system">STORM Core, STORM Compiler, BIOS/फर्मवेयर, WFC नेटवर्क और लॉग।</string>
+    <string name="hint_settings_video">रेंडरर, आंतरिक रिज़ॉल्यूशन, शेडर, स्किन, बेज़ेल और HUD।</string>
+    <string name="hint_settings_audio">ऑडियो गुणवत्ता, DSP प्रभाव, लेटेंसी और DS माइक फ़िल्टर।</string>
+    <string name="hint_settings_controls">वर्चुअल गेमपैड शैली, बटन, पारदर्शिता, हैप्टिक, जायरो और लेआउट।</string>
+    <string name="hint_settings_gamepad">भौतिक कंट्रोलर मैप करें, डेडज़ोन बदलें और टेस्ट करें।</string>
+    <string name="hint_settings_saves">सेव फ़ाइलें, सेव स्टेट फ़ोल्डर, ऑटो-सेव और अंतराल।</string>
+    <string name="hint_settings_multiplayer">WFC DNS सर्वर, कनेक्शन जांच और नेटवर्क मल्टीप्लेयर।</string>
+    <string name="hint_settings_ra">RetroAchievements खाता, हार्डकोर मोड, ऑफ़लाइन कैश और सूचनाएँ।</string>
+    <string name="hint_settings_library">ROM फ़ोल्डर, कवर, दृश्य मोड और कैश।</string>
+    <string name="hint_settings_general">थीम, भाषा, ओरिएंटेशन, रिवाइंड, चीट्स, अनुवादक और बैकअप।</string>
+    <string name="hint_settings_about">संस्करण, अपडेट जांच, डायग्नोस्टिक्स और श्रेय।</string>
+    <string name="hint_pause_title">पॉज़ मेनू सुझाव</string>
+    <string name="hint_pause_message">संदर्भ सुझाव के लिए सूचना आइकन दबाएँ या टाइल क्रम बदलें।</string>
+    <string name="hint_layout_editor_title">लेआउट एडिटर सुझाव</string>
+    <string name="hint_layout_editor_message">स्क्रीन और बटन खींचकर रखें, स्लाइडर से आकार बदलें और मेनू से सहेजें।</string>
+    <string name="settings_page_gamepad_title">भौतिक गेमपैड</string>
+    <string name="settings_page_multiplayer_title">मल्टीप्लेयर</string>
+</resources>

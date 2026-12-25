@@ -11,4 +11,5 @@ data class RuntimeInputLayoutConfiguration(
     val layoutOrientation: LayoutConfiguration.LayoutOrientation,
     val layout: UILayout,
     val isCustomLayout: Boolean = false,
+    val portraitDockBarRect: me.magnum.melonds.domain.model.Rect? = null,
 )

@@ -19,18 +19,22 @@ class EcosystemRulesRegressionTest {
     fun version980SyncedAcrossAndroidWindowsAndDocs() {
         val root = repoRoot()
         val appConfig = File(root, "buildSrc/src/main/kotlin/AppConfig.kt").readText()
-        assertTrue(appConfig.contains("versionName = \"9.8.9\""))
-        assertTrue(appConfig.contains("versionCode = 932"))
+        assertTrue(appConfig.contains("versionName = \"9.8.10\""))
+        assertTrue(appConfig.contains("versionCode = 933"))
 
-        val csproj = File(root, "multiplatform/src/StormDs.Desktop/StormDs.Desktop.csproj").readText()
-        assertTrue(csproj.contains("<Version>9.8.9</Version>"))
+        val cargoToml = File(root, "windows/Cargo.toml").readText()
+        assertTrue(cargoToml.contains("version = \"9.8.10\""))
 
-        val loc = File(root, "multiplatform/src/StormDs.Core/Localization/StormDsLoc.cs").readText()
-        assertTrue(loc.contains("AppVersion = \"9.8.9\""))
-        assertFalse("Stale 9.7.0 must not remain in StormDsLoc.cs", loc.contains("9.7.0"))
+        val progCs = File(root, "windows/installer/Program.cs").readText()
+        assertTrue(progCs.contains("AppVersion = \"9.8.10\""))
+        assertFalse("Stale 9.7.0 must not remain in Program.cs", progCs.contains("9.7.0"))
+
+        val ps1 = File(root, "windows/Build_Installer.ps1").readText()
+        assertTrue(ps1.contains("Cargo.toml"))
 
         val readme = File(root, "README.md").readText()
-        assertTrue(readme.contains("9.8.9"))
+        assertTrue(readme.contains("STORM DS"))
+        assertTrue(readme.contains("Rust-Native_Desktop"))
         assertTrue(File(root, "RELEASE_NOTES_9.8.6.md").isFile)
     }
 
@@ -46,7 +50,7 @@ class EcosystemRulesRegressionTest {
             "retro_magazine",
         )
         val androidBezelDir = File(root, "app/src/main/assets/bezels")
-        val winBezelDir = File(root, "multiplatform/assets/bezels")
+        val winBezelDir = File(root, "windows/assets/bezels")
 
         for (style in styles) {
             assertTrue(File(androidBezelDir, "$style.webp").isFile)
@@ -81,11 +85,12 @@ class EcosystemRulesRegressionTest {
             "ic_plat_ndsiware.png",
         )
         val androidIconDir = File(root, "app/src/main/res/drawable-nodpi")
-        val winIconDir = File(root, "multiplatform/src/StormDs.UI/Assets/Icons/Dropdowns")
         for (icon in icons) {
             assertTrue("Missing Android icon $icon", File(androidIconDir, icon).isFile)
-            assertTrue("Missing Windows icon $icon", File(winIconDir, icon).isFile)
         }
+        assertTrue("Missing Windows icon.png", File(root, "windows/assets/icon.png").isFile)
+        assertTrue("Missing Windows tv_card_indian_head.png", File(root, "windows/assets/tv_card_indian_head.png").isFile)
+        assertTrue("Missing Windows skins3d_manifest.json", File(root, "windows/assets/skins3d/skins3d_manifest.json").isFile)
     }
 
     @Test
@@ -118,29 +123,33 @@ class EcosystemRulesRegressionTest {
         val romRepo = File(root, "app/src/main/java/me/magnum/melonds/impl/FileSystemRomsRepository.kt").readText()
         assertTrue(romRepo.contains("deleteRom"))
 
-        // Rule 18: Dropdown icon selectors everywhere (Android + Windows)
+        // Rule 18: Dropdown icon selectors & Rust desktop SVG icons
         assertTrue(File(root, "app/src/main/java/me/magnum/melonds/ui/common/StormPlatformIconDropdown.kt").isFile)
-        assertTrue(File(root, "multiplatform/src/StormDs.UI/Common/StormPlatformIconDropdown.cs").isFile)
-        val winBento = File(root, "multiplatform/src/StormDs.UI/Views/Bento/BentoWorkspaceView.cs").readText()
-        assertTrue(winBento.contains("StormPlatformIconDropdown.CreateIconComboBox"))
+        val winIndexHtml = File(root, "windows/ui/index.html").readText()
+        assertTrue(winIndexHtml.contains("data-nav=\"sgw\""))
+        val winAppJs = File(root, "windows/ui/app.js").readText()
+        assertTrue(winAppJs.contains("const ICON ="))
+        assertTrue(winAppJs.contains("sgwPlatform"))
 
-        // Rule 20: Shaders & mipmap safety & Windows catalog array parsing
+        // Rule 20: Shaders & mipmap safety & Windows Rust WebGL2 shaders + bezels API
         val androidLcd = File(root, "app/src/main/assets/shaders/handheld/shaders/lcd-cgwg/lcd-grid-v2.slang").readText()
-        val winLcd = File(root, "multiplatform/assets/shaders/handheld/shaders/lcd-cgwg/lcd-grid-v2.slang").readText()
         assertTrue(androidLcd.contains("1.0);"))
-        assertTrue(winLcd.contains("1.0);"))
         val fq = File(root, "app/src/main/cpp/renderer/FrameQueue.cpp").readText()
         assertTrue(fq.contains("GL_TEXTURE_MAX_LEVEL"))
-        val winShaderModels = File(root, "multiplatform/src/StormDs.Core/Configuration/ShaderCatalogModels.cs").readText()
-        assertTrue(winShaderModels.contains("BezelCatalogLoader"))
-        assertTrue(winShaderModels.contains("ListShaderCatalogEntry"))
+        val winShadersJs = File(root, "windows/ui/shaders.js").readText()
+        assertTrue(winShadersJs.contains("FRAG_PROGRAMS"))
+        assertTrue(winShadersJs.contains("lcd_grid"))
+        val winWebRs = File(root, "windows/src/web.rs").readText()
+        assertTrue(winWebRs.contains("api_bezels_manifest"))
 
-        // Rules 15, 16, 12, 14 on Windows
-        val winXinput = File(root, "multiplatform/src/StormDs.Core/Input/XInputGamepadService.cs").readText()
-        assertTrue(winXinput.contains("PollCombinedNdsButtonMask"))
-        val winSession = File(root, "multiplatform/src/StormDs.UI/Views/Emulation/DualScreenSessionView.cs").readText()
-        assertTrue(winSession.contains("ShowSpeedWheelOverlay"))
-        assertTrue(winSession.contains("_bezelWebpImage"))
+        // Rules 15, 16, 12, 14 on Windows Rust host
+        val winInputRs = File(root, "windows/src/input.rs").readText()
+        assertTrue(winInputRs.contains("pub fn poll_all_ports("))
+        assertTrue(winInputRs.contains("HKEY_A"))
+        val winViewportJs = File(root, "windows/ui/viewport.js").readText()
+        assertTrue(winViewportJs.contains("bezelsManifest"))
+        assertTrue(winViewportJs.contains("FLAG_DUAL_STACKED"))
+        assertTrue(winViewportJs.contains("setDualLayout("))
 
         // Rule 4 & 16 in Russian Android strings
         val ruStrings = File(root, "app/src/main/res/values-b+ru/strings.xml").readText()
@@ -155,8 +164,8 @@ class EcosystemRulesRegressionTest {
         assertTrue(components.contains("42.dp"))
         val pauseMenu = File(root, "app/src/main/java/me/magnum/melonds/ui/emulator/ui/PauseMenuOverlay.kt").readText()
         assertFalse("Pause Menu must not contain virtual touch 1P/2P switcher", pauseMenu.contains("activeControlPort"))
-        val winPause = File(root, "multiplatform/src/StormDs.UI/Views/Emulation/EmulationPauseOverlay.cs").readText()
-        assertFalse("Windows Pause overlay must not contain 1P/2P switcher", winPause.contains("SwapPortsBtn"))
+        assertTrue("Missing Windows pauseOverlay", winIndexHtml.contains("id=\"pauseOverlay\""))
+        assertFalse("Windows Pause overlay must not contain 1P/2P switcher", winAppJs.contains("SwapPortsBtn"))
         val prefInput = File(root, "app/src/main/res/xml/pref_input.xml").readText()
         assertTrue(prefInput.contains("input_hide_touch_on_gamepad"))
         assertTrue(prefInput.contains("android:defaultValue=\"true\""))

@@ -76,7 +76,7 @@ class LayoutEditorActivity : AppCompatActivity() {
     lateinit var picasso: Picasso
 
     private val viewModel: LayoutEditorViewModel by viewModels()
-    private lateinit var layoutEditorManager: LayoutEditorManagerView
+    private val composeEditorController = StormComposeLayoutEditorController()
     private lateinit var handler: Handler
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {
@@ -141,8 +141,7 @@ class LayoutEditorActivity : AppCompatActivity() {
         }
 
         override fun hasUnsavedChanges(): Boolean {
-            val primaryDirty = ::layoutEditorManager.isInitialized &&
-                (layoutEditorManager.layoutEditorView.isModifiedByUser() || layoutEditorManager.layoutEditorView.canUndo())
+            val primaryDirty = composeEditorController.isModifiedByUser()
             val externalDirty = externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.let {
                 it.isModifiedByUser() || it.canUndo()
             } == true
@@ -151,12 +150,12 @@ class LayoutEditorActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && ::layoutEditorManager.isInitialized) {
+        if (event.action == KeyEvent.ACTION_DOWN) {
             if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
-                layoutEditorManager.handleBackNavigation()
+                composeEditorController.handleBackNavigation()
                 return true
             }
-            if (layoutEditorManager.handleControllerKeyDown(event)) {
+            if (composeEditorController.handleControllerKeyDown(event)) {
                 return true
             }
         }
@@ -180,10 +179,22 @@ class LayoutEditorActivity : AppCompatActivity() {
         val container = RelativeLayout(this).apply {
             setBackgroundColor(bgColor)
         }
-        layoutEditorManager = LayoutEditorManagerView(LayoutTarget.MAIN_SCREEN, picasso, null, this).apply {
-            listener = layoutEditorManagerListener
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                me.magnum.melonds.ui.theme.MelonTheme {
+                    StormComposeLayoutEditor(
+                        viewModel = viewModel,
+                        controller = composeEditorController,
+                        onOpenBackgroundPicker = { target, bgId -> layoutEditorManagerListener.openBackgroundPicker(target, bgId) },
+                        onSaveAndExit = { saveLayoutAndExit() },
+                        onSaveAsNewAndExit = { saveLayoutAsNewAndExit() },
+                        onExit = { finish() },
+                    )
+                }
+            }
         }
-        container.addView(layoutEditorManager, RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT)
+        container.addView(composeView, RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT)
         setContentView(container)
         setupFullscreen()
         ViewCompat.setOnApplyWindowInsetsListener(container) { _, windowInsets ->
@@ -205,11 +216,11 @@ class LayoutEditorActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                layoutEditorManager.handleBackNavigation()
+                composeEditorController.handleBackNavigation()
             }
         })
 
-        layoutEditorManager.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        composeView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             val oldWith = oldRight - oldLeft
             val oldHeight = oldBottom - oldTop
 
@@ -247,7 +258,6 @@ class LayoutEditorActivity : AppCompatActivity() {
                 var lastVariant: UILayoutVariant? = null
                 viewModel.currentLayout.collect {
                     if (it == null) {
-                        layoutEditorManager.layoutEditorView.destroyLayout()
                         externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.destroyLayout()
                         lastOrientation = null
                         lastSystemOrientation = null
@@ -263,11 +273,8 @@ class LayoutEditorActivity : AppCompatActivity() {
                             val displayOrFoldChanged = lastSecondaryDisplayId != latestSecondaryDisplayId ||
                                 lastFoldsSignature != latestFoldsSignature
                             val currentVariant = viewModel.getCurrentLayoutVariant()
-                            val variantChangedWithCleanCanvas = currentVariant != lastVariant &&
-                                !layoutEditorManager.layoutEditorView.isModifiedByUser() &&
-                                !layoutEditorManager.layoutEditorView.canUndo()
-                            val hasAnyEdits = layoutEditorManager.layoutEditorView.isModifiedByUser() ||
-                                layoutEditorManager.layoutEditorView.canUndo() ||
+                            val variantChangedWithCleanCanvas = currentVariant != lastVariant && !composeEditorController.isModifiedByUser()
+                            val hasAnyEdits = composeEditorController.isModifiedByUser() ||
                                 (externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.let { v ->
                                     v.isModifiedByUser() || v.canUndo()
                                 } == true) ||
@@ -275,8 +282,6 @@ class LayoutEditorActivity : AppCompatActivity() {
                             if (resetChanged || orientationChanged || displayOrFoldChanged || variantChangedWithCleanCanvas || !hasAnyEdits) {
                                 val spread = viewModel.pendingButtonSpread.value
                                 val innerScale = viewModel.pendingButtonInnerScale.value
-                                layoutEditorManager.layoutEditorView.applyButtonClusterAppearance(spread, innerScale)
-                                layoutEditorManager.layoutEditorView.instantiateLayout(it.layout)
                                 externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.applyButtonClusterAppearance(spread, innerScale)
                                 externalLayoutEditorPresentation?.instantiateLayout(it.layout)
                                 lastOrientation = it.orientation
@@ -297,9 +302,7 @@ class LayoutEditorActivity : AppCompatActivity() {
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.mainScreenBackground.collect {
-                    it?.let {
-                        layoutEditorManager.updateBackground(it)
-                    }
+                    // Background preview rendered by Compose editor state
                 }
             }
         }
@@ -346,9 +349,6 @@ class LayoutEditorActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         setupFullscreen()
-        if (::layoutEditorManager.isInitialized) {
-            layoutEditorManager.reloadVisualPreviewSettings()
-        }
         updateDisplays()
     }
 
@@ -360,9 +360,7 @@ class LayoutEditorActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         storeLayoutChanges()
-        if (::layoutEditorManager.isInitialized) {
-            layoutEditorManager.layoutEditorView.resetModifiedState()
-        }
+        composeEditorController.resetModifiedState()
         externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView?.resetModifiedState()
         updateOrientation(newConfig)
         handler.post {
@@ -420,8 +418,8 @@ class LayoutEditorActivity : AppCompatActivity() {
     }
 
     private fun storeLayoutChanges() {
-        val primaryDisplayLayoutComponents = if (::layoutEditorManager.isInitialized && layoutEditorManager.layoutEditorView.isModifiedByUser()) {
-            layoutEditorManager.layoutEditorView.buildCurrentLayout()
+        val primaryDisplayLayoutComponents = if (composeEditorController.isModifiedByUser()) {
+            composeEditorController.buildCurrentLayout()
         } else {
             null
         }
@@ -434,19 +432,13 @@ class LayoutEditorActivity : AppCompatActivity() {
         }
         if (primaryDisplayLayoutComponents != null || secondaryDisplayLayoutComponents != null) {
             viewModel.saveLayoutToCurrentConfiguration(primaryDisplayLayoutComponents, secondaryDisplayLayoutComponents)
-            if (::layoutEditorManager.isInitialized) {
-                layoutEditorManager.layoutEditorView.resetModifiedState()
-            }
+            composeEditorController.resetModifiedState()
             externalPresentationLayoutView?.resetModifiedState()
         }
     }
 
     private fun forceStoreLayoutChanges() {
-        val primaryDisplayLayoutComponents = if (::layoutEditorManager.isInitialized) {
-            layoutEditorManager.layoutEditorView.buildCurrentLayout()
-        } else {
-            null
-        }
+        val primaryDisplayLayoutComponents = composeEditorController.buildCurrentLayout()
 
         val externalPresentationLayoutView = externalLayoutEditorPresentation?.layoutEditorManager?.layoutEditorView
         val secondaryDisplayLayoutComponents = externalPresentationLayoutView?.buildCurrentLayout()
@@ -495,7 +487,6 @@ class LayoutEditorActivity : AppCompatActivity() {
         super.onDestroy()
         pendingApplyLayoutRunnable?.let { handler.removeCallbacks(it) }
         pendingApplyLayoutRunnable = null
-        picasso.cancelRequest(layoutEditorManager.imageBackground)
         externalLayoutEditorPresentation?.layoutEditorManager?.imageBackground?.let {
             picasso.cancelRequest(it)
         }

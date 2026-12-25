@@ -46,11 +46,14 @@ class Rules25to27Test {
             "ic_cat_translations.png",
         )
         val androidDir = File(root, "app/src/main/res/drawable-nodpi")
-        val winDir = File(root, "multiplatform/src/StormDs.UI/Assets/Icons/Dropdowns")
         for (icon in expectedIcons) {
             assertTrue("Missing Android icon $icon", File(androidDir, icon).isFile)
-            assertTrue("Missing Windows icon $icon", File(winDir, icon).isFile)
         }
+        assertTrue(File(root, "windows/assets/guide/04_sgw.png").isFile)
+        val winSgwRs = File(root, "windows/src/sgw.rs").readText()
+        assertTrue(winSgwRs.contains("pub async fn fetch_platforms"))
+        assertTrue(winSgwRs.contains("pub async fn fetch_games"))
+        assertTrue(winSgwRs.contains("onlyTranslated=true"))
 
         assertEquals("ic_reg_all", sgwRegionIconName("ALL"))
         assertEquals("ic_reg_usa", sgwRegionIconName("USA"))
@@ -76,9 +79,13 @@ class Rules25to27Test {
         assertTrue(androidScreen.contains("SgwRegionFilter.BRA"))
         assertTrue(androidScreen.contains("SgwRegionFilter.KOR"))
 
-        val winSgw = File(root, "multiplatform/src/StormDs.UI/Views/Sections/StormGamesWorldView.cs").readText()
-        assertTrue(winSgw.contains("RegionIconForCode"))
-        assertTrue(winSgw.contains("SourceTeamIconForId"))
+        val winAppJs = File(root, "windows/ui/app.js").readText()
+        assertTrue(winAppJs.contains("sgwPlatform"))
+        assertTrue(winAppJs.contains("sgwLang"))
+        assertTrue(winAppJs.contains("is_translated"))
+        val winI18nJs = File(root, "windows/ui/i18n.js").readText()
+        assertTrue(winI18nJs.contains("nav_sgw"))
+        assertTrue(winI18nJs.contains("filter_translated"))
     }
 
     // ---- Rule 26: Shader Gallery Deduplication & Strict Single-Row Selection ----
@@ -88,7 +95,6 @@ class Rules25to27Test {
         val root = repoRoot()
         val catalogs = listOf(
             File(root, "app/src/main/assets/shaders/shaders_catalog.json"),
-            File(root, "multiplatform/assets/shaders/shaders_catalog.json"),
         )
         for (catFile in catalogs) {
             val arr = JsonParser.parseString(catFile.readText()).asJsonArray
@@ -128,8 +134,13 @@ class Rules25to27Test {
         assertEquals("builtin_fsr1", selectedBuiltin?.id)
         assertEquals(1, items.count { it.id == selectedBuiltin?.id })
 
-        val winSettings = File(root, "multiplatform/src/StormDs.UI/Views/Settings/SettingsView.cs").readText()
-        assertTrue(winSettings.contains("string.Equals(item.Id, selectedItemId, StringComparison.Ordinal)"))
+        val winShadersJs = File(root, "windows/ui/shaders.js").readText()
+        assertTrue(winShadersJs.contains("FRAG_PROGRAMS"))
+        assertTrue(winShadersJs.contains("sharp_bilinear"))
+        val winAppJs = File(root, "windows/ui/app.js").readText()
+        assertTrue(winAppJs.contains("data-shader"))
+        val winModelsRs = File(root, "windows/src/models.rs").readText()
+        assertTrue(winModelsRs.contains("default_video_shader"))
     }
 
     // ---- Rule 27: Unified Fast-Forward & Rewind Gestures ----
