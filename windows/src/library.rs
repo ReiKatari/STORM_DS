@@ -538,14 +538,17 @@ fn build_rom_record(path: &Path, companions: &[String]) -> Result<RomRecord, Str
         .unwrap_or("")
         .to_string();
     let title = resolve_title(path);
+    let hints = crate::metadata::parse_rom_hints(&file_name);
     let lower_title = title.to_ascii_lowercase();
-    let is_mod = lower_title.contains("[hack]")
+    let is_mod = hints.is_mod
+        || lower_title.contains("[hack]")
         || lower_title.contains("(hack)")
         || lower_title.contains("[mod]")
         || lower_title.contains("rus")
         || lower_title.contains("[t+")
         || lower_title.contains("translation");
-    let is_translated = lower_title.contains("rus")
+    let is_translated = hints.is_translated
+        || lower_title.contains("rus")
         || lower_title.contains("[t+rus")
         || lower_title.contains("russian")
         || path_str.to_ascii_lowercase().contains("storm");
@@ -583,6 +586,22 @@ fn build_rom_record(path: &Path, companions: &[String]) -> Result<RomRecord, Str
         size_bytes: size,
         crc32,
         md5: String::new(),
+        region: hints.region,
+        edition: hints.edition,
+        version: hints.version,
+        year: String::new(),
+        developer: String::new(),
+        publisher: String::new(),
+        genre: String::new(),
+        description: String::new(),
+        franchise: String::new(),
+        players: String::new(),
+        serial_id: String::new(),
+        code_name: String::new(),
+        snap_url: None,
+        sgw_id: None,
+        ra_game_id: 0,
+        metadata_fetched: false,
         is_mod,
         is_translated,
         favorite: false,

@@ -13,6 +13,8 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use base64::engine::general_purpose::STANDARD as B64;
+use base64::Engine;
 use futures_util::{SinkExt, StreamExt};
 use rand::Rng;
 use serde::Deserialize;
@@ -20,8 +22,13 @@ use serde_json::{json, Value};
 
 use crate::core_abi::CoreHost;
 use crate::library::{safe_join_under, LibraryEngine};
-use crate::models::{PerGameOverride, UpdateInfo, UserEvent};
+use crate::media_mgr;
+use crate::metadata;
+use crate::models::{GameCollection, NoteEntry, PerGameOverride, UpdateInfo, UserEvent};
+use crate::netplay::NetplayManager;
+use crate::notes;
 use crate::ra::{RaClient, RaSessionState};
+use crate::saves_mgr;
 use crate::sgw::SgwClient;
 use crate::spec;
 use crate::storage;
@@ -30,12 +37,16 @@ use crate::updater;
 const UI_INDEX_HTML: &str = include_str!("../ui/index.html");
 const UI_STYLES_CSS: &str = include_str!("../ui/styles.css");
 const UI_I18N_JS: &str = include_str!("../ui/i18n.js");
+const UI_ICONS50_JS: &str = include_str!("../ui/icons50.js");
 const UI_SHADERS_JS: &str = include_str!("../ui/shaders.js");
+const UI_NEURAL_DEPTH_JS: &str = include_str!("../ui/neural_depth.js");
+const UI_RECORDER_JS: &str = include_str!("../ui/recorder.js");
 const UI_VIEWPORT_JS: &str = include_str!("../ui/viewport.js");
+const UI_MANAGERS_JS: &str = include_str!("../ui/managers.js");
 const UI_GUIDE_JS: &str = include_str!("../ui/guide.js");
 const UI_APP_JS: &str = include_str!("../ui/app.js");
 
-const INDEX_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://stormgamesworld.ru https://media.retroachievements.org; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ws://127.0.0.1:* ws://localhost:* blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';";
+const INDEX_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://stormgamesworld.ru https://media.retroachievements.org https://thumbnails.libretro.com; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ws://127.0.0.1:* ws://localhost:* blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';";
 
 pub type EventCallback = Arc<dyn Fn(UserEvent) + Send + Sync>;
 
@@ -47,6 +58,8 @@ pub struct WebState {
     pub sgw: SgwClient,
     pub ra: Arc<RaClient>,
     pub ra_state: Arc<Mutex<RaSessionState>>,
+    pub ra_events_tx: tokio::sync::broadcast::Sender<String>,
+    pub netplay: NetplayManager,
     pub last_update: Arc<Mutex<Option<UpdateInfo>>>,
     pub last_installer_path: Arc<Mutex<Option<PathBuf>>>,
     pub extra_settings: Arc<Mutex<BTreeMap<String, Value>>>,
@@ -75,6 +88,36 @@ struct SgwQuery {
     platform_id: String,
     #[serde(default)]
     translated: String,
+    #[serde(default)]
+    refresh: String,
+}
+
+#[derive(Deserialize)]
+struct UrlQuery {
+    #[serde(default)]
+    url: String,
+}
+
+#[derive(Deserialize)]
+struct MediaQuery {
+    #[serde(default)]
+    folder: String,
+    #[serde(default)]
+    rel: String,
+}
+
+#[derive(Deserialize)]
+struct NotesQuery {
+    #[serde(default)]
+    game_id: String,
+    #[serde(default)]
+    q: String,
+}
+
+#[derive(Deserialize)]
+struct SavesQuery {
+    #[serde(default)]
+    game_id: String,
 }
 
 #[derive(Deserialize)]
@@ -105,7 +148,6 @@ struct WsInputMsg {
     pressed: bool,
 }
 
-// Cryptographic random 24-byte hex session token (48 hex chars).
 pub fn generate_session_token() -> String {
     let mut bytes = [0u8; 24];
     rand::rng().fill(&mut bytes);
@@ -201,12 +243,17 @@ async fn security_middleware(
     }
 
     let path = req.uri().path();
-    let needs_auth = path.starts_with("/api/") || path == "/ws/video";
+    let needs_auth = path.starts_with("/api/") || path == "/ws/video" || path == "/ws/audio_tap";
     if needs_auth {
-        let is_public_cover = path.starts_with("/api/library/cover/") || path.starts_with("/api/covers/");
+        let is_public_img = path.starts_with("/api/library/cover/")
+            || path.starts_with("/api/covers/")
+            || path.starts_with("/api/sgw/cover")
+            || path.starts_with("/api/saves/thumb/")
+            || path.starts_with("/api/media/screenshots/file")
+            || path.starts_with("/api/media/videos/file");
         let token_ok = has_valid_token(req.headers(), &st.session_token)
             || has_valid_query_token(req.uri().query(), &st.session_token)
-            || is_public_cover;
+            || is_public_img;
         if !token_ok {
             return StatusCode::UNAUTHORIZED.into_response();
         }
@@ -237,6 +284,10 @@ pub async fn start_local_server(
         .map_err(|e| format!("Failed to bind local server: {e}"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let session_token = generate_session_token();
+    let (ra_events_tx, _) = tokio::sync::broadcast::channel::<String>(32);
+
+    let netplay = NetplayManager::new(http.clone());
+    netplay.clone().spawn_relay_loop(Arc::clone(&core));
 
     let state = Arc::new(WebState {
         library,
@@ -244,6 +295,8 @@ pub async fn start_local_server(
         sgw: SgwClient::new(http.clone()),
         ra: Arc::new(RaClient::new(http.clone())),
         ra_state: Arc::new(Mutex::new(RaClient::load_saved_status())),
+        ra_events_tx,
+        netplay,
         last_update: Arc::new(Mutex::new(None)),
         last_installer_path: Arc::new(Mutex::new(None)),
         extra_settings: Arc::new(Mutex::new(BTreeMap::new())),
@@ -253,14 +306,25 @@ pub async fn start_local_server(
         expected_host: format!("127.0.0.1:{port}"),
     });
 
+    // Spawn 10 Hz background RA event dispatcher (awards + Rich Presence ping + WS toast).
+    spawn_ra_runtime_loop(Arc::clone(&state));
+
+    let video_upload_router = Router::new()
+        .route("/api/media/videos/save", post(api_media_video_save))
+        .layer(DefaultBodyLimit::max(512 * 1024 * 1024));
+
     let app = Router::new()
         // Static UI routes
         .route("/", get(serve_index))
         .route("/index.html", get(serve_index))
         .route("/styles.css", get(serve_css))
         .route("/i18n.js", get(serve_i18n))
+        .route("/icons50.js", get(serve_icons50))
         .route("/shaders.js", get(serve_shaders))
+        .route("/neural_depth.js", get(serve_neural_depth))
+        .route("/recorder.js", get(serve_recorder))
         .route("/viewport.js", get(serve_viewport))
+        .route("/managers.js", get(serve_managers))
         .route("/guide.js", get(serve_guide))
         .route("/app.js", get(serve_app))
         .route("/icon.png", get(serve_icon))
@@ -271,9 +335,10 @@ pub async fn start_local_server(
         .route("/api/state", get(api_state))
         .route("/api/stats", get(api_stats))
         .route("/api/settings", get(api_get_settings).post(api_save_settings))
-        // Assets manifests
+        // Asset catalogs & custom import
         .route("/api/assets/skins3d", get(api_skins3d_manifest))
         .route("/api/assets/bezels", get(api_bezels_manifest))
+        .route("/api/assets/shaders", get(api_shaders_manifest))
         // Library routes
         .route("/api/library", get(api_library_list))
         .route("/api/library/add", post(api_library_add))
@@ -281,11 +346,42 @@ pub async fn start_local_server(
         .route("/api/library/favorite", post(api_library_favorite))
         .route("/api/library/remove", post(api_library_remove))
         .route("/api/library/per_game", post(api_library_per_game))
+        .route("/api/library/fetch_metadata", post(api_library_fetch_metadata))
         .route("/api/library/cover/{id}", get(api_cover_by_id))
         .route("/api/covers/{file}", get(api_cover_by_file))
+        // Collections (Item 10)
+        .route("/api/collections", get(api_collections_list).post(api_collections_save))
+        .route("/api/collections/delete", post(api_collections_delete))
+        .route("/api/collections/toggle_game", post(api_collections_toggle_game))
+        // Notes (Item 9)
+        .route("/api/notes", get(api_notes_list).post(api_notes_save))
+        .route("/api/notes/delete", post(api_notes_delete))
+        .route("/api/notes/export", get(api_notes_export))
+        // Saves Manager (Item 6)
+        .route("/api/saves", get(api_saves_list))
+        .route("/api/saves/thumb/{file}", get(api_saves_thumb))
+        .route("/api/saves/save", post(api_saves_create))
+        .route("/api/saves/load", post(api_saves_load))
+        .route("/api/saves/undo", post(api_saves_undo))
+        .route("/api/saves/rename", post(api_saves_rename))
+        .route("/api/saves/duplicate", post(api_saves_duplicate))
+        .route("/api/saves/delete", post(api_saves_delete))
+        .route("/api/saves/reveal", post(api_saves_reveal))
+        // Screenshots & Videos Manager (Items 7, 8)
+        .route("/api/media/{kind}", get(api_media_list))
+        .route("/api/media/{kind}/file", get(api_media_serve_file))
+        .route("/api/media/screenshots/capture", post(api_media_screenshot_capture))
+        .route("/api/media/{kind}/folder", post(api_media_create_folder))
+        .route("/api/media/{kind}/rename", post(api_media_rename))
+        .route("/api/media/{kind}/move", post(api_media_move))
+        .route("/api/media/{kind}/delete", post(api_media_delete))
+        .route("/api/media/{kind}/meta", post(api_media_meta))
+        .route("/api/media/{kind}/reveal", post(api_media_reveal))
+        .route("/api/media/screenshots/set_cover", post(api_media_set_cover))
         // Dialogs & Window actions
         .route("/api/dialog/open_roms", post(api_dialog_open_roms))
         .route("/api/dialog/open_folder", post(api_dialog_open_folder))
+        .route("/api/dialog/open_file", post(api_dialog_open_file))
         .route("/api/window/{action}", post(api_window_action))
         .route("/api/open-arg", post(api_open_arg))
         // Game control & Input
@@ -298,24 +394,32 @@ pub async fn start_local_server(
         .route("/api/input/pointer", post(api_input_pointer))
         // Cheats
         .route("/api/cheats/{game_id}", get(api_get_cheats).post(api_save_cheats))
-        // SGW Store
+        // SGW Store (strictly platform-scoped!)
         .route("/api/sgw/platforms", get(api_sgw_platforms))
         .route("/api/sgw/catalog", get(api_sgw_catalog))
+        .route("/api/sgw/cover", get(api_sgw_cover))
         .route("/api/sgw/download", post(api_sgw_download))
-        // RetroAchievements
+        // RetroAchievements (Item 4)
         .route("/api/ra/status", get(api_ra_status))
         .route("/api/ra/login", post(api_ra_login))
         .route("/api/ra/logout", post(api_ra_logout))
         .route("/api/ra/refresh", post(api_ra_refresh))
-        // Netplay placeholder route (ready for core netplay hooks)
+        .route("/api/ra/test", post(api_ra_test))
+        // Netplay 4-Mode (Item 4)
+        .route("/api/netplay/status", get(api_netplay_status))
+        .route("/api/netplay/rooms", get(api_netplay_rooms))
+        .route("/api/netplay/lan_discover", post(api_netplay_lan_discover))
         .route("/api/netplay/action", post(api_netplay_action))
+        .route("/api/netplay/chat", post(api_netplay_chat))
         // Updater
         .route("/api/updater/check", post(api_updater_check))
         .route("/api/updater/download", post(api_updater_download))
         .route("/api/updater/install", post(api_updater_install))
-        // Live Video / Telemetry / Input WebSocket
+        // WebSockets
         .route("/ws/video", get(ws_video_handler))
-        .layer(DefaultBodyLimit::max(16 * 1024 * 1024))
+        .route("/ws/audio_tap", get(ws_audio_tap_handler))
+        .layer(DefaultBodyLimit::max(32 * 1024 * 1024))
+        .merge(video_upload_router)
         .layer(middleware::from_fn_with_state(Arc::clone(&state), security_middleware))
         .with_state(state);
 
@@ -327,6 +431,64 @@ pub async fn start_local_server(
         token: session_token,
         join,
     })
+}
+
+fn spawn_ra_runtime_loop(st: Arc<WebState>) {
+    tokio::spawn(async move {
+        let mut last_ping = std::time::Instant::now();
+        loop {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            if !st.core.is_running() {
+                continue;
+            }
+            let events = st.core.drain_ra_events();
+            let (game_id, game_hash, hardcore) = {
+                let g = st.ra_state.lock().unwrap_or_else(|e| e.into_inner());
+                (g.game_id, g.game_hash.clone(), st.library.read(|ls| ls.settings.ra_hardcore))
+            };
+            for ev in events {
+                if ev.event_type == 1 && !game_hash.is_empty() {
+                    let _ = st.ra.award_achievement(ev.id, hardcore, &game_hash).await;
+                    let msg = {
+                        let mut g = st.ra_state.lock().unwrap_or_else(|e| e.into_inner());
+                        let mut title = format!("Achievement #{}", ev.id);
+                        let mut pts = 0u32;
+                        for a in &mut g.achievements {
+                            if a.id == ev.id {
+                                a.unlocked = true;
+                                if hardcore { a.unlocked_hardcore = true; }
+                                title = a.title.clone();
+                                pts = a.points;
+                                break;
+                            }
+                        }
+                        json!({
+                            "ra_event": {
+                                "type": "unlocked",
+                                "id": ev.id,
+                                "title": title,
+                                "points": pts,
+                                "hardcore": hardcore
+                            }
+                        })
+                        .to_string()
+                    };
+                    let _ = st.ra_events_tx.send(msg);
+                } else if ev.event_type == 8 && !game_hash.is_empty() {
+                    let _ = st.ra.submit_leaderboard(ev.id, ev.value, &game_hash).await;
+                }
+            }
+            if game_id > 0 && last_ping.elapsed() >= Duration::from_secs(120) {
+                last_ping = std::time::Instant::now();
+                let rp = st.core.ra_rich_presence();
+                if let Ok(mut g) = st.ra_state.lock() {
+                    g.rich_presence_text = rp.clone();
+                }
+                st.ra.send_ping(game_id, &rp, &game_hash, hardcore).await;
+                let _ = st.ra.flush_pending_queue().await;
+            }
+        }
+    });
 }
 
 fn asset_roots() -> Vec<PathBuf> {
@@ -360,6 +522,10 @@ fn mime_for_path(p: &Path) -> &'static str {
         "ico" => "image/x-icon",
         "bmp" => "image/bmp",
         "svg" => "image/svg+xml",
+        "webm" => "video/webm",
+        "mp4" => "video/mp4",
+        "mkv" => "video/x-matroska",
+        "mov" => "video/quicktime",
         "json" => "application/json; charset=utf-8",
         "css" => "text/css; charset=utf-8",
         "js" => "application/javascript; charset=utf-8",
@@ -397,11 +563,23 @@ async fn serve_css() -> Response {
 async fn serve_i18n() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_I18N_JS))
 }
+async fn serve_icons50() -> Response {
+    build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_ICONS50_JS))
+}
 async fn serve_shaders() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_SHADERS_JS))
 }
+async fn serve_neural_depth() -> Response {
+    build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_NEURAL_DEPTH_JS))
+}
+async fn serve_recorder() -> Response {
+    build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_RECORDER_JS))
+}
 async fn serve_viewport() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_VIEWPORT_JS))
+}
+async fn serve_managers() -> Response {
+    build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_MANAGERS_JS))
 }
 async fn serve_guide() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_GUIDE_JS))
@@ -429,10 +607,7 @@ async fn serve_guide_asset(AxumPath(file): AxumPath<String>) -> Response {
     match tokio::fs::read(&p).await {
         Ok(bytes) => build_resp(
             StatusCode::OK,
-            &[
-                (CONTENT_TYPE.as_str(), mime_for_path(&p)),
-                (CACHE_CONTROL.as_str(), "public, max-age=300"),
-            ],
+            &[(CONTENT_TYPE.as_str(), mime_for_path(&p)), (CACHE_CONTROL.as_str(), "public, max-age=300")],
             Body::from(bytes),
         ),
         Err(_) => StatusCode::NOT_FOUND.into_response(),
@@ -446,10 +621,7 @@ async fn serve_asset_file(AxumPath(rel): AxumPath<String>) -> Response {
     match tokio::fs::read(&p).await {
         Ok(bytes) => build_resp(
             StatusCode::OK,
-            &[
-                (CONTENT_TYPE.as_str(), mime_for_path(&p)),
-                (CACHE_CONTROL.as_str(), "public, max-age=300"),
-            ],
+            &[(CONTENT_TYPE.as_str(), mime_for_path(&p)), (CACHE_CONTROL.as_str(), "public, max-age=300")],
             Body::from(bytes),
         ),
         Err(_) => StatusCode::NOT_FOUND.into_response(),
@@ -469,6 +641,7 @@ async fn api_spec() -> Json<Value> {
         "version": env!("CARGO_PKG_VERSION"),
         "abi": format!("{:?}", spec::SPEC.abi_kind),
         "platforms": spec::SPEC.platforms,
+        "sgw_platform_ids": spec::SPEC.sgw_platform_ids,
         "rom_extensions": spec::SPEC.rom_extensions,
         "has_dual_screen": spec::SPEC.has_dual_screen,
         "has_touch": spec::SPEC.has_touch,
@@ -495,14 +668,17 @@ async fn api_state(State(st): State<Arc<WebState>>) -> Json<Value> {
 }
 
 async fn api_stats(State(st): State<Arc<WebState>>) -> Json<Value> {
-    let (total_games, total_playtime, fav_count) = st.library.read(|s| {
+    let (total_games, total_playtime, fav_count, sessions) = st.library.read(|s| {
         let pt: u64 = s.roms.iter().map(|r| r.playtime_secs).sum();
         let fc = s.roms.iter().filter(|r| r.favorite).count();
-        (s.roms.len(), pt, fc)
+        let sc: u32 = s.roms.iter().map(|r| r.play_count).sum();
+        (s.roms.len(), pt, fc, sc)
     });
     Json(json!({
         "total_games": total_games,
         "total_playtime_secs": total_playtime,
+        "total_hours": (total_playtime as f64) / 3600.0,
+        "sessions": sessions,
         "favorites": fav_count,
         "telemetry": st.core.telemetry(),
     }))
@@ -512,6 +688,7 @@ async fn api_get_settings(State(st): State<Arc<WebState>>) -> Json<Value> {
     let s = st.library.read(|ls| ls.settings.clone());
     let mut obj = serde_json::to_value(&s).unwrap_or_else(|_| json!({}));
     if let Some(map) = obj.as_object_mut() {
+        map.insert("lang".to_string(), json!(s.language));
         map.insert("shader".to_string(), json!(s.video_shader));
         map.insert("check_updates".to_string(), json!(s.auto_check_updates));
         map.insert("dual_layout".to_string(), json!(s.dual_screen_layout));
@@ -519,6 +696,11 @@ async fn api_get_settings(State(st): State<Arc<WebState>>) -> Json<Value> {
         map.insert("contrast".to_string(), json!(s.tv_calibration.contrast));
         map.insert("saturation".to_string(), json!(s.tv_calibration.saturation));
         map.insert("scan_strength".to_string(), json!(s.tv_calibration.scanlines));
+        map.insert("volume".to_string(), json!((s.audio_volume * 100.0).round() as i32));
+        map.insert("muted".to_string(), json!(s.audio_muted));
+        map.insert("audio_latency".to_string(), json!(s.audio_latency_ms));
+        map.insert("ff_speed".to_string(), json!(s.fast_forward_mult));
+        map.insert("show_pad".to_string(), json!(s.overlay_visible));
         if let Ok(extra) = st.extra_settings.lock() {
             for (k, v) in extra.iter() {
                 map.entry(k.clone()).or_insert_with(|| v.clone());
@@ -532,39 +714,121 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
     let updated = st.library.write(|ls| {
         let s = &mut ls.settings;
         if let Some(m) = patch.as_object() {
-            if let Some(v) = m.get("theme").and_then(|x| x.as_str()) { s.theme = v.to_string(); }
-            if let Some(v) = m.get("accent").and_then(|x| x.as_str()) { s.accent = v.to_string(); }
-            if let Some(v) = m.get("font").and_then(|x| x.as_str()) { s.font = v.to_string(); }
-            if let Some(v) = m.get("language").and_then(|x| x.as_str()) { s.language = v.to_string(); }
+            macro_rules! s_str {
+                ($k:expr, $field:expr) => {
+                    if let Some(v) = m.get($k).and_then(|x| x.as_str()) { $field = v.to_string(); }
+                };
+            }
+            macro_rules! s_bool {
+                ($k:expr, $field:expr) => {
+                    if let Some(v) = m.get($k).and_then(|x| x.as_bool()) { $field = v; }
+                };
+            }
+            macro_rules! s_f32 {
+                ($k:expr, $field:expr, $lo:expr, $hi:expr) => {
+                    if let Some(v) = m.get($k).and_then(|x| x.as_f64()) { $field = (v as f32).clamp($lo, $hi); }
+                };
+            }
+            macro_rules! s_u32 {
+                ($k:expr, $field:expr, $lo:expr, $hi:expr) => {
+                    if let Some(v) = m.get($k).and_then(|x| x.as_u64()) { $field = (v as u32).clamp($lo, $hi); }
+                };
+            }
+            s_str!("theme", s.theme);
+            s_str!("accent", s.accent);
+            s_str!("font", s.font);
+            if let Some(v) = m.get("language").or_else(|| m.get("lang")).and_then(|x| x.as_str()) { s.language = v.to_string(); }
             if let Some(v) = m.get("ui_scale").and_then(|x| x.as_f64()) { s.ui_scale = v.clamp(0.75, 1.5); }
-            if let Some(v) = m.get("compact_mode").and_then(|x| x.as_bool()) { s.compact_mode = v; }
-            if let Some(v) = m.get("sidebar_collapsed").and_then(|x| x.as_bool()) { s.sidebar_collapsed = v; }
-            if let Some(v) = m.get("close_to_tray").and_then(|x| x.as_bool()) { s.close_to_tray = v; }
-            if let Some(v) = m.get("view_mode").and_then(|x| x.as_str()) { s.view_mode = v.to_string(); }
-            if let Some(v) = m.get("sort_by").and_then(|x| x.as_str()) { s.sort_by = v.to_string(); }
-            if let Some(v) = m.get("sort_dir").and_then(|x| x.as_str()) { s.sort_dir = v.to_string(); }
+            s_bool!("compact_mode", s.compact_mode);
+            s_bool!("sidebar_collapsed", s.sidebar_collapsed);
+            s_bool!("close_to_tray", s.close_to_tray);
+            s_str!("region", s.region);
+            s_str!("view_mode", s.view_mode);
+            s_str!("sort_by", s.sort_by);
+            s_str!("sort_dir", s.sort_dir);
             if let Some(v) = m.get("video_shader").or_else(|| m.get("shader")).and_then(|x| x.as_str()) { s.video_shader = v.to_string(); }
-            if let Some(v) = m.get("aspect_mode").and_then(|x| x.as_str()) { s.aspect_mode = v.to_string(); }
-            if let Some(v) = m.get("upscale_factor").and_then(|x| x.as_u64()) { s.upscale_factor = (v as u32).clamp(1, 4); }
-            if let Some(v) = m.get("bezel_enabled").and_then(|x| x.as_bool()) { s.bezel_enabled = v; }
-            if let Some(v) = m.get("bezel_id").and_then(|x| x.as_str()) { s.bezel_id = v.to_string(); }
-            if let Some(v) = m.get("skin3d_enabled").and_then(|x| x.as_bool()) { s.skin3d_enabled = v; }
-            if let Some(v) = m.get("skin3d_id").and_then(|x| x.as_str()) { s.skin3d_id = v.to_string(); }
-            if let Some(v) = m.get("brightness").and_then(|x| x.as_f64()) { s.tv_calibration.brightness = v as f32; }
-            if let Some(v) = m.get("contrast").and_then(|x| x.as_f64()) { s.tv_calibration.contrast = v as f32; }
-            if let Some(v) = m.get("saturation").and_then(|x| x.as_f64()) { s.tv_calibration.saturation = v as f32; }
-            if let Some(v) = m.get("scan_strength").and_then(|x| x.as_f64()) { s.tv_calibration.scanlines = v as f32; }
-            if let Some(v) = m.get("audio_volume").and_then(|x| x.as_f64()) { s.audio_volume = (v as f32).clamp(0.0, 2.0); }
-            if let Some(v) = m.get("audio_muted").and_then(|x| x.as_bool()) { s.audio_muted = v; }
-            if let Some(v) = m.get("audio_latency_ms").and_then(|x| x.as_u64()) { s.audio_latency_ms = (v as u32).clamp(16, 200); }
+            s_str!("aspect_mode", s.aspect_mode);
+            s_bool!("integer_scale", s.integer_scale);
+            s_u32!("upscale_factor", s.upscale_factor, 1, 4);
+            s_bool!("bezel_enabled", s.bezel_enabled);
+            s_str!("bezel_id", s.bezel_id);
+            s_bool!("skin3d_enabled", s.skin3d_enabled);
+            s_str!("skin3d_id", s.skin3d_id);
+            s_bool!("tv_calibration_background", s.tv_calibration_background);
+            s_f32!("brightness", s.tv_calibration.brightness, 0.3, 2.0);
+            s_f32!("contrast", s.tv_calibration.contrast, 0.3, 2.0);
+            s_f32!("saturation", s.tv_calibration.saturation, 0.0, 2.5);
+            s_f32!("scan_strength", s.tv_calibration.scanlines, 0.0, 1.0);
+            s_str!("neural_mode", s.neural_mode);
+            s_f32!("neural_sharpness", s.neural_sharpness, 0.0, 1.0);
+            s_f32!("neural_denoise", s.neural_denoise, 0.0, 1.0);
+            s_f32!("neural_detail", s.neural_detail, 0.0, 1.0);
+            s_str!("depth3d_mode", s.depth3d_mode);
+            s_f32!("depth3d_strength", s.depth3d_strength, 0.0, 1.5);
+            s_f32!("depth3d_convergence", s.depth3d_convergence, -1.0, 1.0);
+            s_f32!("depth3d_antighost", s.depth3d_antighost, 0.0, 1.0);
+            s_bool!("depth3d_swap_eyes", s.depth3d_swap_eyes);
+            if let Some(v) = m.get("volume").and_then(|x| x.as_f64()) { s.audio_volume = ((v as f32) / 100.0).clamp(0.0, 2.0); }
+            s_f32!("audio_volume", s.audio_volume, 0.0, 2.0);
+            if let Some(v) = m.get("audio_muted").or_else(|| m.get("muted")).and_then(|x| x.as_bool()) { s.audio_muted = v; }
+            s_str!("sample_rate", s.sample_rate);
+            if let Some(v) = m.get("audio_latency_ms").or_else(|| m.get("audio_latency")).and_then(|x| x.as_u64()) { s.audio_latency_ms = (v as u32).clamp(16, 200); }
             if let Some(v) = m.get("audio_stereo_panorama").and_then(|x| x.as_u64()) { s.audio_stereo_panorama = (v as u8).min(12); }
             if let Some(v) = m.get("compiler_mode").and_then(|x| x.as_u64()) { s.compiler_mode = v as u32; }
-            if let Some(v) = m.get("fast_forward_mult").and_then(|x| x.as_f64()) { s.fast_forward_mult = (v as f32).clamp(1.0, 8.0); }
-            if let Some(v) = m.get("rewind_enabled").and_then(|x| x.as_bool()) { s.rewind_enabled = v; }
-            if let Some(v) = m.get("rewind_buffer_mb").and_then(|x| x.as_u64()) { s.rewind_buffer_mb = (v as u32).clamp(4, 256); }
+            if let Some(v) = m.get("fast_forward_mult").or_else(|| m.get("ff_speed")).and_then(|x| x.as_f64()) { s.fast_forward_mult = (v as f32).clamp(1.0, 8.0); }
+            s_bool!("rewind_enabled", s.rewind_enabled);
+            s_u32!("rewind_buffer_mb", s.rewind_buffer_mb, 4, 256);
+            s_u32!("run_ahead", s.run_ahead, 0, 4);
+            s_bool!("auto_save_sram", s.auto_save_sram);
             if let Some(v) = m.get("dual_screen_layout").or_else(|| m.get("dual_layout")).and_then(|x| x.as_str()) { s.dual_screen_layout = v.to_string(); }
-            if let Some(v) = m.get("ra_hardcore").and_then(|x| x.as_bool()) { s.ra_hardcore = v; }
+            if let Some(v) = m.get("overlay_visible").or_else(|| m.get("show_pad")).and_then(|x| x.as_bool()) { s.overlay_visible = v; }
+            s_f32!("overlay_opacity", s.overlay_opacity, 0.2, 1.0);
+            s_f32!("overlay_scale", s.overlay_scale, 0.6, 1.5);
+            s_str!("dpad_style", s.dpad_style);
+            s_bool!("overlay_animations", s.overlay_animations);
+            s_bool!("rumble", s.rumble);
+            s_u32!("turbo_hz", s.turbo_hz, 5, 30);
+            // Paths & media config
+            s_str!("roms_dir", s.roms_dir);
+            s_str!("saves_dir", s.saves_dir);
+            s_str!("states_dir", s.states_dir);
+            s_str!("cheats_dir", s.cheats_dir);
+            s_str!("bios_path", s.bios_path);
+            s_str!("screenshots_dir", s.screenshots_dir);
+            s_str!("screenshot_format", s.screenshot_format);
+            if let Some(v) = m.get("screenshot_quality").and_then(|x| x.as_u64()) { s.screenshot_quality = (v as u8).clamp(40, 100); }
+            s_str!("screenshot_mode", s.screenshot_mode);
+            s_bool!("screenshot_auto_game_folder", s.screenshot_auto_game_folder);
+            s_bool!("screenshot_include_osd", s.screenshot_include_osd);
+            s_str!("screenshot_template", s.screenshot_template);
+            s_str!("videos_dir", s.videos_dir);
+            s_str!("video_format", s.video_format);
+            s_u32!("video_fps", s.video_fps, 15, 60);
+            s_u32!("video_bitrate_mbps", s.video_bitrate_mbps, 2, 50);
+            s_str!("video_resolution", s.video_resolution);
+            s_bool!("video_record_audio", s.video_record_audio);
+            s_bool!("video_record_processed", s.video_record_processed);
+            s_bool!("video_auto_game_folder", s.video_auto_game_folder);
+            s_str!("video_template", s.video_template);
+            // Hotkeys map
+            if let Some(hk) = m.get("hotkey_map").and_then(|x| x.as_object()) {
+                for (k, v) in hk {
+                    if let Some(sv) = v.as_str() {
+                        s.hotkey_map.insert(k.clone(), sv.to_string());
+                    }
+                }
+            }
+            // RA, Netplay, Updates
+            s_bool!("ra_hardcore", s.ra_hardcore);
+            s_bool!("ra_presence", s.ra_presence);
+            s_bool!("ra_notify", s.ra_notify);
+            s_str!("netplay_nick", s.netplay_nick);
+            if let Some(v) = m.get("netplay_port").and_then(|x| x.as_u64()) { s.netplay_port = (v as u16).max(1024); }
+            s_u32!("netplay_rollback", s.netplay_rollback, 0, 8);
+            s_str!("netplay_relay", s.netplay_relay);
+            s_bool!("netplay_upnp", s.netplay_upnp);
             if let Some(v) = m.get("auto_check_updates").or_else(|| m.get("check_updates")).and_then(|x| x.as_bool()) { s.auto_check_updates = v; }
+            s_bool!("auto_fetch_metadata", s.auto_fetch_metadata);
             if let Some(arr) = m.get("rom_dirs").and_then(|x| x.as_array()) {
                 s.rom_dirs = arr.iter().filter_map(|x| x.as_str().map(|t| t.to_string())).collect();
             }
@@ -580,10 +844,13 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
 
     st.core.set_upscale(updated.upscale_factor);
     st.core.set_compiler_mode(updated.compiler_mode);
+    st.core.set_audio_volume(updated.audio_volume);
+    st.core.set_audio_muted(updated.audio_muted);
     st.core.set_audio_latency_ms(updated.audio_latency_ms);
     st.core.set_stereo_panorama(updated.audio_stereo_panorama);
     st.core.set_rewind_config(updated.rewind_enabled, updated.rewind_buffer_mb);
     st.core.set_hardcore_mode(updated.ra_hardcore);
+    st.netplay.set_relay_url(&updated.netplay_relay);
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTheme {
             theme: updated.theme.clone(),
@@ -614,11 +881,38 @@ async fn api_bezels_manifest() -> Response {
     Json(json!({ "bezels": [] })).into_response()
 }
 
+async fn api_shaders_manifest() -> Response {
+    if let Some(p) = find_asset("shaders/shaders_catalog.json") {
+        if let Ok(bytes) = tokio::fs::read(&p).await {
+            return build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/json; charset=utf-8")], Body::from(bytes));
+        }
+    }
+    Json(json!([])).into_response()
+}
+
 async fn api_library_list(State(st): State<Arc<WebState>>, Query(q): Query<LibraryQuery>) -> Json<Value> {
     let sort_by = if q.sort_by.is_empty() { st.library.read(|s| s.settings.sort_by.clone()) } else { q.sort_by };
     let sort_dir = if q.sort_dir.is_empty() { st.library.read(|s| s.settings.sort_dir.clone()) } else { q.sort_dir };
     let games = st.library.filtered_sorted(&q.filter, &q.q, &q.platform, &sort_by, &sort_dir);
     Json(json!({ "games": games }))
+}
+
+fn spawn_metadata_batch(st: Arc<WebState>, ids: Vec<String>) {
+    if ids.is_empty() {
+        return;
+    }
+    tokio::spawn(async move {
+        for id in ids {
+            let Some(rec) = st.library.find_by_id(&id) else { continue };
+            let updated = metadata::fetch_metadata_for_record(&rec, &st.sgw, &st.http).await;
+            st.library.write(|s| {
+                if let Some(slot) = s.roms.iter_mut().find(|r| r.id == updated.id) {
+                    *slot = updated.clone();
+                    let _ = storage::save_library(&s.roms);
+                }
+            });
+        }
+    });
 }
 
 async fn api_library_add(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
@@ -629,16 +923,23 @@ async fn api_library_add(State(st): State<Arc<WebState>>, Json(body): Json<Value
         .unwrap_or_default();
     let mut added = Vec::new();
     let mut errors = Vec::new();
+    let mut fetch_ids = Vec::new();
     for p in paths {
         let pb = PathBuf::from(&p);
         if pb.is_dir() {
             let _ = st.library.scan_directories(&[pb]);
         } else {
             match st.library.add_or_update_file(&pb) {
-                Ok(r) => added.push(r),
+                Ok(r) => {
+                    fetch_ids.push(r.id.clone());
+                    added.push(r);
+                }
                 Err(e) => errors.push(e),
             }
         }
+    }
+    if st.library.read(|s| s.settings.auto_fetch_metadata) {
+        spawn_metadata_batch(Arc::clone(&st), fetch_ids);
     }
     Json(json!({ "ok": true, "added": added, "errors": errors }))
 }
@@ -651,7 +952,34 @@ async fn api_library_scan(State(st): State<Arc<WebState>>, Json(body): Json<Valu
     };
     let lib = st.library.clone();
     let summary = tokio::task::spawn_blocking(move || lib.scan_directories(&dirs)).await.unwrap_or_default();
+    if st.library.read(|s| s.settings.auto_fetch_metadata) {
+        let missing_ids: Vec<String> = st.library.read(|s| {
+            s.roms.iter().filter(|r| !r.metadata_fetched).map(|r| r.id.clone()).take(40).collect()
+        });
+        spawn_metadata_batch(Arc::clone(&st), missing_ids);
+    }
     Json(json!({ "ok": true, "summary": summary }))
+}
+
+async fn api_library_fetch_metadata(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+    let single_id = body.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    if !single_id.is_empty() {
+        let Some(rec) = st.library.find_by_id(&single_id) else {
+            return Json(json!({ "ok": false, "error": "Game not found" }));
+        };
+        let updated = metadata::fetch_metadata_for_record(&rec, &st.sgw, &st.http).await;
+        st.library.write(|s| {
+            if let Some(slot) = s.roms.iter_mut().find(|r| r.id == updated.id) {
+                *slot = updated.clone();
+                let _ = storage::save_library(&s.roms);
+            }
+        });
+        return Json(json!({ "ok": true, "game": updated }));
+    }
+    let ids: Vec<String> = st.library.read(|s| s.roms.iter().map(|r| r.id.clone()).collect());
+    let cnt = ids.len();
+    spawn_metadata_batch(Arc::clone(&st), ids);
+    Json(json!({ "ok": true, "queued": cnt }))
 }
 
 async fn api_library_favorite(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
@@ -674,18 +1002,14 @@ async fn api_library_per_game(State(st): State<Arc<WebState>>, Json(body): Json<
     }
     st.library.write(|s| {
         let ov = s.settings.per_game.entry(id).or_insert_with(PerGameOverride::default);
-        if let Some(v) = body.get("shader").and_then(|x| x.as_str()).filter(|x| *x != "inherit") {
-            ov.video_shader = Some(v.to_string());
-        }
-        if let Some(v) = body.get("aspect_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") {
-            ov.aspect_mode = Some(v.to_string());
-        }
-        if let Some(v) = body.get("bezel_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") {
-            ov.bezel_id = Some(v.to_string());
-        }
-        if let Some(v) = body.get("upscale_factor").and_then(|x| x.as_u64()) {
-            ov.upscale_factor = Some(v as u32);
-        }
+        if let Some(v) = body.get("shader").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.video_shader = Some(v.to_string()); }
+        if let Some(v) = body.get("aspect_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.aspect_mode = Some(v.to_string()); }
+        if let Some(v) = body.get("region").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.region = Some(v.to_string()); }
+        if let Some(v) = body.get("bezel_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.bezel_id = Some(v.to_string()); }
+        if let Some(v) = body.get("skin3d_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.skin3d_id = Some(v.to_string()); }
+        if let Some(v) = body.get("neural_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.neural_mode = Some(v.to_string()); }
+        if let Some(v) = body.get("depth3d_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.depth3d_mode = Some(v.to_string()); }
+        if let Some(v) = body.get("upscale_factor").and_then(|x| x.as_u64()) { ov.upscale_factor = Some(v as u32); }
         let _ = storage::save_settings(&s.settings);
     });
     Json(json!({ "ok": true }))
@@ -710,6 +1034,415 @@ async fn api_cover_by_file(AxumPath(file): AxumPath<String>) -> Response {
     }
 }
 
+// ---------- Collections (Item 10) ----------
+async fn api_collections_list() -> Json<Value> {
+    Json(json!({ "collections": storage::load_collections() }))
+}
+
+async fn api_collections_save(Json(mut col): Json<GameCollection>) -> Json<Value> {
+    let mut list = storage::load_collections();
+    if col.id.trim().is_empty() {
+        col.id = format!("col_{:08x}", rand::random::<u32>());
+        col.created_at = chrono::Utc::now().to_rfc3339();
+        col.sort_order = list.len() as u32;
+    }
+    if col.icon_id.trim().is_empty() {
+        col.icon_id = "star".to_string();
+    }
+    if col.color.trim().is_empty() {
+        col.color = "#8b5cf6".to_string();
+    }
+    if let Some(pos) = list.iter().position(|c| c.id == col.id) {
+        if col.created_at.is_empty() { col.created_at = list[pos].created_at.clone(); }
+        list[pos] = col.clone();
+    } else {
+        list.push(col.clone());
+    }
+    let _ = storage::save_collections(&list);
+    Json(json!({ "ok": true, "collection": col, "collections": list }))
+}
+
+async fn api_collections_delete(Json(body): Json<Value>) -> Json<Value> {
+    let id = body.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    let mut list = storage::load_collections();
+    list.retain(|c| c.id != id);
+    let _ = storage::save_collections(&list);
+    Json(json!({ "ok": true, "collections": list }))
+}
+
+async fn api_collections_toggle_game(Json(body): Json<Value>) -> Json<Value> {
+    let col_id = body.get("collection_id").and_then(|v| v.as_str()).unwrap_or("");
+    let game_id = body.get("game_id").and_then(|v| v.as_str()).unwrap_or("");
+    let mode = body.get("mode").and_then(|v| v.as_str()).unwrap_or("toggle");
+    let mut list = storage::load_collections();
+    let mut added = false;
+    if let Some(c) = list.iter_mut().find(|c| c.id == col_id) {
+        if mode == "add" {
+            if !c.game_ids.iter().any(|g| g == game_id) {
+                c.game_ids.push(game_id.to_string());
+                added = true;
+            }
+        } else if mode == "remove" {
+            c.game_ids.retain(|g| g != game_id);
+        } else if let Some(pos) = c.game_ids.iter().position(|g| g == game_id) {
+            c.game_ids.remove(pos);
+        } else {
+            c.game_ids.push(game_id.to_string());
+            added = true;
+        }
+    }
+    let _ = storage::save_collections(&list);
+    Json(json!({ "ok": true, "added": added, "collections": list }))
+}
+
+// ---------- Notes (Item 9) ----------
+async fn api_notes_list(Query(q): Query<NotesQuery>) -> Json<Value> {
+    let gid = if q.game_id.is_empty() { None } else { Some(q.game_id.as_str()) };
+    let search = if q.q.is_empty() { None } else { Some(q.q.as_str()) };
+    Json(json!({ "notes": notes::list_notes(gid, search) }))
+}
+
+async fn api_notes_save(Json(note): Json<NoteEntry>) -> Response {
+    match notes::upsert_note(note) {
+        Ok(saved) => Json(json!({ "ok": true, "note": saved })).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_notes_delete(Json(body): Json<Value>) -> Json<Value> {
+    let id = body.get("id").and_then(|v| v.as_str()).unwrap_or("");
+    let ok = notes::delete_note(id).unwrap_or(false);
+    Json(json!({ "ok": ok }))
+}
+
+async fn api_notes_export() -> Response {
+    let list = notes::list_notes(None, None);
+    let md = notes::export_markdown(&list);
+    build_resp(
+        StatusCode::OK,
+        &[
+            (CONTENT_TYPE.as_str(), "text/markdown; charset=utf-8"),
+            ("content-disposition", "attachment; filename=\"storm_notes.md\""),
+        ],
+        Body::from(md),
+    )
+}
+
+// ---------- Saves Manager (Item 6) ----------
+async fn api_saves_list(State(st): State<Arc<WebState>>, Query(q): Query<SavesQuery>) -> Json<Value> {
+    let (settings, roms) = st.library.read(|s| (s.settings.clone(), s.roms.clone()));
+    let gf = if q.game_id.is_empty() { None } else { Some(q.game_id.as_str()) };
+    Json(json!({
+        "saves": saves_mgr::list_all_saves(&settings, &roms, gf),
+        "states_dir": storage::effective_states_dir(&settings).to_string_lossy(),
+        "saves_dir": storage::effective_saves_dir(&settings).to_string_lossy(),
+    }))
+}
+
+async fn api_saves_thumb(State(st): State<Arc<WebState>>, AxumPath(file): AxumPath<String>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let Ok(p) = safe_join_under(&storage::effective_states_dir(&settings), &file) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    match tokio::fs::read(&p).await {
+        Ok(b) => build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "image/png")], Body::from(b)),
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn api_saves_create(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+    let settings = st.library.read(|s| s.settings.clone());
+    let tel = st.core.telemetry();
+    let gid = storage::sanitize_id(body.get("game_id").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(if tel.game_id.is_empty() { "quick" } else { &tel.game_id }));
+    let slot_opt = body.get("slot").and_then(|v| v.as_u64());
+    let custom_label = body.get("label").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let states_dir = storage::effective_states_dir(&settings);
+    let fname = if let Some(slot) = slot_opt {
+        format!("{gid}.slot{slot}.state")
+    } else {
+        let slug = storage::sanitize_id(if custom_label.is_empty() { "manual" } else { &custom_label });
+        format!("{gid}.manual_{slug}_{}.state", chrono::Utc::now().timestamp())
+    };
+    let state_path = states_dir.join(&fname);
+    let thumb_path = state_path.with_extension("png");
+    let label = if custom_label.is_empty() {
+        format!("Slot {}", slot_opt.unwrap_or(0))
+    } else {
+        custom_label
+    };
+    let pt = st.library.find_by_id(&gid).map(|r| r.playtime_secs).unwrap_or(0);
+    st.core.save_state_with_thumb(state_path, thumb_path, label, pt);
+    Json(json!({ "ok": true, "file_name": fname }))
+}
+
+async fn api_saves_load(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let file_name = body.get("file_name").and_then(|v| v.as_str()).unwrap_or("");
+    let Ok((p, is_sram)) = saves_mgr::resolve_save_path(&settings, file_name) else {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Invalid save file" }))).into_response();
+    };
+    if is_sram {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Battery saves load automatically on launch" }))).into_response();
+    }
+    // Always store Undo backup before loading a state (Item 6).
+    let tel = st.core.telemetry();
+    let gid = storage::sanitize_id(if tel.game_id.is_empty() { "quick" } else { &tel.game_id });
+    let undo_path = storage::effective_states_dir(&settings).join(format!("{gid}.undo.state"));
+    st.core.save_state(undo_path);
+    st.core.load_state(p);
+    Json(json!({ "ok": true })).into_response()
+}
+
+async fn api_saves_undo(State(st): State<Arc<WebState>>) -> Json<Value> {
+    let settings = st.library.read(|s| s.settings.clone());
+    let tel = st.core.telemetry();
+    let gid = storage::sanitize_id(if tel.game_id.is_empty() { "quick" } else { &tel.game_id });
+    let undo_path = storage::effective_states_dir(&settings).join(format!("{gid}.undo.state"));
+    if undo_path.exists() {
+        st.core.load_state(undo_path);
+        Json(json!({ "ok": true }))
+    } else {
+        Json(json!({ "ok": false, "error": "No undo backup available" }))
+    }
+}
+
+async fn api_saves_rename(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let f = body.get("file_name").and_then(|v| v.as_str()).unwrap_or("");
+    let l = body.get("label").and_then(|v| v.as_str()).unwrap_or("");
+    match saves_mgr::rename_state(&settings, f, l) {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_saves_duplicate(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let f = body.get("file_name").and_then(|v| v.as_str()).unwrap_or("");
+    match saves_mgr::duplicate_state(&settings, f) {
+        Ok(nf) => Json(json!({ "ok": true, "file_name": nf })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_saves_delete(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let f = body.get("id").or_else(|| body.get("file_name")).and_then(|v| v.as_str()).unwrap_or("");
+    match saves_mgr::delete_save(&settings, f) {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_saves_reveal(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+    let settings = st.library.read(|s| s.settings.clone());
+    let f = body.get("id").or_else(|| body.get("file_name")).and_then(|v| v.as_str()).unwrap_or("");
+    if f.is_empty() {
+        saves_mgr::reveal_in_explorer(&storage::effective_states_dir(&settings));
+    } else if let Ok((p, _)) = saves_mgr::resolve_save_path(&settings, f) {
+        saves_mgr::reveal_in_explorer(&p);
+    }
+    Json(json!({ "ok": true }))
+}
+
+// ---------- Media Manager: Screenshots & Videos (Items 7, 8) ----------
+async fn api_media_list(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Query(q): Query<MediaQuery>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    match media_mgr::list_media(&settings, &kind, &q.folder) {
+        Ok(res) => Json(res).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_serve_file(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Query(q): Query<MediaQuery>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let Ok(p) = media_mgr::resolve_file_for_serve(&settings, &kind, &q.rel) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    match tokio::fs::read(&p).await {
+        Ok(bytes) => build_resp(
+            StatusCode::OK,
+            &[(CONTENT_TYPE.as_str(), mime_for_path(&p)), (CACHE_CONTROL.as_str(), "public, max-age=120")],
+            Body::from(bytes),
+        ),
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn api_media_screenshot_capture(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let tel = st.core.telemetry();
+    let game_id = body.get("game_id").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(&tel.game_id).to_string();
+    let game_title = body.get("game_title").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(&tel.game_title).to_string();
+    let mode = body.get("mode").and_then(|v| v.as_str()).unwrap_or(&settings.screenshot_mode);
+
+    let res = if mode == "raw" {
+        if let Some((w, h, rgba)) = st.core.capture_raw_frame_rgba() {
+            media_mgr::save_screenshot_bytes(&settings, &rgba, true, w, h, &game_id, &game_title)
+        } else {
+            Err("No raw frame available yet".to_string())
+        }
+    } else if let Some(data_url) = body.get("image_b64").and_then(|v| v.as_str()) {
+        let payload = data_url.split_once(',').map(|(_, b)| b).unwrap_or(data_url);
+        match B64.decode(payload.trim()) {
+            Ok(bytes) => media_mgr::save_screenshot_bytes(&settings, &bytes, false, 0, 0, &game_id, &game_title),
+            Err(e) => Err(format!("Base64 error: {e}")),
+        }
+    } else if let Some((w, h, rgba)) = st.core.capture_raw_frame_rgba() {
+        media_mgr::save_screenshot_bytes(&settings, &rgba, true, w, h, &game_id, &game_title)
+    } else {
+        Err("No screenshot image payload supplied".to_string())
+    };
+
+    match res {
+        Ok(rel) => Json(json!({ "ok": true, "rel_path": rel })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_video_save(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let tel = st.core.telemetry();
+    let game_id = body.get("game_id").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(&tel.game_id).to_string();
+    let game_title = body.get("game_title").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).unwrap_or(&tel.game_title).to_string();
+    let duration = body.get("duration_secs").and_then(|v| v.as_f64()).unwrap_or(0.0) as f32;
+    let vid_b64 = body.get("video_b64").and_then(|v| v.as_str()).unwrap_or("");
+    let vid_payload = vid_b64.split_once(',').map(|(_, b)| b).unwrap_or(vid_b64);
+    let Ok(vid_bytes) = B64.decode(vid_payload.trim()) else {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Invalid video payload" }))).into_response();
+    };
+    let poster_bytes = body.get("poster_b64").and_then(|v| v.as_str()).and_then(|raw| {
+        let p = raw.split_once(',').map(|(_, b)| b).unwrap_or(raw);
+        B64.decode(p.trim()).ok()
+    });
+    match media_mgr::save_video_bytes(&settings, &vid_bytes, poster_bytes.as_deref(), &game_id, &game_title, duration) {
+        Ok(rel) => Json(json!({ "ok": true, "rel_path": rel })).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_create_folder(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let parent = body.get("parent").and_then(|v| v.as_str()).unwrap_or("");
+    let name = body.get("name").and_then(|v| v.as_str()).unwrap_or("");
+    match media_mgr::create_folder(&settings, &kind, parent, name) {
+        Ok(rel) => Json(json!({ "ok": true, "rel_path": rel })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_rename(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    let name = body.get("new_name").and_then(|v| v.as_str()).unwrap_or("");
+    match media_mgr::rename_item(&settings, &kind, rel, name) {
+        Ok(nr) => Json(json!({ "ok": true, "rel_path": nr })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_move(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    let dst = body.get("target_folder").and_then(|v| v.as_str()).unwrap_or("");
+    match media_mgr::move_item(&settings, &kind, rel, dst) {
+        Ok(nr) => Json(json!({ "ok": true, "rel_path": nr })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_delete(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    match media_mgr::delete_item(&settings, &kind, rel) {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_meta(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    let tags = body.get("tags").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect());
+    let note = body.get("note").and_then(|v| v.as_str()).map(|s| s.to_string());
+    let fav = body.get("favorite").and_then(|v| v.as_bool());
+    match media_mgr::update_meta(&settings, &kind, rel, tags, note, fav) {
+        Ok(m) => Json(json!({ "ok": true, "meta": m })).into_response(),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_media_reveal(
+    State(st): State<Arc<WebState>>,
+    AxumPath(kind): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Json<Value> {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    if rel.is_empty() {
+        saves_mgr::reveal_in_explorer(&media_mgr::root_for_kind(&settings, &kind));
+    } else if let Ok(p) = media_mgr::resolve_file_for_serve(&settings, &kind, rel) {
+        saves_mgr::reveal_in_explorer(&p);
+    }
+    Json(json!({ "ok": true }))
+}
+
+async fn api_media_set_cover(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let settings = st.library.read(|s| s.settings.clone());
+    let rel = body.get("rel_path").and_then(|v| v.as_str()).unwrap_or("");
+    let gid = body.get("game_id").and_then(|v| v.as_str()).unwrap_or("");
+    if gid.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Missing game_id" }))).into_response();
+    }
+    let Ok(src) = media_mgr::resolve_file_for_serve(&settings, "screenshots", rel) else {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": "Screenshot not found" }))).into_response();
+    };
+    let dst = storage::covers_dir().join(format!("{}.png", storage::sanitize_id(gid)));
+    if let Ok(img) = image::open(&src) {
+        let mut out = std::io::Cursor::new(Vec::new());
+        if img.write_to(&mut out, image::ImageFormat::Png).is_ok() {
+            let _ = storage::write_atomic_bytes(&dst, &out.into_inner());
+            st.library.write(|s| {
+                if let Some(r) = s.roms.iter_mut().find(|x| x.id == gid) {
+                    r.cover_url = Some(format!("/api/library/cover/{gid}"));
+                    let _ = storage::save_library(&s.roms);
+                }
+            });
+            return Json(json!({ "ok": true })).into_response();
+        }
+    }
+    (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": "Failed converting cover" }))).into_response()
+}
+
+// ---------- Dialogs & Window ----------
 async fn api_dialog_open_roms() -> Json<Value> {
     let exts: Vec<String> = spec::SPEC
         .rom_extensions
@@ -719,9 +1452,7 @@ async fn api_dialog_open_roms() -> Json<Value> {
         .collect();
     let picked = tokio::task::spawn_blocking(move || {
         let refs: Vec<&str> = exts.iter().map(|s| s.as_str()).collect();
-        rfd::FileDialog::new()
-            .add_filter(spec::APP_NAME, &refs)
-            .pick_files()
+        rfd::FileDialog::new().add_filter(spec::APP_NAME, &refs).pick_files()
     })
     .await
     .ok()
@@ -733,6 +1464,14 @@ async fn api_dialog_open_roms() -> Json<Value> {
 
 async fn api_dialog_open_folder() -> Json<Value> {
     let picked = tokio::task::spawn_blocking(|| rfd::FileDialog::new().pick_folder())
+        .await
+        .ok()
+        .flatten();
+    Json(json!({ "path": picked.map(|p| p.to_string_lossy().to_string()).unwrap_or_default() }))
+}
+
+async fn api_dialog_open_file() -> Json<Value> {
+    let picked = tokio::task::spawn_blocking(|| rfd::FileDialog::new().pick_file())
         .await
         .ok()
         .flatten();
@@ -756,9 +1495,8 @@ pub fn dispatch_window_action(cb: &EventCallback, action: &str, dir: Option<&str
         "drag" => cb(UserEvent::DragWindow),
         "min" | "minimize" => cb(UserEvent::MinimizeWindow),
         "max" | "maximize" => cb(UserEvent::ToggleMaximizeWindow),
-        "hide" | "tray" => cb(UserEvent::HideToTray),
-        "close" => cb(UserEvent::HideToTray),
-        "exit" => cb(UserEvent::ExitApp),
+        // Item 14: Closing always exits directly.
+        "hide" | "tray" | "close" | "exit" => cb(UserEvent::ExitApp),
         "compact" => cb(UserEvent::ToggleCompact),
         "fullscreen" => cb(UserEvent::SetFullscreen(true)),
         "exit_fullscreen" => cb(UserEvent::SetFullscreen(false)),
@@ -799,6 +1537,7 @@ async fn api_open_arg(State(st): State<Arc<WebState>>, Json(body): Json<OpenArgB
     Json(json!({ "ok": true }))
 }
 
+// ---------- Gameplay ----------
 async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
     let id = body.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
     let explicit_path = body.get("path").and_then(|v| v.as_str()).unwrap_or("").to_string();
@@ -812,7 +1551,6 @@ async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value
     } else {
         return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Missing ROM id or path" }))).into_response();
     };
-
     if !rom_path.exists() {
         return (StatusCode::NOT_FOUND, Json(json!({ "error": "ROM file not found" }))).into_response();
     }
@@ -822,6 +1560,25 @@ async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value
     if !cheats.is_empty() {
         st.core.set_cheats(cheats);
     }
+    // Auto-start RA session in background if logged in.
+    if storage::load_ra_credentials().is_some() {
+        let st_bg = Arc::clone(&st);
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(600)).await;
+            let hash = st_bg.core.loaded_ra_hash();
+            if hash.len() == 32 {
+                let hc = st_bg.library.read(|ls| ls.settings.ra_hardcore);
+                if let Ok(sess) = st_bg.ra.fetch_game_session(&hash, hc).await {
+                    let achs: Vec<(u32, String)> = sess.achievements.iter().filter(|a| !a.unlocked || !hc).map(|a| (a.id, a.mem_addr.clone())).collect();
+                    let lbs: Vec<(u32, String, String)> = sess.leaderboards.iter().map(|l| (l.id, l.mem.clone(), l.format.clone())).collect();
+                    st_bg.core.ra_activate_session(achs, lbs, sess.rich_presence_patch.clone());
+                    if let Ok(mut g) = st_bg.ra_state.lock() {
+                        *g = sess;
+                    }
+                }
+            }
+        });
+    }
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTooltip(format!("{} - {}", spec::APP_NAME, title)));
     }
@@ -829,6 +1586,7 @@ async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value
 }
 
 async fn api_game_stop(State(st): State<Arc<WebState>>) -> Json<Value> {
+    st.core.ra_reset();
     st.core.unload_rom();
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTooltip(spec::APP_NAME.to_string()));
@@ -848,23 +1606,36 @@ async fn api_game_reset(State(st): State<Arc<WebState>>) -> Json<Value> {
 }
 
 async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+    let settings = st.library.read(|s| s.settings.clone());
     let action = body.get("action").and_then(|v| v.as_str()).unwrap_or("");
     let tel = st.core.telemetry();
     let gid = storage::sanitize_id(if tel.game_id.is_empty() { "quick" } else { &tel.game_id });
     let slot = body.get("slot").and_then(|v| v.as_u64()).unwrap_or(0);
-    let state_path = storage::states_dir().join(format!("{gid}.slot{slot}.state"));
+    let states_dir = storage::effective_states_dir(&settings);
+    let state_path = states_dir.join(format!("{gid}.slot{slot}.state"));
+    let thumb_path = state_path.with_extension("png");
     match action {
-        "save_state" => st.core.save_state(state_path),
-        "load_state" => st.core.load_state(state_path),
+        "save_state" | "save" => {
+            st.core.save_state_with_thumb(state_path, thumb_path, format!("Slot {slot}"), 0);
+        }
+        "load_state" | "load" => {
+            let undo = states_dir.join(format!("{gid}.undo.state"));
+            st.core.save_state(undo);
+            st.core.load_state(state_path);
+        }
+        "undo_load" => {
+            let undo = states_dir.join(format!("{gid}.undo.state"));
+            if undo.exists() { st.core.load_state(undo); }
+        }
         "rewind" => st.core.rewind_step(),
-        "fast_forward" => {
-            let mult = body.get("mult").and_then(|v| v.as_f64()).unwrap_or(2.0) as f32;
+        "fast_forward" | "ff" => {
+            let mult = body.get("mult").and_then(|v| v.as_f64()).unwrap_or(settings.fast_forward_mult as f64) as f32;
             let next = if tel.fast_forward > 1.1 { 1.0 } else { mult };
             st.core.set_fast_forward(next);
         }
         "reset" => st.core.reset(false),
         "hard_reset" => st.core.reset(true),
-        "disc_swap" => {
+        "disc_swap" | "swap_disc" => {
             let idx = body.get("index").and_then(|v| v.as_i64()).unwrap_or((tel.disc_index + 1) as i64) as i32;
             let p = body.get("path").and_then(|v| v.as_str()).map(PathBuf::from);
             st.core.swap_disc(idx, p);
@@ -876,9 +1647,9 @@ async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value
                 st.core.load_amiibo(PathBuf::from(p));
             }
         }
-        "mic_on" => st.core.input().set_mic(true),
+        "mic_on" | "mic" => st.core.input().set_mic(!st.core.input().mic_active()),
         "mic_off" => st.core.input().set_mic(false),
-        "lid_close" => st.core.input().set_lid_closed(true),
+        "lid_close" | "lid" => st.core.input().set_lid_closed(!st.core.input().lid_closed()),
         "lid_open" => st.core.input().set_lid_closed(false),
         "tape_play" => st.core.tape_action("play"),
         "tape_stop" => st.core.tape_action("stop"),
@@ -905,8 +1676,7 @@ async fn api_input_pointer(State(st): State<Arc<WebState>>, Json(body): Json<Val
 }
 
 async fn api_get_cheats(AxumPath(game_id): AxumPath<String>) -> Json<Value> {
-    let list = storage::load_cheats(&game_id);
-    Json(json!({ "cheats": list }))
+    Json(json!({ "cheats": storage::load_cheats(&game_id) }))
 }
 
 async fn api_save_cheats(
@@ -923,6 +1693,7 @@ async fn api_save_cheats(
     Json(json!({ "ok": true }))
 }
 
+// ---------- SGW Store (strictly platform-scoped!) ----------
 async fn api_sgw_platforms(State(st): State<Arc<WebState>>) -> Response {
     match st.sgw.fetch_platforms().await {
         Ok(list) => Json(json!({ "platforms": list })).into_response(),
@@ -933,9 +1704,22 @@ async fn api_sgw_platforms(State(st): State<Arc<WebState>>) -> Response {
 async fn api_sgw_catalog(State(st): State<Arc<WebState>>, Query(q): Query<SgwQuery>) -> Response {
     let pid = if q.platform_id.is_empty() { None } else { Some(q.platform_id.as_str()) };
     let tr = q.translated == "1" || q.translated == "true";
-    match st.sgw.fetch_games(pid, tr).await {
+    let force = q.refresh == "1" || q.refresh == "true";
+    match st.sgw.fetch_games_opts(pid, tr, force).await {
         Ok(games) => Json(json!({ "games": games })).into_response(),
         Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e, "games": [] }))).into_response(),
+    }
+}
+
+async fn api_sgw_cover(State(st): State<Arc<WebState>>, Query(q): Query<UrlQuery>) -> Response {
+    match st.sgw.fetch_proxy_image(&q.url).await {
+        Ok((bytes, mime)) => {
+            let mut resp = Response::builder().status(StatusCode::OK);
+            resp = resp.header(CONTENT_TYPE, mime);
+            resp = resp.header(CACHE_CONTROL, "public, max-age=86400");
+            resp.body(Body::from(bytes)).unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+        }
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
     }
 }
 
@@ -949,16 +1733,18 @@ async fn api_sgw_download(State(st): State<Arc<WebState>>, Json(body): Json<Valu
     let ev_cb = st.on_event.clone();
     match st
         .sgw
-        .download_game(&id, rid.as_deref(), &name, move |done, total, pct| {
+        .download_game(&id, rid.as_deref(), &name, move |done, total, _pct| {
             if let Some(cb) = &ev_cb {
                 cb(UserEvent::TaskbarProgress { done, total });
-                let _ = pct;
             }
         })
         .await
     {
         Ok(dest) => {
             let rec = st.library.add_or_update_file(&dest).ok();
+            if let Some(ref r) = rec {
+                spawn_metadata_batch(Arc::clone(&st), vec![r.id.clone()]);
+            }
             if let Some(cb) = &st.on_event {
                 cb(UserEvent::TaskbarProgress { done: 0, total: 0 });
             }
@@ -968,9 +1754,11 @@ async fn api_sgw_download(State(st): State<Arc<WebState>>, Json(body): Json<Valu
     }
 }
 
+// ---------- RetroAchievements ----------
 async fn api_ra_status(State(st): State<Arc<WebState>>) -> Json<Value> {
     let mut s = st.ra_state.lock().unwrap_or_else(|e| e.into_inner()).clone();
     s.hardcore = st.library.read(|ls| ls.settings.ra_hardcore);
+    s.pending_queue_len = storage::load_ra_pending_queue().len();
     Json(serde_json::to_value(&s).unwrap_or_else(|_| json!({})))
 }
 
@@ -978,17 +1766,16 @@ async fn api_ra_login(State(st): State<Arc<WebState>>, Json(body): Json<Value>) 
     let user = body.get("username").and_then(|v| v.as_str()).unwrap_or("");
     let pass = body.get("password").and_then(|v| v.as_str()).unwrap_or("");
     match st.ra.login(user, pass).await {
-        Ok(u) => {
+        Ok(sess) => {
             st.library.write(|ls| {
-                ls.settings.ra_username = u.clone();
+                ls.settings.ra_username = sess.username.clone();
                 let _ = storage::save_settings(&ls.settings);
             });
             if let Ok(mut g) = st.ra_state.lock() {
-                g.logged_in = true;
-                g.username = u.clone();
-                g.last_error.clear();
+                *g = sess.clone();
             }
-            Json(json!({ "ok": true, "username": u })).into_response()
+            let _ = st.ra.flush_pending_queue().await;
+            Json(json!({ "ok": true, "session": sess })).into_response()
         }
         Err(e) => (StatusCode::UNAUTHORIZED, Json(json!({ "error": e }))).into_response(),
     }
@@ -996,6 +1783,7 @@ async fn api_ra_login(State(st): State<Arc<WebState>>, Json(body): Json<Value>) 
 
 async fn api_ra_logout(State(st): State<Arc<WebState>>) -> Json<Value> {
     st.ra.logout();
+    st.core.ra_reset();
     if let Ok(mut g) = st.ra_state.lock() {
         *g = RaSessionState::default();
     }
@@ -1005,33 +1793,122 @@ async fn api_ra_logout(State(st): State<Arc<WebState>>) -> Json<Value> {
 async fn api_ra_refresh(State(st): State<Arc<WebState>>) -> Response {
     let hash = st.core.loaded_ra_hash();
     if hash.is_empty() {
-        return Json(json!({ "ok": false, "error": "No game hash available" })).into_response();
+        return Json(json!({ "ok": false, "error": "No active game hash" })).into_response();
     }
-    match st.ra.fetch_game_by_hash(&hash).await {
-        Ok((gid, title, list)) => {
+    let hc = st.library.read(|ls| ls.settings.ra_hardcore);
+    match st.ra.fetch_game_session(&hash, hc).await {
+        Ok(sess) => {
+            let achs: Vec<(u32, String)> = sess.achievements.iter().filter(|a| !a.unlocked || !hc).map(|a| (a.id, a.mem_addr.clone())).collect();
+            let lbs: Vec<(u32, String, String)> = sess.leaderboards.iter().map(|l| (l.id, l.mem.clone(), l.format.clone())).collect();
+            st.core.ra_activate_session(achs, lbs, sess.rich_presence_patch.clone());
             if let Ok(mut g) = st.ra_state.lock() {
-                g.game_id = gid;
-                g.game_title = title.clone();
-                g.game_hash = hash;
-                g.achievements = list.clone();
-                g.last_error.clear();
+                *g = sess.clone();
             }
-            Json(json!({ "ok": true, "game_id": gid, "title": title, "achievements": list })).into_response()
+            Json(json!({ "ok": true, "session": sess })).into_response()
         }
         Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e }))).into_response(),
     }
 }
 
-async fn api_netplay_action(Json(body): Json<Value>) -> Json<Value> {
-    let act = body.get("action").and_then(|v| v.as_str()).unwrap_or("");
-    Json(json!({ "ok": true, "action": act, "status": "ready" }))
+async fn api_ra_test(State(st): State<Arc<WebState>>) -> Json<Value> {
+    Json(serde_json::to_value(st.ra.test_connection().await).unwrap_or_else(|_| json!({})))
 }
 
+// ---------- Netplay ----------
+async fn api_netplay_status(State(st): State<Arc<WebState>>) -> Json<Value> {
+    Json(serde_json::to_value(st.netplay.status()).unwrap_or_else(|_| json!({})))
+}
+
+async fn api_netplay_rooms(State(st): State<Arc<WebState>>) -> Response {
+    match st.netplay.list_sgw_rooms().await {
+        Ok(rooms) => Json(json!({ "rooms": rooms })).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e, "rooms": [] }))).into_response(),
+    }
+}
+
+async fn api_netplay_lan_discover(State(st): State<Arc<WebState>>) -> Json<Value> {
+    let port = st.library.read(|ls| ls.settings.netplay_port);
+    let np = st.netplay.clone();
+    let rooms = tokio::task::spawn_blocking(move || np.discover_lan(port)).await.unwrap_or_default();
+    Json(json!({ "rooms": rooms }))
+}
+
+async fn api_netplay_action(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
+    let act = body.get("action").and_then(|v| v.as_str()).unwrap_or("");
+    let mode = body.get("mode").and_then(|v| v.as_str()).unwrap_or("local");
+    let nick = body.get("nick").and_then(|v| v.as_str()).unwrap_or("STORM Player").to_string();
+    let host_raw = body.get("host").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let room_code = body.get("room_code").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+    let tel = st.core.telemetry();
+    let title = if tel.game_title.is_empty() { format!("{} Session", spec::SLUG) } else { tel.game_title };
+    let default_port = st.library.read(|ls| ls.settings.netplay_port);
+
+    let res = match act {
+        "stop" => {
+            st.core.netplay_stop();
+            st.netplay.stop();
+            Ok(st.netplay.status())
+        }
+        "host" => match mode {
+            "local" => {
+                st.core.netplay_start_local(title.clone());
+                Ok(st.netplay.start_local(&title, &nick))
+            }
+            "lan" => {
+                st.core.netplay_start_lan_host(title.clone(), format!("{}-LAN", spec::SLUG), default_port);
+                Ok(st.netplay.start_lan_host(&title, &nick, default_port))
+            }
+            "online" | "internet" | "link" | "local_over_internet" => {
+                let is_link = mode == "link" || mode == "local_over_internet";
+                let r = st.netplay.create_sgw_room(&title, &nick, is_link, if room_code.is_empty() { None } else { Some(&room_code) }).await;
+                if let Ok(ref sess) = r {
+                    st.core.netplay_start_internet(if is_link { 6 } else { 4 }, sess.room_code.clone(), sess.player_slot as i32, title);
+                }
+                r
+            }
+            _ => Err("Unknown netplay mode".to_string()),
+        },
+        "join" => match mode {
+            "lan" => {
+                let (ip, port) = if let Some((h, p)) = host_raw.split_once(':') {
+                    (h.to_string(), p.parse().unwrap_or(default_port))
+                } else {
+                    (host_raw, default_port)
+                };
+                st.core.netplay_start_lan_client(ip.clone(), port);
+                Ok(st.netplay.start_lan_client(&ip, port, &nick))
+            }
+            "online" | "internet" | "link" | "local_over_internet" => {
+                let code = if room_code.is_empty() { host_raw } else { room_code };
+                let r = st.netplay.join_sgw_room(&code, &nick).await;
+                if let Ok(ref sess) = r {
+                    let is_link = sess.mode == "local_over_internet";
+                    st.core.netplay_start_internet(if is_link { 7 } else { 5 }, sess.room_code.clone(), sess.player_slot as i32, sess.game_title.clone());
+                }
+                r
+            }
+            _ => Ok(st.netplay.start_local(&title, &nick)),
+        },
+        _ => Ok(st.netplay.status()),
+    };
+
+    match res {
+        Ok(status) => Json(json!({ "ok": true, "status": status })).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e }))).into_response(),
+    }
+}
+
+async fn api_netplay_chat(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+    let nick = body.get("sender").and_then(|v| v.as_str()).unwrap_or("Player");
+    let text = body.get("text").and_then(|v| v.as_str()).unwrap_or("");
+    st.netplay.enqueue_chat(nick, text);
+    Json(json!({ "ok": true, "status": st.netplay.status() }))
+}
+
+// ---------- Updater ----------
 async fn api_updater_check(State(st): State<Arc<WebState>>) -> Json<Value> {
     let info = updater::check_for_updates(&st.http).await;
-    if let Ok(mut g) = st.last_update.lock() {
-        *g = Some(info.clone());
-    }
+    if let Ok(mut g) = st.last_update.lock() { *g = Some(info.clone()); }
     Json(json!({
         "available": info.has_update,
         "has_update": info.has_update,
@@ -1066,20 +1943,13 @@ async fn api_updater_download(State(st): State<Arc<WebState>>, Json(body): Json<
     match updater::download_installer(&st.http, &info, move |dl, tot, pct| {
         if let Some(ev) = &cb {
             ev(UserEvent::TaskbarProgress { done: pct as u64, total: 100 });
-            ev(UserEvent::UpdateDownloadProgress {
-                downloaded: dl,
-                total: tot,
-                percent: pct,
-                status: "downloading".to_string(),
-            });
+            ev(UserEvent::UpdateDownloadProgress { downloaded: dl, total: tot, percent: pct, status: "downloading".to_string() });
         }
     })
     .await
     {
         Ok(dest) => {
-            if let Ok(mut slot) = st.last_installer_path.lock() {
-                *slot = Some(dest.clone());
-            }
+            if let Ok(mut slot) = st.last_installer_path.lock() { *slot = Some(dest.clone()); }
             Json(json!({ "ok": true, "path": dest.to_string_lossy() })).into_response()
         }
         Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e }))).into_response(),
@@ -1098,6 +1968,7 @@ async fn api_updater_install(State(st): State<Arc<WebState>>) -> Response {
     Json(json!({ "ok": true })).into_response()
 }
 
+// ---------- WebSockets ----------
 async fn ws_video_handler(State(st): State<Arc<WebState>>, ws: WebSocketUpgrade) -> Response {
     ws.on_upgrade(move |socket| handle_ws_video(st, socket))
 }
@@ -1105,27 +1976,29 @@ async fn ws_video_handler(State(st): State<Arc<WebState>>, ws: WebSocketUpgrade)
 async fn handle_ws_video(st: Arc<WebState>, socket: WebSocket) {
     let (mut sender, mut receiver) = socket.split();
     let mut frame_rx = st.core.subscribe_frames();
-    let mut tel_tick = tokio::time::interval(Duration::from_millis(100)); // ~10 Hz telemetry
+    let mut ra_rx = st.ra_events_tx.subscribe();
+    let mut tel_tick = tokio::time::interval(Duration::from_millis(120));
 
     loop {
         tokio::select! {
             changed = frame_rx.changed() => {
-                if changed.is_err() {
-                    break;
-                }
-                if !st.core.is_running() {
-                    continue;
-                }
+                if changed.is_err() { break; }
+                if !st.core.is_running() { continue; }
                 let pkt = frame_rx.borrow_and_update().clone();
                 if pkt.bytes.len() >= 16 {
-                    let b = Bytes::copy_from_slice(&pkt.bytes);
-                    if sender.send(Message::Binary(b)).await.is_err() {
+                    if sender.send(Message::Binary(Bytes::copy_from_slice(&pkt.bytes))).await.is_err() {
                         break;
                     }
                 }
             }
+            Ok(ra_msg) = ra_rx.recv() => {
+                if sender.send(Message::Text(ra_msg.into())).await.is_err() {
+                    break;
+                }
+            }
             _ = tel_tick.tick() => {
                 let t = st.core.telemetry();
+                let np = st.netplay.status();
                 let payload = json!({
                     "fps": t.fps,
                     "audio_fill": t.audio_fill_ratio,
@@ -1135,6 +2008,9 @@ async fn handle_ws_video(st: Arc<WebState>, socket: WebSocket) {
                     "rewind_frames": t.rewind_frames,
                     "paused": t.paused,
                     "running": t.running,
+                    "netplay_active": np.active,
+                    "netplay_ping": np.ping_ms,
+                    "netplay_players": np.player_count,
                     "vmu_b64": Value::Null,
                 });
                 if sender.send(Message::Text(payload.to_string().into())).await.is_err() {
@@ -1156,6 +2032,35 @@ async fn handle_ws_video(st: Arc<WebState>, socket: WebSocket) {
                     }
                     Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
                     _ => {}
+                }
+            }
+        }
+    }
+}
+
+async fn ws_audio_tap_handler(State(st): State<Arc<WebState>>, ws: WebSocketUpgrade) -> Response {
+    ws.on_upgrade(move |socket| handle_ws_audio_tap(st, socket))
+}
+
+async fn handle_ws_audio_tap(st: Arc<WebState>, mut socket: WebSocket) {
+    let mut rx = st.core.subscribe_audio_tap();
+    loop {
+        tokio::select! {
+            res = rx.recv() => match res {
+                Ok(samples) => {
+                    let bytes: &[u8] = unsafe {
+                        std::slice::from_raw_parts(samples.as_ptr() as *const u8, samples.len() * 2)
+                    };
+                    if socket.send(Message::Binary(Bytes::copy_from_slice(bytes))).await.is_err() {
+                        break;
+                    }
+                }
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                Err(_) => break,
+            },
+            incoming = socket.recv() => {
+                if matches!(incoming, Some(Ok(Message::Close(_))) | None | Some(Err(_))) {
+                    break;
                 }
             }
         }

@@ -469,5 +469,95 @@
     "passes": 1,
     "featured": false,
     "format": "slangp"
+  },
+  {
+    "id": "storm_neural_pixel",
+    "name": "STORM Neural Pixel",
+    "group": "neural",
+    "category": "neural",
+    "presetPath": "storm_enhancements/storm-neural-pixel.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_neural_hd",
+    "name": "STORM Neural HD",
+    "group": "neural",
+    "category": "neural",
+    "presetPath": "storm_enhancements/storm-neural-hd.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_neural_ultra",
+    "name": "STORM Neural Ultra",
+    "group": "neural",
+    "category": "neural",
+    "presetPath": "storm_enhancements/storm-neural-ultra.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_neural_fmv",
+    "name": "STORM Neural FMV",
+    "group": "neural",
+    "category": "neural",
+    "presetPath": "storm_enhancements/storm-neural-fmv.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_3d_anaglyph",
+    "name": "STORM 3D Anaglyph",
+    "group": "3d_depth",
+    "category": "3d_depth",
+    "presetPath": "storm_enhancements/storm-3d-anaglyph.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_3d_sbs",
+    "name": "STORM 3D Side-by-Side",
+    "group": "3d_depth",
+    "category": "3d_depth",
+    "presetPath": "storm_enhancements/storm-3d-sbs.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_3d_tab",
+    "name": "STORM 3D Top-Bottom",
+    "group": "3d_depth",
+    "category": "3d_depth",
+    "presetPath": "storm_enhancements/storm-3d-tab.slangp",
+    "passes": 1,
+    "featured": false,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_3d_parallax",
+    "name": "STORM 3D Parallax Depth",
+    "group": "3d_depth",
+    "category": "3d_depth",
+    "presetPath": "storm_enhancements/storm-3d-parallax.slangp",
+    "passes": 1,
+    "featured": true,
+    "format": "slangp"
+  },
+  {
+    "id": "storm_fsr31_super_quality",
+    "name": "AMD FSR 3.1 (Super Quality 80%)",
+    "group": "upscaling",
+    "category": "upscaling",
+    "presetPath": "fsr31-super-quality.slangp",
+    "passes": 2,
+    "featured": true,
+    "format": "slangp"
   }
 ]

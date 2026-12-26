@@ -109,6 +109,22 @@
     _previewTex: null,
     _previewVao: null,
     _previewProgs: {},
+    neuralOptions: {
+      neural_mode: "off",
+      neural_sharpness: 0.6,
+      neural_denoise: 0.25,
+      neural_detail: 0.5,
+      depth3d_mode: "off",
+      depth3d_strength: 0.5,
+      depth3d_convergence: 0.0,
+      depth3d_antighost: 0.35,
+      depth3d_swap_eyes: false,
+      splitPos: -1.0
+    },
+    _ndMain: null,
+    _ndPreview: null,
+    _previewSkinId: "none",
+    _previewBezelId: "none",
     _lastCanvasInfo: { w: 256, h: 224 },
 
     init(opts) {
@@ -171,6 +187,9 @@
       this.tex = tex;
 
       this.programs = {};
+      if (window.STORM_NEURAL_DEPTH) {
+        this._ndMain = window.STORM_NEURAL_DEPTH.create(gl);
+      }
       this.setShader(this.activeShaderId);
     },
 
@@ -204,9 +223,24 @@
       if (typeof opts.integerScale === "boolean") this.integerScale = opts.integerScale;
       if (opts.dualMode) this.dualMode = opts.dualMode;
       if (opts.pointerKind) this.pointerKind = opts.pointerKind;
+      ["neural_mode", "neural_sharpness", "neural_denoise", "neural_detail",
+       "depth3d_mode", "depth3d_strength", "depth3d_convergence",
+       "depth3d_antighost", "depth3d_swap_eyes", "splitPos"].forEach((k) => {
+        if (opts[k] !== undefined) this.neuralOptions[k] = opts[k];
+      });
       this.fitStage();
       this.renderFrame();
       this.renderPreview();
+    },
+
+    captureProcessedCanvas(fmt, quality) {
+      if (!this.canvas) return "";
+      const mime = fmt === "jpeg" || fmt === "jpg" ? "image/jpeg" : (fmt === "webp" ? "image/webp" : "image/png");
+      try {
+        return this.canvas.toDataURL(mime, Math.max(0.4, Math.min(1.0, (Number(quality) || 92) / 100)));
+      } catch (_e) {
+        return "";
+      }
     },
 
     setDualLayout(mode) {
@@ -306,6 +340,7 @@
     },
 
     applySkin(skinId) {
+      this._previewSkinId = skinId || "none";
       const layer = document.getElementById("skin3dLayer");
       const img = document.getElementById("skin3dImg");
       if (!layer || !img) return;
@@ -328,13 +363,59 @@
       }
       this.activeSkin = found;
       const isPortrait = window.innerHeight > window.innerWidth;
-      const src = (isPortrait && found.portrait) ? found.portrait : (found.landscape || found.image || found.file || "");
+      const src = isPortrait
+        ? (found.portraitAssetFile || found.portraitFile || found.portrait || found.assetFile || found.file || "")
+        : (found.landscapeAssetFile || found.file || found.landscape || found.assetFile || found.image || "");
       img.src = src.startsWith("/") ? src : ("/assets/skins3d/" + src);
       layer.classList.remove("hidden");
+      this.renderSkinTouchZones(found, isPortrait);
       this.fitStage();
     },
 
+    renderSkinTouchZones(skin, isPortrait) {
+      const layer = document.getElementById("skin3dLayer");
+      if (!layer) return;
+      layer.querySelectorAll(".skin-hitbox").forEach((el) => el.remove());
+      const regions = isPortrait ? (skin.touchRegions || {}) : (skin.landscapeTouchRegions || skin.touchRegions || {});
+      Object.entries(regions).forEach(([k, r]) => {
+        if (!r || !r.w || !r.h) return;
+        const btn = document.createElement("div");
+        btn.className = "skin-hitbox";
+        btn.style.cssText = `position:absolute;left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%;z-index:3;pointer-events:auto;cursor:pointer;`;
+        btn.setAttribute("data-skin-btn", k.toUpperCase());
+        const mapKey = (ev) => {
+          const upper = k.toUpperCase();
+          if (upper === "DPAD") {
+            const br = btn.getBoundingClientRect();
+            const dx = (ev.clientX - (br.left + br.width / 2)) / (br.width / 2);
+            const dy = (ev.clientY - (br.top + br.height / 2)) / (br.height / 2);
+            const dirs = [];
+            if (dy < -0.28) dirs.push("UP");
+            if (dy > 0.28) dirs.push("DOWN");
+            if (dx < -0.28) dirs.push("LEFT");
+            if (dx > 0.28) dirs.push("RIGHT");
+            return dirs;
+          }
+          return [upper];
+        };
+        const down = (ev) => {
+          ev.preventDefault();
+          mapKey(ev).forEach((b) => this.pressedButtons.add(b));
+          this.sendKeys(this.pressedButtons, 0);
+        };
+        const up = () => {
+          ["UP","DOWN","LEFT","RIGHT",k.toUpperCase()].forEach((b) => this.pressedButtons.delete(b));
+          this.sendKeys(this.pressedButtons, 0);
+        };
+        btn.addEventListener("pointerdown", (ev) => { btn.setPointerCapture(ev.pointerId); down(ev); });
+        btn.addEventListener("pointerup", up);
+        btn.addEventListener("pointercancel", up);
+        layer.appendChild(btn);
+      });
+    },
+
     applyBezel(bezelId) {
+      this._previewBezelId = bezelId || "none";
       const layer = document.getElementById("bezelLayer");
       const img = document.getElementById("bezelImg");
       if (!layer || !img) return;
@@ -357,10 +438,28 @@
       }
       this.activeBezel = found;
       const isPortrait = window.innerHeight > window.innerWidth;
-      const src = (isPortrait && found.portrait) ? found.portrait : (found.landscape || found.image || found.file || "");
+      const src = isPortrait
+        ? (found.portraitAssetFile || found.portraitFile || found.portrait || found.assetFile || found.file || "")
+        : (found.assetFile || found.file || found.landscape || found.image || "");
       img.src = src.startsWith("/") ? src : ("/assets/bezels/" + src);
       layer.classList.remove("hidden");
       this.fitStage();
+    },
+
+    resolveDecorCutout(decor, isPortrait) {
+      if (!decor) return null;
+      if (isPortrait && decor.portraitCutoutRight > decor.portraitCutoutLeft) {
+        return { x: decor.portraitCutoutLeft, y: decor.portraitCutoutTop, w: decor.portraitCutoutRight - decor.portraitCutoutLeft, h: decor.portraitCutoutBottom - decor.portraitCutoutTop };
+      }
+      if (!isPortrait && decor.cutoutRight > decor.cutoutLeft) {
+        return { x: decor.cutoutLeft, y: decor.cutoutTop, w: decor.cutoutRight - decor.cutoutLeft, h: decor.cutoutBottom - decor.cutoutTop };
+      }
+      const arr = isPortrait ? decor.cutouts : (decor.landscapeCutouts || decor.cutouts);
+      if (Array.isArray(arr) && arr.length > 0 && arr[0].right > arr[0].left) {
+        const c = arr[0];
+        return { x: c.left, y: c.top, w: c.right - c.left, h: c.bottom - c.top };
+      }
+      return (isPortrait ? decor.cutout_portrait : decor.cutout_landscape) || decor.viewport || null;
     },
 
     connect(token) {
@@ -426,6 +525,10 @@
     handleTelemetry(raw) {
       let msg;
       try { msg = JSON.parse(raw); } catch (_e) { return; }
+      if (msg.ra_event && window.STORM_APP && window.STORM_APP.handleRaEvent) {
+        window.STORM_APP.handleRaEvent(msg.ra_event);
+        return;
+      }
       if (msg.vmu_b64) {
         this.decodeVmuBase64(msg.vmu_b64);
       }
@@ -572,8 +675,7 @@
 
       const activeDecor = this.activeBezel || this.activeSkin;
       const isPortrait = sh > sw;
-      const cutout = activeDecor && (isPortrait ? activeDecor.cutout_portrait : activeDecor.cutout_landscape)
-        || (activeDecor && activeDecor.viewport);
+      const cutout = this.resolveDecorCutout(activeDecor, isPortrait);
       if (cutout && cutout.w > 0 && cutout.h > 0) {
         const x = Math.round(cutout.x * sw);
         const y = Math.round(cutout.y * sh);
@@ -668,58 +770,57 @@
 
       const cw = this.canvas.width;
       const ch = this.canvas.height;
-      gl.clearColor(0, 0, 0, 1);
-      gl.viewport(0, 0, cw, ch);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-
-      const isDual = Boolean(this.frameFlags & FLAG_DUAL_STACKED);
-      if (isDual) {
-        const uv0 = [0, 0, 1, 0.5];
-        const uv1 = [0, 0.5, 1, 1];
-        const topUv = this.dualSwapped ? uv1 : uv0;
-        const botUv = this.dualSwapped ? uv0 : uv1;
-
-        if (this.dualMode === "focus_top") {
-          gl.viewport(0, 0, cw, ch);
-          gl.uniform2f(progInfo.uOutSize, cw, ch);
-          gl.uniform4fv(progInfo.uUvRect, topUv);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        } else if (this.dualMode === "focus_bottom") {
-          gl.viewport(0, 0, cw, ch);
-          gl.uniform2f(progInfo.uOutSize, cw, ch);
-          gl.uniform4fv(progInfo.uUvRect, botUv);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        } else if (this.dualMode === "horizontal") {
-          const half = Math.floor(cw / 2);
-          gl.viewport(0, 0, half, ch);
-          gl.uniform2f(progInfo.uOutSize, half, ch);
-          gl.uniform4fv(progInfo.uUvRect, topUv);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-          gl.viewport(half, 0, cw - half, ch);
-          gl.uniform2f(progInfo.uOutSize, cw - half, ch);
-          gl.uniform4fv(progInfo.uUvRect, botUv);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const drawBasePass = () => {
+        gl.bindTexture(gl.TEXTURE_2D, this.tex);
+        const filter = progInfo.linear ? gl.LINEAR : gl.NEAREST;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.useProgram(progInfo.program);
+        gl.bindVertexArray(this.vao);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(progInfo.uTex, 0);
+        gl.uniform2f(progInfo.uTexSize, Math.max(this.frameW, 1), Math.max(this.frameH, 1));
+        gl.uniform1f(progInfo.uSwapRB, 0.0);
+        gl.uniform1f(progInfo.uBrightness, this.brightness);
+        gl.uniform1f(progInfo.uContrast, this.contrast);
+        gl.uniform1f(progInfo.uSaturation, this.saturation);
+        gl.uniform1f(progInfo.uScanStrength, this.scanStrength);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const isDual = Boolean(this.frameFlags & FLAG_DUAL_STACKED);
+        if (isDual) {
+          const uv0 = [0, 0, 1, 0.5];
+          const uv1 = [0, 0.5, 1, 1];
+          const topUv = this.dualSwapped ? uv1 : uv0;
+          const botUv = this.dualSwapped ? uv0 : uv1;
+          if (this.dualMode === "focus_top") {
+            gl.viewport(0, 0, cw, ch); gl.uniform2f(progInfo.uOutSize, cw, ch); gl.uniform4fv(progInfo.uUvRect, topUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          } else if (this.dualMode === "focus_bottom") {
+            gl.viewport(0, 0, cw, ch); gl.uniform2f(progInfo.uOutSize, cw, ch); gl.uniform4fv(progInfo.uUvRect, botUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          } else if (this.dualMode === "horizontal") {
+            const half = Math.floor(cw / 2);
+            gl.viewport(0, 0, half, ch); gl.uniform2f(progInfo.uOutSize, half, ch); gl.uniform4fv(progInfo.uUvRect, topUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.viewport(half, 0, cw - half, ch); gl.uniform2f(progInfo.uOutSize, cw - half, ch); gl.uniform4fv(progInfo.uUvRect, botUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          } else {
+            const halfH = Math.floor(ch / 2);
+            gl.viewport(0, ch - halfH, cw, halfH); gl.uniform2f(progInfo.uOutSize, cw, halfH); gl.uniform4fv(progInfo.uUvRect, topUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.viewport(0, 0, cw, ch - halfH); gl.uniform2f(progInfo.uOutSize, cw, ch - halfH); gl.uniform4fv(progInfo.uUvRect, botUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
         } else {
-          const halfH = Math.floor(ch / 2);
-          gl.viewport(0, ch - halfH, cw, halfH);
-          gl.uniform2f(progInfo.uOutSize, cw, halfH);
-          gl.uniform4fv(progInfo.uUvRect, topUv);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-          gl.viewport(0, 0, cw, ch - halfH);
-          gl.uniform2f(progInfo.uOutSize, cw, ch - halfH);
-          gl.uniform4fv(progInfo.uUvRect, botUv);
+          gl.viewport(0, 0, cw, ch);
+          gl.uniform2f(progInfo.uOutSize, cw, ch);
+          gl.uniform4f(progInfo.uUvRect, 0, 0, 1, 1);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
-      } else {
-        gl.viewport(0, 0, cw, ch);
-        gl.uniform2f(progInfo.uOutSize, cw, ch);
-        gl.uniform4f(progInfo.uUvRect, 0, 0, 1, 1);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
+        gl.bindVertexArray(null);
+      };
 
-      gl.bindVertexArray(null);
+      if (this._ndMain && this._ndMain.isActive(this.neuralOptions)) {
+        this._ndMain.runWithCallback(cw, ch, this.neuralOptions, drawBasePass);
+      } else {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        drawBasePass();
+      }
     },
 
     /* Live Shader Preview Canvas */
@@ -788,6 +889,9 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off);
       this._previewTex = tex;
+      if (window.STORM_NEURAL_DEPTH) {
+        this._ndPreview = window.STORM_NEURAL_DEPTH.create(gl);
+      }
       this.renderPreview();
     },
 
@@ -803,24 +907,32 @@
         }
       }
       const p = this._previewProgs[this.activeShaderId];
-      gl.bindTexture(gl.TEXTURE_2D, this._previewTex);
-      const filt = p.linear ? gl.LINEAR : gl.NEAREST;
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
-      gl.viewport(0, 0, c.width, c.height);
-      gl.useProgram(p.program);
-      gl.bindVertexArray(this._previewVao);
-      gl.uniform1i(p.uTex, 0);
-      gl.uniform2f(p.uTexSize, 256, 192);
-      gl.uniform2f(p.uOutSize, c.width, c.height);
-      gl.uniform4f(p.uUvRect, 0, 0, 1, 1);
-      gl.uniform1f(p.uSwapRB, 0.0);
-      gl.uniform1f(p.uBrightness, this.brightness);
-      gl.uniform1f(p.uContrast, this.contrast);
-      gl.uniform1f(p.uSaturation, this.saturation);
-      gl.uniform1f(p.uScanStrength, this.scanStrength);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.bindVertexArray(null);
+      const drawBase = () => {
+        gl.bindTexture(gl.TEXTURE_2D, this._previewTex);
+        const filt = p.linear ? gl.LINEAR : gl.NEAREST;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+        gl.viewport(0, 0, c.width, c.height);
+        gl.useProgram(p.program);
+        gl.bindVertexArray(this._previewVao);
+        gl.uniform1i(p.uTex, 0);
+        gl.uniform2f(p.uTexSize, 256, 192);
+        gl.uniform2f(p.uOutSize, c.width, c.height);
+        gl.uniform4f(p.uUvRect, 0, 0, 1, 1);
+        gl.uniform1f(p.uSwapRB, 0.0);
+        gl.uniform1f(p.uBrightness, this.brightness);
+        gl.uniform1f(p.uContrast, this.contrast);
+        gl.uniform1f(p.uSaturation, this.saturation);
+        gl.uniform1f(p.uScanStrength, this.scanStrength);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindVertexArray(null);
+      };
+      if (this._ndPreview && this._ndPreview.isActive(this.neuralOptions)) {
+        this._ndPreview.runWithCallback(c.width, c.height, this.neuralOptions, drawBase);
+      } else {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        drawBase();
+      }
     },
 
     bindPointerLayer() {

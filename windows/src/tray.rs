@@ -526,8 +526,10 @@ unsafe extern "system" fn tray_wnd_proc(
             if !ctx_ptr.is_null() {
                 let ctx = &mut *ctx_ptr;
                 Shell_NotifyIconW(NIM_DELETE, &ctx.nid);
-                DestroyWindow(ctx.menu_hwnd);
+                SetWindowLongPtrW(ctx.menu_hwnd, GWLP_USERDATA, 0);
+            DestroyWindow(ctx.menu_hwnd);
             }
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
             DestroyWindow(hwnd);
             PostQuitMessage(0);
             0

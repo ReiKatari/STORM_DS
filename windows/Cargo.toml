@@ -1,6 +1,6 @@
 [package]
 name = "storm_ds"
-version = "9.8.10"
+version = "9.8.11"
 edition = "2021"
 description = "STORM DS - Unified STORM Desktop Emulator"
 
@@ -11,7 +11,7 @@ path = "src/main.rs"
 [profile.release]
 opt-level = 3
 lto = "thin"
-codegen-units = 1
+codegen-units = 4
 strip = true
 panic = "abort"
 

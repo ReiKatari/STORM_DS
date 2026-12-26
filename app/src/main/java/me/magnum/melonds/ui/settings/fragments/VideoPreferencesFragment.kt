@@ -1123,7 +1123,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         val subFamily = me.magnum.melonds.impl.AdrenoVulkanDriverSupport.getSubFamily()
         val recommendedLabel = me.magnum.melonds.impl.vulkandriver.OnlineVulkanDriverRepository
-            .getRecommendedDriverDisplayTitle(subFamily)
+            .getRecommendedDriverDisplayTitle(subFamily, malisx2Supported = me.magnum.melonds.impl.AdrenoVulkanDriverSupport.isMalisx2Supported())
         val hasCustomActive = settingsRepository.getVulkanDriverMode() == VulkanDriverMode.CUSTOM &&
             !settingsRepository.getCustomVulkanDriverDisplayName().isNullOrBlank()
 
@@ -1160,7 +1160,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
     private fun updateVulkanManagerSummary(managerPreference: Preference?) {
         val subFamily = me.magnum.melonds.impl.AdrenoVulkanDriverSupport.getSubFamily()
         val recommendedLabel = me.magnum.melonds.impl.vulkandriver.OnlineVulkanDriverRepository
-            .getRecommendedDriverDisplayTitle(subFamily)
+            .getRecommendedDriverDisplayTitle(subFamily, malisx2Supported = me.magnum.melonds.impl.AdrenoVulkanDriverSupport.isMalisx2Supported())
         val hasCustomActive = settingsRepository.getVulkanDriverMode() == VulkanDriverMode.CUSTOM &&
             !settingsRepository.getCustomVulkanDriverDisplayName().isNullOrBlank()
 

@@ -175,7 +175,7 @@ class AdrenoVulkanDriverManager(
             }
 
             if (preferMaliPanvk) {
-                val panvkPreferred = listOf("libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
+                val panvkPreferred = listOf("libvulkan_malisx2.so", "vulkan.malisx2.so", "libvulkan_panfrost.so", "vulkan.panfrost.so", "vulkan.panvk.so", "libvulkan_mali.so")
                 panvkPreferred.forEach { preferredName ->
                     val matches = soFiles.filter { it.name.equals(preferredName, ignoreCase = true) }
                     if (matches.size == 1) {

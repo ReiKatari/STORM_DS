@@ -4,8 +4,13 @@ mod audio;
 mod core_abi;
 mod input;
 mod library;
+mod media_mgr;
+mod metadata;
 mod models;
+mod netplay;
+mod notes;
 mod ra;
+mod saves_mgr;
 mod sgw;
 mod spec;
 mod storage;
@@ -680,15 +685,12 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                if library.read(|s| s.settings.close_to_tray) {
-                    window.set_visible(false);
-                } else {
-                    storage::clear_runtime_port();
-                    core.shutdown();
-                    audio.shutdown();
-                    tray_handle.shutdown();
-                    *control_flow = ControlFlow::Exit;
-                }
+                // Item 14: Closing the emulator always exits directly (never traps in tray).
+                storage::clear_runtime_port();
+                core.shutdown();
+                audio.shutdown();
+                tray_handle.shutdown();
+                *control_flow = ControlFlow::Exit;
             }
             Event::UserEvent(ue) => match ue {
                 UserEvent::UiReady => {
@@ -705,7 +707,8 @@ fn main() {
                     window.set_focus();
                 }
                 UserEvent::HideToTray => {
-                    if library.read(|s| s.settings.close_to_tray) {
+                    let hide = library.read(|ls| ls.settings.close_to_tray);
+                    if hide {
                         window.set_visible(false);
                     } else {
                         storage::clear_runtime_port();

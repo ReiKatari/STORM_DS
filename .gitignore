@@ -119,3 +119,6 @@ multiplatform/native/src/*_compat.cpp
 .storm-secrets/
 *storm_git_token*
 Files/
+# STORM unified ignores
+WORK/
+windows/target/

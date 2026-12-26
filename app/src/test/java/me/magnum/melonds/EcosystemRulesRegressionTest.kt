@@ -19,14 +19,14 @@ class EcosystemRulesRegressionTest {
     fun version980SyncedAcrossAndroidWindowsAndDocs() {
         val root = repoRoot()
         val appConfig = File(root, "buildSrc/src/main/kotlin/AppConfig.kt").readText()
-        assertTrue(appConfig.contains("versionName = \"9.8.10\""))
-        assertTrue(appConfig.contains("versionCode = 933"))
+        assertTrue(appConfig.contains("versionName = \"9.8.11\""))
+        assertTrue(appConfig.contains("versionCode = 934"))
 
         val cargoToml = File(root, "windows/Cargo.toml").readText()
-        assertTrue(cargoToml.contains("version = \"9.8.10\""))
+        assertTrue(cargoToml.contains("version = \"9.8.11\""))
 
         val progCs = File(root, "windows/installer/Program.cs").readText()
-        assertTrue(progCs.contains("AppVersion = \"9.8.10\""))
+        assertTrue(progCs.contains("AppVersion = \"9.8.11\""))
         assertFalse("Stale 9.7.0 must not remain in Program.cs", progCs.contains("9.7.0"))
 
         val ps1 = File(root, "windows/Build_Installer.ps1").readText()

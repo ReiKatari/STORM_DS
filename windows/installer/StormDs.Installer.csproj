@@ -6,15 +6,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>STORM_DS_9.8.10_Setup</AssemblyName>
+    <AssemblyName>STORM_DS_9.8.11_Setup</AssemblyName>
     <AssemblyTitle>STORM DS</AssemblyTitle>
     <Title>STORM DS</Title>
     <RootNamespace>StormDs.Installer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>9.8.10</Version>
-    <AssemblyVersion>9.8.10.0</AssemblyVersion>
-    <FileVersion>9.8.10.0</FileVersion>
+    <Version>9.8.11</Version>
+    <AssemblyVersion>9.8.11.0</AssemblyVersion>
+    <FileVersion>9.8.11.0</FileVersion>
     <Product>STORM DS</Product>
     <Company>STORM TEAM</Company>
     <Copyright>Copyright (c) 2026 STORM TEAM. All rights reserved.</Copyright>
@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Payload.zip" Condition="Exists('Payload.zip')" />
+    <EmbeddedResource Include="fonts\*.ttf" />
     <EmbeddedResource Include="..\..\assets\AppIcon.ico" Link="app.ico" Condition="Exists('..\..\assets\AppIcon.ico')" />
     <EmbeddedResource Include="..\..\assets\icon.png" Link="app_icon.png" Condition="Exists('..\..\assets\icon.png')" />
     <EmbeddedResource Include="$(StormCertFile)" Link="STORM_SERTIFICATE.cer" Condition="'$(StormCertFile)' != '' and Exists('$(StormCertFile)')" />

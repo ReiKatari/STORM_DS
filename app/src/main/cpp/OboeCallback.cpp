@@ -3,11 +3,20 @@
 #include "StormAudioStereoPanorama.hpp"
 #include "types.h"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <utility>
 
 using namespace melonDS;
+
+namespace {
+std::atomic<int32_t> s_ds_pending_buf_frames{0};
+} // namespace
+
+int32_t storm_ds_take_pending_buffer_frames() {
+    return s_ds_pending_buf_frames.exchange(0, std::memory_order_acq_rel);
+}
 
 OboeCallback::OboeCallback(
     int volume,
@@ -250,7 +259,7 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
             {
                 const int32_t cap = stream->getBufferCapacityInFrames();
                 if (cap > 0) {
-                    stream->setBufferSizeInFrames(std::min(cap, safeFrames));
+                    s_ds_pending_buf_frames.store(std::min(cap, safeFrames), std::memory_order_release);
                 }
             }
         }

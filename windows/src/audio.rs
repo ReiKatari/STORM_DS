@@ -122,19 +122,21 @@ impl StereoPanoramaDsp {
 struct RingState {
     samples: VecDeque<i16>, // interleaved stereo L,R
     dsp: StereoPanoramaDsp,
+    resample_phase: f64,
+    last_l: f32,
+    last_r: f32,
 }
 
 pub struct AudioEngine {
     ring: Arc<Mutex<RingState>>,
     stop_flag: Arc<AtomicBool>,
-    #[allow(dead_code)]
     volume_bits: Arc<AtomicU32>,
-    #[allow(dead_code)]
     muted: Arc<AtomicBool>,
     panorama_level: Arc<AtomicU8>,
     latency_ms: Arc<AtomicU32>,
     underruns: Arc<AtomicU64>,
     silent_sink: Arc<AtomicBool>,
+    tap_tx: tokio::sync::broadcast::Sender<Arc<Vec<i16>>>,
     thread: Mutex<Option<thread::JoinHandle<()>>>,
 }
 
@@ -143,6 +145,9 @@ impl AudioEngine {
         let ring = Arc::new(Mutex::new(RingState {
             samples: VecDeque::with_capacity(RING_CAP_FRAMES * 2),
             dsp: StereoPanoramaDsp::new(),
+            resample_phase: 0.0,
+            last_l: 0.0,
+            last_r: 0.0,
         }));
         let stop_flag = Arc::new(AtomicBool::new(false));
         let volume_bits = Arc::new(AtomicU32::new(volume.clamp(0.0, 2.0).to_bits()));
@@ -182,6 +187,7 @@ impl AudioEngine {
             })
             .ok();
 
+        let (tap_tx, _) = tokio::sync::broadcast::channel::<Arc<Vec<i16>>>(64);
         Self {
             ring,
             stop_flag,
@@ -191,13 +197,21 @@ impl AudioEngine {
             latency_ms: lat,
             underruns,
             silent_sink,
+            tap_tx,
             thread: Mutex::new(jh),
         }
+    }
+
+    pub fn subscribe_tap(&self) -> tokio::sync::broadcast::Receiver<Arc<Vec<i16>>> {
+        self.tap_tx.subscribe()
     }
 
     pub fn push_interleaved(&self, stereo: &[i16], src_rate: u32) {
         if stereo.is_empty() {
             return;
+        }
+        if self.tap_tx.receiver_count() > 0 {
+            let _ = self.tap_tx.send(Arc::new(stereo.to_vec()));
         }
         let mut g = self.ring.lock().unwrap_or_else(|e| e.into_inner());
         let max_samples = RING_CAP_FRAMES * 2;
@@ -214,26 +228,35 @@ impl AudioEngine {
             if in_frames == 0 {
                 return;
             }
-            let out_frames = ((in_frames as u64 * TARGET_SAMPLE_RATE as u64) / src_rate as u64).max(1) as usize;
-            let overflow = (g.samples.len() + out_frames * 2).saturating_sub(max_samples);
+            let step = src_rate as f64 / TARGET_SAMPLE_RATE as f64;
+            let mut pos = g.resample_phase;
+            let max_pos = in_frames as f64;
+            let est_out = ((max_pos - pos).max(0.0) / step).ceil() as usize + 1;
+            let overflow = (g.samples.len() + est_out * 2).saturating_sub(max_samples);
             if overflow > 0 {
                 let aligned = (overflow + 1) & !1;
                 let n = aligned.min(g.samples.len());
                 g.samples.drain(..n);
             }
-            let ratio = in_frames as f64 / out_frames as f64;
-            for i in 0..out_frames {
-                let pos = i as f64 * ratio;
-                let idx = (pos as usize).min(in_frames - 1);
-                let frac = (pos - idx as f64) as f32;
-                let idx2 = (idx + 1).min(in_frames - 1);
-                let l0 = stereo[idx * 2] as f32;
-                let r0 = stereo[idx * 2 + 1] as f32;
+            while pos < max_pos {
+                let idx = pos.floor() as isize;
+                let frac = (pos - pos.floor()) as f32;
+                let (l0, r0) = if idx < 0 {
+                    (g.last_l, g.last_r)
+                } else {
+                    let ui = (idx as usize).min(in_frames - 1);
+                    (stereo[ui * 2] as f32, stereo[ui * 2 + 1] as f32)
+                };
+                let idx2 = ((idx + 1).max(0) as usize).min(in_frames - 1);
                 let l1 = stereo[idx2 * 2] as f32;
                 let r1 = stereo[idx2 * 2 + 1] as f32;
                 g.samples.push_back((l0 + (l1 - l0) * frac) as i16);
                 g.samples.push_back((r0 + (r1 - r0) * frac) as i16);
+                pos += step;
             }
+            g.resample_phase = (pos - max_pos).clamp(-1.0, step);
+            g.last_l = stereo[(in_frames - 1) * 2] as f32;
+            g.last_r = stereo[(in_frames - 1) * 2 + 1] as f32;
         }
     }
 
@@ -243,12 +266,10 @@ impl AudioEngine {
         g.dsp.reset();
     }
 
-    #[allow(dead_code)]
     pub fn set_volume(&self, vol: f32) {
         self.volume_bits.store(vol.clamp(0.0, 2.0).to_bits(), Ordering::Relaxed);
     }
 
-    #[allow(dead_code)]
     pub fn set_muted(&self, muted: bool) {
         self.muted.store(muted, Ordering::Relaxed);
     }
@@ -292,9 +313,7 @@ impl Drop for AudioEngine {
 fn run_wasapi_loop(
     ring: Arc<Mutex<RingState>>,
     stop_flag: Arc<AtomicBool>,
-    #[allow(dead_code)]
     volume_bits: Arc<AtomicU32>,
-    #[allow(dead_code)]
     muted: Arc<AtomicBool>,
     panorama: Arc<AtomicU8>,
     latency_ms: Arc<AtomicU32>,

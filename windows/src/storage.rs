@@ -7,7 +7,10 @@ use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 use serde::{de::DeserializeOwned, Serialize};
 
-use crate::models::{AppSettings, CheatEntry, RomRecord};
+use crate::models::{
+    merge_default_hotkeys, AppSettings, CheatEntry, GameCollection, MediaItemMeta, NoteEntry,
+    RaPendingItem, RomRecord,
+};
 
 static DATA_DIR_OVERRIDE: OnceLock<RwLock<Option<PathBuf>>> = OnceLock::new();
 static OS_LANG_OVERRIDE: OnceLock<RwLock<Option<String>>> = OnceLock::new();
@@ -136,9 +139,102 @@ pub fn updates_dir() -> PathBuf {
     ensure_sub("updates")
 }
 
-#[allow(dead_code)]
 pub fn screenshots_dir() -> PathBuf {
     ensure_sub("screenshots")
+}
+
+pub fn videos_dir() -> PathBuf {
+    ensure_sub("videos")
+}
+
+#[allow(dead_code)]
+pub fn custom_bezels_dir() -> PathBuf {
+    ensure_sub("custom_bezels")
+}
+
+#[allow(dead_code)]
+pub fn custom_skins3d_dir() -> PathBuf {
+    ensure_sub("custom_skins3d")
+}
+
+pub fn effective_screenshots_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.screenshots_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    screenshots_dir()
+}
+
+pub fn effective_videos_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.videos_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    videos_dir()
+}
+
+pub fn effective_saves_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.saves_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    saves_dir()
+}
+
+pub fn effective_states_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.states_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    states_dir()
+}
+
+pub fn collections_path() -> PathBuf {
+    data_dir().join("collections.json")
+}
+
+pub fn notes_path() -> PathBuf {
+    data_dir().join("notes.json")
+}
+
+pub fn media_meta_path() -> PathBuf {
+    data_dir().join("media_meta.json")
+}
+
+pub fn ra_pending_queue_path() -> PathBuf {
+    data_dir().join("ra_pending_queue.json")
+}
+
+pub fn sanitize_filename_segment(raw: &str, fallback: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .take(96)
+        .collect();
+    let trimmed = cleaned.trim().trim_matches('.').trim();
+    if trimmed.is_empty() {
+        fallback.to_string()
+    } else {
+        trimmed.to_string()
+    }
 }
 
 pub fn webview_data_dir() -> PathBuf {
@@ -239,11 +335,13 @@ pub fn sanitize_id(raw: &str) -> String {
 
 pub fn load_settings() -> AppSettings {
     let p = settings_path();
-    if p.exists() {
+    let mut s = if p.exists() {
         load_json_or_default(&p)
     } else {
         AppSettings::default()
-    }
+    };
+    merge_default_hotkeys(&mut s.hotkey_map);
+    s
 }
 
 pub fn save_settings(s: &AppSettings) -> Result<(), String> {
@@ -264,6 +362,38 @@ pub fn load_cheats(game_id: &str) -> Vec<CheatEntry> {
 
 pub fn save_cheats(game_id: &str, entries: &[CheatEntry]) -> Result<(), String> {
     save_json(&cheats_path(game_id), &entries)
+}
+
+pub fn load_collections() -> Vec<GameCollection> {
+    load_json_or_default(&collections_path())
+}
+
+pub fn save_collections(items: &[GameCollection]) -> Result<(), String> {
+    save_json(&collections_path(), &items)
+}
+
+pub fn load_notes() -> Vec<NoteEntry> {
+    load_json_or_default(&notes_path())
+}
+
+pub fn save_notes(items: &[NoteEntry]) -> Result<(), String> {
+    save_json(&notes_path(), &items)
+}
+
+pub fn load_media_meta() -> std::collections::BTreeMap<String, MediaItemMeta> {
+    load_json_or_default(&media_meta_path())
+}
+
+pub fn save_media_meta(items: &std::collections::BTreeMap<String, MediaItemMeta>) -> Result<(), String> {
+    save_json(&media_meta_path(), items)
+}
+
+pub fn load_ra_pending_queue() -> Vec<RaPendingItem> {
+    load_json_or_default(&ra_pending_queue_path())
+}
+
+pub fn save_ra_pending_queue(items: &[RaPendingItem]) -> Result<(), String> {
+    save_json(&ra_pending_queue_path(), &items)
 }
 
 pub fn save_ra_credentials(username: &str, token: &str) -> Result<(), String> {

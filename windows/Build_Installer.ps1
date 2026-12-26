@@ -5,6 +5,9 @@ param(
 $ErrorActionPreference = "Stop"
 [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = [System.Diagnostics.ProcessPriorityClass]::BelowNormal
 $env:CARGO_BUILD_JOBS = "4"
+$env:SCCACHE_CACHE_SIZE = "30G"
+$sccacheCandidate = "C:\Users\ReiKa\AppData\Local\Microsoft\WinGet\Packages\Mozilla.sccache_Microsoft.Winget.Source_8wekyb3d8bbwe\sccache-v0.21.0-x86_64-pc-windows-msvc\sccache.exe"
+if (Test-Path $sccacheCandidate) { $env:RUSTC_WRAPPER = $sccacheCandidate }
 $env:CARGO_TARGET_DIR = "F:\STORM ALL PROJECTS\WORK\RUST_MIGRATION_2026_12\cargo_target"
 
 $scriptDir = $PSScriptRoot
@@ -141,8 +144,15 @@ if ($sevenZip) {
 }
 
 $instOut = Join-Path $env:CARGO_TARGET_DIR "installer_ds"
-if (Test-Path $instOut) { Remove-Item $instOut -Recurse -Force }
-dotnet publish $installerProj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $instOut -m:2 /nr:false
+New-Item -ItemType Directory -Path $instOut -Force | Out-Null
+Get-ChildItem $instOut -Filter "*_Setup.exe" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+$instAssets = Join-Path $installerDir "obj\project.assets.json"
+$needRestore = (-not (Test-Path $instAssets)) -or ((Get-Item $installerProj).LastWriteTimeUtc -gt (Get-Item $instAssets).LastWriteTimeUtc)
+if ($needRestore) {
+    dotnet restore $installerProj -r win-x64 -m:2 /nr:false
+    if ($LASTEXITCODE -ne 0) { throw "dotnet restore installer failed ($LASTEXITCODE)" }
+}
+dotnet publish $installerProj -c Release -r win-x64 --self-contained true --no-restore -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -o $instOut -m:2 /nr:false
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish installer failed ($LASTEXITCODE)" }
 
 $builtSetup = Join-Path $instOut $setupExeName

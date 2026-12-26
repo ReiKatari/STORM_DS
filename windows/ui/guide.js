@@ -168,6 +168,14 @@
       this.pinIdx = (this.pinIdx + delta + ch.pins.length) % ch.pins.length;
       const root = document.getElementById("mainScroll");
       if (root) this.render(root, app);
+    },
+
+    setStep(idx, app) {
+      const safe = Math.max(0, Math.min(CHAPTERS.length - 1, Number(idx) || 0));
+      this.chapterIdx = safe;
+      this.pinIdx = 0;
+      const root = document.getElementById("mainScroll");
+      if (root && app) this.render(root, app);
     }
   };
 

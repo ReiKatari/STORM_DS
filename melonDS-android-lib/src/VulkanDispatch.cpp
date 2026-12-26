@@ -165,6 +165,14 @@ bool sameConfiguration(const DriverConfiguration& left, const DriverConfiguratio
         left.DisplayName == right.DisplayName;
 }
 
+static void safeCloseDsVkLib(void* handle, bool isCustom) {
+    if (!handle) return;
+    // Avoid dlclose() on custom Mesa/PanVK/Turnip ICDs whose util_queue threads may still run.
+    if (!isCustom) {
+        dlclose(handle);
+    }
+}
+
 void* loadSymbol(const char* name)
 {
     return gVulkanHandle != nullptr && !gUsingDriverSurface ? dlsym(gVulkanHandle, name) : nullptr;
@@ -174,7 +182,8 @@ void* loadSymbol(const char* name)
 void* openDriverWithAndroidSurface(const DriverConfiguration& config, PFN_vkGetInstanceProcAddr& entry)
 {
     const std::string path = config.CustomDriverDir + "/" + config.CustomDriverName;
-    std::unique_ptr<void, decltype(&dlclose)> driver(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL), &dlclose);
+    auto noCloseCustom = [](void*) {};
+    std::unique_ptr<void, decltype(noCloseCustom)> driver(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL), noCloseCustom);
     if (!driver)
         return nullptr;
 
@@ -198,7 +207,7 @@ void* openDriverWithAndroidSurface(const DriverConfiguration& config, PFN_vkGetI
         apiVersion = VK_API_VERSION_1_0;
     uint32_t count = 0;
     if (apiVersion < VK_API_VERSION_1_0 ||
-        !get(VK_NULL_HANDLE, "vkCreateInstance") || !get(VK_NULL_HANDLE, "vkEnumerateInstanceLayerProperties") ||
+        !get(VK_NULL_HANDLE, "vkCreateInstance") ||
         !enumerate || enumerate(nullptr, &count, nullptr) != VK_SUCCESS || count == 0)
         return nullptr;
 
@@ -375,7 +384,7 @@ void loadGlobalSymbols()
 void unloadDriver()
 {
     if (gVulkanHandle != nullptr)
-        dlclose(gVulkanHandle);
+        safeCloseDsVkLib(gVulkanHandle, gUsingDriverSurface || gConfiguration.UseCustomDriver);
     gVulkanHandle = nullptr;
     gInitialized = false;
     gUsingCustomDriver = false;
@@ -1071,6 +1080,12 @@ bool Initialize()
     {
         setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
         setenv("MESA_NO_ERROR", "1", 1);
+    }
+    else
+    {
+        unsetenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER");
+        unsetenv("MESA_NO_ERROR");
+        unsetenv("PAN_MESA_DEBUG");
     }
 
 #if MELONDS_HAS_ADRENOTOOLS

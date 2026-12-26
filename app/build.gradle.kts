@@ -1,3 +1,4 @@
+import java.io.File
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
@@ -18,8 +19,27 @@ data class LibrashaderAbiTarget(
     val clangPrefix: String,
 )
 
+
+// Portable sccache detection for fast incremental C/C++ rebuilds
+val stormSccacheExe: String? = run {
+    val candidates = listOf(
+        "C:/Users/ReiKa/AppData/Local/Microsoft/WinGet/Packages/Mozilla.sccache_Microsoft.Winget.Source_8wekyb3d8bbwe/sccache-v0.21.0-x86_64-pc-windows-msvc/sccache.exe",
+        "C:/ProgramData/chocolatey/bin/sccache.exe",
+    )
+    candidates.firstOrNull { File(it).isFile } ?: run {
+        val bin = if (System.getProperty("os.name").lowercase().contains("win")) "sccache.exe" else "sccache"
+        val pathEnv = System.getenv("PATH") ?: ""
+        pathEnv.split(File.pathSeparatorChar)
+            .filter { it.isNotBlank() }
+            .map { File(it, bin) }
+            .firstOrNull { it.isFile }
+            ?.absolutePath
+            ?.replace("\\", "/")
+    }
+}
+
 android {
-    testBuildType = "release"
+    testBuildType = "debug"
 
     val stormSigningProps = Properties().apply {
         val centralProps = file("F:/STORM ALL PROJECTS/.storm-secrets/storm_signing.properties")
@@ -92,6 +112,12 @@ android {
                 cppFlags("-std=c++17 -fvectorize -fslp-vectorize -fno-semantic-interposition -fno-math-errno -fno-trapping-math -Wno-write-strings")
                 cFlags("-fvectorize -fslp-vectorize -fno-semantic-interposition -fno-math-errno -fno-trapping-math")
                 arguments("-DENABLE_LTO_RELEASE=OFF", "-DENABLE_LTO=OFF", "-DANDROID_ARM_NEON=TRUE")
+                if (stormSccacheExe != null) {
+                    arguments(
+                        "-DCMAKE_C_COMPILER_LAUNCHER=$stormSccacheExe",
+                        "-DCMAKE_CXX_COMPILER_LAUNCHER=$stormSccacheExe",
+                    )
+                }
             }
         }
         vectorDrawables.useSupportLibrary = true
@@ -443,6 +469,16 @@ fun androidNdkHostTag(): String {
 
 val isWindowsHost = System.getProperty("os.name").lowercase().contains("windows")
 
+fun librashaderPrebuiltReady(): Boolean {
+    val revFile = librashaderRevisionFile.get().asFile
+    if (!revFile.exists() || revFile.readText().trim() != librashaderPinnedRevision) {
+        return false
+    }
+    return librashaderAbiTargets.all { target ->
+        librashaderOutputDir.get().file("jniLibs/${target.abi}/liblibrashader.so").asFile.exists()
+    } && librashaderOutputDir.get().file("include/librashader.h").asFile.exists()
+}
+
 fun rustTargetEnvKey(rustTarget: String): String {
     return rustTarget.uppercase().replace("-", "_")
 }
@@ -450,6 +486,7 @@ fun rustTargetEnvKey(rustTarget: String): String {
 val prepareLibrashaderSource by tasks.registering {
     group = "build"
     description = "Checks out the pinned librashader source revision."
+    onlyIf { !librashaderPrebuiltReady() }
 
     inputs.property("librashaderRepoUrl", librashaderRepoUrl)
     inputs.property("librashaderPinnedRevision", librashaderPinnedRevision)
@@ -501,6 +538,7 @@ val prepareLibrashaderSource by tasks.registering {
 val copyLibrashaderHeaders by tasks.registering(Copy::class) {
     group = "build"
     description = "Copies generated librashader C API headers."
+    onlyIf { !librashaderPrebuiltReady() }
     dependsOn(prepareLibrashaderSource)
 
     from(librashaderSourceDir.map { it.file("include/librashader.h") })
@@ -511,6 +549,7 @@ val copyLibrashaderHeaders by tasks.registering(Copy::class) {
 val writeLibrashaderRevision by tasks.registering {
     group = "build"
     description = "Writes the pinned librashader revision used by the Android build."
+    onlyIf { !librashaderPrebuiltReady() }
 
     inputs.property("librashaderPinnedRevision", librashaderPinnedRevision)
     outputs.file(librashaderRevisionFile)
@@ -527,6 +566,7 @@ val copyLibrashaderAbiArtifacts = librashaderAbiTargets.map { abiTarget ->
     val installRustTarget = tasks.register<Exec>("installLibrashader${capitalizedAbi}RustTarget") {
         group = "build"
         description = "Installs Rust target ${abiTarget.rustTarget} for librashader."
+    onlyIf { !librashaderPrebuiltReady() }
         dependsOn(prepareLibrashaderSource)
 
         commandLine(resolveBuildTool("rustup"), "target", "add", abiTarget.rustTarget)
@@ -535,6 +575,7 @@ val copyLibrashaderAbiArtifacts = librashaderAbiTargets.map { abiTarget ->
     val compileLibrashader = tasks.register<Exec>("compileLibrashader${capitalizedAbi}") {
         group = "build"
         description = "Compiles librashader for ${abiTarget.abi}."
+    onlyIf { !librashaderPrebuiltReady() }
         dependsOn(prepareLibrashaderSource, installRustTarget)
 
         val hostTag = androidNdkHostTag()
@@ -587,6 +628,7 @@ val copyLibrashaderAbiArtifacts = librashaderAbiTargets.map { abiTarget ->
     tasks.register<Copy>("copyLibrashader${capitalizedAbi}Artifacts") {
         group = "build"
         description = "Copies librashader artifacts for ${abiTarget.abi}."
+        onlyIf { !librashaderPrebuiltReady() }
         dependsOn(compileLibrashader)
 
         val hostTag = androidNdkHostTag()
@@ -609,6 +651,7 @@ val copyLibrashaderAbiArtifacts = librashaderAbiTargets.map { abiTarget ->
 val buildLibrashaderAndroid by tasks.registering {
     group = "build"
     description = "Builds the pinned librashader Vulkan C API for Android ABIs."
+    onlyIf { !librashaderPrebuiltReady() }
     dependsOn(copyLibrashaderHeaders)
     dependsOn(writeLibrashaderRevision)
     dependsOn(copyLibrashaderAbiArtifacts)

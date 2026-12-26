@@ -63,6 +63,7 @@ enum EmuCmd {
     Reset { hard: bool },
     SetPaused(bool),
     SaveState(PathBuf),
+    SaveStateWithThumb { state_path: PathBuf, thumb_path: PathBuf, label: String, playtime_secs: u64 },
     LoadState(PathBuf),
     RewindStep,
     SetCheats(Vec<CheatEntry>),
@@ -77,7 +78,47 @@ enum EmuCmd {
     LoadAmiibo(PathBuf),
     RemoveAmiibo,
     TapeAction(&'static str),
+    RaReset,
+    RaActivateSession { achs: Vec<(u32, String)>, lbs: Vec<(u32, String, String)>, rp: String },
+    NetplayStartLocal(String),
+    NetplayStartLanHost { title: String, room_name: String, port: u16 },
+    NetplayStartLanClient { host_ip: String, port: u16 },
+    NetplayStartInternet { mode: i32, room_code: String, slot: i32, title: String },
+    NetplayStop,
+    NetplayPushRelay { frame: u32, channel: u16, slot: u8, flags: u8, payload: Vec<u8> },
+    NetplaySetRelayInfo { player_count: i32, ping_ms: i32 },
     Shutdown,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct StormRaEventC {
+    event_type: c_int,
+    id: u32,
+    value: i32,
+    target: i32,
+    formatted: [c_char; 64],
+}
+
+impl Default for StormRaEventC {
+    fn default() -> Self {
+        Self {
+            event_type: 0,
+            id: 0,
+            value: 0,
+            target: 0,
+            formatted: [0; 64],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize)]
+pub struct CoreRaEvent {
+    pub event_type: i32,
+    pub id: u32,
+    pub value: i32,
+    pub target: i32,
+    pub formatted: String,
 }
 
 pub struct CoreHost {
@@ -98,6 +139,10 @@ pub struct CoreHost {
     rewind_enabled: Arc<AtomicBool>,
     #[allow(dead_code)]
     rewind_limit_bytes: Arc<AtomicU64>,
+    ra_events_out: Arc<Mutex<Vec<CoreRaEvent>>>,
+    ra_rich_presence: Arc<Mutex<String>>,
+    netplay_out_q: Arc<Mutex<Vec<(u32, u16, u8, u8, Vec<u8>)>>>,
+    last_raw_frame: Arc<Mutex<Option<(u32, u32, Vec<u8>)>>>,
     thread: Mutex<Option<thread::JoinHandle<()>>>,
 }
 
@@ -121,6 +166,10 @@ impl CoreHost {
         let loaded_ra_hash = Arc::new(Mutex::new(String::new()));
         let rewind_enabled = Arc::new(AtomicBool::new(true));
         let rewind_limit_bytes = Arc::new(AtomicU64::new(32 * 1024 * 1024));
+        let ra_events_out = Arc::new(Mutex::new(Vec::new()));
+        let ra_rich_presence = Arc::new(Mutex::new(String::new()));
+        let netplay_out_q = Arc::new(Mutex::new(Vec::new()));
+        let last_raw_frame = Arc::new(Mutex::new(None));
 
         let t_tel = Arc::clone(&telemetry);
         let t_in = Arc::clone(&input);
@@ -135,6 +184,10 @@ impl CoreHost {
         let t_hash = Arc::clone(&loaded_ra_hash);
         let t_rew_en = Arc::clone(&rewind_enabled);
         let t_rew_lim = Arc::clone(&rewind_limit_bytes);
+        let t_ra_ev = Arc::clone(&ra_events_out);
+        let t_ra_rp = Arc::clone(&ra_rich_presence);
+        let t_np_out = Arc::clone(&netplay_out_q);
+        let t_raw = Arc::clone(&last_raw_frame);
 
         let jh = thread::Builder::new()
             .name(format!("{}-emu", spec::SLUG))
@@ -156,6 +209,10 @@ impl CoreHost {
                     loaded_ra_hash: t_hash,
                     rewind_enabled: t_rew_en,
                     rewind_limit_bytes: t_rew_lim,
+                    ra_events_out: t_ra_ev,
+                    ra_rich_presence: t_ra_rp,
+                    netplay_out_q: t_np_out,
+                    last_raw_frame: t_raw,
                     rom_loaded: false,
                     game_id: String::new(),
                     game_title: String::new(),
@@ -197,6 +254,10 @@ impl CoreHost {
             loaded_ra_hash,
             rewind_enabled,
             rewind_limit_bytes,
+            ra_events_out,
+            ra_rich_presence,
+            netplay_out_q,
+            last_raw_frame,
             thread: Mutex::new(jh),
         }
     }
@@ -242,8 +303,55 @@ impl CoreHost {
     pub fn save_state(&self, path: PathBuf) {
         self.send(EmuCmd::SaveState(path));
     }
+    pub fn save_state_with_thumb(&self, state_path: PathBuf, thumb_path: PathBuf, label: String, playtime_secs: u64) {
+        self.send(EmuCmd::SaveStateWithThumb { state_path, thumb_path, label, playtime_secs });
+    }
     pub fn load_state(&self, path: PathBuf) {
         self.send(EmuCmd::LoadState(path));
+    }
+    pub fn subscribe_audio_tap(&self) -> tokio::sync::broadcast::Receiver<Arc<Vec<i16>>> {
+        self.audio.subscribe_tap()
+    }
+    pub fn capture_raw_frame_rgba(&self) -> Option<(u32, u32, Vec<u8>)> {
+        self.last_raw_frame.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+    pub fn ra_reset(&self) {
+        self.send(EmuCmd::RaReset);
+    }
+    pub fn ra_activate_session(&self, achs: Vec<(u32, String)>, lbs: Vec<(u32, String, String)>, rp: String) {
+        self.send(EmuCmd::RaActivateSession { achs, lbs, rp });
+    }
+    pub fn drain_ra_events(&self) -> Vec<CoreRaEvent> {
+        let mut g = self.ra_events_out.lock().unwrap_or_else(|e| e.into_inner());
+        std::mem::take(&mut *g)
+    }
+    pub fn ra_rich_presence(&self) -> String {
+        self.ra_rich_presence.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+    pub fn netplay_start_local(&self, title: String) {
+        self.send(EmuCmd::NetplayStartLocal(title));
+    }
+    pub fn netplay_start_lan_host(&self, title: String, room_name: String, port: u16) {
+        self.send(EmuCmd::NetplayStartLanHost { title, room_name, port });
+    }
+    pub fn netplay_start_lan_client(&self, host_ip: String, port: u16) {
+        self.send(EmuCmd::NetplayStartLanClient { host_ip, port });
+    }
+    pub fn netplay_start_internet(&self, mode: i32, room_code: String, slot: i32, title: String) {
+        self.send(EmuCmd::NetplayStartInternet { mode, room_code, slot, title });
+    }
+    pub fn netplay_stop(&self) {
+        self.send(EmuCmd::NetplayStop);
+    }
+    pub fn netplay_push_relay_packet(&self, frame: u32, channel: u16, slot: u8, flags: u8, payload: &[u8]) {
+        self.send(EmuCmd::NetplayPushRelay { frame, channel, slot, flags, payload: payload.to_vec() });
+    }
+    pub fn netplay_set_relay_info(&self, player_count: i32, ping_ms: i32) {
+        self.send(EmuCmd::NetplaySetRelayInfo { player_count, ping_ms });
+    }
+    pub fn netplay_poll_outbound_relay(&self) -> Option<(u32, u16, u8, u8, Vec<u8>)> {
+        let mut g = self.netplay_out_q.lock().unwrap_or_else(|e| e.into_inner());
+        if g.is_empty() { None } else { Some(g.remove(0)) }
     }
     pub fn rewind_step(&self) {
         self.audio.flush_rewind_audio();
@@ -265,6 +373,14 @@ impl CoreHost {
         self.audio.set_panorama(level);
         self.send(EmuCmd::SetStereoPanorama(level));
     }
+    pub fn set_audio_volume(&self, v: f32) {
+        self.audio.set_volume(v);
+    }
+
+    pub fn set_audio_muted(&self, m: bool) {
+        self.audio.set_muted(m);
+    }
+
     pub fn set_audio_latency_ms(&self, ms: u32) {
         self.audio.set_latency_ms(ms);
         self.send(EmuCmd::SetAudioLatencyMs(ms));
@@ -447,6 +563,7 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if u { m |= 1 << 6; }
         if d { m |= 1 << 7; }
         if c { m |= 1 << 8; }
+        if l2 && r2 { m |= 1 << 9; }
         if x { m |= 1 << 10; }
         if y { m |= 1 << 11; }
         if lb { m |= 1 << 12; }
@@ -460,7 +577,7 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if x { m |= 1 << 2; }
         if y { m |= 1 << 3; }
         if z { m |= 1 << 4; }
-        if st { m |= 1 << 5; }
+        if st { m |= (1 << 5) | (1 << 15); }
         if u { m |= 1 << 6; }
         if d { m |= 1 << 7; }
         if l { m |= 1 << 8; }
@@ -472,6 +589,8 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if sel { m |= 1 << 14; }
         if home { m |= 1 << 18; }
         if c { m |= 1 << 28; }
+        if z { m |= 1 << 29; }
+        if z { m |= 1 << 29; }
         m
     } else if prefix.contains("wii_u") {
         // A=0, B=1, X=2, Y=3, L=4, R=5, ZL=6, ZR=7, PLUS=8, MINUS=9, HOME=10, U=11, D=12, L=13, R=14, L3=15, R3=16
@@ -638,10 +757,32 @@ struct StandardCore {
     load_amiibo_file: Option<unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int>,
     remove_amiibo: Option<unsafe extern "C" fn(*mut c_void)>,
     get_rumble: Option<unsafe extern "C" fn(*mut c_void) -> f32>,
+    get_rumble_state_u32: Option<unsafe extern "C" fn(*mut c_void, c_int) -> u32>,
+    get_rumble_strength: Option<unsafe extern "C" fn(*mut c_void, c_int) -> f32>,
+    set_player_analog: Option<unsafe extern "C" fn(*mut c_void, c_int, i16, i16)>,
+    disc_swap_next: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    set_disc_index: Option<unsafe extern "C" fn(*mut c_void, c_int) -> c_int>,
     get_vmu_lcd: Option<unsafe extern "C" fn(*mut c_void, *mut u32, c_int) -> c_int>,
     vmu_set_buttons: Option<unsafe extern "C" fn(*mut c_void, u32)>,
     fds_flip_side: Option<unsafe extern "C" fn(*mut c_void)>,
     set_mvs_service: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    // Optional RA runtime hooks (Step B1)
+    ra_reset: Option<unsafe extern "C" fn(*mut c_void)>,
+    ra_clear_all: Option<unsafe extern "C" fn(*mut c_void)>,
+    ra_activate_achievement: Option<unsafe extern "C" fn(*mut c_void, u32, *const c_char) -> c_int>,
+    ra_activate_leaderboard: Option<unsafe extern "C" fn(*mut c_void, u32, *const c_char, *const c_char) -> c_int>,
+    ra_activate_rich_presence: Option<unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int>,
+    ra_poll_event: Option<unsafe extern "C" fn(*mut c_void, *mut StormRaEventC) -> c_int>,
+    ra_get_rich_presence: Option<unsafe extern "C" fn(*mut c_void, *mut c_char, c_int) -> c_int>,
+    // Optional Netplay hooks (Step B2)
+    np_start_local: Option<unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int>,
+    np_start_lan_host: Option<unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, u16) -> c_int>,
+    np_start_lan_client: Option<unsafe extern "C" fn(*mut c_void, *const c_char, u16) -> c_int>,
+    np_start_internet: Option<unsafe extern "C" fn(*mut c_void, c_int, *const c_char, c_int, *const c_char, *const c_void, *mut c_void) -> c_int>,
+    np_push_relay: Option<unsafe extern "C" fn(*mut c_void, u32, u16, u8, u8, *const u8, u16) -> c_int>,
+    np_poll_outbound: Option<unsafe extern "C" fn(*mut c_void, *mut u32, *mut u16, *mut u8, *mut u8, *mut u8, c_int) -> c_int>,
+    np_set_relay_info: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int) -> c_int>,
+    np_stop: Option<unsafe extern "C" fn(*mut c_void)>,
 }
 
 // ---------- ABI 2: Saturn ----------
@@ -654,6 +795,7 @@ struct SaturnCore {
     unload_game: Option<unsafe extern "C" fn(*mut c_void)>,
     set_keys: Option<unsafe extern "C" fn(*mut c_void, c_int, u32)>,
     set_analog: Option<unsafe extern "C" fn(*mut c_void, c_int, i16, i16, u16, u16)>,
+    get_audio_sample_rate: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     run_frame: unsafe extern "C" fn(*mut c_void) -> c_int,
     get_video_info: Option<unsafe extern "C" fn(*mut c_void, *mut c_int, *mut c_int, *mut f32, *mut f32) -> c_int>,
     copy_frame: unsafe extern "C" fn(*mut c_void, *mut u32, c_int, c_int) -> c_int,
@@ -1125,6 +1267,10 @@ struct EmuRunner {
     rewind_enabled: Arc<AtomicBool>,
     #[allow(dead_code)]
     rewind_limit_bytes: Arc<AtomicU64>,
+    ra_events_out: Arc<Mutex<Vec<CoreRaEvent>>>,
+    ra_rich_presence: Arc<Mutex<String>>,
+    netplay_out_q: Arc<Mutex<Vec<(u32, u16, u8, u8, Vec<u8>)>>>,
+    last_raw_frame: Arc<Mutex<Option<(u32, u32, Vec<u8>)>>>,
     rom_loaded: bool,
     game_id: String,
     game_title: String,
@@ -1255,11 +1401,31 @@ impl EmuRunner {
             set_keypad: load_opt(&lib, pfx, "set_keypad", exp),
             load_amiibo_file: load_opt(&lib, pfx, "load_amiibo_file", exp),
             remove_amiibo: load_opt(&lib, pfx, "remove_amiibo", exp),
-            get_rumble: load_opt_any(&lib, pfx, &["get_rumble_state", "get_rumble"], exp),
+            get_rumble: load_opt(&lib, pfx, "get_rumble", exp),
+            get_rumble_state_u32: load_opt(&lib, pfx, "get_rumble_state", exp),
+            get_rumble_strength: load_opt(&lib, pfx, "get_rumble_strength", exp),
+            set_player_analog: load_opt(&lib, pfx, "set_player_analog", exp),
+            disc_swap_next: load_opt(&lib, pfx, "disc_swap_next", exp),
+            set_disc_index: load_opt(&lib, pfx, "set_disc_index", exp),
             get_vmu_lcd: load_opt(&lib, pfx, "get_vmu_lcd", exp),
             vmu_set_buttons: load_opt(&lib, pfx, "vmu_set_buttons", exp),
             fds_flip_side: load_opt(&lib, pfx, "fds_flip_side", exp),
             set_mvs_service: load_opt(&lib, pfx, "set_mvs_service", exp),
+            ra_reset: load_opt(&lib, pfx, "ra_reset", exp),
+            ra_clear_all: load_opt(&lib, pfx, "ra_clear_all", exp),
+            ra_activate_achievement: load_opt(&lib, pfx, "ra_activate_achievement", exp),
+            ra_activate_leaderboard: load_opt(&lib, pfx, "ra_activate_leaderboard", exp),
+            ra_activate_rich_presence: load_opt(&lib, pfx, "ra_activate_rich_presence", exp),
+            ra_poll_event: load_opt(&lib, pfx, "ra_poll_event", exp),
+            ra_get_rich_presence: load_opt(&lib, pfx, "ra_get_rich_presence", exp),
+            np_start_local: load_opt(&lib, pfx, "netplay_start_local", exp),
+            np_start_lan_host: load_opt(&lib, pfx, "netplay_start_lan_host", exp),
+            np_start_lan_client: load_opt(&lib, pfx, "netplay_start_lan_client", exp),
+            np_start_internet: load_opt(&lib, pfx, "netplay_start_internet", exp),
+            np_push_relay: load_opt(&lib, pfx, "netplay_push_relay_packet", exp),
+            np_poll_outbound: load_opt(&lib, pfx, "netplay_poll_outbound_relay", exp),
+            np_set_relay_info: load_opt(&lib, pfx, "netplay_set_relay_info", exp),
+            np_stop: load_opt(&lib, pfx, "netplay_stop", exp),
             ctx,
             prefix: spec::SPEC.symbol_prefix,
             _lib: lib,
@@ -1308,6 +1474,7 @@ impl EmuRunner {
             get_loaded_ra_hash: load_opt(&lib, pfx, "get_loaded_ra_hash", exp),
             set_hardcore_mode: load_opt(&lib, pfx, "set_hardcore_mode", exp),
             ctx,
+            get_audio_sample_rate: load_opt(&lib, "storm_saturn", "get_audio_sample_rate", exp),
             _lib: lib,
         }))
     }
@@ -1625,6 +1792,21 @@ impl EmuRunner {
                 self.update_telemetry(if p { 0.0 } else { self.target_fps }, 0.0);
             }
             EmuCmd::SaveState(p) => self.save_state_inner(&p),
+            EmuCmd::SaveStateWithThumb { state_path, thumb_path, label, playtime_secs } => {
+                self.save_state_inner(&state_path);
+                crate::saves_mgr::write_state_meta(&state_path, &label, playtime_secs);
+                if self.video_w > 0 && self.video_h > 0 {
+                    let px_n = self.video_w * self.video_h;
+                    if px_n <= self.scratch_rgba.len() {
+                        let bytes = unsafe {
+                            std::slice::from_raw_parts(self.scratch_rgba.as_ptr() as *const u8, px_n * 4)
+                        };
+                        if let Some(img) = image::RgbaImage::from_raw(self.video_w as u32, self.video_h as u32, bytes.to_vec()) {
+                            let _ = img.save(&thumb_path);
+                        }
+                    }
+                }
+            }
             EmuCmd::LoadState(p) => self.load_state_inner(&p),
             EmuCmd::RewindStep => self.rewind_step_inner(),
             EmuCmd::SetCheats(list) => self.apply_cheats(&list),
@@ -1686,8 +1868,12 @@ impl EmuRunner {
                                 } else if let (Some(f), Some(p)) = (sc.swap_media, path_opt.as_ref()) {
                                     let cp = to_cstr(&p.to_string_lossy());
                                     let _ = f(sc.ctx, idx, cp.as_ptr());
+                                } else if let Some(f) = sc.set_disc_index {
+                                    let _ = f(sc.ctx, idx);
                                 } else if let Some(f) = sc.swap_disc_idx {
                                     let _ = f(sc.ctx, idx);
+                                } else if let Some(f) = sc.disc_swap_next {
+                                    let _ = f(sc.ctx);
                                 }
                             }
                             LoadedCore::Saturn(sc) => {
@@ -1741,6 +1927,89 @@ impl EmuRunner {
                     }
                 }
             }
+            EmuCmd::RaReset => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.ra_clear_all { unsafe { f(sc.ctx); } }
+                    if let Some(f) = sc.ra_reset { unsafe { f(sc.ctx); } }
+                }
+            }
+            EmuCmd::RaActivateSession { achs, lbs, rp } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    unsafe {
+                        if let Some(f) = sc.ra_clear_all { f(sc.ctx); }
+                        if let Some(f) = sc.ra_activate_achievement {
+                            for (id, mem) in achs {
+                                let mc = to_cstr(&mem);
+                                let _ = f(sc.ctx, id, mc.as_ptr());
+                            }
+                        }
+                        if let Some(f) = sc.ra_activate_leaderboard {
+                            for (id, mem, fmt) in lbs {
+                                let mc = to_cstr(&mem);
+                                let fc = to_cstr(&fmt);
+                                let _ = f(sc.ctx, id, mc.as_ptr(), fc.as_ptr());
+                            }
+                        }
+                        if !rp.is_empty() {
+                            if let Some(f) = sc.ra_activate_rich_presence {
+                                let rc = to_cstr(&rp);
+                                let _ = f(sc.ctx, rc.as_ptr());
+                            }
+                        }
+                    }
+                }
+            }
+            EmuCmd::NetplayStartLocal(title) => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_start_local {
+                        let tc = to_cstr(&title);
+                        unsafe { let _ = f(sc.ctx, tc.as_ptr()); }
+                    }
+                }
+            }
+            EmuCmd::NetplayStartLanHost { title, room_name, port } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_start_lan_host {
+                        let tc = to_cstr(&title);
+                        let rc = to_cstr(&room_name);
+                        unsafe { let _ = f(sc.ctx, tc.as_ptr(), rc.as_ptr(), port); }
+                    }
+                }
+            }
+            EmuCmd::NetplayStartLanClient { host_ip, port } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_start_lan_client {
+                        let hc = to_cstr(&host_ip);
+                        unsafe { let _ = f(sc.ctx, hc.as_ptr(), port); }
+                    }
+                }
+            }
+            EmuCmd::NetplayStartInternet { mode, room_code, slot, title } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_start_internet {
+                        let rc = to_cstr(&room_code);
+                        let tc = to_cstr(&title);
+                        unsafe { let _ = f(sc.ctx, mode, rc.as_ptr(), slot, tc.as_ptr(), ptr::null(), ptr::null_mut()); }
+                    }
+                }
+            }
+            EmuCmd::NetplayStop => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_stop { unsafe { f(sc.ctx); } }
+                }
+            }
+            EmuCmd::NetplayPushRelay { frame, channel, slot, flags, payload } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_push_relay {
+                        unsafe { let _ = f(sc.ctx, frame, channel, slot, flags, payload.as_ptr(), payload.len().min(u16::MAX as usize) as u16); }
+                    }
+                }
+            }
+            EmuCmd::NetplaySetRelayInfo { player_count, ping_ms } => {
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.np_set_relay_info { unsafe { let _ = f(sc.ctx, player_count, ping_ms); } }
+                }
+            }
             EmuCmd::Shutdown => {}
         }
     }
@@ -1781,15 +2050,15 @@ impl EmuRunner {
                 }
                 LoadedCore::Spectrum(sc) => {
                     let rc = (sc.load_file)(sc.ctx, p_c.as_ptr());
-                    if rc == 0 {
+                    if rc == 1 {
                         if let Some(f) = sc.get_loaded_ra_hash { let _ = f(sc.ctx, ra_buf.as_mut_ptr()); }
                     }
-                    rc == 0
+                    rc == 1
                 }
                 LoadedCore::Windos(sc) => (sc.load_game)(sc.ctx, p_c.as_ptr(), 0) == 0,
                 LoadedCore::StormDs(sc) => match std::fs::read(path) {
                     Ok(bytes) => {
-                        (sc.load_rom)(sc.handle, bytes.as_ptr(), bytes.len(), p_c.as_ptr(), s_c.as_ptr()) == 0
+                        (sc.load_rom)(sc.handle, bytes.as_ptr(), bytes.len(), p_c.as_ptr(), s_c.as_ptr()) != 0
                     }
                     Err(e) => {
                         err_msg = Some(format!("Failed reading ROM: {e}"));
@@ -1904,6 +2173,9 @@ impl EmuRunner {
                     } else if let Some(fk) = sc.set_keys {
                         fk(sc.ctx, remap_keys_for_prefix(ports[0], sc.prefix));
                     }
+                    if let Some(fpa) = sc.set_player_analog {
+                        fpa(sc.ctx, 0, analog.lx, analog.ly);
+                    }
                     if let Some(fm) = sc.set_mic { fm(sc.ctx, if mic { 1 } else { 0 }); }
                     if let Some(fz) = sc.set_zapper { fz(sc.ctx, px, py, if pdown { 1 } else { 0 }, if poff { 1 } else { 0 }); }
                     if let Some(fl) = sc.set_lightgun { fl(sc.ctx, px, py, if pdown { 1 } else { 0 }, if poff { 1 } else { 0 }); }
@@ -1921,7 +2193,7 @@ impl EmuRunner {
                     }
                     let uw = (w.max(1) as usize).min(MAX_VIDEO_W);
                     let uh = (h.max(1) as usize).min(MAX_VIDEO_H);
-                    if (sc.copy_frame)(sc.ctx, self.scratch_rgba.as_mut_ptr(), uw as c_int, PIXEL_FMT_RGBA8888) == 0 {
+                    if (sc.copy_frame)(sc.ctx, self.scratch_rgba.as_mut_ptr(), uw as c_int, PIXEL_FMT_RGBA8888) == 1 {
                         self.video_w = uw;
                         self.video_h = uh;
                         if fps > 15.0 && fps < 145.0 { self.target_fps = fps; }
@@ -1933,11 +2205,15 @@ impl EmuRunner {
                             self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], 48000);
                         }
                     }
-                    if let Some(fr) = sc.get_rumble {
+                    if let Some(fr) = sc.get_rumble_strength {
+                        rumble = fr(sc.ctx, 0).clamp(0.0, 1.0);
+                    } else if let Some(fr) = sc.get_rumble_state_u32 {
+                        rumble = if fr(sc.ctx, 0) != 0 { 1.0 } else { 0.0 };
+                    } else if let Some(fr) = sc.get_rumble {
                         rumble = fr(sc.ctx).clamp(0.0, 1.0);
                     }
                     if let Some(fv) = sc.get_vmu_lcd {
-                        if fv(sc.ctx, self.scratch_vmu.as_mut_ptr(), 0) == 0 {
+                        if fv(sc.ctx, self.scratch_vmu.as_mut_ptr(), 0) == 1 {
                             self.has_vmu_frame = true;
                         }
                     }
@@ -1970,7 +2246,8 @@ impl EmuRunner {
                         let max_f = (self.scratch_audio.len() / 2) as c_int;
                         let n = ra(sc.ctx, self.scratch_audio.as_mut_ptr(), max_f);
                         if n > 0 {
-                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], 44100);
+                            let sr = sc.get_audio_sample_rate.map(|f| f(sc.ctx)).filter(|&r| r >= 8000 && r <= 192000).unwrap_or(44100) as u32;
+                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], sr);
                         }
                     }
                 }
@@ -1992,7 +2269,7 @@ impl EmuRunner {
                     }
                     let uw = (w.max(1) as usize).min(MAX_VIDEO_W);
                     let uh = (h.max(1) as usize).min(MAX_VIDEO_H);
-                    if (sc.copy_frame)(sc.ctx, self.scratch_rgba.as_mut_ptr(), uw as c_int, PIXEL_FMT_RGBA8888) == 0 {
+                    if (sc.copy_frame)(sc.ctx, self.scratch_rgba.as_mut_ptr(), uw as c_int, PIXEL_FMT_RGBA8888) == 1 {
                         self.video_w = uw;
                         self.video_h = uh;
                         if fps > 15.0 && fps < 145.0 { self.target_fps = fps; }
@@ -2102,7 +2379,7 @@ impl EmuRunner {
                     }
                     if self.rewind_enabled.load(Ordering::Relaxed) && stats.frame_index % 15 == 0 {
                         if let Some(rp) = sc.rewind_push {
-                            if rp(sc.handle) == 0 {
+                            if rp(sc.handle) != 0 {
                                 sc.rewind_count = sc.rewind_count.saturating_add(1).min(240);
                             }
                         }
@@ -2156,6 +2433,63 @@ impl EmuRunner {
         let src_u8 = unsafe {
             std::slice::from_raw_parts(self.scratch_rgba.as_ptr() as *const u8, px_bytes)
         };
+        if seq % 4 == 0 {
+            if let Ok(mut raw_g) = self.last_raw_frame.try_lock() {
+                *raw_g = Some((w, h, src_u8.to_vec()));
+            }
+        }
+        // Poll optional native RA events & netplay outbound relay packets at low overhead.
+        if let Some(LoadedCore::Standard(ref sc)) = self.core {
+            if let Some(poll_ev) = sc.ra_poll_event {
+                let mut ev = StormRaEventC::default();
+                for _ in 0..8 {
+                    let got = unsafe { poll_ev(sc.ctx, &mut ev) };
+                    if got <= 0 || ev.event_type == 0 {
+                        break;
+                    }
+                    let fmt_s = unsafe { CStr::from_ptr(ev.formatted.as_ptr()) }.to_string_lossy().to_string();
+                    if let Ok(mut q) = self.ra_events_out.try_lock() {
+                        q.push(CoreRaEvent {
+                            event_type: ev.event_type,
+                            id: ev.id,
+                            value: ev.value,
+                            target: ev.target,
+                            formatted: fmt_s,
+                        });
+                    }
+                }
+            }
+            if seq % 60 == 0 {
+                if let Some(grp) = sc.ra_get_rich_presence {
+                    let mut buf = [0 as c_char; 256];
+                    let rc = unsafe { grp(sc.ctx, buf.as_mut_ptr(), 256) };
+                    if rc >= 0 {
+                        let s = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_string_lossy().to_string();
+                        if let Ok(mut g) = self.ra_rich_presence.try_lock() {
+                            *g = s;
+                        }
+                    }
+                }
+            }
+            if let Some(poll_np) = sc.np_poll_outbound {
+                let mut out_fr = 0u32;
+                let mut out_ch = 0u16;
+                let mut out_sl = 0u8;
+                let mut out_fl = 0u8;
+                let mut out_buf = [0u8; 512];
+                for _ in 0..4 {
+                    let n = unsafe { poll_np(sc.ctx, &mut out_fr, &mut out_ch, &mut out_sl, &mut out_fl, out_buf.as_mut_ptr(), out_buf.len() as c_int) };
+                    if n <= 0 {
+                        break;
+                    }
+                    if let Ok(mut q) = self.netplay_out_q.try_lock() {
+                        if q.len() < 64 {
+                            q.push((out_fr, out_ch, out_sl, out_fl, out_buf[..(n as usize)].to_vec()));
+                        }
+                    }
+                }
+            }
+        }
         self.packet_buf.extend_from_slice(src_u8);
 
         if self.has_vmu_frame {
@@ -2210,8 +2544,8 @@ impl EmuRunner {
                 match c {
                     LoadedCore::Standard(sc) => sc.save_state_file.map(|f| f(sc.ctx, tmp_c.as_ptr()) == 0).unwrap_or(false),
                     LoadedCore::Saturn(sc) => sc.save_state_file.map(|f| f(sc.ctx, tmp_c.as_ptr()) == 0).unwrap_or(false),
-                    LoadedCore::Spectrum(sc) => sc.save_state_file.map(|f| f(sc.ctx, tmp_c.as_ptr()) == 0).unwrap_or(false),
-                    LoadedCore::StormDs(sc) => sc.save_state.map(|f| f(sc.handle, tmp_c.as_ptr()) == 0).unwrap_or(false),
+                    LoadedCore::Spectrum(sc) => sc.save_state_file.map(|f| f(sc.ctx, tmp_c.as_ptr()) == 1).unwrap_or(false),
+                    LoadedCore::StormDs(sc) => sc.save_state.map(|f| f(sc.handle, tmp_c.as_ptr()) != 0).unwrap_or(false),
                     LoadedCore::Windos(sc) => {
                         if let (Some(gsz), Some(sv)) = (sc.get_state_size, sc.save_state) {
                             let sz = gsz(sc.ctx);
@@ -2497,3 +2831,24 @@ fn create_high_res_timer() -> *mut c_void { ptr::null_mut() }
 fn wait_timer_ns(_timer: *mut c_void, remain_ns: i64) { thread::sleep(Duration::from_nanos(remain_ns.max(0) as u64)); }
 #[cfg(not(target_os = "windows"))]
 fn close_timer(_timer: *mut c_void) {}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keymap_gcw_includes_plus_and_r3() {
+        let mask = remap_keys_for_prefix(input::HKEY_START | input::HKEY_R3, "storm_gcw");
+        assert_ne!(mask & (1 << 5), 0);
+        assert_ne!(mask & (1 << 15), 0);
+        assert_ne!(mask & (1 << 29), 0);
+    }
+
+    #[test]
+    fn keymap_n64_includes_c_left_and_c_right() {
+        let m = remap_keys_for_prefix(input::HKEY_L3 | input::HKEY_L2 | input::HKEY_R2, "storm_n64");
+        assert_ne!(m & (1 << 8), 0);
+        assert_ne!(m & (1 << 9), 0);
+    }
+}

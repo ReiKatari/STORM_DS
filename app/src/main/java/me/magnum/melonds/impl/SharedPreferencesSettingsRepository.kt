@@ -1296,8 +1296,7 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun getSelectedVulkanDriverId(): String? = synchronized(driverListLock) {
-        return preferences.getString("video_vulkan_selected_driver_id", null)
-            ?: getInstalledVulkanDrivers().firstOrNull()?.id
+        return preferences.getString("video_vulkan_selected_driver_id", null)?.takeIf { it.isNotBlank() }
     }
 
     override fun setSelectedVulkanDriver(id: String) = synchronized(driverListLock) {
@@ -1308,6 +1307,7 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun getCustomVulkanDriverDisplayName(): String? {
+        if (getVulkanDriverMode() != VulkanDriverMode.CUSTOM) return null
         return getSelectedVulkanDriver()?.displayName
     }
 

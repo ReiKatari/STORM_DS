@@ -1,4 +1,4 @@
-/* STORM Unified Aurora Fluid Desktop Host Controller (app.js) */
+/* STORM Unified Aurora Fluid Desktop Host Controller (app.js) - Items 1-15 */
 (function () {
   "use strict";
 
@@ -14,105 +14,80 @@
     rewind: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>`,
     ff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>`,
     cam: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+    rec: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="15" height="16" rx="2"/><polygon points="22 7 17 12 22 17 22 7"/></svg>`,
+    note: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
     disc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`,
     lid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/></svg>`,
-    mic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>`,
+    mic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`,
     amiibo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z"/></svg>`,
-    vmu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="6" rx="1"/><circle cx="12" cy="16" r="2"/></svg>`,
+    vmu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="6" rx="1"/></svg>`,
     cheats: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
     pause: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>`,
     reset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
     exit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
-    layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
     dl: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
     arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
     trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/><path d="M4 22h16"/></svg>`,
     chev: `<svg class="ss-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`,
-    sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`,
-    expand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+    sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`
+  };
+
+  const DEFAULT_HOTKEYS = {
+    pause: "Escape", reset: "Ctrl+R", hard_reset: "Ctrl+Shift+R", stop_game: "Ctrl+Q",
+    frame_advance: "Period", fast_forward_hold: "Tab", fast_forward_toggle: "Shift+Tab",
+    slow_motion: "Backquote", rewind: "Backspace",
+    quick_save: "F5", quick_load: "F8", undo_load_state: "Ctrl+Z",
+    slot_prev: "F6", slot_next: "F7", slot_1: "Digit1", slot_2: "Digit2",
+    slot_3: "Digit3", slot_4: "Digit4", slot_5: "Digit5", open_saves_manager: "Ctrl+S",
+    screenshot: "F12", screenshot_raw: "Shift+F12", record_video_toggle: "F9",
+    open_notes: "F3", open_cheats: "F4", open_ra: "Ctrl+A", open_netplay: "Ctrl+N",
+    fullscreen: "F11", mute: "KeyM", volume_up: "Equal", volume_down: "Minus",
+    shader_next: "PageDown", shader_prev: "PageUp", bezel_toggle: "Ctrl+B",
+    skin3d_toggle: "Ctrl+Shift+S", depth3d_toggle: "Ctrl+D", neural_toggle: "Ctrl+U",
+    overlay_toggle: "Ctrl+O", dual_layout_cycle: "F2", dual_screen_swap: "Shift+F2",
+    vmu_toggle: "F10", disc_swap_next: "Ctrl+Shift+D", fds_flip_side: "Ctrl+F",
+    mic_hold: "KeyV", lid_toggle: "KeyL", turbo_toggle: "KeyT"
   };
 
   const DEFAULT_SETTINGS = {
-    lang: "ru",
-    theme: "midnight",
-    accent: "#8b5cf6",
-    font: "inter",
-    ui_scale: 1.0,
-    close_to_tray: true,
-    check_updates: true,
-    start_minimized: false,
-    shader: "sharp_bilinear",
-    aspect_mode: "4:3",
-    integer_scale: false,
-    brightness: 1.0,
-    contrast: 1.0,
-    saturation: 1.0,
-    scan_strength: 0.28,
-    tv_calibration_background: false,
-    dual_layout: "vertical",
-    volume: 85,
-    muted: false,
-    sample_rate: "48000",
-    audio_latency: 48,
-    resampler: "linear",
-    show_pad: false,
-    dpad_style: "cross",
-    rumble: true,
-    turbo_hz: 15,
-    region: "auto",
-    bios_path: "",
-    rewind_enabled: true,
-    rewind_frames: 600,
-    ff_speed: 3,
-    run_ahead: 0,
-    auto_save_sram: true,
-    skin3d_id: "none",
-    bezel_id: "none",
-    roms_dir: "",
-    saves_dir: "",
-    states_dir: "",
-    screenshots_dir: "",
-    cheats_dir: "",
-    ra_hardcore: false,
-    ra_presence: true,
-    ra_notify: true,
-    netplay_nick: "STORM Player",
-    netplay_port: 55435,
-    netplay_rollback: 2,
-    netplay_relay: "",
-    netplay_upnp: true,
-    settings_modal_w: 760,
-    settings_modal_h: 580
+    lang: "ru", theme: "midnight", accent: "#8b5cf6", font: "inter", ui_scale: 1.0,
+    close_to_tray: false, check_updates: true, auto_fetch_metadata: true,
+    shader: "sharp_bilinear", aspect_mode: "4:3", integer_scale: false,
+    brightness: 1.0, contrast: 1.0, saturation: 1.0, scan_strength: 0.28,
+    tv_calibration_background: false, dual_layout: "vertical",
+    neural_mode: "off", neural_sharpness: 0.6, neural_denoise: 0.25, neural_detail: 0.5,
+    depth3d_mode: "off", depth3d_strength: 0.5, depth3d_convergence: 0.0, depth3d_antighost: 0.35, depth3d_swap_eyes: false,
+    volume: 85, muted: false, sample_rate: "48000", audio_latency: 40,
+    show_pad: false, overlay_opacity: 0.72, overlay_scale: 1.0, dpad_style: "cross", overlay_animations: true, rumble: true, turbo_hz: 15,
+    region: "auto", bios_path: "", rewind_enabled: true, rewind_buffer_mb: 32, ff_speed: 2, run_ahead: 0, auto_save_sram: true,
+    skin3d_id: "none", bezel_id: "none",
+    roms_dir: "", saves_dir: "", states_dir: "", cheats_dir: "",
+    screenshots_dir: "", screenshot_format: "png", screenshot_quality: 92, screenshot_mode: "processed", screenshot_auto_game_folder: true, screenshot_template: "{game}_{date}_{time}",
+    videos_dir: "", video_format: "webm_vp9", video_fps: 60, video_bitrate_mbps: 12, video_resolution: "native", video_record_audio: true, video_auto_game_folder: true, video_template: "{game}_{date}_{time}",
+    ra_hardcore: false, ra_presence: true, ra_notify: true,
+    netplay_nick: "STORM Player", netplay_port: 55435, netplay_rollback: 2, netplay_relay: "https://stormgamesworld.ru/api/emulator/netplay", netplay_upnp: true,
+    hotkey_map: Object.assign({}, DEFAULT_HOTKEYS),
+    settings_modal_w: 880, settings_modal_h: 620
   };
 
   const App = {
     token: "",
-    spec: {
-      name: "STORM",
-      short_name: "EMULATOR",
-      platform: "Multi",
-      version: "1.0.0",
-      subtitle: "",
-      extensions: [".zip", ".7z"],
-      buttons: ["UP", "DOWN", "LEFT", "RIGHT", "SELECT", "START", "A", "B", "X", "Y", "L", "R"],
-      has_turbo: false,
-      has_dual_screen: false,
-      has_vmu: false,
-      has_disc: false,
-      has_lid: false,
-      has_mic: false,
-      has_amiibo: false,
-      has_cheats: true,
-      has_lightgun: false
-    },
+    spec: { name: "STORM", short_name: "EMU", slug: "", platforms: [], sgw_platform_ids: [], buttons: [] },
     settings: Object.assign({}, DEFAULT_SETTINGS),
-    state: { running: false, paused: false, game_id: null, game_title: "", fps: 60, disc_index: 0, disc_count: 1, rewind_frames: 0 },
+    state: { running: false, paused: false, game_id: null, game_title: "", fps: 60, disc_index: 0, disc_count: 1, rewind_frames: 0, current_slot: 0 },
     library: [],
+    collections: [],
     skins3d: [],
     bezels: [],
     sgwCatalog: [],
-    raStatus: { logged_in: false, username: "", points: 0, achievements: [], history: [] },
-    stats: { total_games: 0, total_hours: 0, sessions: 0, favorites: 0, activity: [], platforms: [] },
+    sgwShownCount: 48,
+    sgwSearchTimer: null,
+    raStatus: { logged_in: false, username: "", points: 0, softcore_points: 0, achievements: [], leaderboards: [] },
+    raFilter: "all",
+    npStatus: { active: false, mode: "idle", chat: [] },
+    npRooms: [],
+    npLanRooms: [],
+    stats: { total_games: 0, total_hours: 0, sessions: 0, favorites: 0 },
     updateInfo: null,
     nav: "library",
     viewMode: "grid",
@@ -123,37 +98,28 @@
     sgwPlatform: "all",
     sgwLang: "all",
     sgwSort: "popular",
+    studioGroupFilter: "all",
+    splitCompareActive: false,
     netplayMode: "local",
     activeSettingsTab: "general",
     activeHotkeysVisible: true,
     modalCleanup: null,
     _keyDownSet: new Set(),
+    _capturingHotkey: null,
     _hintTimer: null,
-    _hintEl: null,
+    _saveTimer: null,
 
     esc(s) {
-      return String(s == null ? "" : s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     },
-
-    lang() {
-      return this.settings.lang || (window.detectBrowserLang ? window.detectBrowserLang() : "ru");
-    },
-
+    lang() { return this.settings.lang || (window.detectBrowserLang ? window.detectBrowserLang() : "ru"); },
     t(key, vars) {
       let str = window.t ? window.t(this.lang(), key) : key;
       if (vars && typeof vars === "object") {
-        Object.keys(vars).forEach((k) => {
-          str = str.replace(new RegExp("\\{" + k + "\\}", "g"), String(vars[k]));
-        });
+        Object.keys(vars).forEach((k) => { str = str.replace(new RegExp("\\{" + k + "\\}", "g"), String(vars[k])); });
       }
       return str;
     },
-
     async api(path, opts) {
       const headers = Object.assign({ "Content-Type": "application/json" }, (opts && opts.headers) || {});
       if (this.token) headers["X-Storm-Token"] = this.token;
@@ -163,36 +129,21 @@
         const msg = ct.includes("json") ? JSON.stringify(await res.json()) : await res.text();
         throw new Error(msg || ("HTTP " + res.status));
       }
-      if (ct.includes("json")) return res.json();
-      return res.text();
+      return ct.includes("json") ? res.json() : res.text();
     },
-
     ipcSend(payload) {
       try {
-        if (window.ipc && typeof window.ipc.postMessage === "function") {
-          window.ipc.postMessage(JSON.stringify(payload));
-          return true;
-        }
-        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
-          window.chrome.webview.postMessage(payload);
-          return true;
-        }
+        if (window.ipc && typeof window.ipc.postMessage === "function") { window.ipc.postMessage(JSON.stringify(payload)); return true; }
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") { window.chrome.webview.postMessage(payload); return true; }
       } catch (_e) {}
       return false;
     },
-
     async windowAction(action, extra) {
       const body = Object.assign({ action }, extra || {});
       if (!this.ipcSend(Object.assign({ type: "window" }, body))) {
-        try {
-          await this.api("/api/window/" + encodeURIComponent(action), {
-            method: "POST",
-            body: JSON.stringify(extra || {})
-          });
-        } catch (_e) {}
+        try { await this.api("/api/window/" + encodeURIComponent(action), { method: "POST", body: JSON.stringify(extra || {}) }); } catch (_e) {}
       }
     },
-
     toast(msg, kind) {
       const stack = document.getElementById("toastStack");
       if (!stack) return;
@@ -200,44 +151,46 @@
       el.className = "toast " + (kind || "info");
       el.textContent = String(msg);
       stack.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 0.25s ease";
-        setTimeout(() => el.remove(), 260);
-      }, 3200);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s ease"; setTimeout(() => el.remove(), 260); }, 3200);
+    },
+    handleRaEvent(ev) {
+      if (!ev || !this.settings.ra_notify) return;
+      const el = document.getElementById("raPopupToast");
+      if (!el) return;
+      el.innerHTML = `${ICON.trophy}<span>${this.esc(ev.title || "Achievement")} (+${ev.points || 0})${ev.hardcore ? " [HC]" : ""}</span>`;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
     },
 
     applyTheme() {
       const s = this.settings;
-      const themes = (window.STORM_THEMES || []).map((t) => "theme-" + t.id);
-      themes.forEach((cls) => document.body.classList.remove(cls));
+      (window.STORM_THEMES || []).forEach((t) => document.body.classList.remove("theme-" + t.id));
       document.body.classList.add("theme-" + (s.theme || "midnight"));
-
-      const accList = window.STORM_ACCENTS || [];
-      const foundAcc = accList.find((a) => a.hex.toLowerCase() === String(s.accent || "").toLowerCase()) || accList[0];
-      if (foundAcc) {
-        document.documentElement.style.setProperty("--accent", foundAcc.hex);
-        document.documentElement.style.setProperty("--accent-rgb", foundAcc.rgb);
-        const lum = foundAcc.hex.toLowerCase() === "#e2e8f0" ? "#0f172a" : "#ffffff";
-        document.documentElement.style.setProperty("--accent-fg", lum);
+      const acc = (window.STORM_ACCENTS || []).find((a) => a.hex.toLowerCase() === String(s.accent || "").toLowerCase()) || (window.STORM_ACCENTS || [])[0];
+      if (acc) {
+        document.documentElement.style.setProperty("--accent", acc.hex);
+        document.documentElement.style.setProperty("--accent-rgb", acc.rgb);
+        document.documentElement.style.setProperty("--accent-fg", acc.hex.toLowerCase() === "#e2e8f0" ? "#0f172a" : "#ffffff");
       }
-
-      const fontList = window.STORM_UI_FONTS || [];
-      const foundFont = fontList.find((f) => f.id === s.font) || fontList[0];
-      if (foundFont) {
-        document.documentElement.style.setProperty("--font-family", foundFont.css);
-      }
-
-      const scale = Math.max(0.8, Math.min(1.35, Number(s.ui_scale) || 1));
-      document.documentElement.style.setProperty("--ui-scale", String(scale));
+      const f = (window.STORM_UI_FONTS || []).find((x) => x.id === s.font) || (window.STORM_UI_FONTS || [])[0];
+      if (f) document.documentElement.style.setProperty("--font-family", f.css);
+      document.documentElement.style.setProperty("--ui-scale", String(Math.max(0.8, Math.min(1.35, Number(s.ui_scale) || 1))));
       this.applyTvCalibrationBackground();
-
-      const langMeta = (window.STORM_LANGS || []).find((l) => l.code === this.lang());
+      const lm = (window.STORM_LANGS || []).find((l) => l.code === this.lang());
       document.documentElement.lang = this.lang();
-      document.documentElement.dir = (langMeta && langMeta.rtl) ? "rtl" : "ltr";
-
+      document.documentElement.dir = (lm && lm.rtl) ? "rtl" : "ltr";
       this.syncViewportVisuals();
       this.applyStaticI18n();
+    },
+
+    applyTvCalibrationBackground() {
+      const on = Boolean(this.settings.tv_calibration_background);
+      document.body.classList.toggle("tv-calib-bg-on", on);
+      const layer = document.getElementById("tvCalibrationBackgroundLayer");
+      if (layer) layer.classList.toggle("hidden", !on);
+      document.documentElement.style.setProperty("--tv-bg-b", String(this.settings.brightness ?? 1));
+      document.documentElement.style.setProperty("--tv-bg-c", String(this.settings.contrast ?? 1));
+      document.documentElement.style.setProperty("--tv-bg-s", String(this.settings.saturation ?? 1));
     },
 
     syncViewportVisuals() {
@@ -252,43 +205,46 @@
         aspectMode: s.aspect_mode || "4:3",
         integerScale: Boolean(s.integer_scale),
         dualMode: s.dual_layout || "vertical",
-        pointerKind: this.spec.has_lightgun ? "lightgun" : "touch"
+        pointerKind: this.spec.has_lightgun ? "lightgun" : "touch",
+        neural_mode: s.neural_mode || "off",
+        neural_sharpness: Number(s.neural_sharpness ?? 0.6),
+        neural_denoise: Number(s.neural_denoise ?? 0.25),
+        neural_detail: Number(s.neural_detail ?? 0.5),
+        depth3d_mode: s.depth3d_mode || "off",
+        depth3d_strength: Number(s.depth3d_strength ?? 0.5),
+        depth3d_convergence: Number(s.depth3d_convergence ?? 0.0),
+        depth3d_antighost: Number(s.depth3d_antighost ?? 0.35),
+        depth3d_swap_eyes: Boolean(s.depth3d_swap_eyes),
+        splitPos: this.splitCompareActive ? 0.5 : -1.0
       });
       window.STORM_VIEWPORT.applySkin(s.skin3d_id || "none");
       window.STORM_VIEWPORT.applyBezel(s.bezel_id || "none");
+      const pad = document.getElementById("padOverlay");
+      if (pad) {
+        pad.style.opacity = String(Number(s.overlay_opacity ?? 0.72));
+        pad.style.transform = `scale(${Number(s.overlay_scale ?? 1.0)})`;
+      }
     },
 
     applyStaticI18n() {
       const suffix = (this.spec.short_name || this.spec.name || "").replace(/^STORM\s+/i, "").trim().toUpperCase();
-      const tSuf = document.getElementById("titleAppSuffix");
-      const bSuf = document.getElementById("brandAppSuffix");
+      ["titleAppSuffix", "brandAppSuffix"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = suffix; });
       const bSub = document.getElementById("brandSubtitle");
-      if (tSuf) tSuf.textContent = suffix;
-      if (bSuf) bSuf.textContent = suffix;
       if (bSub) bSub.textContent = this.spec.subtitle || this.t("subtitle");
       document.title = suffix ? ("STORM " + suffix) : "STORM";
-
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (key) el.textContent = this.t(key);
-      });
-      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
-        const key = el.getAttribute("data-i18n-title");
-        if (key) el.setAttribute("title", this.t(key));
-      });
-      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-        const key = el.getAttribute("data-i18n-aria");
-        if (key) el.setAttribute("aria-label", this.t(key));
-      });
+      document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (k) el.textContent = this.t(k); });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => { const k = el.getAttribute("data-i18n-title"); if (k) el.setAttribute("title", this.t(k)); });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => { const k = el.getAttribute("data-i18n-aria"); if (k) el.setAttribute("aria-label", this.t(k)); });
       this.updateBadges();
     },
 
     updateBadges() {
       const total = this.library.length;
       const favs = this.library.filter((g) => g.favorite).length;
-      const rec = this.library.filter((g) => g.last_played).length;
+      const rec = this.library.filter((g) => g.last_played_at || g.last_played).length;
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
       setTxt("headerGameCount", total);
+      setTxt("headerGameWord", window.formatGamesCount ? window.formatGamesCount(this.lang(), total) : this.t("live_games"));
       setTxt("badgeLibrary", total);
       setTxt("badgeFav", favs);
       setTxt("badgeRecent", rec);
@@ -297,269 +253,183 @@
     async boot() {
       const urlParams = new URLSearchParams(location.search);
       this.token = urlParams.get("token") || window.__STORM_TOKEN__ || "";
-
-      this.bindShell();
-      this.bindHintEngine();
-      this.bindGlobalKeys();
+      try { const sp = await this.api("/api/spec"); if (sp && sp.name) this.spec = Object.assign({}, this.spec, sp); } catch (_e) {}
+      try {
+        const st = await this.api("/api/settings");
+        if (st && typeof st === "object") {
+          const hk = Object.assign({}, DEFAULT_HOTKEYS, st.hotkey_map || {});
+          this.settings = Object.assign({}, DEFAULT_SETTINGS, st, { hotkey_map: hk });
+        }
+      } catch (_e) {}
+      try { const sk = await this.api("/api/assets/skins3d"); this.skins3d = Array.isArray(sk) ? sk : (sk.skins || sk.items || []); } catch (_e) {}
+      try { const bz = await this.api("/api/assets/bezels"); this.bezels = Array.isArray(bz) ? bz : (bz.bezels || bz.items || []); } catch (_e) {}
+      await Promise.all([this.loadLibrary(), this.loadCollections(), this.loadRaStatus()]);
 
       if (window.STORM_VIEWPORT) {
-        window.STORM_VIEWPORT.init({
-          token: this.token,
-          onInput: (mask, port) => {
-            this.api("/api/input/state", { method: "POST", body: JSON.stringify({ mask, port }) }).catch(() => {});
-          },
-          onPointer: (payload) => {
-            this.api("/api/input/pointer", { method: "POST", body: JSON.stringify(payload) }).catch(() => {});
-          },
-          onTelemetry: (tel) => this.handleTelemetry(tel)
-        });
+        window.STORM_VIEWPORT.init({ token: this.token, onTelemetry: (tel) => this.handleTelemetry(tel) });
       }
-
-      // Hydrate from Rust Axum backend gracefully
-      await Promise.allSettled([
-        this.loadSpec(),
-        this.loadSettings(),
-        this.loadLibrary(),
-        this.loadState(),
-        this.loadAssets(),
-        this.loadRaStatus()
-      ]);
-
+      this.bindChrome();
+      this.bindGlobalKeys();
+      this.bindHintEngine();
       this.applyTheme();
+      this.renderSidebarCollections();
       this.render();
-      this.enhanceRanges(document);
-      this.enhanceSelects(document);
-
-      if (this.settings.check_updates) {
-        this.checkUpdates(true);
+      if (this.settings.check_updates) setTimeout(() => this.checkUpdates(true), 2500);
+      if (this.settings.auto_fetch_metadata && this.library.some((g) => !g.cover_url || !g.metadata_fetched)) {
+        setTimeout(() => {
+          this.api("/api/library/fetch_metadata", { method: "POST", body: "{}" })
+            .then(() => setTimeout(() => this.loadLibrary().then(() => { if (this.nav === "library") this.render(); }), 3000))
+            .catch(() => {});
+        }, 1200);
       }
+      this.exposeDebug();
+    },
 
-      // Expose silent screenshot capture hooks
+    exposeDebug() {
       window.__STORM_DEBUG__ = {
-        showView: (name) => {
-          this.closeModal();
-          this.hidePlayer();
-          this.nav = name || "library";
-          this.render();
-          return true;
-        },
-        openSettings: (tab) => {
-          this.openSettingsModal(tab || "general");
-          return true;
-        },
-        openGuide: (chapterIdx) => {
-          this.closeModal();
-          this.hidePlayer();
-          this.nav = "guide";
-          if (window.STORM_GUIDE && typeof chapterIdx === "number") {
-            window.STORM_GUIDE.chapterIdx = chapterIdx;
-            window.STORM_GUIDE.pinIdx = 0;
-          }
-          this.render();
-          return true;
-        },
-        openPlayer: () => {
-          this.closeModal();
-          this.showPlayer({ id: "preview", title: this.spec.name + " Demo" });
-          if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.setCalibration(true);
-          return true;
-        },
-        openPause: () => {
-          this.closeModal();
-          this.showPlayer({ id: "preview", title: this.spec.name + " Demo" });
-          if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.setCalibration(true);
-          this.togglePauseOverlay(true);
-          return true;
-        }
+        showView: (v) => { this.closeModal(); this.nav = v; this.hidePlayer(); this.render(); },
+        openSettings: (tab) => { this.closeModal(); this.openSettingsModal(tab || "general"); },
+        openPlayer: () => { this.closeModal(); this.showPlayer({ id: "preview", title: this.spec.name || "Preview" }); },
+        openPause: () => { this.closeModal(); this.showPlayer({ id: "preview", title: this.spec.name || "Preview" }); this.togglePauseOverlay(true); },
+        openGuide: (step) => { this.closeModal(); this.nav = "guide"; this.hidePlayer(); this.render(); if (window.STORM_GUIDE && typeof step === "number") window.STORM_GUIDE.setStep(step, this); }
       };
     },
 
-    async loadSpec() {
-      const data = await this.api("/api/spec");
-      if (data && typeof data === "object") this.spec = Object.assign({}, this.spec, data);
-    },
-
-    async loadSettings() {
-      const data = await this.api("/api/settings");
-      if (data && typeof data === "object") {
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
-      }
-    },
-
-    async saveSettings(patch) {
-      this.settings = Object.assign({}, this.settings, patch || {});
-      this.applyTheme();
-      try {
-        await this.api("/api/settings", { method: "POST", body: JSON.stringify(this.settings) });
-      } catch (_e) {}
-    },
-
     async loadLibrary() {
-      const data = await this.api("/api/library");
-      this.library = Array.isArray(data) ? data : (Array.isArray(data.games) ? data.games : []);
+      try { const d = await this.api("/api/library"); this.library = Array.isArray(d) ? d : (d.items || d.games || []); } catch (_e) { this.library = []; }
       this.updateBadges();
     },
-
-    async loadState() {
-      const data = await this.api("/api/state");
-      if (data && typeof data === "object") {
-        this.state = Object.assign({}, this.state, data);
-      }
+    async loadCollections() {
+      try { const d = await this.api("/api/collections"); this.collections = (d && d.collections) || []; } catch (_e) { this.collections = []; }
     },
-
-    async loadAssets() {
-      const [sk, bz] = await Promise.allSettled([
-        this.api("/api/assets/skins3d"),
-        this.api("/api/assets/bezels")
-      ]);
-      if (sk.status === "fulfilled") {
-        this.skins3d = Array.isArray(sk.value) ? sk.value : (sk.value.skins || sk.value.items || []);
-      }
-      if (bz.status === "fulfilled") {
-        this.bezels = Array.isArray(bz.value) ? bz.value : (bz.value.bezels || bz.value.items || []);
-      }
-    },
-
     async loadRaStatus() {
-      const data = await this.api("/api/ra/status");
-      if (data && typeof data === "object") this.raStatus = Object.assign({}, this.raStatus, data);
+      try { const d = await this.api("/api/ra/status"); if (d && typeof d === "object") this.raStatus = Object.assign({}, this.raStatus, d); } catch (_e) {}
     },
 
-    bindShell() {
-      // 8-edge invisible frameless resize grips
-      document.querySelectorAll(".resize-grip").forEach((g) => {
-        g.addEventListener("pointerdown", (ev) => {
-          ev.preventDefault();
-          this.windowAction("resize", { dir: g.dataset.dir });
-        });
-      });
+    saveSettings(patch) {
+      Object.assign(this.settings, patch || {});
+      this.applyTheme();
+      clearTimeout(this._saveTimer);
+      this._saveTimer = setTimeout(async () => {
+        try { await this.api("/api/settings", { method: "POST", body: JSON.stringify(this.settings) }); } catch (_e) {}
+      }, 120);
+    },
 
-      // Titlebar drag & double-click maximize
+    renderSidebarCollections() {
+      const box = document.getElementById("sidebarCollectionsList");
+      if (!box) return;
+      box.innerHTML = this.collections.map((c) => `
+        <button class="nav-pill ${this.nav === "col:" + c.id ? "active" : ""}" data-nav="col:${this.esc(c.id)}" data-col-drop="${this.esc(c.id)}" type="button">
+          <span style="color:${this.esc(c.color || "var(--accent)")};display:inline-flex">${window.getStormIconSvg ? window.getStormIconSvg(c.icon_id) : ICON.star}</span>
+          <span class="nav-label">${this.esc(c.name)}</span>
+          <span class="nav-badge">${(c.game_ids || []).length}</span>
+        </button>`).join("");
+      box.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.onclick = () => { this.nav = btn.dataset.nav; this.hidePlayer(); this.render(); };
+        btn.oncontextmenu = (ev) => {
+          ev.preventDefault();
+          const cid = btn.dataset.colDrop;
+          const col = this.collections.find((x) => x.id === cid);
+          if (col && window.STORM_MANAGERS) window.STORM_MANAGERS.openCollectionModal(this, col);
+        };
+        btn.ondragover = (ev) => { ev.preventDefault(); btn.classList.add("drag-over"); };
+        btn.ondragleave = () => btn.classList.remove("drag-over");
+        btn.ondrop = async (ev) => {
+          ev.preventDefault();
+          btn.classList.remove("drag-over");
+          const gid = ev.dataTransfer.getData("text/storm-game-id");
+          if (!gid) return;
+          const r = await this.api("/api/collections/toggle_game", {
+            method: "POST",
+            body: JSON.stringify({ collection_id: btn.dataset.colDrop, game_id: gid, mode: "add" })
+          });
+          this.collections = r.collections || this.collections;
+          this.renderSidebarCollections();
+          this.toast(this.t("toast_saved"), "success");
+        };
+      });
+    },
+
+    bindChrome() {
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+      document.querySelectorAll(".resize-grip").forEach((g) => {
+        g.addEventListener("pointerdown", (ev) => { if (ev.button === 0) this.windowAction("resize", { dir: g.dataset.dir }); });
+      });
       ["titleDragLeft", "titleDragMid"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener("pointerdown", (ev) => {
-          if (ev.button !== 0 || ev.target.closest("button")) return;
-          this.windowAction("drag");
-        });
-        el.addEventListener("dblclick", (ev) => {
-          if (ev.target.closest("button")) return;
-          this.windowAction("maximize");
-        });
+        el.addEventListener("mousedown", (ev) => { if (ev.button === 0 && !ev.target.closest("button")) this.windowAction("drag"); });
+        el.addEventListener("dblclick", (ev) => { if (!ev.target.closest("button")) this.windowAction("maximize"); });
       });
-
-      const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
-      on("btnWinMin", () => this.windowAction("minimize"));
-      on("btnWinMax", () => this.windowAction("maximize"));
-      on("btnWinClose", () => this.windowAction(this.settings.close_to_tray ? "hide_tray" : "close"));
-      on("btnToggleSidebar", () => {
-        const sb = document.getElementById("sidebar");
-        if (sb) sb.classList.toggle("collapsed");
+      bind("btnWinMin", () => this.windowAction("minimize"));
+      bind("btnWinMax", () => this.windowAction("maximize"));
+      // Item 14: Closing exits directly (never traps in tray).
+      bind("btnWinClose", () => this.windowAction("exit"));
+      bind("btnToggleSidebar", () => document.getElementById("sidebar")?.classList.toggle("collapsed"));
+      bind("btnOpenSettings", () => this.openSettingsModal("general"));
+      bind("btnCmdPalette", () => this.openCommandPalette());
+      bind("btnOpenGuide", () => { this.nav = "guide"; this.hidePlayer(); this.render(); });
+      bind("btnUpdatePill", () => this.openUpdateModal());
+      bind("btnAddRoms", () => this.actionAddRoms());
+      bind("btnScanFolder", () => this.actionScanFolder());
+      bind("btnAddCollection", () => window.STORM_MANAGERS && window.STORM_MANAGERS.openCollectionModal(this, null));
+      bind("btnPlayerBack", () => this.stopGame());
+      bind("btnPlayerPause", () => this.togglePause());
+      bind("btnTogglePad", () => {
+        const next = !this.settings.show_pad;
+        this.saveSettings({ show_pad: next });
+        document.getElementById("padOverlay")?.classList.toggle("hidden", !next);
       });
-      on("btnCmdPalette", () => this.openCommandPalette());
-      on("btnOpenGuide", () => { this.hidePlayer(); this.nav = "guide"; this.render(); });
-      on("btnOpenSettings", () => this.openSettingsModal());
-      on("btnUpdatePill", () => this.openUpdateModal());
-      on("btnAddRoms", () => this.actionAddRoms());
-      on("btnScanFolder", () => this.actionScanFolder());
-
-      document.querySelectorAll(".nav-pill[data-nav]").forEach((btn) => {
-        btn.onclick = () => {
-          this.nav = btn.dataset.nav;
-          this.render();
-        };
-      });
-
-      // Gameplay overlay controls
-      on("btnPlayerBack", () => this.stopGame());
-      on("btnPlayerPause", () => this.togglePause());
-      on("btnTogglePad", () => {
-        this.settings.show_pad = !this.settings.show_pad;
-        const pad = document.getElementById("padOverlay");
-        if (pad) pad.classList.toggle("hidden", !this.settings.show_pad);
-        if (this.settings.show_pad && window.STORM_VIEWPORT) {
-          window.STORM_VIEWPORT.renderPad(this.spec, this.settings.dpad_style);
-        }
-        this.saveSettings({ show_pad: this.settings.show_pad });
-      });
-      on("btnToggleHotkeys", () => {
+      bind("btnToggleHotkeys", () => {
         this.activeHotkeysVisible = !this.activeHotkeysVisible;
-        const bar = document.getElementById("hotkeyBar");
-        if (bar) bar.classList.toggle("hidden", !this.activeHotkeysVisible);
+        document.getElementById("hotkeyBar")?.classList.toggle("hidden", !this.activeHotkeysVisible);
       });
-
-      document.querySelectorAll("#dualLayoutBar [data-layout]").forEach((btn) => {
-        btn.onclick = () => {
-          const mode = btn.dataset.layout;
-          if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.setDualLayout(mode);
-          if (mode !== "swap") {
-            this.settings.dual_layout = mode;
-            this.saveSettings({ dual_layout: mode });
-          }
-          document.querySelectorAll("#dualLayoutBar [data-layout]").forEach((b) => {
-            b.classList.toggle("active", b.dataset.layout === this.settings.dual_layout);
-          });
+      document.querySelectorAll(".nav-pill[data-nav]").forEach((btn) => {
+        btn.onclick = () => { this.nav = btn.dataset.nav; this.hidePlayer(); this.render(); };
+      });
+      document.querySelectorAll("#dualLayoutBar .chip").forEach((c) => {
+        c.onclick = () => {
+          const lay = c.dataset.layout;
+          if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.setDualLayout(lay);
+          if (lay !== "swap") this.saveSettings({ dual_layout: lay });
         };
       });
-
-      // Full-window Drag-and-Drop
-      let dragDepth = 0;
-      const overlay = document.getElementById("dragOverlay");
-      window.addEventListener("dragenter", (ev) => {
-        ev.preventDefault();
-        dragDepth++;
-        if (overlay) overlay.classList.remove("hidden");
-      });
-      window.addEventListener("dragover", (ev) => ev.preventDefault());
-      window.addEventListener("dragleave", () => {
-        dragDepth = Math.max(0, dragDepth - 1);
-        if (dragDepth === 0 && overlay) overlay.classList.add("hidden");
-      });
-      window.addEventListener("drop", async (ev) => {
-        ev.preventDefault();
-        dragDepth = 0;
-        if (overlay) overlay.classList.add("hidden");
-        const files = Array.from(ev.dataTransfer ? ev.dataTransfer.files : []);
-        const paths = files.map((f) => f.path || f.name).filter(Boolean);
-        if (paths.length) {
-          try {
-            await this.api("/api/library/add", { method: "POST", body: JSON.stringify({ paths }) });
-            await this.loadLibrary();
-            this.render();
-            this.toast(this.t("toast_added_count", { count: paths.length }), "success");
-          } catch (err) {
-            this.toast(err.message, "error");
-          }
-        }
-      });
-
-      // Close context menu and modal backdrop
+      document.getElementById("modalBackdrop")?.addEventListener("click", (ev) => { if (ev.target.id === "modalBackdrop") this.closeModal(); });
       document.addEventListener("click", (ev) => {
         const ctx = document.getElementById("ctxMenu");
-        if (ctx && !ctx.classList.contains("hidden") && !ev.target.closest("#ctxMenu")) {
-          ctx.classList.add("hidden");
-        }
+        if (ctx && !ctx.classList.contains("hidden") && !ev.target.closest("#ctxMenu")) ctx.classList.add("hidden");
       });
-      const mb = document.getElementById("modalBackdrop");
-      if (mb) {
-        mb.addEventListener("click", (ev) => {
-          if (ev.target === mb) this.closeModal();
-        });
+    },
+
+    eventToCombo(ev) {
+      const parts = [];
+      if (ev.ctrlKey) parts.push("Ctrl");
+      if (ev.shiftKey) parts.push("Shift");
+      if (ev.altKey) parts.push("Alt");
+      const code = ev.code || ev.key;
+      if (!["ControlLeft","ControlRight","ShiftLeft","ShiftRight","AltLeft","AltRight","MetaLeft","MetaRight"].includes(code)) {
+        parts.push(code);
       }
+      return parts.join("+");
     },
 
     bindGlobalKeys() {
       const KEY_TO_BTN = {
         ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
-        KeyZ: "B", KeyX: "A", KeyA: "Y", KeyS: "X",
-        KeyQ: "L", KeyW: "R", Enter: "START", ShiftRight: "SELECT", Backspace: "SELECT"
+        KeyZ: "B", KeyX: "A", KeyA: "Y", KeyS: "X", KeyQ: "L", KeyW: "R",
+        Enter: "START", ShiftRight: "SELECT", Backspace: "SELECT"
       };
       window.addEventListener("keydown", (ev) => {
-        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
-          ev.preventDefault();
-          this.openCommandPalette();
+        if (this._capturingHotkey) {
+          ev.preventDefault(); ev.stopPropagation();
+          const combo = this.eventToCombo(ev);
+          if (combo && !["Ctrl","Shift","Alt"].includes(combo)) {
+            this._capturingHotkey(combo);
+            this._capturingHotkey = null;
+          }
           return;
         }
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); this.openCommandPalette(); return; }
         if (ev.key === "Escape") {
           const portal = document.getElementById("stormSelectPortal");
           if (portal) { portal.remove(); return; }
@@ -567,14 +437,25 @@
           if (mb && !mb.classList.contains("hidden")) { this.closeModal(); return; }
           const ctx = document.getElementById("ctxMenu");
           if (ctx && !ctx.classList.contains("hidden")) { ctx.classList.add("hidden"); return; }
-          if (this.state.running) { this.togglePause(); return; }
         }
-        if (!this.state.running || this.state.paused) return;
         if (ev.target && ["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
+
+        // Dispatch all 35+ configurable hotkeys (Item 13)
+        const combo = this.eventToCombo(ev);
+        const hk = this.settings.hotkey_map || DEFAULT_HOTKEYS;
+        const hit = Object.entries(hk).find(([, val]) => val && val.toLowerCase() === combo.toLowerCase());
+        if (hit && (this.state.running || ["fullscreen","open_saves_manager","open_notes","open_ra","open_netplay","shader_next","shader_prev","bezel_toggle","skin3d_toggle"].includes(hit[0]))) {
+          ev.preventDefault();
+          this.dispatchHotkey(hit[0]);
+          return;
+        }
+
+        if (!this.state.running || this.state.paused) return;
         const btn = KEY_TO_BTN[ev.code];
         if (btn && !this._keyDownSet.has(btn)) {
           this._keyDownSet.add(btn);
           if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.sendKeys(this._keyDownSet, 0);
+          document.querySelector(`.pad-btn[data-btn="${btn}"]`)?.classList.add("pressed");
         }
       });
       window.addEventListener("keyup", (ev) => {
@@ -582,472 +463,397 @@
         if (btn && this._keyDownSet.has(btn)) {
           this._keyDownSet.delete(btn);
           if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.sendKeys(this._keyDownSet, 0);
+          document.querySelector(`.pad-btn[data-btn="${btn}"]`)?.classList.remove("pressed");
         }
       });
     },
 
-    /* Dynamic Viewport-Clamped StormHint Tooltip Engine */
+    dispatchHotkey(name) {
+      if (name === "pause") this.togglePause();
+      else if (name === "reset") this.gameAction("reset");
+      else if (name === "hard_reset") this.gameAction("hard_reset");
+      else if (name === "stop_game") this.stopGame();
+      else if (name === "quick_save") this.gameAction("save", { slot: this.state.current_slot });
+      else if (name === "quick_load") this.gameAction("load", { slot: this.state.current_slot });
+      else if (name === "undo_load_state") this.api("/api/saves/undo", { method: "POST", body: "{}" }).catch(() => {});
+      else if (name === "slot_next") { this.state.current_slot = (this.state.current_slot + 1) % 10; this.toast("Slot " + this.state.current_slot, "info"); }
+      else if (name === "slot_prev") { this.state.current_slot = (this.state.current_slot + 9) % 10; this.toast("Slot " + this.state.current_slot, "info"); }
+      else if (name.startsWith("slot_")) { this.state.current_slot = Number(name.split("_")[1]) || 0; this.toast("Slot " + this.state.current_slot, "info"); }
+      else if (name === "fast_forward_hold" || name === "fast_forward_toggle") this.gameAction("ff");
+      else if (name === "rewind") this.gameAction("rewind");
+      else if (name === "screenshot") this.captureScreenshot("processed");
+      else if (name === "screenshot_raw") this.captureScreenshot("raw");
+      else if (name === "record_video_toggle" && window.STORM_RECORDER) window.STORM_RECORDER.toggle(this);
+      else if (name === "fullscreen") this.windowAction("fullscreen");
+      else if (name === "mute") this.saveSettings({ muted: !this.settings.muted });
+      else if (name === "volume_up") this.saveSettings({ volume: Math.min(100, Number(this.settings.volume) + 5) });
+      else if (name === "volume_down") this.saveSettings({ volume: Math.max(0, Number(this.settings.volume) - 5) });
+      else if (name === "shader_next" || name === "shader_prev") {
+        const list = (window.STORM_SHADERS && window.STORM_SHADERS.LIST) || [];
+        if (list.length) {
+          const i = Math.max(0, list.findIndex((s) => s.id === this.settings.shader));
+          const n = (i + (name === "shader_next" ? 1 : -1) + list.length) % list.length;
+          this.saveSettings({ shader: list[n].id });
+          this.toast(list[n].name || list[n].id, "info");
+        }
+      } else if (name === "depth3d_toggle") {
+        const modes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.DEPTH_MODES) || ["off", "anaglyph_rc"];
+        const i = Math.max(0, modes.indexOf(this.settings.depth3d_mode));
+        const next = modes[(i + 1) % modes.length];
+        this.saveSettings({ depth3d_mode: next });
+        this.toast("3D: " + next, "info");
+      } else if (name === "neural_toggle") {
+        const modes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.NEURAL_MODES) || ["off", "neural_hd"];
+        const i = Math.max(0, modes.indexOf(this.settings.neural_mode));
+        const next = modes[(i + 1) % modes.length];
+        this.saveSettings({ neural_mode: next });
+        this.toast("Neural: " + next, "info");
+      } else if (name === "overlay_toggle") {
+        const next = !this.settings.show_pad;
+        this.saveSettings({ show_pad: next });
+        document.getElementById("padOverlay")?.classList.toggle("hidden", !next);
+      } else if (name === "open_saves_manager") { this.nav = "saves"; this.hidePlayer(); this.render(); }
+      else if (name === "open_notes") { this.nav = "notes"; this.hidePlayer(); this.render(); }
+      else if (name === "open_ra") { this.nav = "ra"; this.hidePlayer(); this.render(); }
+      else if (name === "open_netplay") { this.nav = "netplay"; this.hidePlayer(); this.render(); }
+      else if (name === "disc_swap_next") this.gameAction("swap_disc");
+      else if (name === "fds_flip_side") this.gameAction("fds_flip");
+      else if (name === "mic_hold") this.gameAction("mic");
+      else if (name === "lid_toggle") this.gameAction("lid");
+      else if (name === "vmu_toggle") document.getElementById("vmuWidget")?.classList.toggle("hidden");
+    },
+
+    async captureScreenshot(modeOverride) {
+      const mode = modeOverride || this.settings.screenshot_mode || "processed";
+      let image_b64 = "";
+      if (mode !== "raw" && window.STORM_VIEWPORT) {
+        image_b64 = window.STORM_VIEWPORT.captureProcessedCanvas(this.settings.screenshot_format, this.settings.screenshot_quality);
+      }
+      try {
+        await this.api("/api/media/screenshots/capture", {
+          method: "POST",
+          body: JSON.stringify({ game_id: this.state.game_id || "", game_title: this.state.game_title || "", mode, image_b64 })
+        });
+        this.toast(this.t("toast_screenshot_saved"), "success");
+      } catch (e) { this.toast(e.message, "error"); }
+    },
+
     bindHintEngine() {
       const tip = document.getElementById("stormHintTip");
       if (!tip) return;
-      this._hintEl = tip;
-
       const show = (anchor) => {
         const key = anchor.getAttribute("data-hint");
-        const raw = anchor.getAttribute("data-hint-text");
-        const text = raw || (key ? this.t(key) : "");
+        const text = anchor.getAttribute("data-hint-text") || (key ? this.t(key) : "");
         if (!text || text === key) return;
         tip.textContent = text;
         tip.classList.remove("hidden");
         const r = anchor.getBoundingClientRect();
-        const tw = tip.offsetWidth || 240;
-        const th = tip.offsetHeight || 48;
-        let x = r.left + r.width / 2 - tw / 2;
-        let y = r.top - th - 10;
-        if (y < 8) y = r.bottom + 10;
-        x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
-        y = Math.max(8, Math.min(window.innerHeight - th - 8, y));
-        tip.style.left = x + "px";
-        tip.style.top = y + "px";
+        const tw = tip.offsetWidth || 240, th = tip.offsetHeight || 48;
+        let x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+        let y = r.top - th - 10; if (y < 8) y = r.bottom + 10;
+        tip.style.left = x + "px"; tip.style.top = y + "px";
       };
       const hide = () => tip.classList.add("hidden");
-
-      document.addEventListener("pointerover", (ev) => {
-        const el = ev.target.closest("[data-hint],[data-hint-text]");
-        if (!el) return;
-        clearTimeout(this._hintTimer);
-        this._hintTimer = setTimeout(() => show(el), el.classList.contains("hint-btn") ? 80 : 380);
-      });
-      document.addEventListener("pointerout", (ev) => {
-        if (ev.target.closest("[data-hint],[data-hint-text]")) {
-          clearTimeout(this._hintTimer);
-          hide();
-        }
-      });
-      document.addEventListener("focusin", (ev) => {
-        const el = ev.target.closest("[data-hint],[data-hint-text]");
-        if (el) show(el);
-      });
+      document.addEventListener("pointerover", (ev) => { const el = ev.target.closest("[data-hint],[data-hint-text]"); if (!el) return; clearTimeout(this._hintTimer); this._hintTimer = setTimeout(() => show(el), 180); });
+      document.addEventListener("pointerout", (ev) => { if (ev.target.closest("[data-hint],[data-hint-text]")) { clearTimeout(this._hintTimer); hide(); } });
+      document.addEventListener("focusin", (ev) => { const el = ev.target.closest("[data-hint],[data-hint-text]"); if (el) show(el); });
       document.addEventListener("focusout", hide);
-      document.addEventListener("click", (ev) => {
-        const hb = ev.target.closest(".hint-btn");
-        if (hb) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          show(hb);
-        }
-      });
     },
-
-    hintBtn(key) {
-      return `<button class="hint-btn" type="button" data-hint="${this.esc(key)}" aria-label="?">?</button>`;
-    },
-
-    /* Range slider track fill sync */
+    hintBtn(key) { return `<button class="hint-btn" type="button" data-hint="${this.esc(key)}" aria-label="?">?</button>`; },
     enhanceRanges(root) {
       (root || document).querySelectorAll('input[type="range"]').forEach((r) => {
-        const sync = () => {
-          const min = Number(r.min) || 0;
-          const max = Number(r.max) || 100;
-          const val = Number(r.value) || 0;
-          const pct = max > min ? ((val - min) * 100) / (max - min) : 0;
-          r.style.setProperty("--range-pct", pct.toFixed(1) + "%");
-        };
-        sync();
-        r.addEventListener("input", sync);
+        const sync = () => { const min = Number(r.min) || 0, max = Number(r.max) || 100, v = Number(r.value) || 0; r.style.setProperty("--range-pct", (max > min ? ((v - min) * 100) / (max - min) : 0).toFixed(1) + "%"); };
+        sync(); r.addEventListener("input", sync);
       });
     },
-
-    /* Custom Themed Dropdowns (zero OS popup menus!) */
     enhanceSelects(root) {
       (root || document).querySelectorAll("select.storm-select").forEach((sel) => {
         if (sel.dataset.stormEnhanced === "1") return;
         sel.dataset.stormEnhanced = "1";
-        const wrap = document.createElement("div");
-        wrap.className = "storm-select-wrap";
+        const wrap = document.createElement("div"); wrap.className = "storm-select-wrap";
         if (sel.style.width) wrap.style.width = sel.style.width;
-        if (sel.classList.contains("full-width")) wrap.classList.add("full-width");
-        sel.parentNode.insertBefore(wrap, sel);
-        wrap.appendChild(sel);
+        sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
         sel.classList.add("storm-select-native");
-
-        const trig = document.createElement("button");
-        trig.type = "button";
-        trig.className = "storm-select-trigger";
-        const lbl = document.createElement("span");
-        lbl.className = "ss-trig-label";
-        trig.appendChild(lbl);
-        trig.insertAdjacentHTML("beforeend", ICON.chev);
-        wrap.appendChild(trig);
-
-        const syncLabel = () => {
-          const opt = sel.options[sel.selectedIndex];
-          lbl.textContent = opt ? opt.textContent : "";
-        };
-        syncLabel();
-        sel.addEventListener("change", syncLabel);
-
-        trig.onclick = (ev) => {
-          ev.stopPropagation();
-          this.openSelectPortal(sel, trig);
-        };
+        const trig = document.createElement("button"); trig.type = "button"; trig.className = "storm-select-trigger";
+        const lbl = document.createElement("span"); lbl.className = "ss-trig-label";
+        trig.appendChild(lbl); trig.insertAdjacentHTML("beforeend", ICON.chev); wrap.appendChild(trig);
+        const sync = () => { const o = sel.options[sel.selectedIndex]; lbl.textContent = o ? o.textContent : ""; };
+        sync(); sel.addEventListener("change", sync);
+        trig.onclick = (ev) => { ev.stopPropagation(); this.openSelectPortal(sel, trig); };
       });
     },
-
     openSelectPortal(sel, trig) {
       const old = document.getElementById("stormSelectPortal");
-      if (old) {
-        old.remove();
-        if (old._owner === sel) return;
-      }
-      const portal = document.createElement("div");
-      portal.id = "stormSelectPortal";
-      portal.className = "ss-portal";
-      portal._owner = sel;
-      const menu = document.createElement("div");
-      menu.className = "ss-menu";
-
+      if (old) { old.remove(); if (old._owner === sel) return; }
+      const portal = document.createElement("div"); portal.id = "stormSelectPortal"; portal.className = "ss-portal"; portal._owner = sel;
+      const menu = document.createElement("div"); menu.className = "ss-menu";
       Array.from(sel.options).forEach((opt, idx) => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "ss-item" + (idx === sel.selectedIndex ? " active" : "");
-        item.innerHTML = `<span class="ss-mark"></span><span class="ss-label">${this.esc(opt.textContent)}</span>`;
-        item.onclick = () => {
-          sel.selectedIndex = idx;
-          sel.dispatchEvent(new Event("change", { bubbles: true }));
-          trig.classList.remove("open");
-          portal.remove();
-        };
-        menu.appendChild(item);
+        const it = document.createElement("button"); it.type = "button";
+        it.className = "ss-item" + (idx === sel.selectedIndex ? " active" : "");
+        it.innerHTML = `<span class="ss-mark"></span><span class="ss-label">${this.esc(opt.textContent)}</span>`;
+        it.onclick = () => { sel.selectedIndex = idx; sel.dispatchEvent(new Event("change", { bubbles: true })); trig.classList.remove("open"); portal.remove(); };
+        menu.appendChild(it);
       });
-
-      portal.appendChild(menu);
-      document.body.appendChild(portal);
-      trig.classList.add("open");
-
-      const r = trig.getBoundingClientRect();
-      const mw = Math.max(r.width, 190);
-      menu.style.minWidth = mw + "px";
-      menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.left)) + "px";
+      portal.appendChild(menu); document.body.appendChild(portal); trig.classList.add("open");
+      const r = trig.getBoundingClientRect(), mw = Math.max(r.width, 190);
+      menu.style.minWidth = mw + "px"; menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.left)) + "px";
       const mh = Math.min(menu.scrollHeight || 220, Math.round(window.innerHeight * 0.56));
-      const below = window.innerHeight - r.bottom - 12;
-      menu.style.top = (below >= mh || below >= 160 ? r.bottom + 6 : Math.max(8, r.top - mh - 6)) + "px";
-
-      portal.onclick = (ev) => {
-        if (ev.target === portal) {
-          trig.classList.remove("open");
-          portal.remove();
-        }
-      };
+      menu.style.top = (window.innerHeight - r.bottom - 12 >= mh || window.innerHeight - r.bottom - 12 >= 160 ? r.bottom + 6 : Math.max(8, r.top - mh - 6)) + "px";
+      portal.onclick = (ev) => { if (ev.target === portal) { trig.classList.remove("open"); portal.remove(); } };
     },
-
-    /* Banner helper */
-    setBanner(visible, label, cur, total) {
-      const b = document.getElementById("importProgressBanner");
-      if (!b) return;
-      b.classList.toggle("hidden", !visible);
-      if (!visible) return;
-      const l = document.getElementById("importBannerLabel");
-      const c = document.getElementById("importBannerCount");
-      const f = document.getElementById("importBannerFill");
-      if (l) l.textContent = label || "-";
-      if (c) c.textContent = `${cur} / ${total}`;
-      if (f) f.style.width = (total > 0 ? Math.min(100, Math.round((cur / total) * 100)) : 0) + "%";
+    setBanner(v, label, cur, total) {
+      const b = document.getElementById("importProgressBanner"); if (!b) return;
+      b.classList.toggle("hidden", !v); if (!v) return;
+      document.getElementById("importBannerLabel").textContent = label || "-";
+      document.getElementById("importBannerCount").textContent = `${cur} / ${total}`;
+      document.getElementById("importBannerFill").style.width = (total > 0 ? Math.min(100, Math.round((cur / total) * 100)) : 0) + "%";
     },
-
     async actionAddRoms() {
       try {
         const res = await this.api("/api/dialog/open_roms", { method: "POST", body: "{}" });
-        const paths = (res && res.paths) || [];
-        if (!paths.length) return;
+        const paths = (res && res.paths) || []; if (!paths.length) return;
         await this.api("/api/library/add", { method: "POST", body: JSON.stringify({ paths }) });
-        await this.loadLibrary();
-        this.render();
+        await this.loadLibrary(); this.render();
         this.toast(this.t("toast_added_count", { count: paths.length }), "success");
-      } catch (err) {
-        this.toast(err.message, "error");
-      }
+      } catch (e) { this.toast(e.message, "error"); }
     },
-
     async actionScanFolder() {
       try {
         const res = await this.api("/api/dialog/open_folder", { method: "POST", body: "{}" });
-        const folder = res && (res.path || res.folder);
-        if (!folder) return;
+        const folder = res && (res.path || res.folder); if (!folder) return;
         this.setBanner(true, this.t("scanning_folder"), 0, 1);
         await this.api("/api/library/scan", { method: "POST", body: JSON.stringify({ path: folder }) });
-        await this.loadLibrary();
-        this.setBanner(false);
-        this.render();
+        await this.loadLibrary(); this.setBanner(false); this.render();
         this.toast(this.t("toast_scan_done"), "success");
-      } catch (err) {
-        this.setBanner(false);
-        this.toast(err.message, "error");
-      }
+      } catch (e) { this.setBanner(false); this.toast(e.message, "error"); }
     },
 
-    /* ==================== VIEWS ROUTER ==================== */
+    /* ==================== ROUTER ==================== */
     render() {
-      document.querySelectorAll(".nav-pill[data-nav]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.nav === this.nav);
-      });
-      const root = document.getElementById("mainScroll");
-      if (!root) return;
-
-      if (this.nav === "library" || this.nav === "favorites" || this.nav === "recent") {
-        this.renderLibraryView(root);
-      } else if (this.nav === "sgw") {
-        this.renderSgwView(root);
-      } else if (this.nav === "ra") {
-        this.renderRaView(root);
-      } else if (this.nav === "skins") {
-        this.renderSkinsStudioView(root);
-      } else if (this.nav === "netplay") {
-        this.renderNetplayView(root);
-      } else if (this.nav === "stats") {
-        this.renderStatsView(root);
-      } else if (this.nav === "guide") {
-        if (window.STORM_GUIDE) window.STORM_GUIDE.render(root, this);
-      }
-
-      this.enhanceRanges(root);
-      this.enhanceSelects(root);
+      document.querySelectorAll(".nav-pill[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.dataset.nav === this.nav));
+      const root = document.getElementById("mainScroll"); if (!root) return;
+      if (this.nav === "library" || this.nav === "favorites" || this.nav === "recent" || this.nav.startsWith("col:")) this.renderLibraryView(root);
+      else if (this.nav === "sgw") this.renderSgwView(root);
+      else if (this.nav === "ra") this.renderRaView(root);
+      else if (this.nav === "skins") this.renderSkinsStudioView(root);
+      else if (this.nav === "netplay") this.renderNetplayView(root);
+      else if (this.nav === "saves" && window.STORM_MANAGERS) window.STORM_MANAGERS.renderSavesView(root, this);
+      else if (this.nav === "screenshots" && window.STORM_MANAGERS) window.STORM_MANAGERS.renderMediaView(root, this, "screenshots");
+      else if (this.nav === "videos" && window.STORM_MANAGERS) window.STORM_MANAGERS.renderMediaView(root, this, "videos");
+      else if (this.nav === "notes" && window.STORM_MANAGERS) window.STORM_MANAGERS.renderNotesView(root, this);
+      else if (this.nav === "stats") this.renderStatsView(root);
+      else if (this.nav === "guide" && window.STORM_GUIDE) window.STORM_GUIDE.render(root, this);
+      this.enhanceRanges(root); this.enhanceSelects(root);
     },
 
     filteredLibrary() {
       let list = this.library.slice();
       if (this.nav === "favorites") list = list.filter((g) => g.favorite);
-      if (this.nav === "recent") list = list.filter((g) => g.last_played).sort((a, b) => (b.last_played || 0) - (a.last_played || 0));
-      if (this.filterPlatform !== "all") list = list.filter((g) => (g.platform || this.spec.platform) === this.filterPlatform);
-      if (this.filterMod === "translated") list = list.filter((g) => g.translated || g.has_ru);
-      if (this.filterMod === "vanilla") list = list.filter((g) => !g.translated && !g.has_ru);
+      else if (this.nav === "recent") list = list.filter((g) => g.last_played_at || g.last_played);
+      else if (this.nav.startsWith("col:")) {
+        const cid = this.nav.slice(4);
+        const col = this.collections.find((c) => c.id === cid);
+        const set = new Set((col && col.game_ids) || []);
+        list = list.filter((g) => set.has(g.id));
+      }
+      if (this.filterPlatform !== "all") list = list.filter((g) => (g.platform || "") === this.filterPlatform);
+      if (this.filterMod === "translated") list = list.filter((g) => g.is_translated || g.translated);
+      if (this.filterMod === "vanilla") list = list.filter((g) => !g.is_translated && !g.translated);
       const q = this.searchQ.trim().toLowerCase();
-      if (q) list = list.filter((g) => String(g.title || "").toLowerCase().includes(q) || String(g.filename || "").toLowerCase().includes(q));
+      if (q) list = list.filter((g) => String(g.title || "").toLowerCase().includes(q) || String(g.file_name || "").toLowerCase().includes(q));
       return list;
     },
 
     renderLibraryView(root) {
       const items = this.filteredLibrary();
-      const recentOne = this.library.find((g) => g.last_played);
-      const platforms = Array.from(new Set(this.library.map((g) => g.platform || this.spec.platform).filter(Boolean)));
-      const titleKey = this.nav === "favorites" ? "nav_favorites" : (this.nav === "recent" ? "nav_recent" : "nav_library");
+      const platforms = Array.from(new Set(this.library.map((g) => g.platform).filter(Boolean)));
+      const colObj = this.nav.startsWith("col:") ? this.collections.find((c) => c.id === this.nav.slice(4)) : null;
+      const title = colObj ? colObj.name : this.t(this.nav === "favorites" ? "nav_favorites" : (this.nav === "recent" ? "nav_recent" : "nav_library"));
 
-      const heroHtml = (this.nav === "library" && recentOne) ? `
-        <div class="card hero-resume">
-          <div class="hero-cover">
-            <img src="/api/library/cover/${encodeURIComponent(recentOne.id)}" alt="" onerror="this.remove()"/>
-            <span>${this.esc((recentOne.title || "G").slice(0, 1).toUpperCase())}</span>
+      root.innerHTML = `<div class="page-head">
+          <div>
+            <h1 class="page-title">${this.esc(title)}</h1>
+            <p class="page-sub">${this.esc(this.t("filter_all_games"))}: <strong class="tabular">${items.length}</strong></p>
           </div>
-          <div class="hero-body">
-            <div class="hero-kicker">${this.esc(this.t("continue_playing"))}</div>
-            <div class="hero-title">${this.esc(recentOne.title)}</div>
-            <div class="hero-meta">${this.esc(recentOne.platform || this.spec.platform)} - ${this.esc(recentOne.format || "ROM")}</div>
-            <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, recentOne.progress_pct || 42)}%"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${this.library.length ? `<button class="btn-3d btn-ghost btn-sm" id="btnFetchAllMeta" type="button">${this.esc(this.t("btn_fetch_meta"))}</button>` : ""}
+            ${colObj ? `<button class="btn-3d btn-ghost btn-sm" id="btnEditCurCol" type="button">${this.esc(this.t("btn_edit"))}</button>` : ""}
           </div>
-          <button class="btn-3d btn-primary" id="btnHeroPlay" type="button">${ICON.play}<span>${this.esc(this.t("play_now"))}</span></button>
-        </div>` : "";
-
-      const toolbarHtml = `
+        </div>
         <div class="lib-toolbar">
           <div class="search-box">${ICON.search}<input class="storm-input" id="libSearch" type="text" placeholder="${this.esc(this.t("search_ph"))}" value="${this.esc(this.searchQ)}"/></div>
-          <select class="storm-select" id="libFilterScope" style="width:165px">
-            <option value="library" ${this.nav === "library" ? "selected" : ""}>${this.esc(this.t("filter_all_games"))}</option>
-            <option value="favorites" ${this.nav === "favorites" ? "selected" : ""}>${this.esc(this.t("nav_favorites"))}</option>
-            <option value="recent" ${this.nav === "recent" ? "selected" : ""}>${this.esc(this.t("nav_recent"))}</option>
-          </select>
-          <select class="storm-select" id="libFilterPlatform" style="width:170px">
-            <option value="all" ${this.filterPlatform === "all" ? "selected" : ""}>${this.esc(this.t("filter_all_platforms"))}</option>
+          <select class="storm-select" id="libFilterPlatform" style="width:175px">
+            <option value="all">${this.esc(this.t("filter_all_platforms"))}</option>
             ${platforms.map((p) => `<option value="${this.esc(p)}" ${this.filterPlatform === p ? "selected" : ""}>${this.esc(p)}</option>`).join("")}
           </select>
-          <select class="storm-select" id="libFilterMod" style="width:165px">
+          <select class="storm-select" id="libFilterMod" style="width:160px">
             <option value="all" ${this.filterMod === "all" ? "selected" : ""}>${this.esc(this.t("filter_all_mods"))}</option>
             <option value="translated" ${this.filterMod === "translated" ? "selected" : ""}>${this.esc(this.t("filter_translated"))}</option>
             <option value="vanilla" ${this.filterMod === "vanilla" ? "selected" : ""}>${this.esc(this.t("filter_vanilla"))}</option>
           </select>
           <div class="view-toggle">
-            <button class="view-btn ${this.viewMode === "grid" ? "active" : ""}" data-vmode="grid" type="button" title="${this.esc(this.t("view_grid"))}">${ICON.grid}</button>
-            <button class="view-btn ${this.viewMode === "table" ? "active" : ""}" data-vmode="table" type="button" title="${this.esc(this.t("view_table"))}">${ICON.table}</button>
+            <button class="view-btn ${this.viewMode === "grid" ? "active" : ""}" data-vmode="grid" type="button">${ICON.grid}</button>
+            <button class="view-btn ${this.viewMode === "table" ? "active" : ""}" data-vmode="table" type="button">${ICON.table}</button>
           </div>
-        </div>`;
-
-      let bodyHtml = "";
-      if (!items.length) {
-        bodyHtml = `<div class="empty-state">
-          <h2>${this.esc(this.t("empty_title"))}</h2>
-          <p>${this.esc(this.t("empty_desc"))}</p>
-        </div>`;
-      } else if (this.viewMode === "table") {
-        bodyHtml = `<div class="table-wrap"><table class="storm-table">
-          <thead><tr>
-            <th>${this.esc(this.t("col_cover"))}</th>
-            <th>${this.esc(this.t("col_title"))}</th>
-            <th>${this.esc(this.t("col_platform"))}</th>
-            <th>${this.esc(this.t("col_format"))}</th>
-            <th>${this.esc(this.t("col_size"))}</th>
-            <th>${this.esc(this.t("col_playtime"))}</th>
-            <th>${this.esc(this.t("col_actions"))}</th>
-          </tr></thead>
-          <tbody>${items.map((g) => `<tr data-gid="${this.esc(g.id)}">
-            <td><img class="tbl-cover" src="/api/library/cover/${encodeURIComponent(g.id)}" alt="" onerror="this.style.visibility='hidden'"/></td>
-            <td><strong>${this.esc(g.title)}</strong></td>
-            <td>${this.esc(g.platform || this.spec.platform)}</td>
-            <td>${this.esc((g.format || "ROM").toUpperCase())}</td>
-            <td class="tabular">${this.esc(this.fmtSize(g.size_bytes))}</td>
-            <td class="tabular">${this.esc(this.fmtHours(g.playtime_sec))}</td>
-            <td><button class="btn-3d btn-sm btn-primary" data-play="${this.esc(g.id)}" type="button">${this.esc(this.t("play_now"))}</button></td>
-          </tr>`).join("")}</tbody>
-        </table></div>`;
-      } else {
-        bodyHtml = `<div class="games-grid">${items.map((g) => `
-          <div class="game-card" data-gid="${this.esc(g.id)}">
+        </div>
+        ${items.length ? (this.viewMode === "table" ? `<div class="table-wrap"><table class="storm-table"><thead><tr>
+          <th>${this.esc(this.t("col_cover"))}</th><th>${this.esc(this.t("col_title"))}</th><th>${this.esc(this.t("col_platform"))}</th><th>${this.esc(this.t("col_region"))}</th><th>${this.esc(this.t("col_format"))}</th><th>${this.esc(this.t("col_size"))}</th><th>${this.esc(this.t("col_actions"))}</th>
+        </tr></thead><tbody>${items.map((g) => `<tr>
+          <td><img class="tbl-cover" src="/api/library/cover/${encodeURIComponent(g.id)}" alt="" onerror="this.style.visibility='hidden'"/></td>
+          <td><strong>${this.esc(g.title)}</strong></td><td>${this.esc(g.platform)}</td><td>${this.esc(g.region || "-")}</td><td>${this.esc((g.ext || "ROM").toUpperCase())}</td>
+          <td class="tabular">${this.esc(this.fmtSize(g.size_bytes))}</td>
+          <td><button class="btn-3d btn-primary btn-xs" data-play="${this.esc(g.id)}" type="button">${this.esc(this.t("play_now"))}</button></td>
+        </tr>`).join("")}</tbody></table></div>`
+        : `<div class="games-grid">${items.map((g) => `
+          <div class="game-card" draggable="true" data-gid="${this.esc(g.id)}">
             <div class="game-cover-wrap">
               <img src="/api/library/cover/${encodeURIComponent(g.id)}" alt="${this.esc(g.title)}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"/>
-              <div class="game-cover-fallback hidden">
-                <span class="fb-title">${this.esc(g.title)}</span>
-                <span class="fb-meta">${this.esc(g.platform || this.spec.platform)}</span>
-              </div>
-              <span class="fmt-badge">${this.esc((g.format || "ROM").toUpperCase())}</span>
+              <div class="game-cover-fallback hidden"><span class="fb-title">${this.esc(g.title)}</span><span class="fb-meta">${this.esc(g.platform)}</span></div>
+              <span class="fmt-badge">${this.esc((g.ext || "ROM").toUpperCase())}</span>
               <button class="fav-star-btn ${g.favorite ? "active" : ""}" data-fav="${this.esc(g.id)}" type="button">${g.favorite ? ICON.star : ICON.starO}</button>
             </div>
             <div class="game-info">
               <div class="game-title">${this.esc(g.title)}</div>
-              <div class="game-sub">${this.esc(g.region || g.platform || this.spec.platform)}</div>
+              <div class="game-sub">${this.esc([g.region, g.year, g.platform].filter(Boolean).join(" - "))}</div>
               <div class="game-meta-row">
-                <span class="game-tag ${g.translated ? "ok" : ""}">${this.esc(g.translated ? "RU" : (g.format || "ROM").toUpperCase())}</span>
-                <span class="tabular" style="font-size:10.5px;color:var(--muted)">${this.esc(this.fmtHours(g.playtime_sec))}</span>
+                <span class="game-tag ${g.is_translated ? "ok" : ""}">${this.esc(g.is_translated ? "RU" : (g.edition || g.ext || "ROM").toUpperCase())}</span>
+                <span class="tabular" style="font-size:10.5px;color:var(--muted)">${this.esc(this.fmtHours(g.playtime_secs))}</span>
               </div>
             </div>
-          </div>`).join("")}</div>`;
-      }
+          </div>`).join("")}</div>`) : `<div class="empty-state"><h2>${this.esc(this.t("empty_title"))}</h2><p>${this.esc(this.t("empty_desc"))}</p></div>`}`;
 
-      root.innerHTML = `<div class="page-head">
-          <div>
-            <h1 class="page-title">${this.esc(this.t(titleKey))}</h1>
-            <p class="page-sub">${this.esc(this.t("filter_all_games"))}: <strong class="tabular">${items.length}</strong></p>
-          </div>
-        </div>
-        ${heroHtml}${toolbarHtml}${bodyHtml}`;
-
-      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
-      bind("btnHeroPlay", () => recentOne && this.launchGame(recentOne));
-
-      const sInput = document.getElementById("libSearch");
-      if (sInput) sInput.oninput = () => { this.searchQ = sInput.value; this.renderLibraryView(root); const ni = document.getElementById("libSearch"); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } };
-      const fs = document.getElementById("libFilterScope");
-      if (fs) fs.onchange = () => { this.nav = fs.value; this.render(); };
-      const fp = document.getElementById("libFilterPlatform");
-      if (fp) fp.onchange = () => { this.filterPlatform = fp.value; this.render(); };
-      const fm = document.getElementById("libFilterMod");
-      if (fm) fm.onchange = () => { this.filterMod = fm.value; this.render(); };
-
-      root.querySelectorAll("[data-vmode]").forEach((b) => {
-        b.onclick = () => { this.viewMode = b.dataset.vmode; this.render(); };
-      });
+      const fa = document.getElementById("btnFetchAllMeta");
+      if (fa) fa.onclick = async () => { await this.api("/api/library/fetch_metadata", { method: "POST", body: "{}" }); this.toast(this.t("meta_fetching"), "info"); setTimeout(() => this.loadLibrary().then(() => this.render()), 3500); };
+      const ec = document.getElementById("btnEditCurCol");
+      if (ec && colObj && window.STORM_MANAGERS) ec.onclick = () => window.STORM_MANAGERS.openCollectionModal(this, colObj);
+      const si = document.getElementById("libSearch");
+      if (si) si.oninput = () => { this.searchQ = si.value; this.renderLibraryView(root); const n = document.getElementById("libSearch"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+      document.getElementById("libFilterPlatform")?.addEventListener("change", (e) => { this.filterPlatform = e.target.value; this.render(); });
+      document.getElementById("libFilterMod")?.addEventListener("change", (e) => { this.filterMod = e.target.value; this.render(); });
+      root.querySelectorAll("[data-vmode]").forEach((b) => { b.onclick = () => { this.viewMode = b.dataset.vmode; this.render(); }; });
       root.querySelectorAll("[data-fav]").forEach((b) => {
         b.onclick = async (ev) => {
           ev.stopPropagation();
-          const gid = b.dataset.fav;
-          try {
-            await this.api("/api/library/favorite", { method: "POST", body: JSON.stringify({ id: gid }) });
-            const g = this.library.find((x) => x.id === gid);
-            if (g) g.favorite = !g.favorite;
-            this.updateBadges();
-            this.render();
-          } catch (err) { this.toast(err.message, "error"); }
+          await this.api("/api/library/favorite", { method: "POST", body: JSON.stringify({ id: b.dataset.fav }) });
+          const g = this.library.find((x) => x.id === b.dataset.fav); if (g) g.favorite = !g.favorite;
+          this.updateBadges(); this.render();
         };
       });
-      root.querySelectorAll("[data-play]").forEach((b) => {
-        b.onclick = (ev) => {
-          ev.stopPropagation();
-          const g = this.library.find((x) => x.id === b.dataset.play);
-          if (g) this.launchGame(g);
-        };
-      });
+      root.querySelectorAll("[data-play]").forEach((b) => { b.onclick = () => { const g = this.library.find((x) => x.id === b.dataset.play); if (g) this.launchGame(g); }; });
       root.querySelectorAll(".game-card[data-gid]").forEach((card) => {
-        card.onclick = () => {
-          const g = this.library.find((x) => x.id === card.dataset.gid);
-          if (g) this.launchGame(g);
-        };
-        card.oncontextmenu = (ev) => {
-          ev.preventDefault();
-          const g = this.library.find((x) => x.id === card.dataset.gid);
-          if (g) this.openGameContextMenu(ev.clientX, ev.clientY, g);
-        };
+        card.ondragstart = (ev) => ev.dataTransfer.setData("text/storm-game-id", card.dataset.gid);
+        card.onclick = () => { const g = this.library.find((x) => x.id === card.dataset.gid); if (g) this.launchGame(g); };
+        card.oncontextmenu = (ev) => { ev.preventDefault(); const g = this.library.find((x) => x.id === card.dataset.gid); if (g) this.openGameContextMenu(ev.clientX, ev.clientY, g); };
       });
     },
 
     openGameContextMenu(x, y, g) {
-      const ctx = document.getElementById("ctxMenu");
-      if (!ctx) return;
+      const ctx = document.getElementById("ctxMenu"); if (!ctx) return;
       ctx.innerHTML = `
         <button class="ctx-item" data-act="play" type="button">${this.esc(this.t("play_now"))}</button>
+        <button class="ctx-item" data-act="details" type="button">${this.esc(this.t("btn_details"))}</button>
         <button class="ctx-item" data-act="fav" type="button">${this.esc(g.favorite ? this.t("ctx_unfav") : this.t("ctx_fav"))}</button>
+        <button class="ctx-item" data-act="meta" type="button">${this.esc(this.t("btn_fetch_meta"))}</button>
         <button class="ctx-item" data-act="per_game" type="button">${this.esc(this.t("per_game_title"))}</button>
         <div class="ctx-sep"></div>
-        <button class="ctx-item danger" data-act="remove" type="button">${this.esc(this.t("ctx_remove"))}</button>
-      `;
-      ctx.style.left = Math.min(x, window.innerWidth - 220) + "px";
-      ctx.style.top = Math.min(y, window.innerHeight - 160) + "px";
+        <button class="ctx-item danger" data-act="remove" type="button">${this.esc(this.t("ctx_remove"))}</button>`;
+      ctx.style.left = Math.min(x, window.innerWidth - 220) + "px"; ctx.style.top = Math.min(y, window.innerHeight - 230) + "px";
       ctx.classList.remove("hidden");
-
       ctx.querySelectorAll("[data-act]").forEach((b) => {
         b.onclick = async () => {
-          ctx.classList.add("hidden");
-          const a = b.dataset.act;
+          ctx.classList.add("hidden"); const a = b.dataset.act;
           if (a === "play") this.launchGame(g);
-          else if (a === "fav") {
-            await this.api("/api/library/favorite", { method: "POST", body: JSON.stringify({ id: g.id }) }).catch(() => {});
-            g.favorite = !g.favorite; this.updateBadges(); this.render();
-          } else if (a === "per_game") {
-            this.openPerGameModal(g);
-          } else if (a === "remove") {
-            await this.api("/api/library/remove", { method: "POST", body: JSON.stringify({ id: g.id }) }).catch(() => {});
-            this.library = this.library.filter((item) => item.id !== g.id);
-            this.updateBadges(); this.render();
-          }
+          else if (a === "details") this.openGameDetailsModal(g);
+          else if (a === "fav") { await this.api("/api/library/favorite", { method: "POST", body: JSON.stringify({ id: g.id }) }); g.favorite = !g.favorite; this.updateBadges(); this.render(); }
+          else if (a === "meta") { await this.api("/api/library/fetch_metadata", { method: "POST", body: JSON.stringify({ id: g.id }) }); await this.loadLibrary(); this.render(); this.toast(this.t("toast_saved"), "success"); }
+          else if (a === "per_game") this.openPerGameModal(g);
+          else if (a === "remove") { await this.api("/api/library/remove", { method: "POST", body: JSON.stringify({ id: g.id }) }); this.library = this.library.filter((i) => i.id !== g.id); this.updateBadges(); this.render(); }
         };
       });
     },
 
-    applyTvCalibrationBackground() {
-      const enabled = Boolean(this.settings.tv_calibration_background);
-      document.body.classList.toggle("tv-calib-bg-on", enabled);
-      const layer = document.getElementById("tvCalibrationBackgroundLayer");
-      if (layer) layer.classList.toggle("hidden", !enabled);
-      document.documentElement.style.setProperty("--tv-bg-b", String(this.settings.brightness ?? 1));
-      document.documentElement.style.setProperty("--tv-bg-c", String(this.settings.contrast ?? 1));
-      document.documentElement.style.setProperty("--tv-bg-s", String(this.settings.saturation ?? 1));
+    openGameDetailsModal(g) {
+      this.openModal(`<div class="modal-head"><h3>${this.esc(g.title)}</h3></div>
+        <div class="modal-body">
+          <div class="detail-hero">
+            <img src="/api/library/cover/${encodeURIComponent(g.id)}" alt="" onerror="this.style.opacity='0.2'"/>
+            <div>
+              <p style="font-size:12.5px;color:var(--muted);line-height:1.5">${this.esc(g.description || this.t("meta_no_desc"))}</p>
+              <div class="meta-kv">
+                <div><span>${this.esc(this.t("col_platform"))}</span>${this.esc(g.platform || "-")}</div>
+                <div><span>${this.esc(this.t("col_region"))}</span>${this.esc(g.region || "-")}</div>
+                <div><span>${this.esc(this.t("meta_edition"))}</span>${this.esc(g.edition || "-")}</div>
+                <div><span>${this.esc(this.t("meta_version"))}</span>${this.esc(g.version || "-")}</div>
+                <div><span>${this.esc(this.t("meta_year"))}</span>${this.esc(g.year || "-")}</div>
+                <div><span>${this.esc(this.t("meta_dev"))}</span>${this.esc(g.developer || "-")}</div>
+                <div><span>${this.esc(this.t("meta_pub"))}</span>${this.esc(g.publisher || "-")}</div>
+                <div><span>${this.esc(this.t("meta_genre"))}</span>${this.esc(g.genre || "-")}</div>
+                <div><span>CRC32</span><span class="mono">${this.esc(g.crc32 || "-")}</span></div>
+                <div><span>MD5</span><span class="mono" style="font-size:9.5px">${this.esc(g.md5 || "-")}</span></div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+                ${this.collections.map((c) => {
+                  const has = (c.game_ids || []).includes(g.id);
+                  return `<button class="chip ${has ? "active" : ""}" data-det-col="${this.esc(c.id)}" type="button">${this.esc(c.name)}</button>`;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-3d btn-primary" id="detPlay" type="button">${this.esc(this.t("play_now"))}</button>
+          <button class="btn-3d btn-ghost" id="detMeta" type="button">${this.esc(this.t("btn_fetch_meta"))}</button>
+          <button class="btn-3d btn-ghost" id="detClose" type="button">${this.esc(this.t("btn_close"))}</button>
+        </div>`, "modal-wide");
+      document.getElementById("detPlay").onclick = () => { this.closeModal(); this.launchGame(g); };
+      document.getElementById("detClose").onclick = () => this.closeModal();
+      document.getElementById("detMeta").onclick = async () => {
+        const r = await this.api("/api/library/fetch_metadata", { method: "POST", body: JSON.stringify({ id: g.id }) });
+        await this.loadLibrary();
+        if (r && r.game) this.openGameDetailsModal(r.game);
+      };
+      document.querySelectorAll("[data-det-col]").forEach((b) => {
+        b.onclick = async () => {
+          const r = await this.api("/api/collections/toggle_game", { method: "POST", body: JSON.stringify({ collection_id: b.dataset.detCol, game_id: g.id }) });
+          this.collections = r.collections || this.collections;
+          b.classList.toggle("active");
+          this.renderSidebarCollections();
+        };
+      });
     },
 
-    /* ==================== STORM GAMES WORLD (3-Dropdown Catalog) ==================== */
+    /* ==================== STORM GAMES WORLD (STRICT PLATFORM SCOPE - Item 1) ==================== */
     paintSgwView(root) {
-      const getPlat = (i) => i.platform || i.platform_name || this.spec.platform;
-      const getLang = (i) => i.lang || (i.is_translated ? "RU" : "EN");
-      const getCover = (i) => i.cover || i.cover_url || "";
+      const getPlat = (i) => i.platform_name || i.platform || "";
+      const getLang = (i) => i.is_translated ? "RU" : ((i.text_langs && i.text_langs[0]) || "EN");
+      const getCover = (i) => {
+        const raw = i.cover_url || i.cover || "";
+        return raw ? `/api/sgw/cover?url=${encodeURIComponent(raw)}` : "";
+      };
       const platforms = Array.from(new Set(this.sgwCatalog.map(getPlat).filter(Boolean))).sort();
       let list = this.sgwCatalog.slice();
       if (this.sgwPlatform !== "all") list = list.filter((i) => getPlat(i) === this.sgwPlatform);
-      if (this.sgwLang !== "all") list = list.filter((i) => String(getLang(i)).toLowerCase().includes(this.sgwLang));
+      if (this.sgwLang !== "all") list = list.filter((i) => getLang(i).toLowerCase().includes(this.sgwLang) || (this.sgwLang === "ru" && i.is_translated));
       const q = this.sgwQ.trim().toLowerCase();
-      if (q) list = list.filter((i) => String(i.title || "").toLowerCase().includes(q));
+      if (q) list = list.filter((i) => String(i.title || "").toLowerCase().includes(q) || String(i.original_title || "").toLowerCase().includes(q));
       if (this.sgwSort === "name") list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
-      const shown = list.slice(0, 48);
+      const shown = list.slice(0, this.sgwShownCount);
 
       root.innerHTML = `<div class="page-head">
           <div>
             <h1 class="page-title">${this.esc(this.t("sgw_title"))}</h1>
-            <p class="page-sub">${this.esc(this.t("sgw_sub"))}</p>
+            <p class="page-sub">${this.esc((this.spec.platforms || []).join(" / "))} (${list.length})</p>
           </div>
           <button class="btn-3d btn-ghost" id="btnSgwRefresh" type="button">${ICON.reset}<span>${this.esc(this.t("btn_refresh"))}</span></button>
         </div>
         <div class="card sgw-filters">
           <div class="search-box">${ICON.search}<input class="storm-input" id="sgwSearch" type="text" placeholder="${this.esc(this.t("search_ph"))}" value="${this.esc(this.sgwQ)}"/></div>
           <select class="storm-select" id="sgwPlatform">
-            <option value="all" ${this.sgwPlatform === "all" ? "selected" : ""}>${this.esc(this.t("filter_all_platforms"))}</option>
+            <option value="all">${this.esc(this.t("filter_all_platforms"))}</option>
             ${platforms.map((p) => `<option value="${this.esc(p)}" ${this.sgwPlatform === p ? "selected" : ""}>${this.esc(p)}</option>`).join("")}
           </select>
           <select class="storm-select" id="sgwLang">
-            <option value="all" ${this.sgwLang === "all" ? "selected" : ""}>${this.esc(this.t("sgw_all_langs"))}</option>
+            <option value="all">${this.esc(this.t("sgw_all_langs"))}</option>
             <option value="ru" ${this.sgwLang === "ru" ? "selected" : ""}>Русский</option>
             <option value="en" ${this.sgwLang === "en" ? "selected" : ""}>English</option>
             <option value="jp" ${this.sgwLang === "jp" ? "selected" : ""}>日本語</option>
@@ -1057,58 +863,64 @@
             <option value="name" ${this.sgwSort === "name" ? "selected" : ""}>${this.esc(this.t("sort_title"))}</option>
           </select>
         </div>
-        ${shown.length ? `<div class="sgw-grid">${shown.map((it) => `
-          <div class="card sgw-card">
-            <img class="sgw-cover" src="${this.esc(getCover(it))}" alt="" onerror="this.style.opacity='0.2'"/>
-            <strong style="font-size:13.5px">${this.esc(it.title)}</strong>
+        ${shown.length ? `<div class="sgw-grid">${shown.map((it) => {
+          const cov = getCover(it);
+          const origTitle = String(it.original_title || "");
+          const regMatch = origTitle.match(/\[(US|USA|EU|EUR|JP|JPN|RU|RUS|W|World)\]/i);
+          const regionTag = (it.regions && it.regions[0]) || (regMatch ? regMatch[1].toUpperCase() : "");
+          const isModTag = /\[MOD\b/i.test(origTitle);
+          return `<div class="card sgw-card">
+            <div class="sgw-cover-wrap">
+              ${cov ? `<img src="${this.esc(cov)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"/>` : ""}
+              <div class="sgw-cover-fallback ${cov ? "hidden" : ""}"><strong>${this.esc(it.title)}</strong><span>${this.esc(getPlat(it))}</span></div>
+            </div>
+            <strong title="${this.esc(origTitle || it.title)}" style="font-size:13.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${this.esc(it.title)}</strong>
             <div class="sgw-meta">
               <span class="sgw-pill">${this.esc(getPlat(it))}</span>
+              ${regionTag ? `<span class="sgw-pill">${this.esc(regionTag)}</span>` : ""}
+              ${isModTag ? `<span class="sgw-pill amber">MOD</span>` : ""}
               <span class="sgw-pill emerald">${this.esc(getLang(it))}</span>
+              ${it.year ? `<span class="sgw-pill">${this.esc(it.year)}</span>` : ""}
             </div>
             <button class="btn-3d btn-primary btn-sm full-width" data-sgw-dl="${this.esc(it.id)}" type="button">${ICON.dl}<span>${this.esc(this.t("btn_download"))}</span></button>
-          </div>`).join("")}</div>` : `<div class="empty-state"><h2>${this.esc(this.t("sgw_empty_title"))}</h2><p>${this.esc(this.t("sgw_empty_desc"))}</p></div>`}`;
+          </div>`;
+        }).join("")}</div>
+        ${list.length > shown.length ? `<div style="text-align:center;margin-top:16px"><button class="btn-3d btn-ghost" id="btnSgwMore" type="button">${this.esc(this.t("btn_load_more"))} (${list.length - shown.length})</button></div>` : ""}`
+        : `<div class="empty-state"><h2>${this.esc(this.t("sgw_empty_title"))}</h2><p>${this.esc(this.t("sgw_empty_desc"))}</p></div>`}`;
 
-      const rf = document.getElementById("btnSgwRefresh");
-      if (rf) rf.onclick = () => { this.sgwCatalog = []; this._sgwFetching = false; this.render(); };
+      document.getElementById("btnSgwRefresh")?.addEventListener("click", () => { this.sgwCatalog = []; this._sgwFetching = false; this.renderSgwView(root, true); });
+      document.getElementById("btnSgwMore")?.addEventListener("click", () => { this.sgwShownCount += 48; this.paintSgwView(root); });
       const s = document.getElementById("sgwSearch");
-      if (s) s.oninput = () => { this.sgwQ = s.value; };
-      const p = document.getElementById("sgwPlatform");
-      if (p) p.onchange = () => { this.sgwPlatform = p.value; this.render(); };
-      const l = document.getElementById("sgwLang");
-      if (l) l.onchange = () => { this.sgwLang = l.value; this.render(); };
-      const so = document.getElementById("sgwSort");
-      if (so) so.onchange = () => { this.sgwSort = so.value; this.render(); };
+      if (s) s.oninput = () => {
+        this.sgwQ = s.value; clearTimeout(this.sgwSearchTimer);
+        this.sgwSearchTimer = setTimeout(() => { this.paintSgwView(root); const ni = document.getElementById("sgwSearch"); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } }, 180);
+      };
+      document.getElementById("sgwPlatform")?.addEventListener("change", (e) => { this.sgwPlatform = e.target.value; this.paintSgwView(root); });
+      document.getElementById("sgwLang")?.addEventListener("change", (e) => { this.sgwLang = e.target.value; this.paintSgwView(root); });
+      document.getElementById("sgwSort")?.addEventListener("change", (e) => { this.sgwSort = e.target.value; this.paintSgwView(root); });
       root.querySelectorAll("[data-sgw-dl]").forEach((b) => {
         b.onclick = async () => {
           const id = b.dataset.sgwDl;
+          const item = this.sgwCatalog.find((x) => x.id === id);
           try {
             this.setBanner(true, this.t("downloading"), 0, 1);
-            await this.api("/api/sgw/download", { method: "POST", body: JSON.stringify({ id }) });
-            this.setBanner(false);
-            await this.loadLibrary();
+            await this.api("/api/sgw/download", { method: "POST", body: JSON.stringify({ id, release_id: item && item.release_id, file_name: item && item.file_name }) });
+            this.setBanner(false); await this.loadLibrary();
             this.toast(this.t("toast_download_done"), "success");
-          } catch (err) {
-            this.setBanner(false);
-            this.toast(err.message, "error");
-          }
+          } catch (err) { this.setBanner(false); this.toast(err.message, "error"); }
         };
       });
       this.enhanceSelects(root);
     },
 
-    async renderSgwView(root) {
-      // Paint immediately synchronously so view transitions and captures never lag on network fetch.
+    async renderSgwView(root, force) {
       this.paintSgwView(root);
-      if (!this.sgwCatalog.length && !this._sgwFetching) {
+      if ((!this.sgwCatalog.length || force) && !this._sgwFetching) {
         this._sgwFetching = true;
         try {
-          const data = await this.api("/api/sgw/catalog");
+          const data = await this.api("/api/sgw/catalog" + (force ? "?refresh=1" : ""));
           this.sgwCatalog = Array.isArray(data) ? data : (data.items || data.games || []);
-        } catch (_e) {
-          this.sgwCatalog = [];
-        } finally {
-          this._sgwFetching = false;
-        }
+        } catch (_e) { this.sgwCatalog = []; } finally { this._sgwFetching = false; }
         if (this.nav === "sgw") {
           const curRoot = document.getElementById("mainScroll");
           if (curRoot) this.paintSgwView(curRoot);
@@ -1116,72 +928,91 @@
       }
     },
 
-    /* ==================== RETROACHIEVEMENTS ==================== */
+    /* ==================== FULL RETROACHIEVEMENTS (Item 4) ==================== */
     renderRaView(root) {
       const ra = this.raStatus;
-      const chartData = (ra.history && ra.history.length) ? ra.history : [12, 18, 25, 22, 34, 41, 48];
-      const achList = ra.achievements || [];
+      const achs = ra.achievements || [];
+      const unlocked = achs.filter((a) => a.unlocked).length;
+      const pct = achs.length ? Math.round((unlocked * 100) / achs.length) : 0;
+      const shownAchs = achs.filter((a) => this.raFilter === "all" || (this.raFilter === "unlocked" && a.unlocked) || (this.raFilter === "locked" && !a.unlocked) || (this.raFilter === "missable" && a.ach_type === "missable"));
 
       root.innerHTML = `<div class="page-head">
-          <div>
-            <h1 class="page-title">RetroAchievements</h1>
-            <p class="page-sub">${this.esc(this.t("ra_sub"))}</p>
+          <div><h1 class="page-title">RetroAchievements</h1><p class="page-sub">${this.esc(this.t("ra_sub"))}</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-3d btn-ghost btn-sm" id="btnRaDiag" type="button">${this.esc(this.t("ra_test_conn"))}</button>
+            ${ra.logged_in ? `<button class="btn-3d btn-ghost btn-sm" id="btnRaRefresh" type="button">${this.esc(this.t("btn_refresh"))}</button><button class="btn-3d btn-danger btn-sm" id="btnRaLogout" type="button">${this.esc(this.t("ra_logout"))}</button>` : ""}
           </div>
-          ${ra.logged_in ? `<button class="btn-3d btn-danger btn-sm" id="btnRaLogout" type="button">${this.esc(this.t("ra_logout"))}</button>` : ""}
         </div>
         ${ra.logged_in ? `
-          <div class="stats-kpis">
-            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_user"))}</span><span class="kpi-val" style="font-size:19px">${this.esc(ra.username)}</span></div>
-            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_points"))}</span><span class="kpi-val tabular">${this.esc(ra.points || 0)}</span></div>
-            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_unlocked"))}</span><span class="kpi-val tabular">${achList.filter((a) => a.unlocked).length}</span></div>
-            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_mode"))}</span><span class="kpi-val" style="font-size:17px">${this.settings.ra_hardcore ? "Hardcore" : "Softcore"}</span></div>
+          <div class="card ra-profile-bar">
+            <img class="ra-avatar" src="${this.esc(ra.avatar_url || "")}" alt="" onerror="this.style.visibility='hidden'"/>
+            <div style="flex:1">
+              <strong style="font-size:17px">${this.esc(ra.username)}</strong>
+              <div style="font-size:12px;color:var(--muted)">${this.esc(ra.game_title || this.t("ra_no_game"))} ${ra.rich_presence_text ? " - " + this.esc(ra.rich_presence_text) : ""}</div>
+              <div class="ra-progress-bar"><div style="width:${pct}%"></div></div>
+            </div>
+            <span class="sgw-pill ${this.settings.ra_hardcore ? "amber" : "emerald"}">${this.settings.ra_hardcore ? this.esc(this.t("ra_hardcore")) : this.esc(this.t("ra_softcore"))}</span>
           </div>
-          <div class="card"><h3 style="margin-bottom:8px;font-size:14px">${this.esc(this.t("ra_chart_title"))}</h3>${this.renderBezierChart(chartData, ["M", "T", "W", "T", "F", "S", "S"])}</div>
-          <div class="ra-grid">${achList.map((a) => `<div class="card ra-ach-card">
-            <div class="ra-badge ${a.unlocked ? "" : "locked"}">${ICON.trophy}</div>
-            <div><strong style="font-size:13px">${this.esc(a.title)}</strong><div style="font-size:11.6px;color:var(--muted)">${this.esc(a.desc || "")}</div></div>
-          </div>`).join("")}</div>
-        ` : `<div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:12px">
+          <div class="stats-kpis">
+            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_points"))}</span><span class="kpi-val tabular">${ra.points || 0}</span></div>
+            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_unlocked"))}</span><span class="kpi-val tabular">${unlocked} / ${achs.length}</span></div>
+            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_leaderboards"))}</span><span class="kpi-val tabular">${(ra.leaderboards || []).length}</span></div>
+            <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("ra_queue"))}</span><span class="kpi-val tabular">${ra.pending_queue_len || 0}</span></div>
+          </div>
+          <div class="shader-filter-row">
+            ${["all","unlocked","locked","missable"].map((f) => `<button class="chip ${this.raFilter === f ? "active" : ""}" data-raf="${f}" type="button">${this.esc(this.t("ra_filter_" + f))}</button>`).join("")}
+          </div>
+          <div class="ra-grid">${shownAchs.map((a) => `<div class="card ra-ach-card">
+            ${a.badge_url ? `<img src="${this.esc(a.badge_url)}" width="48" height="48" style="border-radius:8px" alt=""/>` : `<div class="ra-badge ${a.unlocked ? "" : "locked"}">${ICON.trophy}</div>`}
+            <div><strong style="font-size:13px">${this.esc(a.title)} (${a.points || 0})</strong><div style="font-size:11.5px;color:var(--muted)">${this.esc(a.description || "")}</div></div>
+          </div>`).join("")}</div>`
+        : `<div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:12px">
           <h3 style="font-size:15.5px">${this.esc(this.t("ra_login_title"))}</h3>
           <div class="field-block"><label>${this.esc(this.t("ra_user"))}</label><input class="storm-input" id="raUser" type="text"/></div>
           <div class="field-block"><label>${this.esc(this.t("ra_password"))}</label><input class="storm-input" id="raPass" type="password"/></div>
           <button class="btn-3d btn-primary" id="btnRaLogin" type="button">${this.esc(this.t("ra_login"))}</button>
         </div>`}`;
 
-      const btnLogin = document.getElementById("btnRaLogin");
-      if (btnLogin) btnLogin.onclick = async () => {
-        const username = document.getElementById("raUser").value.trim();
-        const password = document.getElementById("raPass").value;
+      document.getElementById("btnRaDiag")?.addEventListener("click", async () => {
+        const d = await this.api("/api/ra/test", { method: "POST", body: "{}" });
+        this.toast(d.message || "OK", d.server_reachable ? "success" : "error");
+      });
+      document.getElementById("btnRaRefresh")?.addEventListener("click", async () => {
+        await this.api("/api/ra/refresh", { method: "POST", body: "{}" }).catch(() => {});
+        await this.loadRaStatus(); this.render();
+      });
+      document.getElementById("btnRaLogin")?.addEventListener("click", async () => {
         try {
-          await this.api("/api/ra/login", { method: "POST", body: JSON.stringify({ username, password }) });
-          await this.loadRaStatus();
-          this.render();
-          this.toast(this.t("toast_saved"), "success");
+          await this.api("/api/ra/login", { method: "POST", body: JSON.stringify({ username: document.getElementById("raUser").value.trim(), password: document.getElementById("raPass").value }) });
+          await this.loadRaStatus(); this.render(); this.toast(this.t("toast_saved"), "success");
         } catch (err) { this.toast(err.message, "error"); }
-      };
-      const btnOut = document.getElementById("btnRaLogout");
-      if (btnOut) btnOut.onclick = async () => {
+      });
+      document.getElementById("btnRaLogout")?.addEventListener("click", async () => {
         await this.api("/api/ra/logout", { method: "POST", body: "{}" }).catch(() => {});
-        this.raStatus = { logged_in: false, username: "", points: 0, achievements: [], history: [] };
+        this.raStatus = { logged_in: false, username: "", points: 0, achievements: [], leaderboards: [] };
         this.render();
-      };
+      });
+      root.querySelectorAll("[data-raf]").forEach((b) => { b.onclick = () => { this.raFilter = b.dataset.raf; this.render(); }; });
     },
 
-    /* ==================== SKINS, BEZELS & SHADERS STUDIO ==================== */
+    /* ==================== VISUAL STUDIO: ALL SHADERS, NEURAL-SR, 3D DEPTH, SKINS & BEZELS (Items 2, 3, 15) ==================== */
     renderSkinsStudioView(root) {
       const shaders = (window.STORM_SHADERS && window.STORM_SHADERS.LIST) || [];
+      const groups = ["all", "upscaling", "crt", "handheld", "pixel", "upscale_aa", "analog_fx"];
+      const filtered = this.studioGroupFilter === "all" ? shaders : shaders.filter((sh) => sh.group === this.studioGroupFilter);
+      const neuralModes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.NEURAL_MODES) || [];
+      const depthModes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.DEPTH_MODES) || [];
+
       root.innerHTML = `<div class="page-head">
-          <div>
-            <h1 class="page-title">${this.esc(this.t("nav_skins"))}</h1>
-            <p class="page-sub">${this.esc(this.t("skins_sub"))}</p>
-          </div>
+          <div><h1 class="page-title">${this.esc(this.t("nav_skins"))}</h1><p class="page-sub">${this.esc(this.t("skins_sub"))}</p></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-3d btn-ghost ${this.splitCompareActive ? "btn-primary" : ""}" id="btnSplitCompare" type="button">${this.esc(this.t("btn_split_compare"))}</button>
             <button class="btn-3d btn-ghost ${this.settings.tv_calibration_background ? "btn-primary" : ""}" id="btnTvCalibBg" type="button">${this.esc(this.t("set_tv_calib_bg"))}</button>
             <button class="btn-3d btn-ghost" id="btnTvCalib" type="button">${this.esc(this.t("tv_calibration"))}</button>
           </div>
         </div>
         <div class="studio-grid">
-          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
             <h3 style="font-size:14.5px">${this.esc(this.t("shader_preview"))}</h3>
             <div class="shader-preview-box"><canvas id="studioPreviewCanvas" width="512" height="384"></canvas></div>
             <div class="form-grid-2">
@@ -1190,575 +1021,380 @@
               <div class="field-block"><label>${this.esc(this.t("set_saturation"))} <span class="tabular" id="stSVal">${Number(this.settings.saturation).toFixed(2)}</span></label><input type="range" id="stSat" min="0" max="2" step="0.05" value="${this.settings.saturation}"/></div>
               <div class="field-block"><label>${this.esc(this.t("set_scanlines"))} <span class="tabular" id="stScVal">${Number(this.settings.scan_strength).toFixed(2)}</span></label><input type="range" id="stScan" min="0" max="0.8" step="0.02" value="${this.settings.scan_strength}"/></div>
             </div>
+            <div class="settings-group-title">${this.esc(this.t("neural_title"))}</div>
+            <div class="form-grid-2">
+              <div class="field-block"><label>${this.esc(this.t("neural_mode"))}</label><select class="storm-select" id="stNeural">${neuralModes.map((m) => `<option value="${m}" ${this.settings.neural_mode === m ? "selected" : ""}>${this.esc(this.t("neural_" + m))}</option>`).join("")}</select></div>
+              <div class="field-block"><label>${this.esc(this.t("depth_mode"))}</label><select class="storm-select" id="stDepth">${depthModes.map((m) => `<option value="${m}" ${this.settings.depth3d_mode === m ? "selected" : ""}>${this.esc(this.t("depth_" + m))}</option>`).join("")}</select></div>
+              <div class="field-block"><label>${this.esc(this.t("neural_sharpness"))} <span class="tabular" id="stNSharpVal">${Number(this.settings.neural_sharpness).toFixed(2)}</span></label><input type="range" id="stNSharp" min="0" max="1" step="0.05" value="${this.settings.neural_sharpness}"/></div>
+              <div class="field-block"><label>${this.esc(this.t("depth_strength"))} <span class="tabular" id="stDStrVal">${Number(this.settings.depth3d_strength).toFixed(2)}</span></label><input type="range" id="stDStr" min="0" max="1.5" step="0.05" value="${this.settings.depth3d_strength}"/></div>
+            </div>
           </div>
-          <div class="card" style="display:flex;flex-direction:column;gap:12px">
-            <h3 style="font-size:14.5px">${this.esc(this.t("set_shader"))}</h3>
-            <div class="shader-list">${shaders.map((sh) => `<button class="shader-tile ${this.settings.shader === sh.id ? "active" : ""}" data-shader="${this.esc(sh.id)}" type="button">${this.esc(this.t(sh.labelKey))}</button>`).join("")}</div>
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <h3 style="font-size:14.5px">${this.esc(this.t("set_shader"))} (${shaders.length})</h3>
+            <div class="shader-filter-row">${groups.map((g) => `<button class="chip ${this.studioGroupFilter === g ? "active" : ""}" data-shg="${g}" type="button">${this.esc(this.t("shg_" + g))}</button>`).join("")}</div>
+            <div class="shader-list" style="max-height:360px;overflow-y:auto">${filtered.map((sh) => `<button class="shader-tile ${this.settings.shader === sh.id ? "active" : ""}" data-shader="${this.esc(sh.id)}" type="button">${this.esc(sh.name || this.t(sh.labelKey))}</button>`).join("")}</div>
           </div>
         </div>
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
-          <h3 style="font-size:14.5px">${this.esc(this.t("skins3d_title"))}</h3>
+          <h3 style="font-size:14.5px">${this.esc(this.t("skins3d_title"))} (${this.skins3d.length})</h3>
           <div class="asset-strip">
             <button class="asset-card ${this.settings.skin3d_id === "none" ? "active" : ""}" data-skin="none" type="button"><div class="asset-thumb">${this.esc(this.t("opt_none"))}</div><strong style="font-size:12px">${this.esc(this.t("opt_none"))}</strong></button>
             ${this.skins3d.map((sk) => {
-              const raw = sk.thumb || sk.landscapeAssetFile || sk.file || sk.assetFile || sk.portraitAssetFile || sk.landscape || sk.image || "";
-              const src = raw ? (raw.startsWith("/") || raw.startsWith("http") ? raw : "/assets/skins3d/" + raw) : "";
-              const label = sk.name || (sk.platform && sk.style ? sk.platform + " - " + sk.style.replace(/_/g, " ") : sk.id);
-              return `<button class="asset-card ${this.settings.skin3d_id === sk.id ? "active" : ""}" data-skin="${this.esc(sk.id)}" type="button"><img class="asset-thumb" src="${this.esc(src)}" alt="" onerror="this.style.opacity='0.25'"/><strong style="font-size:12px">${this.esc(label)}</strong></button>`;
+              const raw = sk.thumb || sk.landscapeAssetFile || sk.file || sk.assetFile || sk.portraitAssetFile || "";
+              const src = raw ? (raw.startsWith("/") ? raw : "/assets/skins3d/" + raw) : "";
+              const lbl = sk.name || (sk.platform && sk.style ? sk.platform + " - " + sk.style.replace(/_/g, " ") : sk.id);
+              return `<button class="asset-card ${this.settings.skin3d_id === sk.id ? "active" : ""}" data-skin="${this.esc(sk.id)}" type="button"><img class="asset-thumb" src="${this.esc(src)}" alt="" onerror="this.style.opacity='0.2'"/><strong style="font-size:12px">${this.esc(lbl)}</strong></button>`;
             }).join("")}
           </div>
         </div>
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
-          <h3 style="font-size:14.5px">${this.esc(this.t("bezels_title"))}</h3>
+          <h3 style="font-size:14.5px">${this.esc(this.t("bezels_title"))} (${this.bezels.length})</h3>
           <div class="asset-strip">
             <button class="asset-card ${this.settings.bezel_id === "none" ? "active" : ""}" data-bezel="none" type="button"><div class="asset-thumb">${this.esc(this.t("opt_none"))}</div><strong style="font-size:12px">${this.esc(this.t("opt_none"))}</strong></button>
             ${this.bezels.map((bz) => {
-              const raw = bz.thumb || bz.assetFile || bz.portraitAssetFile || bz.landscape || bz.image || "";
-              const src = raw ? (raw.startsWith("/") || raw.startsWith("http") ? raw : "/assets/bezels/" + raw) : "";
-              return `<button class="asset-card ${this.settings.bezel_id === bz.id ? "active" : ""}" data-bezel="${this.esc(bz.id)}" type="button"><img class="asset-thumb" src="${this.esc(src)}" alt="" onerror="this.style.opacity='0.25'"/><strong style="font-size:12px">${this.esc(bz.name || bz.id)}</strong></button>`;
+              const raw = bz.thumb || bz.assetFile || bz.portraitAssetFile || "";
+              const src = raw ? (raw.startsWith("/") ? raw : "/assets/bezels/" + raw) : "";
+              return `<button class="asset-card ${this.settings.bezel_id === bz.id ? "active" : ""}" data-bezel="${this.esc(bz.id)}" type="button"><img class="asset-thumb" src="${this.esc(src)}" alt="" onerror="this.style.opacity='0.2'"/><strong style="font-size:12px">${this.esc(bz.name || bz.id)}</strong></button>`;
             }).join("")}
           </div>
         </div>`;
 
       const pc = document.getElementById("studioPreviewCanvas");
       if (pc && window.STORM_VIEWPORT) window.STORM_VIEWPORT.mountPreview(pc);
-
-      const bindSlider = (id, key, labelId) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.oninput = () => {
-          const val = Number(el.value);
-          this.settings[key] = val;
-          const lbl = document.getElementById(labelId);
-          if (lbl) lbl.textContent = val.toFixed(2);
-          this.syncViewportVisuals();
-        };
+      const bindR = (id, key, lbl) => {
+        const el = document.getElementById(id); if (!el) return;
+        el.oninput = () => { const v = Number(el.value); this.settings[key] = v; if (lbl) document.getElementById(lbl).textContent = v.toFixed(2); this.syncViewportVisuals(); };
         el.onchange = () => this.saveSettings({ [key]: Number(el.value) });
       };
-      bindSlider("stBright", "brightness", "stBVal");
-      bindSlider("stCont", "contrast", "stCVal");
-      bindSlider("stSat", "saturation", "stSVal");
-      bindSlider("stScan", "scan_strength", "stScVal");
-
-      root.querySelectorAll("[data-shader]").forEach((b) => {
-        b.onclick = () => {
-          this.saveSettings({ shader: b.dataset.shader });
-          root.querySelectorAll("[data-shader]").forEach((x) => x.classList.toggle("active", x === b));
-        };
-      });
-      root.querySelectorAll("[data-skin]").forEach((b) => {
-        b.onclick = () => {
-          this.saveSettings({ skin3d_id: b.dataset.skin });
-          root.querySelectorAll("[data-skin]").forEach((x) => x.classList.toggle("active", x === b));
-        };
-      });
-      root.querySelectorAll("[data-bezel]").forEach((b) => {
-        b.onclick = () => {
-          this.saveSettings({ bezel_id: b.dataset.bezel });
-          root.querySelectorAll("[data-bezel]").forEach((x) => x.classList.toggle("active", x === b));
-        };
-      });
-      const calBg = document.getElementById("btnTvCalibBg");
-      if (calBg) calBg.onclick = () => {
-        const next = !this.settings.tv_calibration_background;
-        this.saveSettings({ tv_calibration_background: next });
-        calBg.classList.toggle("btn-primary", next);
-      };
-      const cal = document.getElementById("btnTvCalib");
-      if (cal) cal.onclick = () => {
-        this.showPlayer({ id: "calib", title: this.t("tv_calibration") });
-        if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.setCalibration(true);
-      };
+      bindR("stBright", "brightness", "stBVal"); bindR("stCont", "contrast", "stCVal"); bindR("stSat", "saturation", "stSVal"); bindR("stScan", "scan_strength", "stScVal");
+      bindR("stNSharp", "neural_sharpness", "stNSharpVal"); bindR("stDStr", "depth3d_strength", "stDStrVal");
+      document.getElementById("stNeural")?.addEventListener("change", (e) => this.saveSettings({ neural_mode: e.target.value }));
+      document.getElementById("stDepth")?.addEventListener("change", (e) => this.saveSettings({ depth3d_mode: e.target.value }));
+      root.querySelectorAll("[data-shg]").forEach((b) => { b.onclick = () => { this.studioGroupFilter = b.dataset.shg; this.render(); }; });
+      root.querySelectorAll("[data-shader]").forEach((b) => { b.onclick = () => { this.saveSettings({ shader: b.dataset.shader }); root.querySelectorAll("[data-shader]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+      root.querySelectorAll("[data-skin]").forEach((b) => { b.onclick = () => { this.saveSettings({ skin3d_id: b.dataset.skin }); root.querySelectorAll("[data-skin]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+      root.querySelectorAll("[data-bezel]").forEach((b) => { b.onclick = () => { this.saveSettings({ bezel_id: b.dataset.bezel }); root.querySelectorAll("[data-bezel]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+      document.getElementById("btnSplitCompare")?.addEventListener("click", () => { this.splitCompareActive = !this.splitCompareActive; this.syncViewportVisuals(); this.render(); });
+      document.getElementById("btnTvCalibBg")?.addEventListener("click", () => { this.saveSettings({ tv_calibration_background: !this.settings.tv_calibration_background }); this.render(); });
+      document.getElementById("btnTvCalib")?.addEventListener("click", () => { this.showPlayer({ id: "calib", title: this.t("tv_calibration") }); window.STORM_VIEWPORT?.setCalibration(true); });
     },
 
-    /* ==================== NETPLAY 4-MODE CARD ==================== */
-    renderNetplayView(root) {
+    /* ==================== FULL NETPLAY 4-MODE (Item 4) ==================== */
+    async renderNetplayView(root) {
+      try { this.npStatus = await this.api("/api/netplay/status"); } catch (_e) {}
       const modes = [
         { id: "local", t: "np_mode_local", d: "np_mode_local_d" },
         { id: "lan", t: "np_mode_lan", d: "np_mode_lan_d" },
         { id: "online", t: "np_mode_online", d: "np_mode_online_d" },
         { id: "link", t: "np_mode_link", d: "np_mode_link_d" }
       ];
+      const ns = this.npStatus || {};
       root.innerHTML = `<div class="page-head">
-          <div>
-            <h1 class="page-title">${this.esc(this.t("nav_netplay"))}</h1>
-            <p class="page-sub">${this.esc(this.t("np_sub"))}</p>
-          </div>
+          <div><h1 class="page-title">${this.esc(this.t("nav_netplay"))}</h1><p class="page-sub">${this.esc(ns.status_text || this.t("np_sub"))}</p></div>
+          <span class="sgw-pill ${ns.active ? "emerald" : ""}">${ns.active ? `${this.esc(ns.mode)} - ${ns.ping_ms || 0} ms - ${ns.player_count || 1}P` : this.esc(this.t("np_idle"))}</span>
         </div>
-        <div class="netplay-modes">${modes.map((m) => `
-          <button class="netplay-mode-card ${this.netplayMode === m.id ? "active" : ""}" data-npmode="${m.id}" type="button">
-            <h3>${this.esc(this.t(m.t))}</h3>
-            <p>${this.esc(this.t(m.d))}</p>
-          </button>`).join("")}</div>
+        <div class="netplay-modes">${modes.map((m) => `<button class="netplay-mode-card ${this.netplayMode === m.id ? "active" : ""}" data-npmode="${m.id}" type="button"><h3>${this.esc(this.t(m.t))}</h3><p>${this.esc(this.t(m.d))}</p></button>`).join("")}</div>
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div class="form-grid-2">
             <div class="field-block"><label>${this.esc(this.t("np_nick"))}</label><input class="storm-input" id="npNick" type="text" value="${this.esc(this.settings.netplay_nick)}"/></div>
-            <div class="field-block"><label>${this.esc(this.t("np_host_ip"))}</label><input class="storm-input" id="npHost" type="text" placeholder="192.168.1.10:${this.esc(this.settings.netplay_port)}"/></div>
+            <div class="field-block"><label>${this.esc(this.t("np_host_ip"))}</label><input class="storm-input" id="npHost" type="text" value="${this.esc(ns.room_code || "")}" placeholder="CODE / 192.168.1.10:${this.esc(this.settings.netplay_port)}"/></div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-3d btn-primary" id="btnNpHost" type="button">${this.esc(this.t("np_host_btn"))}</button>
             <button class="btn-3d btn-emerald" id="btnNpJoin" type="button">${this.esc(this.t("np_join_btn"))}</button>
-            <button class="btn-3d btn-ghost" id="btnNpStop" type="button">${this.esc(this.t("np_stop_btn"))}</button>
+            <button class="btn-3d btn-ghost" id="btnNpDiscover" type="button">${this.esc(this.t("np_discover_btn"))}</button>
+            <button class="btn-3d btn-danger" id="btnNpStop" type="button">${this.esc(this.t("np_stop_btn"))}</button>
           </div>
-        </div>`;
+          <div class="np-chat-box">${(ns.chat || []).map((c) => `<div><strong>${this.esc(c.sender)}:</strong> ${this.esc(c.text)}</div>`).join("") || `<span style="color:var(--muted)">${this.esc(this.t("np_chat_empty"))}</span>`}</div>
+          <div style="display:flex;gap:8px"><input class="storm-input" style="flex:1" id="npChatInput" placeholder="${this.esc(this.t("np_chat_ph"))}"/><button class="btn-3d btn-ghost btn-sm" id="btnNpChatSend" type="button">${this.esc(this.t("btn_send"))}</button></div>
+        </div>
+        ${this.npRooms.length ? `<div class="card"><h3 style="font-size:14px;margin-bottom:8px">${this.esc(this.t("np_online_rooms"))}</h3>${this.npRooms.map((rm) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><div><strong>${this.esc(rm.code)}</strong> - ${this.esc(rm.game_title)} (${rm.player_count || 1}P)</div><button class="btn-3d btn-primary btn-xs" data-np-join-code="${this.esc(rm.code)}" type="button">${this.esc(this.t("np_join_btn"))}</button></div>`).join("")}</div>` : ""}`;
 
-      root.querySelectorAll("[data-npmode]").forEach((b) => {
-        b.onclick = () => { this.netplayMode = b.dataset.npmode; this.render(); };
-      });
-      const send = async (action) => {
+      root.querySelectorAll("[data-npmode]").forEach((b) => { b.onclick = () => { this.netplayMode = b.dataset.npmode; this.render(); }; });
+      const send = async (action, extraCode) => {
         try {
-          await this.api("/api/netplay/action", {
+          const r = await this.api("/api/netplay/action", {
             method: "POST",
             body: JSON.stringify({
-              action,
-              mode: this.netplayMode,
-              nick: (document.getElementById("npNick") || {}).value || this.settings.netplay_nick,
-              host: (document.getElementById("npHost") || {}).value || ""
+              action, mode: this.netplayMode,
+              nick: document.getElementById("npNick")?.value || this.settings.netplay_nick,
+              host: document.getElementById("npHost")?.value || "",
+              room_code: extraCode || document.getElementById("npHost")?.value || ""
             })
           });
+          this.npStatus = r.status || this.npStatus;
           this.toast(this.t("toast_saved"), "success");
+          this.renderNetplayView(root);
         } catch (err) { this.toast(err.message, "error"); }
       };
-      const bh = document.getElementById("btnNpHost"); if (bh) bh.onclick = () => send("host");
-      const bj = document.getElementById("btnNpJoin"); if (bj) bj.onclick = () => send("join");
-      const bs = document.getElementById("btnNpStop"); if (bs) bs.onclick = () => send("stop");
+      document.getElementById("btnNpHost")?.addEventListener("click", () => send("host"));
+      document.getElementById("btnNpJoin")?.addEventListener("click", () => send("join"));
+      document.getElementById("btnNpStop")?.addEventListener("click", () => send("stop"));
+      document.getElementById("btnNpDiscover")?.addEventListener("click", async () => {
+        try {
+          const lan = await this.api("/api/netplay/lan_discover", { method: "POST", body: "{}" });
+          const ol = await this.api("/api/netplay/rooms").catch(() => ({ rooms: [] }));
+          this.npRooms = [...(lan.rooms || []).map((x) => ({ code: `${x.host_ip}:${x.port}`, game_title: x.game_title || x.room_name, player_count: x.player_count })), ...(ol.rooms || [])];
+          this.renderNetplayView(root);
+        } catch (e) { this.toast(e.message, "error"); }
+      });
+      document.getElementById("btnNpChatSend")?.addEventListener("click", async () => {
+        const txt = document.getElementById("npChatInput")?.value.trim(); if (!txt) return;
+        const r = await this.api("/api/netplay/chat", { method: "POST", body: JSON.stringify({ sender: this.settings.netplay_nick, text: txt }) });
+        this.npStatus = r.status || this.npStatus;
+        this.renderNetplayView(root);
+      });
+      root.querySelectorAll("[data-np-join-code]").forEach((b) => { b.onclick = () => send("join", b.dataset.npJoinCode); });
     },
 
-    /* ==================== STATISTICS (Animated SVG Bezier Spline) ==================== */
+    /* ==================== STATS ==================== */
     async renderStatsView(root) {
-      try {
-        const data = await this.api("/api/stats");
-        if (data && typeof data === "object") this.stats = Object.assign({}, this.stats, data);
-      } catch (_e) {}
+      try { const d = await this.api("/api/stats"); if (d && typeof d === "object") this.stats = Object.assign({}, this.stats, d); } catch (_e) {}
       const st = this.stats;
-      const activity = (st.activity && st.activity.length) ? st.activity : [1, 2.4, 1.8, 3.2, 4.1, 2.9, 5.0];
-      const labels = ["D1", "D2", "D3", "D4", "D5", "D6", "D7"];
-
-      root.innerHTML = `<div class="page-head">
-          <div>
-            <h1 class="page-title">${this.esc(this.t("nav_stats"))}</h1>
-            <p class="page-sub">${this.esc(this.t("stats_sub"))}</p>
-          </div>
-        </div>
+      root.innerHTML = `<div class="page-head"><div><h1 class="page-title">${this.esc(this.t("nav_stats"))}</h1><p class="page-sub">${this.esc(this.t("stats_sub"))}</p></div></div>
         <div class="stats-kpis">
           <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("stats_games"))}</span><span class="kpi-val tabular">${st.total_games || this.library.length}</span></div>
           <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("stats_hours"))}</span><span class="kpi-val tabular">${Number(st.total_hours || 0).toFixed(1)}</span></div>
           <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("stats_sessions"))}</span><span class="kpi-val tabular">${st.sessions || 0}</span></div>
           <div class="card kpi-card"><span class="kpi-label">${this.esc(this.t("nav_favorites"))}</span><span class="kpi-val tabular">${st.favorites || this.library.filter((g) => g.favorite).length}</span></div>
-        </div>
-        <div class="stats-row">
-          <div class="card"><h3 style="margin-bottom:10px;font-size:14px">${this.esc(this.t("stats_chart_title"))}</h3>${this.renderBezierChart(activity, labels)}</div>
-          <div class="card"><h3 style="margin-bottom:10px;font-size:14px">${this.esc(this.t("stats_formats"))}</h3>${this.renderStatsFormats()}</div>
         </div>`;
     },
 
-    renderStatsFormats() {
-      const counts = {};
-      this.library.forEach((g) => {
-        const k = String(g.format || "ROM").toUpperCase();
-        counts[k] = (counts[k] || 0) + 1;
-      });
-      const entries = Object.entries(counts);
-      if (!entries.length) return `<p style="color:var(--muted);font-size:12.5px">${this.esc(this.t("empty_title"))}</p>`;
-      const max = Math.max(1, ...entries.map((e) => e[1]));
-      return entries.map(([k, v]) => `
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px">
-          <strong style="width:56px">${this.esc(k)}</strong>
-          <div class="progress-track" style="flex:1;margin:0"><div class="progress-fill" style="width:${Math.round((v / max) * 100)}%"></div></div>
-          <span class="tabular" style="width:28px;text-align:right">${v}</span>
-        </div>`).join("");
-    },
-
-    renderBezierChart(values, labels) {
-      const w = 520;
-      const h = 200;
-      const padL = 32;
-      const padR = 16;
-      const padT = 18;
-      const padB = 28;
-      const max = Math.max(1, ...values);
-      const pts = values.map((v, i) => ({
-        x: padL + (i * (w - padL - padR)) / Math.max(1, values.length - 1),
-        y: padT + (1 - v / max) * (h - padT - padB),
-        v
-      }));
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        const cx = ((p0.x + p1.x) / 2).toFixed(1);
-        d += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-      }
-      const area = `${d} L ${pts[pts.length - 1].x.toFixed(1)} ${h - padB} L ${pts[0].x.toFixed(1)} ${h - padB} Z`;
-      const gid = "grad" + Math.floor(Math.random() * 99999);
-      return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}">
-        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.45"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-        <path d="${area}" fill="url(#${gid})"/>
-        <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
-        ${pts.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/>
-          <text x="${p.x.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="var(--muted)" font-size="11">${this.esc(labels[i] || "")}</text>`).join("")}
-      </svg>`;
-    },
-
-    /* ==================== GAMEPLAY, HOTKEYS & 2-BLOCK PAUSE ==================== */
+    /* ==================== PLAYER, HOTKEYS & PAUSE ==================== */
     async launchGame(game) {
       try {
         await this.api("/api/game/launch", { method: "POST", body: JSON.stringify({ id: game.id, path: game.path }) });
-        this.state.running = true;
-        this.state.paused = false;
-        this.state.game_id = game.id;
-        this.state.game_title = game.title;
+        this.state.running = true; this.state.paused = false; this.state.game_id = game.id; this.state.game_title = game.title;
         this.showPlayer(game);
-        if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.connect(this.token);
-      } catch (err) {
-        this.toast(err.message, "error");
-      }
+        window.STORM_VIEWPORT?.connect(this.token);
+      } catch (err) { this.toast(err.message, "error"); }
     },
-
     showPlayer(game) {
-      const sh = document.getElementById("playerShell");
-      if (!sh) return;
-      sh.classList.remove("hidden");
-      const title = document.getElementById("playerGameTitle");
-      if (title) title.textContent = game.title || this.spec.name;
-      const dl = document.getElementById("dualLayoutBar");
-      if (dl) dl.classList.toggle("hidden", !this.spec.has_dual_screen);
-      const vmu = document.getElementById("vmuWidget");
-      if (vmu) vmu.classList.toggle("hidden", !this.spec.has_vmu);
-      const pad = document.getElementById("padOverlay");
-      if (pad) pad.classList.toggle("hidden", !this.settings.show_pad);
-      if (window.STORM_VIEWPORT) {
-        window.STORM_VIEWPORT.renderPad(this.spec, this.settings.dpad_style);
-        window.STORM_VIEWPORT.fitStage();
-      }
+      document.getElementById("playerShell")?.classList.remove("hidden");
+      document.getElementById("playerGameTitle").textContent = game.title || this.spec.name;
+      document.getElementById("dualLayoutBar")?.classList.toggle("hidden", !this.spec.has_dual_screen);
+      document.getElementById("vmuWidget")?.classList.toggle("hidden", !this.spec.has_vmu);
+      document.getElementById("padOverlay")?.classList.toggle("hidden", !this.settings.show_pad);
+      window.STORM_VIEWPORT?.renderPad(this.spec, this.settings.dpad_style);
+      window.STORM_VIEWPORT?.fitStage();
       this.renderHotkeyBar();
       this.togglePauseOverlay(false);
     },
-
     hidePlayer() {
-      const sh = document.getElementById("playerShell");
-      if (sh) sh.classList.add("hidden");
-      if (window.STORM_VIEWPORT) window.STORM_VIEWPORT.disconnect();
+      if (window.STORM_RECORDER && window.STORM_RECORDER.active) window.STORM_RECORDER.stop();
+      document.getElementById("playerShell")?.classList.add("hidden");
+      window.STORM_VIEWPORT?.disconnect();
     },
-
     async stopGame() {
-      try { await this.api("/api/game/stop", { method: "POST", body: "{}" }); } catch (_e) {}
-      this.state.running = false;
-      this.state.paused = false;
+      await this.api("/api/game/stop", { method: "POST", body: "{}" }).catch(() => {});
+      this.state.running = false; this.state.paused = false;
       this.hidePlayer();
       this.loadLibrary().then(() => this.render()).catch(() => {});
     },
-
     async togglePause() {
-      const next = !this.state.paused;
-      this.state.paused = next;
-      try { await this.api("/api/game/pause", { method: "POST", body: JSON.stringify({ paused: next }) }); } catch (_e) {}
-      this.togglePauseOverlay(next);
+      this.state.paused = !this.state.paused;
+      await this.api("/api/game/pause", { method: "POST", body: JSON.stringify({ paused: this.state.paused }) }).catch(() => {});
+      this.togglePauseOverlay(this.state.paused);
     },
-
     togglePauseOverlay(show) {
-      const ov = document.getElementById("pauseOverlay");
-      if (!ov) return;
+      const ov = document.getElementById("pauseOverlay"); if (!ov) return;
       ov.classList.toggle("hidden", !show);
       if (!show) { ov.style.display = ""; return; }
       ov.style.display = "flex";
-      const plat = document.getElementById("pausePlatformLabel");
-      const title = document.getElementById("pauseGameTitle");
-      if (plat) plat.textContent = this.spec.name || "STORM";
-      if (title) title.textContent = this.state.game_title || "-";
-
-      const p1 = document.getElementById("pauseBlockPrimary");
-      const p2 = document.getElementById("pauseBlockTools");
+      document.getElementById("pausePlatformLabel").textContent = this.spec.name || "STORM";
+      document.getElementById("pauseGameTitle").textContent = this.state.game_title || "-";
+      document.getElementById("pauseBlockPrimary").innerHTML = `
+        <button class="btn-3d btn-primary" data-pa="resume" type="button">${ICON.play}<span>${this.esc(this.t("pause_resume"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="save" type="button">${ICON.save}<span>${this.esc(this.t("hk_save"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="load" type="button">${ICON.load}<span>${this.esc(this.t("hk_load"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="reset" type="button">${ICON.reset}<span>${this.esc(this.t("pause_reset"))}</span></button>`;
+      document.getElementById("pauseBlockTools").innerHTML = `
+        <button class="btn-3d btn-ghost" data-pa="screenshot" type="button">${ICON.cam}<span>${this.esc(this.t("hk_screenshot"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="record" type="button">${ICON.rec}<span>${this.esc(this.t("rec_toggle"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="note" type="button">${ICON.note}<span>${this.esc(this.t("nav_notes"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="settings" type="button">${ICON.sliders}<span>${this.esc(this.t("settings_title"))}</span></button>
+        <button class="btn-3d btn-danger" data-pa="exit" type="button" style="grid-column:1 / -1">${ICON.exit}<span>${this.esc(this.t("pause_exit"))}</span></button>`;
+      const shList = (window.STORM_SHADERS && window.STORM_SHADERS.LIST) || [];
       const qb = document.getElementById("pauseQuickBar");
-      if (p1) {
-        p1.innerHTML = `
-          <button class="btn-3d btn-primary" data-pa="resume" type="button">${ICON.play}<span>${this.esc(this.t("pause_resume"))}</span></button>
-          <button class="btn-3d btn-ghost" data-pa="save" type="button">${ICON.save}<span>${this.esc(this.t("hk_save"))}</span></button>
-          <button class="btn-3d btn-ghost" data-pa="load" type="button">${ICON.load}<span>${this.esc(this.t("hk_load"))}</span></button>
-          <button class="btn-3d btn-ghost" data-pa="reset" type="button">${ICON.reset}<span>${this.esc(this.t("pause_reset"))}</span></button>
-        `;
-      }
-      if (p2) {
-        p2.innerHTML = `
-          <button class="btn-3d btn-ghost" data-pa="screenshot" type="button">${ICON.cam}<span>${this.esc(this.t("hk_screenshot"))}</span></button>
-          <button class="btn-3d btn-ghost" data-pa="cheats" type="button">${ICON.cheats}<span>${this.esc(this.t("hk_cheats"))}</span></button>
-          <button class="btn-3d btn-ghost" data-pa="settings" type="button">${ICON.sliders}<span>${this.esc(this.t("settings_title"))}</span></button>
-          <button class="btn-3d btn-danger" data-pa="exit" type="button">${ICON.exit}<span>${this.esc(this.t("pause_exit"))}</span></button>
-        `;
-      }
-      if (qb) {
-        const shList = (window.STORM_SHADERS && window.STORM_SHADERS.LIST) || [];
-        qb.innerHTML = shList.slice(0, 5).map((sh) => `<button class="chip ${this.settings.shader === sh.id ? "active" : ""}" data-psh="${sh.id}" type="button">${this.esc(this.t(sh.labelKey))}</button>`).join("");
-        qb.querySelectorAll("[data-psh]").forEach((b) => {
-          b.onclick = () => {
-            this.saveSettings({ shader: b.dataset.psh });
-            qb.querySelectorAll("[data-psh]").forEach((x) => x.classList.toggle("active", x === b));
-          };
-        });
-      }
+      qb.innerHTML = shList.slice(0, 6).map((sh) => `<button class="chip ${this.settings.shader === sh.id ? "active" : ""}" data-psh="${sh.id}" type="button">${this.esc(sh.name || sh.id)}</button>`).join("");
+      qb.querySelectorAll("[data-psh]").forEach((b) => { b.onclick = () => { this.saveSettings({ shader: b.dataset.psh }); qb.querySelectorAll("[data-psh]").forEach((x) => x.classList.toggle("active", x === b)); }; });
       ov.querySelectorAll("[data-pa]").forEach((b) => {
-        b.onclick = async () => {
+        b.onclick = () => {
           const a = b.dataset.pa;
           if (a === "resume") this.togglePause();
-          else if (a === "reset") { await this.api("/api/game/reset", { method: "POST", body: "{}" }).catch(() => {}); this.togglePause(); }
+          else if (a === "reset") { this.gameAction("reset"); this.togglePause(); }
+          else if (a === "screenshot") this.captureScreenshot();
+          else if (a === "record" && window.STORM_RECORDER) { this.togglePause(); window.STORM_RECORDER.toggle(this); }
+          else if (a === "note" && window.STORM_MANAGERS) window.STORM_MANAGERS.openNoteEditor(this, { id: "", title: this.state.game_title, content: "", color: "#8b5cf6", pinned: false, tags: [], game_id: this.state.game_id, game_title: this.state.game_title });
           else if (a === "settings") this.openSettingsModal("video");
           else if (a === "exit") this.stopGame();
           else this.gameAction(a);
         };
       });
     },
-
     renderHotkeyBar() {
-      const bar = document.getElementById("hotkeyBar");
-      if (!bar) return;
+      const bar = document.getElementById("hotkeyBar"); if (!bar) return;
       const items = [
         { act: "save", icon: ICON.save, title: "hk_save" },
         { act: "load", icon: ICON.load, title: "hk_load" },
         { act: "rewind", icon: ICON.rewind, title: "hk_rewind" },
         { act: "ff", icon: ICON.ff, title: "hk_ff" },
-        { act: "screenshot", icon: ICON.cam, title: "hk_screenshot" }
+        { act: "screenshot", icon: ICON.cam, title: "hk_screenshot" },
+        { act: "record", icon: ICON.rec, title: "rec_toggle" },
+        { act: "note", icon: ICON.note, title: "nav_notes" }
       ];
-      if (this.spec.has_disc || this.spec.has_disc_swap) items.push({ act: "swap_disc", icon: ICON.disc, title: "hk_swap_disc" });
-      if (this.spec.has_lid || this.spec.has_lid_close) items.push({ act: "lid", icon: ICON.lid, title: "hk_lid" });
+      if (this.spec.has_disc_swap) items.push({ act: "swap_disc", icon: ICON.disc, title: "hk_swap_disc" });
+      if (this.spec.has_lid_close) items.push({ act: "lid", icon: ICON.lid, title: "hk_lid" });
       if (this.spec.has_mic) items.push({ act: "mic", icon: ICON.mic, title: "hk_mic" });
-      if (this.spec.has_amiibo || this.spec.has_nfc) items.push({ act: "amiibo", icon: ICON.amiibo, title: "hk_amiibo" });
+      if (this.spec.has_nfc) items.push({ act: "amiibo", icon: ICON.amiibo, title: "hk_amiibo" });
       if (this.spec.has_vmu) items.push({ act: "vmu", icon: ICON.vmu, title: "hk_vmu" });
-      if (this.spec.has_cheats) items.push({ act: "cheats", icon: ICON.cheats, title: "hk_cheats" });
       items.push({ act: "pause", icon: ICON.pause, title: "pause_title" });
-
-      bar.innerHTML = items.map((it) => `<button class="hk-btn" data-hk="${it.act}" type="button" title="${this.esc(this.t(it.title))}" aria-label="${this.esc(this.t(it.title))}">${it.icon}</button>`).join("");
+      bar.innerHTML = items.map((it) => `<button class="hk-btn" data-hk="${it.act}" type="button" title="${this.esc(this.t(it.title))}">${it.icon}</button>`).join("");
       bar.querySelectorAll("[data-hk]").forEach((b) => {
         b.onclick = () => {
           const a = b.dataset.hk;
           if (a === "pause") this.togglePause();
-          else if (a === "vmu") {
-            const w = document.getElementById("vmuWidget");
-            if (w) w.classList.toggle("hidden");
-          } else this.gameAction(a);
+          else if (a === "screenshot") this.captureScreenshot();
+          else if (a === "record" && window.STORM_RECORDER) window.STORM_RECORDER.toggle(this);
+          else if (a === "note" && window.STORM_MANAGERS) window.STORM_MANAGERS.openNoteEditor(this, { id: "", title: this.state.game_title, content: "", color: "#8b5cf6", pinned: false, tags: [], game_id: this.state.game_id, game_title: this.state.game_title });
+          else if (a === "vmu") document.getElementById("vmuWidget")?.classList.toggle("hidden");
+          else this.gameAction(a);
         };
       });
     },
-
     async gameAction(action, extra) {
-      try {
-        await this.api("/api/game/action", { method: "POST", body: JSON.stringify(Object.assign({ action }, extra || {})) });
-        this.toast(this.t("toast_action_ok", { action }), "info");
-      } catch (err) { this.toast(err.message, "error"); }
+      try { await this.api("/api/game/action", { method: "POST", body: JSON.stringify(Object.assign({ action }, extra || {})) }); } catch (e) { this.toast(e.message, "error"); }
     },
-
     handleTelemetry(tel) {
       if (typeof tel.fps === "number") {
         this.state.fps = tel.fps;
-        const pill = document.getElementById("playerFpsPill");
-        if (pill) pill.textContent = tel.fps.toFixed(1) + " FPS";
+        const p = document.getElementById("playerFpsPill"); if (p) p.textContent = tel.fps.toFixed(1) + " FPS";
       }
-      if (typeof tel.disc_index === "number") this.state.disc_index = tel.disc_index;
-      if (typeof tel.disc_count === "number") this.state.disc_count = tel.disc_count;
-      if (typeof tel.rewind_frames === "number") this.state.rewind_frames = tel.rewind_frames;
     },
 
-    /* ==================== MODALS ==================== */
+    /* ==================== MODALS & DYNAMIC GROUPED SETTINGS (Items 2, 13, 15) ==================== */
     openModal(html, cls) {
-      const mb = document.getElementById("modalBackdrop");
-      const card = document.getElementById("modalCard");
+      const mb = document.getElementById("modalBackdrop"), card = document.getElementById("modalCard");
       if (!mb || !card) return;
       if (this.modalCleanup) { this.modalCleanup(); this.modalCleanup = null; }
-      card.className = "modal-card " + (cls || "");
-      card.innerHTML = html;
-      mb.classList.remove("hidden");
-      this.enhanceRanges(card);
-      this.enhanceSelects(card);
+      card.className = "modal-card " + (cls || ""); card.innerHTML = html; mb.classList.remove("hidden");
+      this.enhanceRanges(card); this.enhanceSelects(card);
     },
-
     closeModal() {
-      const mb = document.getElementById("modalBackdrop");
-      if (mb) mb.classList.add("hidden");
+      this._capturingHotkey = null;
+      document.getElementById("modalBackdrop")?.classList.add("hidden");
       if (this.modalCleanup) { this.modalCleanup(); this.modalCleanup = null; }
     },
-
     openCommandPalette() {
       this.openModal(`<div class="modal-head"><h3>${this.esc(this.t("cmd_title"))}</h3></div>
-        <div class="modal-body">
-          <input class="storm-input cmd-input" id="cmdInput" type="text" placeholder="${this.esc(this.t("cmd_ph"))}"/>
-          <div class="cmd-list" id="cmdList"></div>
-        </div>
+        <div class="modal-body"><input class="storm-input cmd-input" id="cmdInput" type="text" placeholder="${this.esc(this.t("cmd_ph"))}"/><div class="cmd-list" id="cmdList"></div></div>
         <div class="modal-foot"><button class="btn-3d btn-ghost" id="btnCmdClose" type="button">${this.esc(this.t("btn_close"))}</button></div>`, "cmd-modal");
-
-      const close = document.getElementById("btnCmdClose"); if (close) close.onclick = () => this.closeModal();
-      const input = document.getElementById("cmdInput");
-      const listEl = document.getElementById("cmdList");
-      const actions = [
-        { sec: this.t("section_library"), label: this.t("nav_library"), fn: () => { this.nav = "library"; this.render(); } },
-        { sec: this.t("section_ecosystem"), label: this.t("nav_sgw"), fn: () => { this.nav = "sgw"; this.render(); } },
-        { sec: this.t("section_ecosystem"), label: this.t("nav_skins"), fn: () => { this.nav = "skins"; this.render(); } },
-        { sec: this.t("section_tools"), label: this.t("settings_title"), fn: () => this.openSettingsModal() },
-        { sec: this.t("section_tools"), label: this.t("nav_guide"), fn: () => { this.nav = "guide"; this.render(); } },
-        ...this.library.slice(0, 12).map((g) => ({ sec: this.t("nav_library"), label: g.title, sub: g.platform || "", fn: () => this.launchGame(g) }))
-      ];
+      document.getElementById("btnCmdClose").onclick = () => this.closeModal();
+      const acts = [
+        ["nav_library", () => { this.nav = "library"; this.render(); }],
+        ["nav_sgw", () => { this.nav = "sgw"; this.render(); }],
+        ["nav_skins", () => { this.nav = "skins"; this.render(); }],
+        ["nav_saves", () => { this.nav = "saves"; this.render(); }],
+        ["nav_screenshots", () => { this.nav = "screenshots"; this.render(); }],
+        ["nav_videos", () => { this.nav = "videos"; this.render(); }],
+        ["nav_notes", () => { this.nav = "notes"; this.render(); }],
+        ["nav_ra", () => { this.nav = "ra"; this.render(); }],
+        ["nav_netplay", () => { this.nav = "netplay"; this.render(); }],
+        ["settings_title", () => this.openSettingsModal("general")]
+      ].map(([k, fn]) => ({ label: this.t(k), fn }));
       const paint = (q) => {
-        const hits = actions.filter((a) => !q || a.label.toLowerCase().includes(q));
-        listEl.innerHTML = hits.map((a, i) => `<button class="cmd-item" data-ci="${i}" type="button"><span>${this.esc(a.label)}</span><small>${this.esc(a.sub || a.sec)}</small></button>`).join("");
-        listEl.querySelectorAll("[data-ci]").forEach((b) => {
-          b.onclick = () => { this.closeModal(); hits[Number(b.dataset.ci)].fn(); };
-        });
+        const hits = acts.filter((a) => !q || a.label.toLowerCase().includes(q));
+        const le = document.getElementById("cmdList");
+        le.innerHTML = hits.map((a, i) => `<button class="cmd-item" data-ci="${i}" type="button"><span>${this.esc(a.label)}</span></button>`).join("");
+        le.querySelectorAll("[data-ci]").forEach((b) => { b.onclick = () => { this.closeModal(); hits[Number(b.dataset.ci)].fn(); }; });
       };
       paint("");
-      if (input) {
-        input.oninput = () => paint(input.value.trim().toLowerCase());
-        setTimeout(() => input.focus(), 20);
-      }
+      const inp = document.getElementById("cmdInput");
+      if (inp) { inp.oninput = () => paint(inp.value.trim().toLowerCase()); setTimeout(() => inp.focus(), 20); }
     },
-
     openPerGameModal(g) {
       this.openModal(`<div class="modal-head"><h3>${this.esc(this.t("per_game_title"))}: ${this.esc(g.title)}</h3></div>
-        <div class="modal-body">
-          <div class="form-grid-2">
-            <div class="field-block"><label>${this.esc(this.t("set_shader"))}</label>
-              <select class="storm-select" id="pgShader">
-                <option value="inherit">${this.esc(this.t("opt_default"))}</option>
-                ${(window.STORM_SHADERS ? window.STORM_SHADERS.LIST : []).map((sh) => `<option value="${sh.id}">${this.esc(this.t(sh.labelKey))}</option>`).join("")}
-              </select>
-            </div>
-            <div class="field-block"><label>${this.esc(this.t("set_aspect"))}</label>
-              <select class="storm-select" id="pgAspect">
-                <option value="inherit">${this.esc(this.t("opt_default"))}</option>
-                <option value="4:3">4:3</option><option value="16:9">16:9</option><option value="native">Native</option><option value="stretch">Stretch</option>
-              </select>
-            </div>
-            <div class="field-block"><label>${this.esc(this.t("set_region"))}</label>
-              <select class="storm-select" id="pgRegion">
-                <option value="auto">Auto</option><option value="ntsc-u">NTSC-U</option><option value="ntsc-j">NTSC-J</option><option value="pal">PAL</option>
-              </select>
-            </div>
-            <div class="field-block"><label>${this.esc(this.t("bezels_title"))}</label>
-              <select class="storm-select" id="pgBezel">
-                <option value="inherit">${this.esc(this.t("opt_default"))}</option>
-                <option value="none">${this.esc(this.t("opt_none"))}</option>
-                ${this.bezels.map((bz) => `<option value="${this.esc(bz.id)}">${this.esc(bz.name || bz.id)}</option>`).join("")}
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button class="btn-3d btn-primary" id="btnPgSave" type="button">${this.esc(this.t("btn_save"))}</button>
-          <button class="btn-3d btn-ghost" id="btnPgClose" type="button">${this.esc(this.t("btn_close"))}</button>
-        </div>`);
-
+        <div class="modal-body"><div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("set_shader"))}</label><select class="storm-select" id="pgShader"><option value="inherit">${this.esc(this.t("opt_default"))}</option>${(window.STORM_SHADERS ? window.STORM_SHADERS.LIST : []).map((sh) => `<option value="${sh.id}">${this.esc(sh.name || sh.id)}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("set_aspect"))}</label><select class="storm-select" id="pgAspect"><option value="inherit">${this.esc(this.t("opt_default"))}</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="native">Native</option><option value="stretch">Stretch</option></select></div>
+          <div class="field-block"><label>${this.esc(this.t("neural_title"))}</label><select class="storm-select" id="pgNeural"><option value="inherit">${this.esc(this.t("opt_default"))}</option>${((window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.NEURAL_MODES) || []).map((m) => `<option value="${m}">${this.esc(this.t("neural_" + m))}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("depth_title"))}</label><select class="storm-select" id="pgDepth"><option value="inherit">${this.esc(this.t("opt_default"))}</option>${((window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.DEPTH_MODES) || []).map((m) => `<option value="${m}">${this.esc(this.t("depth_" + m))}</option>`).join("")}</select></div>
+        </div></div>
+        <div class="modal-foot"><button class="btn-3d btn-primary" id="btnPgSave" type="button">${this.esc(this.t("btn_save"))}</button><button class="btn-3d btn-ghost" id="btnPgClose" type="button">${this.esc(this.t("btn_close"))}</button></div>`);
       document.getElementById("btnPgClose").onclick = () => this.closeModal();
       document.getElementById("btnPgSave").onclick = async () => {
-        try {
-          await this.api("/api/library/per_game", {
-            method: "POST",
-            body: JSON.stringify({
-              id: g.id,
-              shader: document.getElementById("pgShader").value,
-              aspect_mode: document.getElementById("pgAspect").value,
-              region: document.getElementById("pgRegion").value,
-              bezel_id: document.getElementById("pgBezel").value
-            })
-          });
-          this.toast(this.t("toast_saved"), "success");
-          this.closeModal();
-        } catch (err) { this.toast(err.message, "error"); }
+        await this.api("/api/library/per_game", { method: "POST", body: JSON.stringify({ id: g.id, shader: document.getElementById("pgShader").value, aspect_mode: document.getElementById("pgAspect").value, neural_mode: document.getElementById("pgNeural").value, depth3d_mode: document.getElementById("pgDepth").value }) });
+        this.toast(this.t("toast_saved"), "success"); this.closeModal();
       };
     },
 
-    /* ==================== RESIZABLE 12-TAB SETTINGS MODAL ==================== */
     openSettingsModal(initialTab) {
       if (initialTab) this.activeSettingsTab = initialTab;
       const tabs = [
         ["general", "tab_general"], ["appearance", "tab_appearance"], ["video", "tab_video"],
-        ["audio", "tab_audio"], ["controls", "tab_controls"], ["emulation", "tab_emulation"],
-        ["skins", "tab_skins"], ["paths", "tab_paths"], ["ra", "tab_ra"],
-        ["netplay", "tab_netplay"], ["hotkeys", "tab_hotkeys"], ["about", "tab_about"]
+        ["neural3d", "tab_neural3d"], ["audio", "tab_audio"], ["controls", "tab_controls"],
+        ["emulation", "tab_emulation"], ["media", "tab_media"], ["skins", "tab_skins"],
+        ["paths", "tab_paths"], ["ra", "tab_ra"], ["netplay", "tab_netplay"],
+        ["hotkeys", "tab_hotkeys"], ["about", "tab_about"]
       ];
-      const s = this.settings;
-      const html = `
-        <div class="modal-head"><h3>${this.esc(this.t("settings_title"))}</h3></div>
+      this.openModal(`<div class="modal-head"><h3>${this.esc(this.t("settings_title"))}</h3></div>
         <div class="modal-tabs">${tabs.map(([id, k]) => `<button class="modal-tab ${this.activeSettingsTab === id ? "active" : ""}" data-stab="${id}" type="button">${this.esc(this.t(k))}</button>`).join("")}</div>
         <div class="modal-body" id="settingsTabBody">${this.renderSettingsTab(this.activeSettingsTab)}</div>
-        <div class="modal-foot">
-          <button class="btn-3d btn-primary" id="btnSetSave" type="button">${this.esc(this.t("btn_save"))}</button>
-          <button class="btn-3d btn-ghost" id="btnSetClose" type="button">${this.esc(this.t("btn_close"))}</button>
-        </div>
-        <div class="m-resize mrg-se" id="settingsResizeHandle"></div>`;
-
-      this.openModal(html, "modal-settings");
+        <div class="modal-foot"><button class="btn-3d btn-ghost" id="btnSetClose" type="button">${this.esc(this.t("btn_close"))}</button></div>`, "modal-settings");
       const card = document.getElementById("modalCard");
-      if (card) {
-        card.style.width = Math.max(560, Math.min(window.innerWidth - 40, Number(s.settings_modal_w) || 760)) + "px";
-        card.style.height = Math.max(440, Math.min(window.innerHeight - 40, Number(s.settings_modal_h) || 580)) + "px";
-        const ro = new ResizeObserver(() => {
-          if (card.classList.contains("modal-settings")) {
-            this.settings.settings_modal_w = Math.round(card.offsetWidth);
-            this.settings.settings_modal_h = Math.round(card.offsetHeight);
-          }
-        });
-        ro.observe(card);
-        this.modalCleanup = () => ro.disconnect();
-      }
+      if (card) { card.style.width = Math.min(window.innerWidth - 40, Number(this.settings.settings_modal_w) || 880) + "px"; card.style.height = Math.min(window.innerHeight - 40, Number(this.settings.settings_modal_h) || 620) + "px"; }
 
-      const wireTabBody = () => {
-        const body = document.getElementById("settingsTabBody");
-        if (!body) return;
-        this.enhanceRanges(body);
-        this.enhanceSelects(body);
-
-        const langSel = document.getElementById("setLang");
-        if (langSel) langSel.onchange = () => { this.settings.lang = langSel.value; this.applyTheme(); this.openSettingsModal(this.activeSettingsTab); };
-        const themeSel = document.getElementById("setTheme");
-        if (themeSel) themeSel.onchange = () => { this.settings.theme = themeSel.value; this.applyTheme(); };
-        const fontSel = document.getElementById("setFont");
-        if (fontSel) fontSel.onchange = () => { this.settings.font = fontSel.value; this.applyTheme(); };
-        const scaleR = document.getElementById("setScale");
-        if (scaleR) scaleR.oninput = () => { this.settings.ui_scale = Number(scaleR.value); document.getElementById("setScaleVal").textContent = Math.round(this.settings.ui_scale * 100) + "%"; this.applyTheme(); };
-        body.querySelectorAll("[data-set-acc]").forEach((sw) => {
-          sw.onclick = () => {
-            this.settings.accent = sw.dataset.setAcc;
-            this.applyTheme();
-            body.querySelectorAll("[data-set-acc]").forEach((x) => x.classList.toggle("active", x === sw));
-          };
-        });
+      const wire = () => {
+        const body = document.getElementById("settingsTabBody"); if (!body) return;
+        this.enhanceRanges(body); this.enhanceSelects(body);
+        const lp = document.getElementById("setLivePreviewCanvas");
+        if (lp && window.STORM_VIEWPORT) window.STORM_VIEWPORT.mountPreview(lp);
         body.querySelectorAll("[data-bind]").forEach((el) => {
-          const key = el.dataset.bind;
+          const k = el.dataset.bind;
           el.addEventListener(el.type === "range" ? "input" : "change", () => {
-            this.settings[key] = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number" ? Number(el.value) : el.value);
-            this.syncViewportVisuals();
+            const val = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number" ? Number(el.value) : el.value);
+            this.saveSettings({ [k]: val });
+            if (k === "lang") this.openSettingsModal(this.activeSettingsTab);
           });
+        });
+        body.querySelectorAll("[data-set-acc]").forEach((sw) => {
+          sw.onclick = () => { this.saveSettings({ accent: sw.dataset.setAcc }); body.querySelectorAll("[data-set-acc]").forEach((x) => x.classList.toggle("active", x === sw)); };
         });
         body.querySelectorAll("[data-pick-dir]").forEach((b) => {
           b.onclick = async () => {
-            try {
-              const res = await this.api("/api/dialog/open_folder", { method: "POST", body: "{}" });
-              const p = res && (res.path || res.folder);
-              if (p) {
-                this.settings[b.dataset.pickDir] = p;
-                const inp = body.querySelector(`[data-bind="${b.dataset.pickDir}"]`);
-                if (inp) inp.value = p;
-              }
-            } catch (_e) {}
+            const res = await this.api("/api/dialog/open_folder", { method: "POST", body: "{}" }).catch(() => null);
+            const p = res && (res.path || res.folder);
+            if (p) { this.saveSettings({ [b.dataset.pickDir]: p }); const inp = body.querySelector(`[data-bind="${b.dataset.pickDir}"]`); if (inp) inp.value = p; }
           };
         });
-        const updBtn = document.getElementById("btnAboutCheckUpd");
-        if (updBtn) updBtn.onclick = () => this.checkUpdates(false);
+        body.querySelectorAll("[data-hk-cap]").forEach((b) => {
+          b.onclick = () => {
+            const act = b.dataset.hkCap;
+            body.querySelectorAll("[data-hk-cap]").forEach((x) => x.classList.remove("listening"));
+            b.classList.add("listening"); b.textContent = this.t("hk_press_key");
+            this._capturingHotkey = (combo) => {
+              const hk = Object.assign({}, this.settings.hotkey_map || DEFAULT_HOTKEYS);
+              hk[act] = combo;
+              this.saveSettings({ hotkey_map: hk });
+              b.classList.remove("listening"); b.textContent = combo;
+            };
+          };
+        });
+        document.getElementById("btnHkReset")?.addEventListener("click", () => {
+          this.saveSettings({ hotkey_map: Object.assign({}, DEFAULT_HOTKEYS) });
+          body.innerHTML = this.renderSettingsTab("hotkeys"); wire();
+        });
+        document.getElementById("btnAboutCheckUpd")?.addEventListener("click", () => this.checkUpdates(false));
       };
-
       document.querySelectorAll("[data-stab]").forEach((tb) => {
         tb.onclick = () => {
           this.activeSettingsTab = tb.dataset.stab;
           document.querySelectorAll("[data-stab]").forEach((x) => x.classList.toggle("active", x === tb));
           document.getElementById("settingsTabBody").innerHTML = this.renderSettingsTab(this.activeSettingsTab);
-          wireTabBody();
+          wire();
         };
       });
-      wireTabBody();
-
-      document.getElementById("btnSetSave").onclick = async () => {
-        await this.saveSettings(this.settings);
-        this.toast(this.t("toast_saved"), "success");
-        this.closeModal();
-        this.render();
-      };
+      wire();
       document.getElementById("btnSetClose").onclick = () => this.closeModal();
     },
 
@@ -1766,65 +1402,57 @@
       const s = this.settings;
       if (tab === "general") {
         return `<div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("set_lang"))} ${this.hintBtn("hint_lang")}</label>
-            <select class="storm-select" id="setLang">${(window.STORM_LANGS || []).map((l) => `<option value="${l.code}" ${this.lang() === l.code ? "selected" : ""}>${this.esc(l.label)}</option>`).join("")}</select>
-          </div>
-          <div class="field-block"><label>${this.esc(this.t("set_region"))} ${this.hintBtn("hint_region")}</label>
-            <select class="storm-select" data-bind="region">
-              <option value="auto" ${s.region === "auto" ? "selected" : ""}>Auto</option>
-              <option value="ntsc-u" ${s.region === "ntsc-u" ? "selected" : ""}>NTSC-U</option>
-              <option value="ntsc-j" ${s.region === "ntsc-j" ? "selected" : ""}>NTSC-J</option>
-              <option value="pal" ${s.region === "pal" ? "selected" : ""}>PAL</option>
-            </select>
-          </div>
+          <div class="field-block"><label>${this.esc(this.t("set_lang"))} ${this.hintBtn("hint_lang")}</label><select class="storm-select" data-bind="lang">${(window.STORM_LANGS || []).map((l) => `<option value="${l.code}" ${this.lang() === l.code ? "selected" : ""}>${this.esc(l.label)}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("set_region"))}</label><select class="storm-select" data-bind="region"><option value="auto" ${s.region === "auto" ? "selected" : ""}>Auto</option><option value="ntsc-u" ${s.region === "ntsc-u" ? "selected" : ""}>NTSC-U</option><option value="ntsc-j" ${s.region === "ntsc-j" ? "selected" : ""}>NTSC-J</option><option value="pal" ${s.region === "pal" ? "selected" : ""}>PAL</option></select></div>
         </div>
-        <div class="check-row"><label><input type="checkbox" data-bind="close_to_tray" ${s.close_to_tray ? "checked" : ""}/>${this.esc(this.t("set_tray"))}</label>${this.hintBtn("hint_tray")}</div>
-        <div class="check-row"><label><input type="checkbox" data-bind="check_updates" ${s.check_updates ? "checked" : ""}/>${this.esc(this.t("set_auto_update"))}</label>${this.hintBtn("hint_auto_update")}</div>
-        <div class="check-row"><label><input type="checkbox" data-bind="start_minimized" ${s.start_minimized ? "checked" : ""}/>${this.esc(this.t("set_start_min"))}</label>${this.hintBtn("hint_start_min")}</div>`;
+        <div class="check-row"><label><input type="checkbox" data-bind="auto_fetch_metadata" ${s.auto_fetch_metadata ? "checked" : ""}/>${this.esc(this.t("set_auto_meta"))}</label></div>
+        <div class="check-row"><label><input type="checkbox" data-bind="check_updates" ${s.check_updates ? "checked" : ""}/>${this.esc(this.t("set_auto_update"))}</label></div>`;
       }
       if (tab === "appearance") {
         return `<div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("set_theme"))}</label>
-            <select class="storm-select" id="setTheme">${(window.STORM_THEMES || []).map((th) => `<option value="${th.id}" ${s.theme === th.id ? "selected" : ""}>${this.esc(th.label)}</option>`).join("")}</select>
-          </div>
-          <div class="field-block"><label>${this.esc(this.t("set_font"))}</label>
-            <select class="storm-select" id="setFont">${(window.STORM_UI_FONTS || []).map((f) => `<option value="${f.id}" ${s.font === f.id ? "selected" : ""}>${this.esc(f.label)}</option>`).join("")}</select>
-          </div>
+          <div class="field-block"><label>${this.esc(this.t("set_theme"))}</label><select class="storm-select" data-bind="theme">${(window.STORM_THEMES || []).map((th) => `<option value="${th.id}" ${s.theme === th.id ? "selected" : ""}>${this.esc(th.label)}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("set_font"))}</label><select class="storm-select" data-bind="font">${(window.STORM_UI_FONTS || []).map((f) => `<option value="${f.id}" ${s.font === f.id ? "selected" : ""}>${this.esc(f.label)}</option>`).join("")}</select></div>
         </div>
-        <div class="field-block"><label>${this.esc(this.t("set_accent"))}</label>
-          <div class="color-swatches">${(window.STORM_ACCENTS || []).map((a) => `<button class="swatch ${a.hex.toLowerCase() === String(s.accent || "").toLowerCase() ? "active" : ""}" data-set-acc="${a.hex}" style="background:${a.hex}" title="${this.esc(a.label)}" type="button"></button>`).join("")}</div>
-        </div>
-        <div class="field-block"><label>${this.esc(this.t("set_ui_scale"))} <span class="tabular" id="setScaleVal">${Math.round((Number(s.ui_scale) || 1) * 100)}%</span></label>
-          <input type="range" id="setScale" min="0.8" max="1.3" step="0.05" value="${s.ui_scale || 1}"/>
-        </div>`;
+        <div class="field-block"><label>${this.esc(this.t("set_accent"))}</label><div class="color-swatches">${(window.STORM_ACCENTS || []).map((a) => `<button class="swatch ${a.hex.toLowerCase() === String(s.accent || "").toLowerCase() ? "active" : ""}" data-set-acc="${a.hex}" style="background:${a.hex}" type="button"></button>`).join("")}</div></div>
+        <div class="field-block"><label>${this.esc(this.t("set_ui_scale"))} (${Math.round((Number(s.ui_scale) || 1) * 100)}%)</label><input type="range" data-bind="ui_scale" min="0.8" max="1.3" step="0.05" value="${s.ui_scale || 1}"/></div>`;
       }
       if (tab === "video") {
-        return `<div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("set_shader"))} ${this.hintBtn("hint_shader")}</label>
-            <select class="storm-select" data-bind="shader">${(window.STORM_SHADERS ? window.STORM_SHADERS.LIST : []).map((sh) => `<option value="${sh.id}" ${s.shader === sh.id ? "selected" : ""}>${this.esc(this.t(sh.labelKey))}</option>`).join("")}</select>
-          </div>
-          <div class="field-block"><label>${this.esc(this.t("set_aspect"))}</label>
-            <select class="storm-select" data-bind="aspect_mode">
-              <option value="4:3" ${s.aspect_mode === "4:3" ? "selected" : ""}>4:3</option>
-              <option value="16:9" ${s.aspect_mode === "16:9" ? "selected" : ""}>16:9</option>
-              <option value="native" ${s.aspect_mode === "native" ? "selected" : ""}>Native</option>
-              <option value="stretch" ${s.aspect_mode === "stretch" ? "selected" : ""}>Stretch</option>
-            </select>
-          </div>
+        return `<div class="settings-live-preview"><canvas id="setLivePreviewCanvas" width="384" height="288"></canvas></div>
+        <div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("set_shader"))}</label><select class="storm-select" data-bind="shader">${(window.STORM_SHADERS ? window.STORM_SHADERS.LIST : []).map((sh) => `<option value="${sh.id}" ${s.shader === sh.id ? "selected" : ""}>${this.esc(sh.name || sh.id)}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("set_aspect"))}</label><select class="storm-select" data-bind="aspect_mode"><option value="4:3" ${s.aspect_mode === "4:3" ? "selected" : ""}>4:3</option><option value="16:9" ${s.aspect_mode === "16:9" ? "selected" : ""}>16:9</option><option value="native" ${s.aspect_mode === "native" ? "selected" : ""}>Native</option><option value="stretch" ${s.aspect_mode === "stretch" ? "selected" : ""}>Stretch</option></select></div>
           <div class="field-block"><label>${this.esc(this.t("set_brightness"))}</label><input type="range" data-bind="brightness" min="0.5" max="1.6" step="0.02" value="${s.brightness}"/></div>
           <div class="field-block"><label>${this.esc(this.t("set_contrast"))}</label><input type="range" data-bind="contrast" min="0.5" max="1.6" step="0.02" value="${s.contrast}"/></div>
           <div class="field-block"><label>${this.esc(this.t("set_saturation"))}</label><input type="range" data-bind="saturation" min="0" max="2" step="0.05" value="${s.saturation}"/></div>
           <div class="field-block"><label>${this.esc(this.t("set_scanlines"))}</label><input type="range" data-bind="scan_strength" min="0" max="0.8" step="0.02" value="${s.scan_strength}"/></div>
         </div>
         <div class="check-row"><label><input type="checkbox" data-bind="integer_scale" ${s.integer_scale ? "checked" : ""}/>${this.esc(this.t("set_integer_scale"))}</label></div>
-        <div class="check-row"><label><input type="checkbox" data-bind="tv_calibration_background" ${s.tv_calibration_background ? "checked" : ""}/>${this.esc(this.t("set_tv_calib_bg"))}</label>${this.hintBtn("hint_tv_calib_bg")}</div>`;
+        <div class="check-row"><label><input type="checkbox" data-bind="tv_calibration_background" ${s.tv_calibration_background ? "checked" : ""}/>${this.esc(this.t("set_tv_calib_bg"))}</label></div>`;
+      }
+      if (tab === "neural3d") {
+        const nModes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.NEURAL_MODES) || [];
+        const dModes = (window.STORM_NEURAL_DEPTH && window.STORM_NEURAL_DEPTH.DEPTH_MODES) || [];
+        return `<div class="settings-live-preview"><canvas id="setLivePreviewCanvas" width="384" height="288"></canvas></div>
+        <div class="settings-group-title">${this.esc(this.t("neural_title"))}</div>
+        <div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("neural_mode"))}</label><select class="storm-select" data-bind="neural_mode">${nModes.map((m) => `<option value="${m}" ${s.neural_mode === m ? "selected" : ""}>${this.esc(this.t("neural_" + m))}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("neural_sharpness"))}</label><input type="range" data-bind="neural_sharpness" min="0" max="1" step="0.05" value="${s.neural_sharpness}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("neural_denoise"))}</label><input type="range" data-bind="neural_denoise" min="0" max="1" step="0.05" value="${s.neural_denoise}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("neural_detail"))}</label><input type="range" data-bind="neural_detail" min="0" max="1" step="0.05" value="${s.neural_detail}"/></div>
+        </div>
+        <div class="settings-group-title">${this.esc(this.t("depth_title"))}</div>
+        <div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("depth_mode"))}</label><select class="storm-select" data-bind="depth3d_mode">${dModes.map((m) => `<option value="${m}" ${s.depth3d_mode === m ? "selected" : ""}>${this.esc(this.t("depth_" + m))}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("depth_strength"))}</label><input type="range" data-bind="depth3d_strength" min="0" max="1.5" step="0.05" value="${s.depth3d_strength}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("depth_conv"))}</label><input type="range" data-bind="depth3d_convergence" min="-1" max="1" step="0.05" value="${s.depth3d_convergence}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("depth_antighost"))}</label><input type="range" data-bind="depth3d_antighost" min="0" max="1" step="0.05" value="${s.depth3d_antighost}"/></div>
+        </div>
+        <div class="check-row"><label><input type="checkbox" data-bind="depth3d_swap_eyes" ${s.depth3d_swap_eyes ? "checked" : ""}/>${this.esc(this.t("depth_swap_eyes"))}</label></div>`;
       }
       if (tab === "audio") {
         return `<div class="field-block"><label>${this.esc(this.t("set_volume"))} (${s.volume}%)</label><input type="range" data-bind="volume" min="0" max="100" step="1" value="${s.volume}"/></div>
         <div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("set_sample_rate"))}</label>
-            <select class="storm-select" data-bind="sample_rate"><option value="44100" ${s.sample_rate === "44100" ? "selected" : ""}>44100 Hz</option><option value="48000" ${s.sample_rate === "48000" ? "selected" : ""}>48000 Hz</option></select>
-          </div>
+          <div class="field-block"><label>${this.esc(this.t("set_sample_rate"))}</label><select class="storm-select" data-bind="sample_rate"><option value="44100" ${s.sample_rate === "44100" ? "selected" : ""}>44100 Hz</option><option value="48000" ${s.sample_rate === "48000" ? "selected" : ""}>48000 Hz</option></select></div>
           <div class="field-block"><label>${this.esc(this.t("set_latency"))} (${s.audio_latency} ms)</label><input type="range" data-bind="audio_latency" min="16" max="160" step="8" value="${s.audio_latency}"/></div>
         </div>
         <div class="check-row"><label><input type="checkbox" data-bind="muted" ${s.muted ? "checked" : ""}/>${this.esc(this.t("set_mute"))}</label></div>`;
@@ -1832,14 +1460,10 @@
       if (tab === "controls") {
         return `<div class="check-row"><label><input type="checkbox" data-bind="show_pad" ${s.show_pad ? "checked" : ""}/>${this.esc(this.t("set_show_pad"))}</label></div>
         <div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("set_dpad_style"))}</label>
-            <select class="storm-select" data-bind="dpad_style">
-              <option value="cross" ${s.dpad_style === "cross" ? "selected" : ""}>Cross</option>
-              <option value="stick" ${s.dpad_style === "stick" ? "selected" : ""}>Stick</option>
-              <option value="floating" ${s.dpad_style === "floating" ? "selected" : ""}>Floating</option>
-            </select>
-          </div>
+          <div class="field-block"><label>${this.esc(this.t("set_dpad_style"))}</label><select class="storm-select" data-bind="dpad_style"><option value="cross" ${s.dpad_style === "cross" ? "selected" : ""}>${this.esc(this.t("dpad_cross"))}</option><option value="stick" ${s.dpad_style === "stick" ? "selected" : ""}>${this.esc(this.t("dpad_stick"))}</option><option value="floating" ${s.dpad_style === "floating" ? "selected" : ""}>${this.esc(this.t("dpad_floating"))}</option></select></div>
           <div class="field-block"><label>${this.esc(this.t("set_turbo_hz"))} (${s.turbo_hz} Hz)</label><input type="range" data-bind="turbo_hz" min="5" max="30" step="1" value="${s.turbo_hz}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("set_overlay_opacity"))}</label><input type="range" data-bind="overlay_opacity" min="0.2" max="1" step="0.05" value="${s.overlay_opacity ?? 0.72}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("set_overlay_scale"))}</label><input type="range" data-bind="overlay_scale" min="0.6" max="1.5" step="0.05" value="${s.overlay_scale ?? 1.0}"/></div>
         </div>
         <div class="check-row"><label><input type="checkbox" data-bind="rumble" ${s.rumble ? "checked" : ""}/>${this.esc(this.t("set_rumble"))}</label></div>`;
       }
@@ -1849,154 +1473,105 @@
           <div class="field-block"><label>${this.esc(this.t("set_ff_speed"))} (${s.ff_speed}x)</label><input type="range" data-bind="ff_speed" min="2" max="8" step="1" value="${s.ff_speed}"/></div>
           <div class="field-block"><label>${this.esc(this.t("set_run_ahead"))} (${s.run_ahead})</label><input type="range" data-bind="run_ahead" min="0" max="4" step="1" value="${s.run_ahead}"/></div>
         </div>
-        <div class="check-row"><label><input type="checkbox" data-bind="rewind_enabled" ${s.rewind_enabled ? "checked" : ""}/>${this.esc(this.t("set_rewind"))}</label>${this.hintBtn("hint_rewind")}</div>
+        <div class="check-row"><label><input type="checkbox" data-bind="rewind_enabled" ${s.rewind_enabled ? "checked" : ""}/>${this.esc(this.t("set_rewind"))}</label></div>
         <div class="check-row"><label><input type="checkbox" data-bind="auto_save_sram" ${s.auto_save_sram ? "checked" : ""}/>${this.esc(this.t("set_autosave"))}</label></div>`;
+      }
+      if (tab === "media") {
+        return `<div class="settings-group-title">${this.esc(this.t("nav_screenshots"))}</div>
+        <div class="field-block"><label>${this.esc(this.t("path_screenshots_dir"))}</label><div style="display:flex;gap:8px"><input class="storm-input" style="flex:1" data-bind="screenshots_dir" value="${this.esc(s.screenshots_dir || "")}"/><button class="btn-3d btn-sm btn-ghost" data-pick-dir="screenshots_dir" type="button">...</button></div></div>
+        <div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("media_format"))}</label><select class="storm-select" data-bind="screenshot_format"><option value="png" ${s.screenshot_format === "png" ? "selected" : ""}>PNG</option><option value="webp" ${s.screenshot_format === "webp" ? "selected" : ""}>WebP</option><option value="jpeg" ${s.screenshot_format === "jpeg" ? "selected" : ""}>JPEG</option></select></div>
+          <div class="field-block"><label>${this.esc(this.t("media_quality"))} (${s.screenshot_quality}%)</label><input type="range" data-bind="screenshot_quality" min="40" max="100" step="2" value="${s.screenshot_quality || 92}"/></div>
+        </div>
+        <div class="check-row"><label><input type="checkbox" data-bind="screenshot_auto_game_folder" ${s.screenshot_auto_game_folder ? "checked" : ""}/>${this.esc(this.t("media_auto_folder"))}</label></div>
+        <div class="settings-group-title">${this.esc(this.t("nav_videos"))}</div>
+        <div class="field-block"><label>${this.esc(this.t("path_videos_dir"))}</label><div style="display:flex;gap:8px"><input class="storm-input" style="flex:1" data-bind="videos_dir" value="${this.esc(s.videos_dir || "")}"/><button class="btn-3d btn-sm btn-ghost" data-pick-dir="videos_dir" type="button">...</button></div></div>
+        <div class="form-grid-2">
+          <div class="field-block"><label>${this.esc(this.t("media_format"))}</label><select class="storm-select" data-bind="video_format"><option value="webm_vp9" ${s.video_format === "webm_vp9" ? "selected" : ""}>WebM VP9</option><option value="webm_vp8" ${s.video_format === "webm_vp8" ? "selected" : ""}>WebM VP8</option><option value="mp4" ${s.video_format === "mp4" ? "selected" : ""}>MP4 (FFmpeg)</option></select></div>
+          <div class="field-block"><label>FPS (${s.video_fps})</label><input type="range" data-bind="video_fps" min="24" max="60" step="6" value="${s.video_fps || 60}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("vid_bitrate"))} (${s.video_bitrate_mbps} Mbps)</label><input type="range" data-bind="video_bitrate_mbps" min="2" max="40" step="2" value="${s.video_bitrate_mbps || 12}"/></div>
+        </div>
+        <div class="check-row"><label><input type="checkbox" data-bind="video_record_audio" ${s.video_record_audio ? "checked" : ""}/>${this.esc(this.t("vid_rec_audio"))}</label></div>
+        <div class="check-row"><label><input type="checkbox" data-bind="video_auto_game_folder" ${s.video_auto_game_folder ? "checked" : ""}/>${this.esc(this.t("media_auto_folder"))}</label></div>`;
       }
       if (tab === "skins") {
         return `<div class="form-grid-2">
-          <div class="field-block"><label>${this.esc(this.t("skins3d_title"))}</label>
-            <select class="storm-select" data-bind="skin3d_id"><option value="none">${this.esc(this.t("opt_none"))}</option>${this.skins3d.map((k) => `<option value="${this.esc(k.id)}" ${s.skin3d_id === k.id ? "selected" : ""}>${this.esc(k.name || k.id)}</option>`).join("")}</select>
-          </div>
-          <div class="field-block"><label>${this.esc(this.t("bezels_title"))}</label>
-            <select class="storm-select" data-bind="bezel_id"><option value="none">${this.esc(this.t("opt_none"))}</option>${this.bezels.map((b) => `<option value="${this.esc(b.id)}" ${s.bezel_id === b.id ? "selected" : ""}>${this.esc(b.name || b.id)}</option>`).join("")}</select>
-          </div>
+          <div class="field-block"><label>${this.esc(this.t("skins3d_title"))}</label><select class="storm-select" data-bind="skin3d_id"><option value="none">${this.esc(this.t("opt_none"))}</option>${this.skins3d.map((k) => `<option value="${this.esc(k.id)}" ${s.skin3d_id === k.id ? "selected" : ""}>${this.esc(k.name || (k.platform + " - " + (k.style || "")))}</option>`).join("")}</select></div>
+          <div class="field-block"><label>${this.esc(this.t("bezels_title"))}</label><select class="storm-select" data-bind="bezel_id"><option value="none">${this.esc(this.t("opt_none"))}</option>${this.bezels.map((b) => `<option value="${this.esc(b.id)}" ${s.bezel_id === b.id ? "selected" : ""}>${this.esc(b.name || b.id)}</option>`).join("")}</select></div>
         </div>`;
       }
       if (tab === "paths") {
-        return ["roms_dir", "saves_dir", "states_dir", "screenshots_dir", "cheats_dir"].map((k) => `
-          <div class="field-block"><label>${this.esc(this.t("path_" + k))}</label>
-            <div style="display:flex;gap:8px"><input class="storm-input" style="flex:1" data-bind="${k}" value="${this.esc(s[k] || "")}"/><button class="btn-3d btn-sm btn-ghost" data-pick-dir="${k}" type="button">...</button></div>
-          </div>`).join("");
+        return ["roms_dir", "saves_dir", "states_dir", "screenshots_dir", "videos_dir", "cheats_dir"].map((k) => `<div class="field-block"><label>${this.esc(this.t("path_" + k))}</label><div style="display:flex;gap:8px"><input class="storm-input" style="flex:1" data-bind="${k}" value="${this.esc(s[k] || "")}"/><button class="btn-3d btn-sm btn-ghost" data-pick-dir="${k}" type="button">...</button></div></div>`).join("");
       }
       if (tab === "ra") {
-        return `<div class="check-row"><label><input type="checkbox" data-bind="ra_hardcore" ${s.ra_hardcore ? "checked" : ""}/>Hardcore Mode</label>${this.hintBtn("hint_hardcore")}</div>
-        <div class="check-row"><label><input type="checkbox" data-bind="ra_presence" ${s.ra_presence ? "checked" : ""}/>Rich Presence</label></div>
+        return `<div class="check-row"><label><input type="checkbox" data-bind="ra_hardcore" ${s.ra_hardcore ? "checked" : ""}/>${this.esc(this.t("ra_hardcore"))}</label>${this.hintBtn("hint_hardcore")}</div>
+        <div class="check-row"><label><input type="checkbox" data-bind="ra_presence" ${s.ra_presence ? "checked" : ""}/>${this.esc(this.t("ra_presence"))}</label></div>
         <div class="check-row"><label><input type="checkbox" data-bind="ra_notify" ${s.ra_notify ? "checked" : ""}/>${this.esc(this.t("set_ra_notify"))}</label></div>`;
       }
       if (tab === "netplay") {
         return `<div class="form-grid-2">
           <div class="field-block"><label>${this.esc(this.t("np_nick"))}</label><input class="storm-input" data-bind="netplay_nick" value="${this.esc(s.netplay_nick)}"/></div>
-          <div class="field-block"><label>Port</label><input class="storm-input" type="number" data-bind="netplay_port" value="${this.esc(s.netplay_port)}"/></div>
-          <div class="field-block"><label>Rollback (${s.netplay_rollback})</label><input type="range" data-bind="netplay_rollback" min="0" max="8" step="1" value="${s.netplay_rollback}"/></div>
-          <div class="field-block"><label>Relay URL</label><input class="storm-input" data-bind="netplay_relay" value="${this.esc(s.netplay_relay)}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("np_port"))}</label><input class="storm-input" type="number" data-bind="netplay_port" value="${this.esc(s.netplay_port)}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("np_rollback"))} (${s.netplay_rollback})</label><input type="range" data-bind="netplay_rollback" min="0" max="8" step="1" value="${s.netplay_rollback}"/></div>
+          <div class="field-block"><label>${this.esc(this.t("np_relay"))}</label><input class="storm-input" data-bind="netplay_relay" value="${this.esc(s.netplay_relay)}"/></div>
         </div>
-        <div class="check-row"><label><input type="checkbox" data-bind="netplay_upnp" ${s.netplay_upnp ? "checked" : ""}/>UPnP</label></div>`;
+        <div class="check-row"><label><input type="checkbox" data-bind="netplay_upnp" ${s.netplay_upnp ? "checked" : ""}/>${this.esc(this.t("np_upnp"))}</label></div>`;
       }
       if (tab === "hotkeys") {
-        const rows = [
-          ["hk_save", "F5"], ["hk_load", "F8"], ["hk_rewind", "Backspace"],
-          ["hk_ff", "Tab"], ["hk_screenshot", "F12"], ["pause_title", "Esc"]
-        ];
-        return `<div class="table-wrap"><table class="storm-table"><thead><tr><th>${this.esc(this.t("col_actions"))}</th><th>Key</th></tr></thead>
-          <tbody>${rows.map(([k, key]) => `<tr><td>${this.esc(this.t(k))}</td><td class="mono">${key}</td></tr>`).join("")}</tbody></table></div>`;
+        const hk = Object.assign({}, DEFAULT_HOTKEYS, s.hotkey_map || {});
+        return `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn-3d btn-ghost btn-sm" id="btnHkReset" type="button">${this.esc(this.t("hk_reset_defaults"))}</button></div>
+        <div class="table-wrap" style="max-height:390px;overflow-y:auto"><table class="storm-table"><thead><tr><th>${this.esc(this.t("col_actions"))}</th><th>${this.esc(this.t("hk_key_col"))}</th></tr></thead>
+          <tbody>${Object.keys(DEFAULT_HOTKEYS).map((k) => `<tr><td>${this.esc(this.t("hka_" + k))}</td><td><button class="btn-3d btn-ghost btn-xs hk-capture-btn" data-hk-cap="${k}" type="button">${this.esc(hk[k] || "-")}</button></td></tr>`).join("")}</tbody>
+        </table></div>`;
       }
       const cleanVer = String(this.spec.version || "1.0.0").replace(/^[vV]+/, "");
-      return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
-        <strong style="font-size:16px">${this.esc(this.spec.name)}</strong>
-        <span class="mono" style="color:var(--accent)">${this.esc(cleanVer)}</span>
-        <p style="font-size:12.5px;color:var(--muted)">${this.esc(this.t("about_desc"))}</p>
-        <div style="margin-top:8px"><button class="btn-3d btn-primary" id="btnAboutCheckUpd" type="button">${this.esc(this.t("upd_check"))}</button></div>
-      </div>`;
+      return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:16px">${this.esc(this.spec.name)}</strong><span class="mono" style="color:var(--accent)">${this.esc(cleanVer)}</span><p style="font-size:12.5px;color:var(--muted)">${this.esc(this.t("about_desc"))}</p><div><button class="btn-3d btn-primary" id="btnAboutCheckUpd" type="button">${this.esc(this.t("upd_check"))}</button></div></div>`;
     },
 
-    /* ==================== CANONICAL UPDATE MODAL ==================== */
     async checkUpdates(silent) {
       try {
         const info = await this.api("/api/updater/check", { method: "POST", body: "{}" });
         if (info && info.available) {
           this.updateInfo = info;
           const pill = document.getElementById("btnUpdatePill");
-          if (pill) {
-            pill.textContent = String(info.latest || "").replace(/^[vV]+/, "");
-            pill.classList.remove("hidden");
-          }
+          if (pill) { pill.textContent = String(info.latest || "").replace(/^[vV]+/, ""); pill.classList.remove("hidden"); }
           if (!silent) this.openUpdateModal();
-        } else if (!silent) {
-          this.toast(this.t("upd_up_to_date"), "info");
-        }
-      } catch (_e) {
-        if (!silent) this.toast(this.t("err_network"), "error");
-      }
+        } else if (!silent) this.toast(this.t("upd_up_to_date"), "info");
+      } catch (_e) { if (!silent) this.toast(this.t("err_network"), "error"); }
     },
-
     openUpdateModal() {
       const info = this.updateInfo || { current: this.spec.version, latest: this.spec.version, notes: "" };
       const cur = String(info.current || this.spec.version || "1.0.0").replace(/^[vV]+/, "");
       const lat = String(info.latest || cur).replace(/^[vV]+/, "");
       let mirror = "github";
-      const mdHtml = String(info.notes || this.t("upd_no_notes"))
-        .split(/\r?\n/)
-        .map((line) => {
-          const t = line.trim();
-          if (t.startsWith("## ")) return `<h4>${this.esc(t.slice(3))}</h4>`;
-          if (t.startsWith("- ")) return `<ul><li>${this.esc(t.slice(2))}</li></ul>`;
-          return t ? `<p>${this.esc(t)}</p>` : "";
-        }).join("");
-
-      this.openModal(`<div class="storm-upd-head">
-          <div class="storm-upd-icon-box">${ICON.dl}</div>
-          <div class="storm-upd-title-col"><h3>${this.esc(this.t("upd_title"))}</h3><span class="storm-upd-sub">${this.esc(this.spec.name)}</span></div>
-        </div>
+      this.openModal(`<div class="storm-upd-head"><div class="storm-upd-icon-box">${ICON.dl}</div><div class="storm-upd-title-col"><h3>${this.esc(this.t("upd_title"))}</h3><span class="storm-upd-sub">${this.esc(this.spec.name)}</span></div></div>
         <div class="modal-body storm-upd-body">
-          <div class="storm-upd-ver-card">
-            <div class="storm-upd-ver-col"><span class="storm-upd-kicker">${this.esc(this.t("upd_current"))}</span><span class="storm-upd-ver">${this.esc(cur)}</span></div>
-            <div class="storm-upd-arrow">${ICON.arrow}</div>
-            <div class="storm-upd-ver-col right"><span class="storm-upd-kicker">${this.esc(this.t("upd_new"))}</span><span class="storm-upd-ver accent">${this.esc(lat)}</span></div>
-          </div>
-          <div class="storm-upd-mirrors">
-            <button class="storm-upd-mirror active" data-mir="github" type="button">GitHub</button>
-            <button class="storm-upd-mirror" data-mir="sgw" type="button">STORM GAMES WORLD</button>
-          </div>
-          <div class="upd-md">${mdHtml}</div>
+          <div class="storm-upd-ver-card"><div class="storm-upd-ver-col"><span class="storm-upd-kicker">${this.esc(this.t("upd_current"))}</span><span class="storm-upd-ver">${this.esc(cur)}</span></div><div class="storm-upd-arrow">${ICON.arrow}</div><div class="storm-upd-ver-col right"><span class="storm-upd-kicker">${this.esc(this.t("upd_new"))}</span><span class="storm-upd-ver accent">${this.esc(lat)}</span></div></div>
+          <div class="storm-upd-mirrors"><button class="storm-upd-mirror active" data-mir="github" type="button">GitHub</button><button class="storm-upd-mirror" data-mir="sgw" type="button">STORM GAMES WORLD</button></div>
           <button class="btn-3d btn-primary full-width storm-upd-cta" id="btnUpdNow" type="button">${ICON.dl}<span>${this.esc(this.t("upd_now"))}</span></button>
-          <div class="storm-upd-secondary">
-            <button class="btn-3d btn-ghost" id="btnUpdLater" type="button">${this.esc(this.t("upd_later"))}</button>
-            <button class="btn-3d btn-ghost" id="btnUpdSkip" type="button">${this.esc(this.t("upd_skip"))}</button>
-          </div>
+          <div class="storm-upd-secondary"><button class="btn-3d btn-ghost" id="btnUpdLater" type="button">${this.esc(this.t("upd_later"))}</button></div>
         </div>`, "storm-upd-modal");
-
-      document.querySelectorAll("[data-mir]").forEach((b) => {
-        b.onclick = () => {
-          mirror = b.dataset.mir;
-          document.querySelectorAll("[data-mir]").forEach((x) => x.classList.toggle("active", x === b));
-        };
-      });
+      document.querySelectorAll("[data-mir]").forEach((b) => { b.onclick = () => { mirror = b.dataset.mir; document.querySelectorAll("[data-mir]").forEach((x) => x.classList.toggle("active", x === b)); }; });
       document.getElementById("btnUpdNow").onclick = async () => {
-        try {
-          this.setBanner(true, this.t("downloading"), 0, 1);
-          await this.api("/api/updater/download", { method: "POST", body: JSON.stringify({ mirror }) });
-          await this.api("/api/updater/install", { method: "POST", body: "{}" });
-          this.setBanner(false);
-          this.closeModal();
-        } catch (err) {
-          this.setBanner(false);
-          this.toast(err.message, "error");
-        }
+        try { this.setBanner(true, this.t("downloading"), 0, 1); await this.api("/api/updater/download", { method: "POST", body: JSON.stringify({ mirror }) }); await this.api("/api/updater/install", { method: "POST", body: "{}" }); this.setBanner(false); this.closeModal(); } catch (err) { this.setBanner(false); this.toast(err.message, "error"); }
       };
       document.getElementById("btnUpdLater").onclick = () => this.closeModal();
-      document.getElementById("btnUpdSkip").onclick = () => { this.updateInfo = null; this.closeModal(); };
     },
 
     fmtSize(bytes) {
-      const b = Number(bytes) || 0;
-      if (!b) return "-";
+      const b = Number(bytes) || 0; if (!b) return "-";
       if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
       if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
       return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
     },
-
     fmtHours(sec) {
-      const s = Number(sec) || 0;
-      if (!s) return "0m";
+      const s = Number(sec) || 0; if (!s) return "0m";
       if (s < 3600) return Math.max(1, Math.round(s / 60)) + "m";
       return (s / 3600).toFixed(1) + "h";
     }
   };
 
   window.STORM_APP = App;
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => App.boot());
-  } else {
-    App.boot();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => App.boot());
+  else App.boot();
 })();

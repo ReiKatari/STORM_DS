@@ -391,7 +391,7 @@ where
     if !is_allowed_download_url(url) {
         return Err("Blocked untrusted update download URL".to_string());
     }
-    let fallback_name = format!("{}_Setup.exe", crate::spec::SGW_SLUG);
+    let fallback_name = format!("{}_Setup.exe", crate::spec::APP_NAME.replace(' ', "_"));
     let safe_name: String = if info.asset_name.trim().is_empty() {
         fallback_name
     } else {
