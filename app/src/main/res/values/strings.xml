@@ -1992,4 +1992,26 @@
     <string name="storage_all_files_dialog_later">Later</string>
     <string name="sgw_all_platforms">All platforms</string>
     <string name="cheat_add_to_code">Add to code</string>
+
+    <string name="storm_walkthrough_title">Walkthrough</string>
+    <string name="storm_walkthrough_tab_guide">Levels</string>
+    <string name="storm_walkthrough_tab_bosses">Bosses</string>
+    <string name="storm_walkthrough_tab_secrets">Secrets</string>
+    <string name="storm_walkthrough_tab_codes">Cheats</string>
+    <string name="storm_walkthrough_tab_mods">Mods</string>
+    <string name="storm_walkthrough_search">Search chapters, bosses, cheats...</string>
+    <string name="storm_walkthrough_loading">Loading walkthrough from STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Retry</string>
+    <string name="storm_walkthrough_tips">Tips</string>
+    <string name="storm_walkthrough_load_chapter">Load chapter</string>
+    <string name="storm_walkthrough_maps">Maps and checkpoints</string>
+    <string name="storm_walkthrough_weakness">Weakness</string>
+    <string name="storm_walkthrough_empty">No data found yet.</string>
+    <string name="storm_walkthrough_hc_blocked">Cheats disabled in RetroAchievements Hardcore mode</string>
+    <string name="storm_walkthrough_copy">Copy</string>
+    <string name="storm_walkthrough_copied">Code copied</string>
+    <string name="storm_walkthrough_apply">Apply</string>
+    <string name="storm_walkthrough_applied">Cheat enabled live</string>
+    <string name="storm_walkthrough_open">Open</string>
+    <string name="storm_walkthrough_opacity">Opacity</string>
 </resources>

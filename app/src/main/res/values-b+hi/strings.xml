@@ -1888,4 +1888,26 @@
         <item quantity="one">%1$d कदम</item>
         <item quantity="other">%1$d कदम</item>
     </plurals>
+
+    <string name="storm_walkthrough_title">वॉकथ्रू</string>
+    <string name="storm_walkthrough_tab_guide">लेवल</string>
+    <string name="storm_walkthrough_tab_bosses">बॉस</string>
+    <string name="storm_walkthrough_tab_secrets">सीक्रेट्स</string>
+    <string name="storm_walkthrough_tab_codes">चीट्स</string>
+    <string name="storm_walkthrough_tab_mods">मॉड्स</string>
+    <string name="storm_walkthrough_search">अध्याय, बॉस, चीट्स खोजें...</string>
+    <string name="storm_walkthrough_loading">STORM GAMES WORLD से वॉकथ्रू लोड हो रहा है...</string>
+    <string name="storm_walkthrough_retry">पुनः प्रयास करें</string>
+    <string name="storm_walkthrough_tips">सुझाव</string>
+    <string name="storm_walkthrough_load_chapter">अध्याय लोड करें</string>
+    <string name="storm_walkthrough_maps">मैप और चेकपॉइंट</string>
+    <string name="storm_walkthrough_weakness">कमजोरी</string>
+    <string name="storm_walkthrough_empty">अभी कोई डेटा नहीं मिला।</string>
+    <string name="storm_walkthrough_hc_blocked">RetroAchievements Hardcore मोड में चीट्स बंद हैं</string>
+    <string name="storm_walkthrough_copy">कॉपी</string>
+    <string name="storm_walkthrough_copied">कोड कॉपी हुआ</string>
+    <string name="storm_walkthrough_apply">लागू करें</string>
+    <string name="storm_walkthrough_applied">चीट चालू हुआ</string>
+    <string name="storm_walkthrough_open">खोलें</string>
+    <string name="storm_walkthrough_opacity">पारदर्शिता</string>
 </resources>

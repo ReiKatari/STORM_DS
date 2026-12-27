@@ -1904,4 +1904,26 @@
     <string name="storage_all_files_dialog_later">Позже</string>
     <string name="sgw_all_platforms">Все платформы</string>
     <string name="cheat_add_to_code">Добавить к коду</string>
+
+    <string name="storm_walkthrough_title">Прохождение</string>
+    <string name="storm_walkthrough_tab_guide">Уровни</string>
+    <string name="storm_walkthrough_tab_bosses">Боссы</string>
+    <string name="storm_walkthrough_tab_secrets">Секреты</string>
+    <string name="storm_walkthrough_tab_codes">Читы</string>
+    <string name="storm_walkthrough_tab_mods">Моды</string>
+    <string name="storm_walkthrough_search">Поиск по главам, боссам, читам...</string>
+    <string name="storm_walkthrough_loading">Загрузка прохождения из STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Повторить</string>
+    <string name="storm_walkthrough_tips">Советы</string>
+    <string name="storm_walkthrough_load_chapter">Загрузить главу</string>
+    <string name="storm_walkthrough_maps">Карты и чекпоинты</string>
+    <string name="storm_walkthrough_weakness">Слабость</string>
+    <string name="storm_walkthrough_empty">Данные пока не найдены.</string>
+    <string name="storm_walkthrough_hc_blocked">Читы отключены в режиме RetroAchievements Hardcore</string>
+    <string name="storm_walkthrough_copy">Копировать</string>
+    <string name="storm_walkthrough_copied">Код скопирован</string>
+    <string name="storm_walkthrough_apply">Применить</string>
+    <string name="storm_walkthrough_applied">Чит включен в игре</string>
+    <string name="storm_walkthrough_open">Открыть</string>
+    <string name="storm_walkthrough_opacity">Прозрачность</string>
 </resources>

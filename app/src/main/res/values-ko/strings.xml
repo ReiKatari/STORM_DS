@@ -1888,4 +1888,26 @@
         <item quantity="one">%1$d걸음</item>
         <item quantity="other">%1$d걸음</item>
     </plurals>
+
+    <string name="storm_walkthrough_title">공략 가이드</string>
+    <string name="storm_walkthrough_tab_guide">스테이지</string>
+    <string name="storm_walkthrough_tab_bosses">보스</string>
+    <string name="storm_walkthrough_tab_secrets">비밀</string>
+    <string name="storm_walkthrough_tab_codes">치트</string>
+    <string name="storm_walkthrough_tab_mods">모드</string>
+    <string name="storm_walkthrough_search">챕터, 보스, 치트 검색...</string>
+    <string name="storm_walkthrough_loading">STORM GAMES WORLD에서 공략 불러오는 중...</string>
+    <string name="storm_walkthrough_retry">다시 시도</string>
+    <string name="storm_walkthrough_tips">팁</string>
+    <string name="storm_walkthrough_load_chapter">챕터 불러오기</string>
+    <string name="storm_walkthrough_maps">지도 및 체크포인트</string>
+    <string name="storm_walkthrough_weakness">약점</string>
+    <string name="storm_walkthrough_empty">데이터가 없습니다.</string>
+    <string name="storm_walkthrough_hc_blocked">RetroAchievements Hardcore 모드에서는 치트 비활성</string>
+    <string name="storm_walkthrough_copy">복사</string>
+    <string name="storm_walkthrough_copied">복사됨</string>
+    <string name="storm_walkthrough_apply">적용</string>
+    <string name="storm_walkthrough_applied">치트 활성화됨</string>
+    <string name="storm_walkthrough_open">열기</string>
+    <string name="storm_walkthrough_opacity">투명도</string>
 </resources>

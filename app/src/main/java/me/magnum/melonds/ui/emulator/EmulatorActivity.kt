@@ -1406,6 +1406,23 @@ open class EmulatorActivity : AppCompatActivity() {
         binding.layoutPauseMenu.setViewCompositionStrategy(
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
+
+        // Wave 2: Floating In-Game SGW Walkthrough Overlay (transparent touch passthrough)
+        binding.stormWalkthroughOverlay.setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        binding.stormWalkthroughOverlay.setContent {
+            MelonTheme {
+                val emuState by viewModel.emulatorState.collectAsState()
+                val currentRom = (emuState as? EmulatorState.RunningRom)?.rom
+                val title = currentRom?.let { it.config.customName ?: it.name } ?: ""
+                StormWalkthroughHudHost(
+                    gameTitle = title,
+                    platformName = "Nintendo DS",
+                    sgwPlatformId = 184,
+                    isRaHardcore = viewModel.isRetroAchievementsHardcoreActive(),
+                )
+            }
+        }
+
         binding.layoutPauseMenu.setContent {
             MelonTheme {
                 val focusManager = androidx.compose.ui.platform.LocalFocusManager.current

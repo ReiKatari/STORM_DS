@@ -27,7 +27,11 @@ fn default_accent() -> String {
 }
 
 fn default_font() -> String {
-    "inter".to_string()
+    "Century Gothic".to_string()
+}
+
+fn default_language() -> String {
+    "auto".to_string()
 }
 
 fn default_view_mode() -> String {
@@ -333,6 +337,7 @@ pub struct AppSettings {
     pub accent: String,
     #[serde(default = "default_font")]
     pub font: String,
+    #[serde(default = "default_language", alias = "lang")]
     pub language: String,
     #[serde(default = "default_one_f64")]
     pub ui_scale: f64,
@@ -341,6 +346,10 @@ pub struct AppSettings {
     // Item 14: Closing the emulator closes it completely (never traps to tray by default).
     #[serde(default = "default_false")]
     pub close_to_tray: bool,
+    #[serde(default)]
+    pub close_to_tray_e333_migrated: bool,
+    #[serde(default)]
+    pub font_default_v2_migrated: bool,
     #[serde(default = "default_region")]
     pub region: String,
     pub window_x: Option<i32>,
@@ -502,11 +511,13 @@ impl Default for AppSettings {
             theme: default_theme(),
             accent: default_accent(),
             font: default_font(),
-            language: crate::storage::detect_os_language(),
+            language: default_language(),
             ui_scale: 1.0,
             compact_mode: false,
             sidebar_collapsed: false,
             close_to_tray: false,
+            close_to_tray_e333_migrated: true,
+            font_default_v2_migrated: true,
             region: default_region(),
             window_x: None,
             window_y: None,

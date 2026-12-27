@@ -1886,4 +1886,26 @@
     <string name="storage_all_files_dialog_later">後で</string>
     <string name="sgw_all_platforms">すべてのプラットフォーム</string>
     <string name="cheat_add_to_code">コードに追加</string>
+
+    <string name="storm_walkthrough_title">攻略ガイド</string>
+    <string name="storm_walkthrough_tab_guide">ステージ</string>
+    <string name="storm_walkthrough_tab_bosses">ボス</string>
+    <string name="storm_walkthrough_tab_secrets">秘密</string>
+    <string name="storm_walkthrough_tab_codes">チート</string>
+    <string name="storm_walkthrough_tab_mods">MOD</string>
+    <string name="storm_walkthrough_search">章・ボス・チートを検索...</string>
+    <string name="storm_walkthrough_loading">STORM GAMES WORLD から攻略を読み込み中...</string>
+    <string name="storm_walkthrough_retry">再試行</string>
+    <string name="storm_walkthrough_tips">ヒント</string>
+    <string name="storm_walkthrough_load_chapter">章を読み込む</string>
+    <string name="storm_walkthrough_maps">マップとチェックポイント</string>
+    <string name="storm_walkthrough_weakness">弱点</string>
+    <string name="storm_walkthrough_empty">データが見つかりません。</string>
+    <string name="storm_walkthrough_hc_blocked">RetroAchievements Hardcore ではチート無効</string>
+    <string name="storm_walkthrough_copy">コピー</string>
+    <string name="storm_walkthrough_copied">コピーしました</string>
+    <string name="storm_walkthrough_apply">適用</string>
+    <string name="storm_walkthrough_applied">チートを有効化しました</string>
+    <string name="storm_walkthrough_open">開く</string>
+    <string name="storm_walkthrough_opacity">透明度</string>
 </resources>

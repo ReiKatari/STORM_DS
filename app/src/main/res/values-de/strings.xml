@@ -1702,4 +1702,26 @@
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
+
+    <string name="storm_walkthrough_title">Komplettlösung</string>
+    <string name="storm_walkthrough_tab_guide">Level</string>
+    <string name="storm_walkthrough_tab_bosses">Bosse</string>
+    <string name="storm_walkthrough_tab_secrets">Geheimnisse</string>
+    <string name="storm_walkthrough_tab_codes">Cheats</string>
+    <string name="storm_walkthrough_tab_mods">Mods</string>
+    <string name="storm_walkthrough_search">Kapitel, Bosse, Cheats suchen...</string>
+    <string name="storm_walkthrough_loading">Lade Komplettlösung von STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Erneut versuchen</string>
+    <string name="storm_walkthrough_tips">Tipps</string>
+    <string name="storm_walkthrough_load_chapter">Kapitel laden</string>
+    <string name="storm_walkthrough_maps">Karten und Checkpoints</string>
+    <string name="storm_walkthrough_weakness">Schwäche</string>
+    <string name="storm_walkthrough_empty">Noch keine Daten gefunden.</string>
+    <string name="storm_walkthrough_hc_blocked">Cheats im RetroAchievements-Hardcore-Modus deaktiviert</string>
+    <string name="storm_walkthrough_copy">Kopieren</string>
+    <string name="storm_walkthrough_copied">Code kopiert</string>
+    <string name="storm_walkthrough_apply">Anwenden</string>
+    <string name="storm_walkthrough_applied">Cheat aktiviert</string>
+    <string name="storm_walkthrough_open">Öffnen</string>
+    <string name="storm_walkthrough_opacity">Deckkraft</string>
 </resources>

@@ -6,15 +6,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\..\assets\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>STORM_DS_9.8.11_Setup</AssemblyName>
+    <AssemblyName>STORM_DS_9.8.12_Setup</AssemblyName>
     <AssemblyTitle>STORM DS</AssemblyTitle>
     <Title>STORM DS</Title>
     <RootNamespace>StormDs.Installer</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>9.8.11</Version>
-    <AssemblyVersion>9.8.11.0</AssemblyVersion>
-    <FileVersion>9.8.11.0</FileVersion>
+    <Version>9.8.12</Version>
+    <AssemblyVersion>9.8.12.0</AssemblyVersion>
+    <FileVersion>9.8.12.0</FileVersion>
     <Product>STORM DS</Product>
     <Company>STORM TEAM</Company>
     <Copyright>Copyright (c) 2026 STORM TEAM. All rights reserved.</Copyright>
@@ -22,6 +22,11 @@
     <NoWarn>$(NoWarn);WFO1000;SYSLIB0057</NoWarn>
     <StormCertFile Condition="'$(STORM_CERT_FILE)' != ''">$(STORM_CERT_FILE)</StormCertFile>
     <StormCertFile Condition="'$(StormCertFile)' == '' and Exists('F:\STORM ALL PROJECTS\.storm-secrets\STORM_SERTIFICATE.cer')">F:\STORM ALL PROJECTS\.storm-secrets\STORM_SERTIFICATE.cer</StormCertFile>
+      <PublishSingleFile>true</PublishSingleFile>
+      <SelfContained>true</SelfContained>
+      <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+      <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+      <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
   <ItemGroup>

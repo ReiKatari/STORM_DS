@@ -1849,4 +1849,26 @@ Impor ke STORM DS?</string>
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
+
+    <string name="storm_walkthrough_title">Panduan</string>
+    <string name="storm_walkthrough_tab_guide">Level</string>
+    <string name="storm_walkthrough_tab_bosses">Bos</string>
+    <string name="storm_walkthrough_tab_secrets">Rahasia</string>
+    <string name="storm_walkthrough_tab_codes">Cheat</string>
+    <string name="storm_walkthrough_tab_mods">Mod</string>
+    <string name="storm_walkthrough_search">Cari bab, bos, cheat...</string>
+    <string name="storm_walkthrough_loading">Memuat panduan dari STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Coba lagi</string>
+    <string name="storm_walkthrough_tips">Tips</string>
+    <string name="storm_walkthrough_load_chapter">Muat bab</string>
+    <string name="storm_walkthrough_maps">Peta dan checkpoint</string>
+    <string name="storm_walkthrough_weakness">Kelemahan</string>
+    <string name="storm_walkthrough_empty">Data belum ditemukan.</string>
+    <string name="storm_walkthrough_hc_blocked">Cheat dinonaktifkan di mode RetroAchievements Hardcore</string>
+    <string name="storm_walkthrough_copy">Salin</string>
+    <string name="storm_walkthrough_copied">Kode disalin</string>
+    <string name="storm_walkthrough_apply">Terapkan</string>
+    <string name="storm_walkthrough_applied">Cheat diaktifkan</string>
+    <string name="storm_walkthrough_open">Buka</string>
+    <string name="storm_walkthrough_opacity">Transparansi</string>
 </resources>

@@ -40,7 +40,7 @@
     slot_prev: "F6", slot_next: "F7", slot_1: "Digit1", slot_2: "Digit2",
     slot_3: "Digit3", slot_4: "Digit4", slot_5: "Digit5", open_saves_manager: "Ctrl+S",
     screenshot: "F12", screenshot_raw: "Shift+F12", record_video_toggle: "F9",
-    open_notes: "F3", open_cheats: "F4", open_ra: "Ctrl+A", open_netplay: "Ctrl+N",
+    open_walkthrough: "F1", open_notes: "F3", open_cheats: "F4", open_ra: "Ctrl+A", open_netplay: "Ctrl+N",
     fullscreen: "F11", mute: "KeyM", volume_up: "Equal", volume_down: "Minus",
     shader_next: "PageDown", shader_prev: "PageUp", bezel_toggle: "Ctrl+B",
     skin3d_toggle: "Ctrl+Shift+S", depth3d_toggle: "Ctrl+D", neural_toggle: "Ctrl+U",
@@ -50,7 +50,7 @@
   };
 
   const DEFAULT_SETTINGS = {
-    lang: "ru", theme: "midnight", accent: "#8b5cf6", font: "inter", ui_scale: 1.0,
+    language: "auto", lang: "auto", theme: "midnight", accent: "#8b5cf6", font: "Century Gothic", ui_scale: 1.0,
     close_to_tray: false, check_updates: true, auto_fetch_metadata: true,
     shader: "sharp_bilinear", aspect_mode: "4:3", integer_scale: false,
     brightness: 1.0, contrast: 1.0, saturation: 1.0, scan_strength: 0.28,
@@ -112,7 +112,14 @@
     esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     },
-    lang() { return this.settings.lang || (window.detectBrowserLang ? window.detectBrowserLang() : "ru"); },
+    detectOsLang() {
+      return this.settings.os_language || (this.spec && this.spec.os_language) || (window.detectBrowserLang ? window.detectBrowserLang() : "en");
+    },
+    lang() {
+      const raw = this.settings.language || this.settings.lang || "auto";
+      if (raw === "auto") return this.detectOsLang();
+      return raw === "pt" ? "pt-BR" : raw;
+    },
     t(key, vars) {
       let str = window.t ? window.t(this.lang(), key) : key;
       if (vars && typeof vars === "object") {
@@ -172,7 +179,8 @@
         document.documentElement.style.setProperty("--accent-rgb", acc.rgb);
         document.documentElement.style.setProperty("--accent-fg", acc.hex.toLowerCase() === "#e2e8f0" ? "#0f172a" : "#ffffff");
       }
-      const f = (window.STORM_UI_FONTS || []).find((x) => x.id === s.font) || (window.STORM_UI_FONTS || [])[0];
+      const sf = String(s.font || "Century Gothic").toLowerCase();
+      const f = (window.STORM_UI_FONTS || []).find((x) => x.id.toLowerCase() === sf) || (window.STORM_UI_FONTS || [])[0];
       if (f) document.documentElement.style.setProperty("--font-family", f.css);
       document.documentElement.style.setProperty("--ui-scale", String(Math.max(0.8, Math.min(1.35, Number(s.ui_scale) || 1))));
       this.applyTvCalibrationBackground();
@@ -236,6 +244,7 @@
       document.querySelectorAll("[data-i18n-title]").forEach((el) => { const k = el.getAttribute("data-i18n-title"); if (k) el.setAttribute("title", this.t(k)); });
       document.querySelectorAll("[data-i18n-aria]").forEach((el) => { const k = el.getAttribute("data-i18n-aria"); if (k) el.setAttribute("aria-label", this.t(k)); });
       this.updateBadges();
+      this.updateStatusBar();
     },
 
     updateBadges() {
@@ -271,8 +280,10 @@
       this.bindChrome();
       this.bindGlobalKeys();
       this.bindHintEngine();
+      if (this.settings.sidebar_collapsed) document.getElementById("sidebar")?.classList.add("collapsed");
       this.applyTheme();
       this.renderSidebarCollections();
+      if (window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.init(this);
       this.render();
       if (this.settings.check_updates) setTimeout(() => this.checkUpdates(true), 2500);
       if (this.settings.auto_fetch_metadata && this.library.some((g) => !g.cover_url || !g.metadata_fetched)) {
@@ -291,6 +302,7 @@
         openSettings: (tab) => { this.closeModal(); this.openSettingsModal(tab || "general"); },
         openPlayer: () => { this.closeModal(); this.showPlayer({ id: "preview", title: this.spec.name || "Preview" }); },
         openPause: () => { this.closeModal(); this.showPlayer({ id: "preview", title: this.spec.name || "Preview" }); this.togglePauseOverlay(true); },
+        openWalkthrough: (title) => { this.closeModal(); this.showPlayer({ id: "preview", title: title || "Battletoads" }); if (window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.open(this, { id: "preview", title: title || "Battletoads" }); },
         openGuide: (step) => { this.closeModal(); this.nav = "guide"; this.hidePlayer(); this.render(); if (window.STORM_GUIDE && typeof step === "number") window.STORM_GUIDE.setStep(step, this); }
       };
     },
@@ -365,7 +377,8 @@
       bind("btnWinMax", () => this.windowAction("maximize"));
       // Item 14: Closing exits directly (never traps in tray).
       bind("btnWinClose", () => this.windowAction("exit"));
-      bind("btnToggleSidebar", () => document.getElementById("sidebar")?.classList.toggle("collapsed"));
+      bind("btnToggleSidebar", () => { const sb = document.getElementById("sidebar"); if (!sb) return; const c = sb.classList.toggle("collapsed"); this.saveSettings({ sidebar_collapsed: c }); });
+      bind("btnPlayerWalkthrough", () => window.STORM_WALKTHROUGH && window.STORM_WALKTHROUGH.toggle(this));
       bind("btnOpenSettings", () => this.openSettingsModal("general"));
       bind("btnCmdPalette", () => this.openCommandPalette());
       bind("btnOpenGuide", () => { this.nav = "guide"; this.hidePlayer(); this.render(); });
@@ -513,6 +526,7 @@
         this.saveSettings({ show_pad: next });
         document.getElementById("padOverlay")?.classList.toggle("hidden", !next);
       } else if (name === "open_saves_manager") { this.nav = "saves"; this.hidePlayer(); this.render(); }
+      else if (name === "open_walkthrough") { if (window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.toggle(this); }
       else if (name === "open_notes") { this.nav = "notes"; this.hidePlayer(); this.render(); }
       else if (name === "open_ra") { this.nav = "ra"; this.hidePlayer(); this.render(); }
       else if (name === "open_netplay") { this.nav = "netplay"; this.hidePlayer(); this.render(); }
@@ -751,6 +765,7 @@
       const ctx = document.getElementById("ctxMenu"); if (!ctx) return;
       ctx.innerHTML = `
         <button class="ctx-item" data-act="play" type="button">${this.esc(this.t("play_now"))}</button>
+        <button class="ctx-item" data-act="walkthrough" type="button">${this.esc(this.t("wt_title"))}</button>
         <button class="ctx-item" data-act="details" type="button">${this.esc(this.t("btn_details"))}</button>
         <button class="ctx-item" data-act="fav" type="button">${this.esc(g.favorite ? this.t("ctx_unfav") : this.t("ctx_fav"))}</button>
         <button class="ctx-item" data-act="meta" type="button">${this.esc(this.t("btn_fetch_meta"))}</button>
@@ -763,6 +778,7 @@
         b.onclick = async () => {
           ctx.classList.add("hidden"); const a = b.dataset.act;
           if (a === "play") this.launchGame(g);
+          else if (a === "walkthrough") { if (window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.open(this, g); }
           else if (a === "details") this.openGameDetailsModal(g);
           else if (a === "fav") { await this.api("/api/library/favorite", { method: "POST", body: JSON.stringify({ id: g.id }) }); g.favorite = !g.favorite; this.updateBadges(); this.render(); }
           else if (a === "meta") { await this.api("/api/library/fetch_metadata", { method: "POST", body: JSON.stringify({ id: g.id }) }); await this.loadLibrary(); this.render(); this.toast(this.t("toast_saved"), "success"); }
@@ -1181,6 +1197,7 @@
       this.togglePauseOverlay(false);
     },
     hidePlayer() {
+      if (window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.hide();
       if (window.STORM_RECORDER && window.STORM_RECORDER.active) window.STORM_RECORDER.stop();
       document.getElementById("playerShell")?.classList.add("hidden");
       window.STORM_VIEWPORT?.disconnect();
@@ -1211,6 +1228,7 @@
       document.getElementById("pauseBlockTools").innerHTML = `
         <button class="btn-3d btn-ghost" data-pa="screenshot" type="button">${ICON.cam}<span>${this.esc(this.t("hk_screenshot"))}</span></button>
         <button class="btn-3d btn-ghost" data-pa="record" type="button">${ICON.rec}<span>${this.esc(this.t("rec_toggle"))}</span></button>
+        <button class="btn-3d btn-ghost" data-pa="walkthrough" type="button">${ICON.note}<span>${this.esc(this.t("wt_title"))}</span></button>
         <button class="btn-3d btn-ghost" data-pa="note" type="button">${ICON.note}<span>${this.esc(this.t("nav_notes"))}</span></button>
         <button class="btn-3d btn-ghost" data-pa="settings" type="button">${ICON.sliders}<span>${this.esc(this.t("settings_title"))}</span></button>
         <button class="btn-3d btn-danger" data-pa="exit" type="button" style="grid-column:1 / -1">${ICON.exit}<span>${this.esc(this.t("pause_exit"))}</span></button>`;
@@ -1225,6 +1243,8 @@
           else if (a === "reset") { this.gameAction("reset"); this.togglePause(); }
           else if (a === "screenshot") this.captureScreenshot();
           else if (a === "record" && window.STORM_RECORDER) { this.togglePause(); window.STORM_RECORDER.toggle(this); }
+          else if (a === "walkthrough" && window.STORM_WALKTHROUGH) window.STORM_WALKTHROUGH.toggle(this);
+          else if (a === "walkthrough" && window.STORM_WALKTHROUGH) { this.togglePause(); window.STORM_WALKTHROUGH.open(this, { id: this.state.game_id || "preview", title: this.state.game_title || "Game" }); }
           else if (a === "note" && window.STORM_MANAGERS) window.STORM_MANAGERS.openNoteEditor(this, { id: "", title: this.state.game_title, content: "", color: "#8b5cf6", pinned: false, tags: [], game_id: this.state.game_id, game_title: this.state.game_title });
           else if (a === "settings") this.openSettingsModal("video");
           else if (a === "exit") this.stopGame();
@@ -1241,7 +1261,8 @@
         { act: "ff", icon: ICON.ff, title: "hk_ff" },
         { act: "screenshot", icon: ICON.cam, title: "hk_screenshot" },
         { act: "record", icon: ICON.rec, title: "rec_toggle" },
-        { act: "note", icon: ICON.note, title: "nav_notes" }
+        { act: "note", icon: ICON.note, title: "nav_notes" },
+        { act: "walkthrough", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`, title: "wt_title" }
       ];
       if (this.spec.has_disc_swap) items.push({ act: "swap_disc", icon: ICON.disc, title: "hk_swap_disc" });
       if (this.spec.has_lid_close) items.push({ act: "lid", icon: ICON.lid, title: "hk_lid" });
@@ -1283,6 +1304,7 @@
     closeModal() {
       this._capturingHotkey = null;
       document.getElementById("modalBackdrop")?.classList.add("hidden");
+      this.closeSettingsModal();
       if (this.modalCleanup) { this.modalCleanup(); this.modalCleanup = null; }
     },
     openCommandPalette() {
@@ -1328,74 +1350,245 @@
       };
     },
 
+    updateStatusBar() {
+      const sbBrand = document.getElementById("sbBrand");
+      const sbState = document.getElementById("sbStateText");
+      const sbSum = document.getElementById("sbSummary");
+      const sbTel = document.getElementById("sbTelemetry");
+      const ver = String((this.spec && this.spec.version) || "1.0.0").replace(/^[vV]+/, "");
+      if (sbBrand) sbBrand.textContent = `${this.spec.name || "STORM"} ${ver}`;
+      if (sbState) sbState.textContent = this.state.running ? (this.state.paused ? this.t("pause_badge") : "LIVE") : this.t("status_ready");
+      if (sbSum) sbSum.textContent = this.state.running ? `${this.state.game_title || "-"} - ${this.settings.shader || "sharp_bilinear"}` : `${this.library.length} ${window.formatGamesCount ? window.formatGamesCount(this.lang(), this.library.length) : "GAMES"}`;
+      if (sbTel) {
+        const mode = (this.spec && this.spec.is_portable) ? this.t("mode_portable") : this.t("mode_installed");
+        sbTel.textContent = `${Number(this.state.fps || 60).toFixed(1)} FPS - ${mode}`;
+      }
+    },
+
+    closeSettingsModal() {
+      this._capturingHotkey = null;
+      document.getElementById("settingsModal")?.classList.add("hidden");
+    },
+
     openSettingsModal(initialTab) {
       if (initialTab) this.activeSettingsTab = initialTab;
+      if (this.activeSettingsTab === "general") this.activeSettingsTab = "appearance";
+      const modal = document.getElementById("settingsModal");
+      const card = document.getElementById("settingsModalCard");
+      if (!modal || !card) return;
+      modal.classList.remove("hidden");
+      card.style.width = Math.min(window.innerWidth - 36, Number(this.settings.settings_modal_w) || 900) + "px";
+      card.style.height = Math.min(window.innerHeight - 32, Math.max(Number(this.settings.settings_modal_h) || 700, 680)) + "px";
+
       const tabs = [
-        ["general", "tab_general"], ["appearance", "tab_appearance"], ["video", "tab_video"],
+        ["appearance", "tab_appearance"], ["system", "tab_general"], ["video", "tab_video"],
         ["neural3d", "tab_neural3d"], ["audio", "tab_audio"], ["controls", "tab_controls"],
         ["emulation", "tab_emulation"], ["media", "tab_media"], ["skins", "tab_skins"],
         ["paths", "tab_paths"], ["ra", "tab_ra"], ["netplay", "tab_netplay"],
         ["hotkeys", "tab_hotkeys"], ["about", "tab_about"]
       ];
-      this.openModal(`<div class="modal-head"><h3>${this.esc(this.t("settings_title"))}</h3></div>
-        <div class="modal-tabs">${tabs.map(([id, k]) => `<button class="modal-tab ${this.activeSettingsTab === id ? "active" : ""}" data-stab="${id}" type="button">${this.esc(this.t(k))}</button>`).join("")}</div>
-        <div class="modal-body" id="settingsTabBody">${this.renderSettingsTab(this.activeSettingsTab)}</div>
-        <div class="modal-foot"><button class="btn-3d btn-ghost" id="btnSetClose" type="button">${this.esc(this.t("btn_close"))}</button></div>`, "modal-settings");
-      const card = document.getElementById("modalCard");
-      if (card) { card.style.width = Math.min(window.innerWidth - 40, Number(this.settings.settings_modal_w) || 880) + "px"; card.style.height = Math.min(window.innerHeight - 40, Number(this.settings.settings_modal_h) || 620) + "px"; }
+      const tabsEl = document.getElementById("settingsTabs");
+      if (tabsEl) {
+        tabsEl.innerHTML = tabs.map(([id, k]) => `<button class="modal-tab ${this.activeSettingsTab === id ? "active" : ""}" data-stab="${id}" type="button">${this.esc(this.t(k))}</button>`).join("");
+        tabsEl.querySelectorAll("[data-stab]").forEach((tb) => {
+          tb.onclick = () => { this.activeSettingsTab = tb.dataset.stab; this.openSettingsModal(this.activeSettingsTab); };
+        });
+      }
 
-      const wire = () => {
-        const body = document.getElementById("settingsTabBody"); if (!body) return;
-        this.enhanceRanges(body); this.enhanceSelects(body);
-        const lp = document.getElementById("setLivePreviewCanvas");
-        if (lp && window.STORM_VIEWPORT) window.STORM_VIEWPORT.mountPreview(lp);
-        body.querySelectorAll("[data-bind]").forEach((el) => {
-          const k = el.dataset.bind;
-          el.addEventListener(el.type === "range" ? "input" : "change", () => {
-            const val = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number" ? Number(el.value) : el.value);
-            this.saveSettings({ [k]: val });
-            if (k === "lang") this.openSettingsModal(this.activeSettingsTab);
+      const spApp = document.getElementById("spAppearance");
+      const spDyn = document.getElementById("spDynamic");
+      const spAbout = document.getElementById("spAbout");
+      [spApp, spDyn, spAbout].forEach((el) => el && el.classList.remove("active"));
+
+      if (this.activeSettingsTab === "appearance") {
+        spApp?.classList.add("active");
+        this.populateAppearancePane();
+      } else if (this.activeSettingsTab === "about") {
+        spAbout?.classList.add("active");
+        this.populateAboutPane();
+      } else {
+        spDyn?.classList.add("active");
+        const mappedTab = this.activeSettingsTab === "system" ? "general" : this.activeSettingsTab;
+        if (spDyn) {
+          spDyn.innerHTML = this.renderSettingsTab(mappedTab);
+          this.wireDynamicSettingsPane(spDyn);
+        }
+      }
+
+      document.getElementById("btnCloseSettingsModal").onclick = () => this.closeSettingsModal();
+      modal.onclick = (ev) => { if (ev.target === modal) this.closeSettingsModal(); };
+      if (!modal.dataset.resizeWired) {
+        modal.dataset.resizeWired = "1";
+        card.querySelectorAll(".m-resize").forEach((g) => {
+          g.addEventListener("pointerdown", (ev) => {
+            ev.preventDefault();
+            const dir = g.dataset.resize || "se";
+            const sx = ev.clientX, sy = ev.clientY, sw = card.offsetWidth, sh = card.offsetHeight;
+            const onMv = (m) => {
+              let nw = sw, nh = sh;
+              if (dir.includes("e")) nw = Math.max(580, Math.min(window.innerWidth - 32, sw + (m.clientX - sx)));
+              if (dir.includes("w")) nw = Math.max(580, Math.min(window.innerWidth - 32, sw - (m.clientX - sx)));
+              if (dir.includes("s")) nh = Math.max(440, Math.min(window.innerHeight - 32, sh + (m.clientY - sy)));
+              if (dir.includes("n")) nh = Math.max(440, Math.min(window.innerHeight - 32, sh - (m.clientY - sy)));
+              card.style.width = nw + "px";
+              card.style.height = nh + "px";
+            };
+            const onUp = () => {
+              document.removeEventListener("pointermove", onMv);
+              document.removeEventListener("pointerup", onUp);
+              this.saveSettings({ settings_modal_w: Math.round(card.offsetWidth), settings_modal_h: Math.round(card.offsetHeight) });
+            };
+            document.addEventListener("pointermove", onMv);
+            document.addEventListener("pointerup", onUp);
           });
         });
-        body.querySelectorAll("[data-set-acc]").forEach((sw) => {
-          sw.onclick = () => { this.saveSettings({ accent: sw.dataset.setAcc }); body.querySelectorAll("[data-set-acc]").forEach((x) => x.classList.toggle("active", x === sw)); };
-        });
-        body.querySelectorAll("[data-pick-dir]").forEach((b) => {
-          b.onclick = async () => {
-            const res = await this.api("/api/dialog/open_folder", { method: "POST", body: "{}" }).catch(() => null);
-            const p = res && (res.path || res.folder);
-            if (p) { this.saveSettings({ [b.dataset.pickDir]: p }); const inp = body.querySelector(`[data-bind="${b.dataset.pickDir}"]`); if (inp) inp.value = p; }
-          };
-        });
-        body.querySelectorAll("[data-hk-cap]").forEach((b) => {
-          b.onclick = () => {
-            const act = b.dataset.hkCap;
-            body.querySelectorAll("[data-hk-cap]").forEach((x) => x.classList.remove("listening"));
-            b.classList.add("listening"); b.textContent = this.t("hk_press_key");
-            this._capturingHotkey = (combo) => {
-              const hk = Object.assign({}, this.settings.hotkey_map || DEFAULT_HOTKEYS);
-              hk[act] = combo;
-              this.saveSettings({ hotkey_map: hk });
-              b.classList.remove("listening"); b.textContent = combo;
-            };
-          };
-        });
-        document.getElementById("btnHkReset")?.addEventListener("click", () => {
-          this.saveSettings({ hotkey_map: Object.assign({}, DEFAULT_HOTKEYS) });
-          body.innerHTML = this.renderSettingsTab("hotkeys"); wire();
-        });
-        document.getElementById("btnAboutCheckUpd")?.addEventListener("click", () => this.checkUpdates(false));
+      }
+      this.applyStaticI18n();
+    },
+
+    populateAppearancePane() {
+      const s = this.settings;
+      const setLang = document.getElementById("setLang");
+      if (setLang) {
+        const osCode = this.detectOsLang();
+        const osPack = (window.STORM_LANGS || []).find((l) => l.code === osCode) || { label: "English" };
+        const autoBase = this.t("lang_auto_label") || "Auto (OS)";
+        const curLang = s.language || s.lang || "auto";
+        setLang.innerHTML = `<option value="auto" ${curLang === "auto" ? "selected" : ""}>${this.esc(autoBase + " - " + osPack.label)}</option>`
+          + (window.STORM_LANGS || []).map((l) => `<option value="${l.code}" ${curLang === l.code ? "selected" : ""}>${this.esc(l.label)}</option>`).join("");
+        setLang.onchange = () => { this.saveSettings({ language: setLang.value, lang: setLang.value }); this.openSettingsModal("appearance"); };
+      }
+      const setScale = document.getElementById("setScale");
+      if (setScale) {
+        const curPct = String(Math.round((Number(s.ui_scale) || 1) * 100));
+        setScale.value = ["75", "85", "100", "115", "125", "150", "175", "200"].includes(curPct) ? curPct : "100";
+        setScale.onchange = () => {
+          const val = setScale.value === "auto" ? 1.0 : Number(setScale.value) / 100;
+          this.saveSettings({ ui_scale: val });
+        };
+      }
+      const themeSwatches = {
+        midnight: "linear-gradient(135deg,#1e1b4b,#6366f1)", night: "linear-gradient(135deg,#0f172a,#38bdf8)",
+        dark: "linear-gradient(135deg,#27272a,#71717a)", day: "linear-gradient(135deg,#ffffff,#94a3b8)",
+        fantasy: "linear-gradient(135deg,#2e1065,#86198f)", cyberpunk: "linear-gradient(135deg,#090d16,#ec4899)",
+        warhammer: "linear-gradient(135deg,#1c1917,#b91c1c)", elemental: "linear-gradient(135deg,#064e3b,#0284c7)",
+        storm: "linear-gradient(135deg,#0f172a,#7c3aed)"
       };
-      document.querySelectorAll("[data-stab]").forEach((tb) => {
-        tb.onclick = () => {
-          this.activeSettingsTab = tb.dataset.stab;
-          document.querySelectorAll("[data-stab]").forEach((x) => x.classList.toggle("active", x === tb));
-          document.getElementById("settingsTabBody").innerHTML = this.renderSettingsTab(this.activeSettingsTab);
-          wire();
+      const updatePreview = (th, acc, fnt) => {
+        const ap = document.getElementById("appearancePreview");
+        const badge = document.getElementById("previewStateBadge");
+        const fsamp = document.getElementById("previewFontSample");
+        const pbn = document.getElementById("previewBrandName");
+        if (pbn) pbn.textContent = this.spec.name || "STORM";
+        if (ap) {
+          ap.setAttribute("data-preview-theme", th);
+          ap.style.setProperty("--prev-accent", acc);
+          const fo = (window.STORM_UI_FONTS || []).find((x) => x.id === fnt);
+          if (fo) ap.style.fontFamily = fo.css;
+        }
+        if (badge) badge.textContent = `${String(th).toUpperCase()} - ${String(acc).toUpperCase()} - ${fnt}`;
+        if (fsamp) fsamp.textContent = fnt;
+      };
+      updatePreview(s.theme || "midnight", s.accent || "#8b5cf6", s.font || "Century Gothic");
+
+      const tWrap = document.getElementById("themeChips");
+      if (tWrap) {
+        tWrap.innerHTML = (window.STORM_THEMES || []).map((th) => `<button type="button" class="theme-chip ${s.theme === th.id ? "active" : ""}" data-tch="${th.id}"><span class="theme-swatch" style="background:${themeSwatches[th.id] || "#312e81"}"></span><span>${this.esc(th.label)}</span></button>`).join("");
+        tWrap.querySelectorAll("[data-tch]").forEach((b) => {
+          b.onmouseenter = () => updatePreview(b.dataset.tch, s.accent || "#8b5cf6", s.font || "Century Gothic");
+          b.onmouseleave = () => updatePreview(s.theme || "midnight", s.accent || "#8b5cf6", s.font || "Century Gothic");
+          b.onclick = () => { this.saveSettings({ theme: b.dataset.tch }); this.populateAppearancePane(); };
+        });
+      }
+      const aWrap = document.getElementById("accentDots");
+      if (aWrap) {
+        aWrap.innerHTML = (window.STORM_ACCENTS || []).map((a) => `<button type="button" class="accent-dot ${a.hex.toLowerCase() === String(s.accent || "").toLowerCase() ? "active" : ""}" data-adot="${a.hex}" title="${this.esc(a.label)}" style="background:${a.hex}"></button>`).join("");
+        aWrap.querySelectorAll("[data-adot]").forEach((b) => {
+          b.onmouseenter = () => updatePreview(s.theme || "midnight", b.dataset.adot, s.font || "Century Gothic");
+          b.onmouseleave = () => updatePreview(s.theme || "midnight", s.accent || "#8b5cf6", s.font || "Century Gothic");
+          b.onclick = () => { this.saveSettings({ accent: b.dataset.adot }); this.populateAppearancePane(); };
+        });
+      }
+      const fWrap = document.getElementById("fontPills");
+      if (fWrap) {
+        fWrap.innerHTML = (window.STORM_UI_FONTS || []).map((f) => `<button type="button" class="font-pill ${String(s.font || "").toLowerCase() === f.id.toLowerCase() ? "active" : ""}" data-fpill="${this.esc(f.id)}" style="font-family:${f.css}">${this.esc(f.label)}</button>`).join("");
+        fWrap.querySelectorAll("[data-fpill]").forEach((b) => {
+          b.onmouseenter = () => updatePreview(s.theme || "midnight", s.accent || "#8b5cf6", b.dataset.fpill);
+          b.onmouseleave = () => updatePreview(s.theme || "midnight", s.accent || "#8b5cf6", s.font || "Century Gothic");
+          b.onclick = () => { this.saveSettings({ font: b.dataset.fpill }); this.populateAppearancePane(); };
+        });
+      }
+    },
+
+    populateAboutPane() {
+      const sp = this.spec || {};
+      const cleanVer = String(sp.version || "1.0.0").replace(/^[vV]+/, "");
+      const suffix = String(sp.short_name || sp.name || "EMU").replace(/^STORM\s+/i, "").trim().toUpperCase();
+      const sfxEl = document.getElementById("aboutAppSuffix"); if (sfxEl) sfxEl.textContent = suffix;
+      const verEl = document.getElementById("aboutVersion"); if (verEl) verEl.textContent = cleanVer;
+      const sgwSlug = sp.sgw_slug || sp.gh_repo || "STORM";
+      const ghRepo = sp.gh_repo || "STORM";
+      const btnSgw = document.getElementById("btnAboutSgw");
+      const btnGh = document.getElementById("btnAboutGithub");
+      if (btnSgw) {
+        const u = `https://stormgamesworld.ru/programs?repo=${encodeURIComponent(sgwSlug)}`;
+        btnSgw.setAttribute("data-open-url", u);
+        btnSgw.onclick = () => this.api("/api/open-url", { method: "POST", body: JSON.stringify({ url: u }) }).catch(() => {});
+      }
+      if (btnGh) {
+        const u = `https://github.com/ReiKatari/${encodeURIComponent(ghRepo)}`;
+        btnGh.setAttribute("data-open-url", u);
+        btnGh.onclick = () => this.api("/api/open-url", { method: "POST", body: JSON.stringify({ url: u }) }).catch(() => {});
+      }
+      const btnUpd = document.getElementById("btnCheckUpdatesAbout");
+      if (btnUpd) btnUpd.onclick = () => this.checkUpdates(false);
+      const platLabel = Array.isArray(sp.platforms) && sp.platforms.length ? sp.platforms.slice(0, 2).join(", ") : suffix;
+      const modeLabel = sp.is_portable ? this.t("mode_portable") : this.t("mode_installed");
+      document.getElementById("aboutSysCard").innerHTML = `
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_platform"))}</span><strong>${this.esc(platLabel)}</strong></div>
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_version"))}</span><strong class="tabular">${this.esc(cleanVer)}</strong></div>
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_mode"))}</span><strong>${this.esc(modeLabel)}</strong></div>
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_engine"))}</span><strong>Rust + ${this.esc(sp.abi === "Standard" ? "STORM Core" : (sp.abi || "STORM Core"))}</strong></div>
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_os"))}</span><strong>${this.esc((sp.os_name || "windows").toUpperCase() + " " + (sp.os_arch || "x86_64"))}</strong></div>
+        <div class="about-sys-tile"><span>${this.esc(this.t("about_sys_ui"))}</span><strong>WebView2 / Aurora</strong></div>`;
+    },
+
+    wireDynamicSettingsPane(body) {
+      this.enhanceRanges(body); this.enhanceSelects(body);
+      const lp = document.getElementById("setLivePreviewCanvas");
+      if (lp && window.STORM_VIEWPORT) window.STORM_VIEWPORT.mountPreview(lp);
+      body.querySelectorAll("[data-bind]").forEach((el) => {
+        const k = el.dataset.bind;
+        el.addEventListener(el.type === "range" ? "input" : "change", () => {
+          const val = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number" ? Number(el.value) : el.value);
+          this.saveSettings({ [k]: val });
+          if (k === "lang" || k === "language") this.openSettingsModal(this.activeSettingsTab);
+        });
+      });
+      body.querySelectorAll("[data-pick-dir]").forEach((b) => {
+        b.onclick = async () => {
+          const res = await this.api("/api/dialog/open_folder", { method: "POST", body: "{}" }).catch(() => null);
+          const p = res && (res.path || res.folder);
+          if (p) { this.saveSettings({ [b.dataset.pickDir]: p }); const inp = body.querySelector(`[data-bind="${b.dataset.pickDir}"]`); if (inp) inp.value = p; }
         };
       });
-      wire();
-      document.getElementById("btnSetClose").onclick = () => this.closeModal();
+      body.querySelectorAll("[data-hk-cap]").forEach((b) => {
+        b.onclick = () => {
+          const act = b.dataset.hkCap;
+          body.querySelectorAll("[data-hk-cap]").forEach((x) => x.classList.remove("listening"));
+          b.classList.add("listening"); b.textContent = this.t("hk_press_key");
+          this._capturingHotkey = (combo) => {
+            const hk = Object.assign({}, this.settings.hotkey_map || DEFAULT_HOTKEYS);
+            hk[act] = combo;
+            this.saveSettings({ hotkey_map: hk });
+            b.classList.remove("listening"); b.textContent = combo;
+          };
+        };
+      });
+      document.getElementById("btnHkReset")?.addEventListener("click", () => {
+        this.saveSettings({ hotkey_map: Object.assign({}, DEFAULT_HOTKEYS) });
+        body.innerHTML = this.renderSettingsTab("hotkeys"); this.wireDynamicSettingsPane(body);
+      });
     },
 
     renderSettingsTab(tab) {
@@ -1540,22 +1733,42 @@
       } catch (_e) { if (!silent) this.toast(this.t("err_network"), "error"); }
     },
     openUpdateModal() {
-      const info = this.updateInfo || { current: this.spec.version, latest: this.spec.version, notes: "" };
+      const info = this.updateInfo || { current: this.spec.version, latest: this.spec.version, notes: "", published_at: "" };
       const cur = String(info.current || this.spec.version || "1.0.0").replace(/^[vV]+/, "");
       const lat = String(info.latest || cur).replace(/^[vV]+/, "");
+      let dateLbl = "";
+      try { if (info.published_at) dateLbl = new Intl.DateTimeFormat(this.lang(), { year: "numeric", month: "short", day: "numeric" }).format(new Date(info.published_at)); } catch (_e) {}
+      const relUrl = `https://github.com/ReiKatari/${encodeURIComponent(this.spec.gh_repo || "STORM")}/releases/tag/${encodeURIComponent(lat)}`;
       let mirror = "github";
       this.openModal(`<div class="storm-upd-head"><div class="storm-upd-icon-box">${ICON.dl}</div><div class="storm-upd-title-col"><h3>${this.esc(this.t("upd_title"))}</h3><span class="storm-upd-sub">${this.esc(this.spec.name)}</span></div></div>
         <div class="modal-body storm-upd-body">
           <div class="storm-upd-ver-card"><div class="storm-upd-ver-col"><span class="storm-upd-kicker">${this.esc(this.t("upd_current"))}</span><span class="storm-upd-ver">${this.esc(cur)}</span></div><div class="storm-upd-arrow">${ICON.arrow}</div><div class="storm-upd-ver-col right"><span class="storm-upd-kicker">${this.esc(this.t("upd_new"))}</span><span class="storm-upd-ver accent">${this.esc(lat)}</span></div></div>
+          <div class="upd-meta-chips">${dateLbl ? `<span class="upd-chip">${this.esc(dateLbl)}</span>` : ""}<span class="upd-chip">win-x64</span></div>
+          ${info.notes ? `<div class="upd-md">${this.esc(String(info.notes)).replace(/\n/g, "<br/>")}</div>` : ""}
           <div class="storm-upd-mirrors"><button class="storm-upd-mirror active" data-mir="github" type="button">GitHub</button><button class="storm-upd-mirror" data-mir="sgw" type="button">STORM GAMES WORLD</button></div>
+          <div class="storm-upd-prog hidden" id="updProgWrap"><div class="storm-upd-prog-fill" id="updProgFill" style="width:0%"></div></div>
           <button class="btn-3d btn-primary full-width storm-upd-cta" id="btnUpdNow" type="button">${ICON.dl}<span>${this.esc(this.t("upd_now"))}</span></button>
-          <div class="storm-upd-secondary"><button class="btn-3d btn-ghost" id="btnUpdLater" type="button">${this.esc(this.t("upd_later"))}</button></div>
+          <div class="storm-upd-secondary">
+            <button class="btn-3d btn-ghost" id="btnUpdLater" type="button">${this.esc(this.t("upd_later"))}</button>
+            <button class="btn-3d btn-ghost" id="btnSkipUpdate" type="button">${this.esc(this.t("upd_skip"))}</button>
+          </div>
+          <button class="btn-3d btn-ghost btn-sm" id="btnOpenReleasePage" type="button">${this.esc(this.t("upd_open_page"))}</button>
         </div>`, "storm-upd-modal");
       document.querySelectorAll("[data-mir]").forEach((b) => { b.onclick = () => { mirror = b.dataset.mir; document.querySelectorAll("[data-mir]").forEach((x) => x.classList.toggle("active", x === b)); }; });
       document.getElementById("btnUpdNow").onclick = async () => {
-        try { this.setBanner(true, this.t("downloading"), 0, 1); await this.api("/api/updater/download", { method: "POST", body: JSON.stringify({ mirror }) }); await this.api("/api/updater/install", { method: "POST", body: "{}" }); this.setBanner(false); this.closeModal(); } catch (err) { this.setBanner(false); this.toast(err.message, "error"); }
+        try {
+          document.getElementById("updProgWrap")?.classList.remove("hidden");
+          const pf = document.getElementById("updProgFill"); if (pf) pf.style.width = "35%";
+          this.setBanner(true, this.t("downloading"), 0, 1);
+          await this.api("/api/updater/download", { method: "POST", body: JSON.stringify({ mirror }) });
+          if (pf) pf.style.width = "90%";
+          await this.api("/api/updater/install", { method: "POST", body: "{}" });
+          this.setBanner(false); this.closeModal();
+        } catch (err) { this.setBanner(false); this.toast(err.message, "error"); }
       };
       document.getElementById("btnUpdLater").onclick = () => this.closeModal();
+      document.getElementById("btnSkipUpdate").onclick = () => { try { localStorage.setItem("storm_skip_ver", lat); } catch (_e) {} this.closeModal(); };
+      document.getElementById("btnOpenReleasePage").onclick = () => this.api("/api/open-url", { method: "POST", body: JSON.stringify({ url: relUrl }) }).catch(() => {});
     },
 
     fmtSize(bytes) {
@@ -1572,6 +1785,7 @@
   };
 
   window.STORM_APP = App;
+  window.__STORM_APP__ = App;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => App.boot());
   else App.boot();
 })();

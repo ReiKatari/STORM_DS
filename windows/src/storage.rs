@@ -31,6 +31,101 @@ pub fn set_os_language_override(lang: String) {
     }
 }
 
+
+pub fn map_win32_lang_id(lang_id: u16) -> &'static str {
+    let primary = lang_id & 0x03FF;
+    match primary {
+        0x01 => "ar",
+        0x04 => "zh",
+        0x07 => "de",
+        0x09 => "en",
+        0x0A => "es",
+        0x0C => "fr",
+        0x10 => "it",
+        0x11 => "ja",
+        0x16 => "pt-BR",
+        0x19 => "ru",
+        0x20 => "ur",
+        0x22 => "uk",
+        0x23 => "be",
+        0x2A => "vi",
+        0x39 => "hi",
+        0x45 => "bn",
+        _ => "en",
+    }
+}
+
+pub fn normalize_language_code(raw: &str) -> String {
+    match raw.trim() {
+        "auto" | "" => "auto".to_string(),
+        "de" | "en" | "es" | "fr" | "it" | "pt-BR" | "vi" | "be" | "ru" | "uk" | "ur" | "ar"
+        | "hi" | "bn" | "ja" | "zh" => raw.trim().to_string(),
+        "pt" | "pt-PT" | "pt_BR" => "pt-BR".to_string(),
+        _ => "en".to_string(),
+    }
+}
+
+pub fn resolve_effective_language(raw: &str) -> String {
+    let norm = normalize_language_code(raw);
+    if norm == "auto" {
+        detect_os_language()
+    } else {
+        norm
+    }
+}
+
+pub fn normalize_loaded_settings(s: &mut AppSettings) -> bool {
+    let mut changed = false;
+    let norm_lang = normalize_language_code(&s.language);
+    if s.language != norm_lang {
+        s.language = norm_lang;
+        changed = true;
+    }
+    // E333: one-time migration resetting legacy stuck close_to_tray=true -> false
+    if !s.close_to_tray_e333_migrated {
+        if s.close_to_tray {
+            s.close_to_tray = false;
+        }
+        s.close_to_tray_e333_migrated = true;
+        changed = true;
+    }
+    // Law 59: one-time migration setting default font to Century Gothic
+    if !s.font_default_v2_migrated {
+        if s.font.trim().is_empty() || s.font.eq_ignore_ascii_case("inter") {
+            s.font = "Century Gothic".to_string();
+        }
+        s.font_default_v2_migrated = true;
+        changed = true;
+    }
+    changed
+}
+
+pub fn walkthrough_cache_dir() -> PathBuf {
+    let d = cache_dir().join("walkthrough");
+    let _ = fs::create_dir_all(&d);
+    d
+}
+
+fn walkthrough_progress_path() -> PathBuf {
+    data_dir().join("walkthrough_progress.json")
+}
+
+pub fn load_walkthrough_progress(game_id: &str) -> serde_json::Value {
+    let all: serde_json::Map<String, serde_json::Value> =
+        load_json_or_default(&walkthrough_progress_path());
+    let key = sanitize_id(game_id);
+    all.get(&key)
+        .cloned()
+        .unwrap_or_else(|| serde_json::json!({ "chapters": [], "secrets": [], "prefs": {} }))
+}
+
+pub fn save_walkthrough_progress(game_id: &str, val: serde_json::Value) -> Result<(), String> {
+    let path = walkthrough_progress_path();
+    let mut all: serde_json::Map<String, serde_json::Value> = load_json_or_default(&path);
+    all.insert(sanitize_id(game_id), val);
+    save_json(&path, &all)
+}
+
 pub fn detect_os_language() -> String {
     if let Some(lock) = OS_LANG_OVERRIDE.get() {
         if let Ok(g) = lock.read() {
@@ -43,29 +138,14 @@ pub fn detect_os_language() -> String {
     }
     #[cfg(target_os = "windows")]
     {
-        use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
-        let lang_id = unsafe { GetUserDefaultUILanguage() };
-        let primary = lang_id & 0x03FF;
-        let code = match primary {
-            0x01 => "ar",
-            0x04 => "zh",
-            0x07 => "de",
-            0x09 => "en",
-            0x0A => "es",
-            0x0C => "fr",
-            0x10 => "it",
-            0x11 => "ja",
-            0x16 => "pt-BR",
-            0x19 => "ru",
-            0x20 => "ur",
-            0x22 => "uk",
-            0x23 => "be",
-            0x2A => "vi",
-            0x39 => "hi",
-            0x45 => "bn",
-            _ => "en",
+        use windows_sys::Win32::Globalization::{GetSystemDefaultUILanguage, GetUserDefaultUILanguage};
+        let user_lang = unsafe { GetUserDefaultUILanguage() };
+        let lang_id = if user_lang != 0 {
+            user_lang
+        } else {
+            unsafe { GetSystemDefaultUILanguage() }
         };
-        return code.to_string();
+        return map_win32_lang_id(lang_id).to_string();
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -340,6 +420,9 @@ pub fn load_settings() -> AppSettings {
     } else {
         AppSettings::default()
     };
+    if normalize_loaded_settings(&mut s) && p.exists() {
+        let _ = save_json(&p, &s);
+    }
     merge_default_hotkeys(&mut s.hotkey_map);
     s
 }
@@ -521,5 +604,48 @@ pub fn dpapi_decrypt(encoded: &str) -> Result<String, String> {
     {
         let _ = encoded;
         Err("DPAPI is Windows-only".to_string())
+    }
+}
+
+
+#[cfg(test)]
+mod wave2_storage_tests {
+    use super::*;
+
+    #[test]
+    fn test_map_win32_lang_id() {
+        assert_eq!(map_win32_lang_id(0x0419), "ru");
+        assert_eq!(map_win32_lang_id(0x0409), "en");
+        assert_eq!(map_win32_lang_id(0x0416), "pt-BR");
+        assert_eq!(map_win32_lang_id(0x0401), "ar");
+        assert_eq!(map_win32_lang_id(0x0420), "ur");
+        assert_eq!(map_win32_lang_id(0x0411), "ja");
+        assert_eq!(map_win32_lang_id(0x0804), "zh");
+        assert_eq!(map_win32_lang_id(0x9999), "en");
+    }
+
+    #[test]
+    fn test_e333_and_font_v2_migration() {
+        let mut s = AppSettings::default();
+        s.close_to_tray = true;
+        s.close_to_tray_e333_migrated = false;
+        s.font = "inter".to_string();
+        s.font_default_v2_migrated = false;
+        s.language = "pt".to_string();
+        assert!(normalize_loaded_settings(&mut s));
+        assert!(!s.close_to_tray);
+        assert!(s.close_to_tray_e333_migrated);
+        assert_eq!(s.font, "Century Gothic");
+        assert!(s.font_default_v2_migrated);
+        assert_eq!(s.language, "pt-BR");
+    }
+
+    #[test]
+    fn test_normalize_language_auto() {
+        assert_eq!(normalize_language_code(""), "auto");
+        assert_eq!(normalize_language_code("auto"), "auto");
+        assert_eq!(normalize_language_code("ru"), "ru");
+        assert_eq!(normalize_language_code("pt_BR"), "pt-BR");
+        assert_eq!(normalize_language_code("xx"), "en");
     }
 }

@@ -1855,4 +1855,26 @@
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
+
+    <string name="storm_walkthrough_title">完整攻略</string>
+    <string name="storm_walkthrough_tab_guide">关卡</string>
+    <string name="storm_walkthrough_tab_bosses">Boss</string>
+    <string name="storm_walkthrough_tab_secrets">秘密</string>
+    <string name="storm_walkthrough_tab_codes">金手指</string>
+    <string name="storm_walkthrough_tab_mods">模组</string>
+    <string name="storm_walkthrough_search">搜索章节、Boss、金手指...</string>
+    <string name="storm_walkthrough_loading">正在从 STORM GAMES WORLD 加载攻略...</string>
+    <string name="storm_walkthrough_retry">重试</string>
+    <string name="storm_walkthrough_tips">提示</string>
+    <string name="storm_walkthrough_load_chapter">加载章节</string>
+    <string name="storm_walkthrough_maps">地图与检查点</string>
+    <string name="storm_walkthrough_weakness">弱点</string>
+    <string name="storm_walkthrough_empty">暂无数据。</string>
+    <string name="storm_walkthrough_hc_blocked">RetroAchievements 硬核模式下已禁用金手指</string>
+    <string name="storm_walkthrough_copy">复制</string>
+    <string name="storm_walkthrough_copied">已复制</string>
+    <string name="storm_walkthrough_apply">应用</string>
+    <string name="storm_walkthrough_applied">金手指已启用</string>
+    <string name="storm_walkthrough_open">打开</string>
+    <string name="storm_walkthrough_opacity">透明度</string>
 </resources>

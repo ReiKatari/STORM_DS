@@ -44,6 +44,7 @@ const UI_RECORDER_JS: &str = include_str!("../ui/recorder.js");
 const UI_VIEWPORT_JS: &str = include_str!("../ui/viewport.js");
 const UI_MANAGERS_JS: &str = include_str!("../ui/managers.js");
 const UI_GUIDE_JS: &str = include_str!("../ui/guide.js");
+const UI_WALKTHROUGH_JS: &str = include_str!("../ui/walkthrough.js");
 const UI_APP_JS: &str = include_str!("../ui/app.js");
 
 const INDEX_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://stormgamesworld.ru https://media.retroachievements.org https://thumbnails.libretro.com; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ws://127.0.0.1:* ws://localhost:* blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';";
@@ -270,6 +271,7 @@ async fn security_middleware(
 pub struct ServerHandle {
     pub port: u16,
     pub token: String,
+    pub netplay: NetplayManager,
     pub join: tokio::task::JoinHandle<()>,
 }
 
@@ -287,6 +289,7 @@ pub async fn start_local_server(
     let (ra_events_tx, _) = tokio::sync::broadcast::channel::<String>(32);
 
     let netplay = NetplayManager::new(http.clone());
+    let netplay_handle = netplay.clone();
     netplay.clone().spawn_relay_loop(Arc::clone(&core));
 
     let state = Arc::new(WebState {
@@ -318,6 +321,8 @@ pub async fn start_local_server(
         .route("/", get(serve_index))
         .route("/index.html", get(serve_index))
         .route("/styles.css", get(serve_css))
+        .route("/fonts.css", get(serve_fonts_css))
+        .route("/fonts/{file}", get(serve_font_file))
         .route("/i18n.js", get(serve_i18n))
         .route("/icons50.js", get(serve_icons50))
         .route("/shaders.js", get(serve_shaders))
@@ -326,6 +331,7 @@ pub async fn start_local_server(
         .route("/viewport.js", get(serve_viewport))
         .route("/managers.js", get(serve_managers))
         .route("/guide.js", get(serve_guide))
+        .route("/walkthrough.js", get(serve_walkthrough))
         .route("/app.js", get(serve_app))
         .route("/icon.png", get(serve_icon))
         .route("/guide/{file}", get(serve_guide_asset))
@@ -384,6 +390,7 @@ pub async fn start_local_server(
         .route("/api/dialog/open_file", post(api_dialog_open_file))
         .route("/api/window/{action}", post(api_window_action))
         .route("/api/open-arg", post(api_open_arg))
+        .route("/api/open-url", post(api_open_url))
         // Game control & Input
         .route("/api/game/launch", post(api_game_launch))
         .route("/api/game/stop", post(api_game_stop))
@@ -399,6 +406,10 @@ pub async fn start_local_server(
         .route("/api/sgw/catalog", get(api_sgw_catalog))
         .route("/api/sgw/cover", get(api_sgw_cover))
         .route("/api/sgw/download", post(api_sgw_download))
+        // In-Game Walkthrough, Bosses, Secrets, Cheats & Mods (Wave 2)
+        .route("/api/walkthrough", get(api_walkthrough))
+        .route("/api/walkthrough/chapter", get(api_walkthrough_chapter))
+        .route("/api/walkthrough/progress/{game_id}", get(api_walkthrough_progress_get).post(api_walkthrough_progress_save))
         // RetroAchievements (Item 4)
         .route("/api/ra/status", get(api_ra_status))
         .route("/api/ra/login", post(api_ra_login))
@@ -429,6 +440,7 @@ pub async fn start_local_server(
     Ok(ServerHandle {
         port,
         token: session_token,
+        netplay: netplay_handle,
         join,
     })
 }
@@ -581,8 +593,35 @@ async fn serve_viewport() -> Response {
 async fn serve_managers() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_MANAGERS_JS))
 }
+async fn serve_fonts_css() -> Response {
+    build_resp(
+        StatusCode::OK,
+        &[
+            (CONTENT_TYPE.as_str(), "text/css; charset=utf-8"),
+            (CACHE_CONTROL.as_str(), "public, max-age=86400"),
+        ],
+        Body::from(crate::embedded_fonts::UI_FONTS_CSS),
+    )
+}
+async fn serve_font_file(AxumPath(file): AxumPath<String>) -> Response {
+    let key = format!("/fonts/{file}");
+    match crate::embedded_fonts::get_font(&key) {
+        Some(bytes) => build_resp(
+            StatusCode::OK,
+            &[
+                (CONTENT_TYPE.as_str(), "font/woff2"),
+                (CACHE_CONTROL.as_str(), "public, max-age=604800, immutable"),
+            ],
+            Body::from(bytes),
+        ),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
 async fn serve_guide() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_GUIDE_JS))
+}
+async fn serve_walkthrough() -> Response {
+    build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_WALKTHROUGH_JS))
 }
 async fn serve_app() -> Response {
     build_resp(StatusCode::OK, &[(CONTENT_TYPE.as_str(), "application/javascript; charset=utf-8")], Body::from(UI_APP_JS))
@@ -656,6 +695,10 @@ async fn api_spec() -> Json<Value> {
         "has_turbo": spec::SPEC.has_turbo,
         "has_lid_close": spec::SPEC.has_lid_close,
         "has_cheats": true,
+        "is_portable": storage::is_portable(),
+        "os_language": storage::detect_os_language(),
+        "os_arch": std::env::consts::ARCH,
+        "os_name": std::env::consts::OS,
         "default_aspect": spec::SPEC.default_aspect,
         "buttons_spec_json": spec::SPEC.buttons_spec_json,
         "buttons": buttons,
@@ -688,7 +731,13 @@ async fn api_get_settings(State(st): State<Arc<WebState>>) -> Json<Value> {
     let s = st.library.read(|ls| ls.settings.clone());
     let mut obj = serde_json::to_value(&s).unwrap_or_else(|_| json!({}));
     if let Some(map) = obj.as_object_mut() {
+        let os_lang = storage::detect_os_language();
+        let eff_lang = storage::resolve_effective_language(&s.language);
         map.insert("lang".to_string(), json!(s.language));
+        map.insert("language".to_string(), json!(s.language));
+        map.insert("os_language".to_string(), json!(os_lang));
+        map.insert("effective_language".to_string(), json!(eff_lang));
+        map.insert("is_portable".to_string(), json!(storage::is_portable()));
         map.insert("shader".to_string(), json!(s.video_shader));
         map.insert("check_updates".to_string(), json!(s.auto_check_updates));
         map.insert("dual_layout".to_string(), json!(s.dual_screen_layout));
@@ -737,7 +786,7 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
             s_str!("theme", s.theme);
             s_str!("accent", s.accent);
             s_str!("font", s.font);
-            if let Some(v) = m.get("language").or_else(|| m.get("lang")).and_then(|x| x.as_str()) { s.language = v.to_string(); }
+            if let Some(v) = m.get("language").or_else(|| m.get("lang")).and_then(|x| x.as_str()) { s.language = storage::normalize_language_code(v); }
             if let Some(v) = m.get("ui_scale").and_then(|x| x.as_f64()) { s.ui_scale = v.clamp(0.75, 1.5); }
             s_bool!("compact_mode", s.compact_mode);
             s_bool!("sidebar_collapsed", s.sidebar_collapsed);
@@ -2065,4 +2114,128 @@ async fn handle_ws_audio_tap(st: Arc<WebState>, mut socket: WebSocket) {
             }
         }
     }
+}
+
+
+// ---------- Wave 2: Safe External URL Opener & In-Game SGW Walkthrough API ----------
+#[derive(Deserialize)]
+struct OpenUrlBody {
+    #[serde(default)]
+    url: String,
+}
+
+fn is_allowed_external_url(raw: &str) -> bool {
+    let Ok(u) = url::Url::parse(raw.trim()) else {
+        return false;
+    };
+    if u.scheme() != "https" {
+        return false;
+    }
+    let Some(host) = u.host_str().map(|h| h.to_ascii_lowercase()) else {
+        return false;
+    };
+    const ALLOWED: &[&str] = &[
+        "stormgamesworld.ru",
+        "github.com",
+        "strategywiki.org",
+        "wikipedia.org",
+        "retroachievements.org",
+        "archive.org",
+    ];
+    ALLOWED.iter().any(|d| host == *d || host.ends_with(&format!(".{d}")))
+}
+
+async fn api_open_url(Json(body): Json<OpenUrlBody>) -> Response {
+    if !is_allowed_external_url(&body.url) {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "ok": false, "error": "URL not allowed" }))).into_response();
+    }
+    let u = body.url.trim().to_string();
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let _ = std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", &u])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
+    Json(json!({ "ok": true })).into_response()
+}
+
+#[derive(Deserialize)]
+struct WalkthroughQuery {
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    platform: String,
+    #[serde(default)]
+    game_id: String,
+    #[serde(default)]
+    refresh: String,
+}
+
+#[derive(Deserialize)]
+struct WalkthroughChapterQuery {
+    #[serde(default)]
+    chapter_page: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    platform: String,
+}
+
+async fn api_walkthrough(
+    State(st): State<Arc<WebState>>,
+    Query(q): Query<WalkthroughQuery>,
+) -> Response {
+    let title = if q.title.trim().is_empty() {
+        st.core.telemetry().game_title
+    } else {
+        q.title.clone()
+    };
+    if title.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "success": false, "error": "Missing game title" }))).into_response();
+    }
+    let platform = if q.platform.trim().is_empty() {
+        spec::SPEC.platforms.first().copied().unwrap_or("Retro").to_string()
+    } else {
+        q.platform.clone()
+    };
+    let refresh = q.refresh == "1" || q.refresh.eq_ignore_ascii_case("true");
+    let gid_opt = if q.game_id.trim().is_empty() { None } else { Some(q.game_id.as_str()) };
+    let ra_hardcore = st.library.read(|ls| ls.settings.ra_hardcore);
+    match st.sgw.fetch_walkthrough(&title, &platform, gid_opt, refresh).await {
+        Ok(mut val) => {
+            if let Some(obj) = val.as_object_mut() {
+                obj.insert("raHardcore".to_string(), Value::Bool(ra_hardcore));
+            }
+            Json(val).into_response()
+        }
+        Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "success": false, "error": e, "raHardcore": ra_hardcore }))).into_response(),
+    }
+}
+
+async fn api_walkthrough_chapter(
+    State(st): State<Arc<WebState>>,
+    Query(q): Query<WalkthroughChapterQuery>,
+) -> Response {
+    if q.chapter_page.trim().is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "success": false, "error": "Missing chapter_page" }))).into_response();
+    }
+    match st.sgw.fetch_walkthrough_chapter(&q.chapter_page, &q.title, &q.platform).await {
+        Ok(val) => Json(val).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "success": false, "error": e }))).into_response(),
+    }
+}
+
+async fn api_walkthrough_progress_get(AxumPath(game_id): AxumPath<String>) -> Json<Value> {
+    Json(storage::load_walkthrough_progress(&game_id))
+}
+
+async fn api_walkthrough_progress_save(
+    AxumPath(game_id): AxumPath<String>,
+    Json(body): Json<Value>,
+) -> Json<Value> {
+    let _ = storage::save_walkthrough_progress(&game_id, body);
+    Json(json!({ "ok": true }))
 }

@@ -1823,4 +1823,26 @@ Importá-los para o STORM DS?</string>
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
+
+    <string name="storm_walkthrough_title">Detonado</string>
+    <string name="storm_walkthrough_tab_guide">Fases</string>
+    <string name="storm_walkthrough_tab_bosses">Chefes</string>
+    <string name="storm_walkthrough_tab_secrets">Segredos</string>
+    <string name="storm_walkthrough_tab_codes">Códigos</string>
+    <string name="storm_walkthrough_tab_mods">Mods</string>
+    <string name="storm_walkthrough_search">Buscar capítulos, chefes, códigos...</string>
+    <string name="storm_walkthrough_loading">Carregando do STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Tentar novamente</string>
+    <string name="storm_walkthrough_tips">Dicas</string>
+    <string name="storm_walkthrough_load_chapter">Carregar capítulo</string>
+    <string name="storm_walkthrough_maps">Mapas e checkpoints</string>
+    <string name="storm_walkthrough_weakness">Fraqueza</string>
+    <string name="storm_walkthrough_empty">Nenhum dado encontrado.</string>
+    <string name="storm_walkthrough_hc_blocked">Códigos desativados no modo Hardcore do RetroAchievements</string>
+    <string name="storm_walkthrough_copy">Copiar</string>
+    <string name="storm_walkthrough_copied">Código copiado</string>
+    <string name="storm_walkthrough_apply">Aplicar</string>
+    <string name="storm_walkthrough_applied">Código ativado</string>
+    <string name="storm_walkthrough_open">Abrir</string>
+    <string name="storm_walkthrough_opacity">Opacidade</string>
 </resources>

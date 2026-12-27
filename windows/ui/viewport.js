@@ -607,8 +607,10 @@
     },
 
     flushLatestFrame() {
+      if (document.hidden) return;
       const f = this._latestBuf;
       if (!f || !this.gl || !this.tex) return;
+      if ((f.flags & FLAG_PAUSED) && this.frameSeq === f.seq && this.frameW === f.w && this.frameH === f.h) return;
       const gl = this.gl;
       const pixels = new Uint8Array(f.buf, 16, f.pxBytes);
       gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -661,9 +663,12 @@
       }
       const ctx = c.getContext("2d");
       if (!ctx) return;
-      const copy = new Uint8ClampedArray(w * h * 4);
-      copy.set(rgba.subarray(0, w * h * 4));
-      ctx.putImageData(new ImageData(copy, w, h), 0, 0);
+      const need = w * h * 4;
+      if (!this._vmuImgData || this._vmuImgData.width !== w || this._vmuImgData.height !== h) {
+        this._vmuImgData = ctx.createImageData(w, h);
+      }
+      this._vmuImgData.data.set(rgba.subarray(0, need));
+      ctx.putImageData(this._vmuImgData, 0, 0);
     },
 
     fitStage() {

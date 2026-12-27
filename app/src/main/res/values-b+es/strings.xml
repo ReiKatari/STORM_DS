@@ -1839,4 +1839,26 @@ Rechazos permanentes del servidor: %7$d.</string>
         <item>pokewalker_classic</item>
         <item>pokewalker_johto</item>
     </string-array>
+
+    <string name="storm_walkthrough_title">Guía</string>
+    <string name="storm_walkthrough_tab_guide">Niveles</string>
+    <string name="storm_walkthrough_tab_bosses">Jefes</string>
+    <string name="storm_walkthrough_tab_secrets">Secretos</string>
+    <string name="storm_walkthrough_tab_codes">Trucos</string>
+    <string name="storm_walkthrough_tab_mods">Mods</string>
+    <string name="storm_walkthrough_search">Buscar capítulos, jefes, trucos...</string>
+    <string name="storm_walkthrough_loading">Cargando guía desde STORM GAMES WORLD...</string>
+    <string name="storm_walkthrough_retry">Reintentar</string>
+    <string name="storm_walkthrough_tips">Consejos</string>
+    <string name="storm_walkthrough_load_chapter">Cargar capítulo</string>
+    <string name="storm_walkthrough_maps">Mapas y puntos de control</string>
+    <string name="storm_walkthrough_weakness">Debilidad</string>
+    <string name="storm_walkthrough_empty">Aún no hay datos.</string>
+    <string name="storm_walkthrough_hc_blocked">Trucos desactivados en modo Hardcore de RetroAchievements</string>
+    <string name="storm_walkthrough_copy">Copiar</string>
+    <string name="storm_walkthrough_copied">Código copiado</string>
+    <string name="storm_walkthrough_apply">Aplicar</string>
+    <string name="storm_walkthrough_applied">Truco activado</string>
+    <string name="storm_walkthrough_open">Abrir</string>
+    <string name="storm_walkthrough_opacity">Opacidad</string>
 </resources>

@@ -2,6 +2,7 @@
 
 mod audio;
 mod core_abi;
+mod embedded_fonts;
 mod input;
 mod library;
 mod media_mgr;
@@ -33,7 +34,7 @@ use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tao::platform::windows::WindowExtWindows;
 use tao::window::{Icon, Window, WindowBuilder};
 use windows_sys::core::BOOL;
-use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM};
+use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, HWND, LPARAM};
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
 use windows_sys::Win32::Graphics::Gdi::{
     CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
@@ -46,8 +47,8 @@ use windows_sys::Win32::UI::HiDpi::{
 };
 use windows_sys::Win32::UI::Shell::{DragAcceptFiles, SetCurrentProcessExplicitAppUserModelID};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    ChangeWindowMessageFilterEx, EnumWindows, GetClientRect, GetWindowLongPtrW, GetWindowTextW,
-    IsIconic, SetForegroundWindow, SetWindowLongPtrW, ShowWindow, GWL_EXSTYLE, MSGFLT_ALLOW,
+    AllowSetForegroundWindow, ChangeWindowMessageFilterEx, EnumWindows, GetClientRect, GetWindowLongPtrW, GetWindowTextW,
+    IsIconic, SetForegroundWindow, SetWindowLongPtrW, ShowWindow, ASFW_ANY, GWL_EXSTYLE, MSGFLT_ALLOW,
     SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use wry::{DragDropEvent, WebContext, WebViewBuilder};
@@ -115,7 +116,9 @@ fn activate_existing_instance(cli_arg: Option<&str>) -> bool {
     unsafe {
         let name = to_wide(&format!("Local\\STORM_{slug_u}_SINGLE_INSTANCE_V1"));
         let _mutex = CreateMutexW(ptr::null(), 1, name.as_ptr());
-        if GetLastError() == ERROR_ALREADY_EXISTS {
+        let err = GetLastError();
+        if err == ERROR_ALREADY_EXISTS || err == ERROR_ACCESS_DENIED {
+            let _ = AllowSetForegroundWindow(ASFW_ANY);
             if let Some((port, tok)) = storage::read_runtime_endpoint() {
                 if let Ok(rt) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
                     if let Ok(c) = reqwest::Client::builder().timeout(Duration::from_secs(2)).build() {
@@ -152,6 +155,29 @@ fn activate_existing_instance(cli_arg: Option<&str>) -> bool {
         }
     }
     false
+}
+
+fn perform_clean_exit(
+    window: &Window,
+    core: &Arc<CoreHost>,
+    audio: &Arc<AudioEngine>,
+    netplay: &netplay::NetplayManager,
+    tray_handle: &tray::TrayHandle,
+) -> ! {
+    window.set_visible(false);
+    storage::clear_runtime_port();
+    tray_handle.shutdown();
+    netplay.stop();
+    let core_c = Arc::clone(core);
+    let audio_c = Arc::clone(audio);
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    std::thread::spawn(move || {
+        core_c.shutdown();
+        audio_c.shutdown();
+        let _ = tx.send(());
+    });
+    let _ = rx.recv_timeout(Duration::from_millis(1500));
+    std::process::exit(0);
 }
 
 fn load_window_icon() -> Option<Icon> {
@@ -396,12 +422,14 @@ fn run_capture_mode(out_dir: PathBuf) {
 
     let steps: Vec<(&'static str, &'static str, u64)> = vec![
         ("01_library.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.showView('library');", 800),
-        ("02_settings.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openSettings('general');", 800),
+        ("02_settings.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openSettings('appearance');", 900),
+        ("02b_about.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openSettings('about');", 900),
         ("03_gameplay.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openPlayer();", 1100),
         ("04_sgw.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.showView('sgw');", 3800),
         ("05_skins.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.showView('skins');", 1000),
         ("06_pause.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openPause();", 1100),
         ("05_guide.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openGuide(0);", 900),
+        ("07_walkthrough.png", "window.__STORM_DEBUG__ && window.__STORM_DEBUG__.openWalkthrough('Battletoads');", 3500),
     ];
 
     let cap_proxy = proxy.clone();
@@ -420,11 +448,13 @@ fn run_capture_mode(out_dir: PathBuf) {
     let names: Vec<&'static str> = vec![
         "01_library.png",
         "02_settings.png",
+        "02b_about.png",
         "03_gameplay.png",
         "04_sgw.png",
         "05_skins.png",
         "06_pause.png",
         "05_guide.png",
+        "07_walkthrough.png",
     ];
     let _ = total_steps;
 
@@ -557,6 +587,7 @@ fn main() {
     };
     let server_port = srv.port;
     let session_token = srv.token.clone();
+    let netplay_for_exit = srv.netplay.clone();
     storage::write_runtime_endpoint(server_port, &session_token);
 
     let tray_handle = tray::spawn_tray(
@@ -685,19 +716,21 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                // Item 14: Closing the emulator always exits directly (never traps in tray).
-                storage::clear_runtime_port();
-                core.shutdown();
-                audio.shutdown();
-                tray_handle.shutdown();
-                *control_flow = ControlFlow::Exit;
+                // E333: Closing the emulator always exits cleanly (<=1500ms watchdog, zero zombies).
+                let _ = control_flow;
+                perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
             }
             Event::UserEvent(ue) => match ue {
                 UserEvent::UiReady => {
                     if !shown_once {
                         shown_once = true;
-                        window.set_visible(true);
-                        window.set_focus();
+                        let hidden_qa = std::env::var("STORM_QA_HIDDEN")
+                            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+                            .unwrap_or(false);
+                        if !hidden_qa {
+                            window.set_visible(true);
+                            window.set_focus();
+                        }
                     }
                 }
                 UserEvent::ShowWindow => {
@@ -705,17 +738,22 @@ fn main() {
                     window.set_visible(true);
                     window.set_minimized(false);
                     window.set_focus();
+                    unsafe {
+                        let hwnd = win_hwnd as HWND;
+                        if IsIconic(hwnd) != 0 {
+                            ShowWindow(hwnd, SW_RESTORE);
+                        } else {
+                            ShowWindow(hwnd, SW_SHOW);
+                        }
+                        SetForegroundWindow(hwnd);
+                    }
                 }
                 UserEvent::HideToTray => {
                     let hide = library.read(|ls| ls.settings.close_to_tray);
                     if hide {
                         window.set_visible(false);
                     } else {
-                        storage::clear_runtime_port();
-                        core.shutdown();
-                        audio.shutdown();
-                        tray_handle.shutdown();
-                        *control_flow = ControlFlow::Exit;
+                        perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
                     }
                 }
                 UserEvent::MinimizeWindow => window.set_minimized(true),
@@ -798,11 +836,7 @@ fn main() {
                 }
                 UserEvent::LaunchInstaller(path) => {
                     let _ = updater::launch_installer_uac(&path);
-                    storage::clear_runtime_port();
-                    core.shutdown();
-                    audio.shutdown();
-                    tray_handle.shutdown();
-                    *control_flow = ControlFlow::Exit;
+                    perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
                 }
                 UserEvent::EvalJs(script) => {
                     let _ = webview.evaluate_script(&script);
@@ -815,11 +849,7 @@ fn main() {
                     ));
                 }
                 UserEvent::ExitApp => {
-                    storage::clear_runtime_port();
-                    core.shutdown();
-                    audio.shutdown();
-                    tray_handle.shutdown();
-                    *control_flow = ControlFlow::Exit;
+                    perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
                 }
             },
             _ => {}
