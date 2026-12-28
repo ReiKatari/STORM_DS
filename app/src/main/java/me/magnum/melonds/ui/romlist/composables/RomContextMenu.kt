@@ -85,7 +85,7 @@ fun RomContextMenu(
     }
 
     if (showDeleteConfirm && !rom.isCloudSgw) {
-        androidx.compose.material.AlertDialog(
+        me.magnum.melonds.ui.common.StormModalDialog(
             onDismissRequest = { showDeleteConfirm = false },
             backgroundColor = colors.surface,
             title = {
@@ -138,6 +138,7 @@ fun RomContextMenu(
     }
 
     Dialog(onDismissRequest = onDismiss) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material.LocalElevationOverlay provides null) {
         Surface(
             shape = RoundedCornerShape(17.dp),

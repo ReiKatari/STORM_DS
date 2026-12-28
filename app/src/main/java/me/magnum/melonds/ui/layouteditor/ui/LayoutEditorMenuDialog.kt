@@ -63,6 +63,7 @@ fun LayoutEditorMenuDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -107,21 +108,6 @@ fun LayoutEditorMenuDialog(
                                 color = colors.text3,
                                 fontFamily = WatermelonMono,
                                 fontSize = 11.sp,
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.surface2)
-                                .clickable(onClick = onDismiss),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.cancel),
-                                tint = colors.text2,
-                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -246,6 +232,11 @@ fun LayoutEditorMenuDialog(
                                 }
                             }
                         }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onDismiss)
                     }
                 }
             }

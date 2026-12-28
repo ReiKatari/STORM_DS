@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.os.Bundle
@@ -55,7 +57,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                             AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setMessage(R.string.settings_backup_success)
                                 .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                                .create().showImmersive()
                         }
                     }
                     .onFailure {
@@ -85,7 +87,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                                 .setPositiveButton(android.R.string.ok) { _, _ ->
                                     activity?.recreate()
                                 }
-                                .show()
+                                .create().showImmersive()
                         }
                     }
                     .onFailure {
@@ -126,7 +128,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                             AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
                                 .setMessage(successRes)
                                 .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                                .create().showImmersive()
                         }
                     }
                     .onFailure {
@@ -309,7 +311,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                             .setPositiveButton(android.R.string.ok) { _, _ ->
                                 activity?.recreate()
                             }
-                            .show()
+                            .create().showImmersive()
                     } else {
                         Toast.makeText(ctx, R.string.settings_restore_error, Toast.LENGTH_SHORT).show()
                     }
@@ -331,7 +333,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                     Toast.makeText(requireContext(), R.string.v792_general_pause_menu_reset_done, Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
             true
         }
 
@@ -494,7 +496,8 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+            .showImmersive()
     }
 
     override fun onResume() {
@@ -709,7 +712,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                         .setPositiveButton(android.R.string.ok) { _, _ ->
                             activity?.recreate()
                         }
-                        .show()
+                        .create().showImmersive()
                 }.onFailure {
                     Toast.makeText(ctx, getString(R.string.v780_settings_import_error), Toast.LENGTH_SHORT).show()
                 }
@@ -725,7 +728,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                 resetMainSettingsToDefaults()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun resetMainSettingsToDefaults() {

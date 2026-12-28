@@ -1,5 +1,6 @@
+use std::collections::{BTreeMap, VecDeque};
 use std::ffi::{c_char, c_int, c_void, CStr, CString, OsStr};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::ptr;
@@ -8,6 +9,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use libloading::{Library, Symbol};
@@ -62,17 +64,27 @@ enum EmuCmd {
     Unload,
     Reset { hard: bool },
     SetPaused(bool),
+    FrameAdvance,
     SaveState(PathBuf),
     SaveStateWithThumb { state_path: PathBuf, thumb_path: PathBuf, label: String, playtime_secs: u64 },
     LoadState(PathBuf),
     RewindStep,
+    SetRewindHold(bool),
+    SetRewindConfig { enabled: bool, buffer_mb: u32 },
     SetCheats(Vec<CheatEntry>),
+    SetCoreOptions(BTreeMap<String, String>),
     SetCompilerMode(u32),
     SetUpscale(u32),
     SetFastForward(f32),
     SetStereoPanorama(u8),
     SetAudioLatencyMs(u32),
+    SetAudioSampleRate(u32),
     SetHardcoreMode(bool),
+    SetAutoSaveSram(bool),
+    SetRegion(String),
+    SetSingleScreenMode(bool),
+    SwapScreens,
+    SetRuntimePaths { saves_dir: PathBuf, bios_dir: PathBuf },
     SwapDisc(i32, Option<PathBuf>),
     FdsFlipSide,
     LoadAmiibo(PathBuf),
@@ -143,17 +155,38 @@ pub struct CoreHost {
     ra_rich_presence: Arc<Mutex<String>>,
     netplay_out_q: Arc<Mutex<Vec<(u32, u16, u8, u8, Vec<u8>)>>>,
     last_raw_frame: Arc<Mutex<Option<(u32, u32, Vec<u8>)>>>,
+    hardcore_mode: Arc<AtomicBool>,
     thread: Mutex<Option<thread::JoinHandle<()>>>,
 }
 
 impl CoreHost {
     pub fn spawn(audio: Arc<AudioEngine>, input: Arc<InputManager>) -> Self {
+        let host_pano = matches!(
+            spec::SPEC.abi_kind,
+            AbiKind::Windos | AbiKind::StormDs | AbiKind::Libretro3ds
+        );
+        audio.set_host_panorama_enabled(host_pano);
+
         let (cmd_tx, cmd_rx) = std::sync::mpsc::channel::<EmuCmd>();
         let (frame_tx, frame_rx) = watch::channel(VideoPacket::default());
+        let init_sc = if spec::SPEC.has_dual_screen { 2 } else { 1 };
+        let (init_plat, _, _) = resolve_platform_and_screens(
+            spec::SLUG,
+            spec::SPEC.has_dual_screen,
+            None,
+            0,
+            0,
+            false,
+        );
         let telemetry = Arc::new(Mutex::new(TelemetrySnapshot {
             core_abi: format!("{:?}", spec::SPEC.abi_kind),
             core_name: spec::APP_NAME.to_string(),
+            active_platform: init_plat.to_string(),
+            screen_count: init_sc,
             aspect: parse_aspect(spec::SPEC.default_aspect),
+            fast_forward: 1.0,
+            speed_multiplier: 1.0,
+            speed_label: "1X".to_string(),
             ..Default::default()
         }));
         let loaded_flag = Arc::new(AtomicBool::new(false));
@@ -164,6 +197,7 @@ impl CoreHost {
         let dll_path_str = Arc::new(Mutex::new(String::new()));
         let last_error = Arc::new(Mutex::new(String::new()));
         let loaded_ra_hash = Arc::new(Mutex::new(String::new()));
+        let hardcore_mode = Arc::new(AtomicBool::new(false));
         let rewind_enabled = Arc::new(AtomicBool::new(true));
         let rewind_limit_bytes = Arc::new(AtomicU64::new(32 * 1024 * 1024));
         let ra_events_out = Arc::new(Mutex::new(Vec::new()));
@@ -182,6 +216,7 @@ impl CoreHost {
         let t_path = Arc::clone(&dll_path_str);
         let t_err = Arc::clone(&last_error);
         let t_hash = Arc::clone(&loaded_ra_hash);
+        let t_hc = Arc::clone(&hardcore_mode);
         let t_rew_en = Arc::clone(&rewind_enabled);
         let t_rew_lim = Arc::clone(&rewind_limit_bytes);
         let t_ra_ev = Arc::clone(&ra_events_out);
@@ -207,6 +242,11 @@ impl CoreHost {
                     dll_path_str: t_path,
                     last_error: t_err,
                     loaded_ra_hash: t_hash,
+                    hardcore_mode: t_hc,
+                    hardcore: false,
+                    sample_rate: 48_000,
+                    max_ds_rewind_frames: 240,
+                    core_options: BTreeMap::new(),
                     rewind_enabled: t_rew_en,
                     rewind_limit_bytes: t_rew_lim,
                     ra_events_out: t_ra_ev,
@@ -218,6 +258,15 @@ impl CoreHost {
                     game_title: String::new(),
                     current_sram_path: None,
                     current_rom_path: None,
+                    saves_dir: storage::saves_dir(),
+                    bios_dir: storage::bios_dir(),
+                    auto_save_sram: true,
+                    region: "auto".to_string(),
+                    single_screen_mode: false,
+                    swap_screens: false,
+                    rewinding_hold: false,
+                    rewind_frame_counter: 0,
+                    host_rewind: HostRewindRing::default(),
                     video_w: DEFAULT_FRAME_W,
                     video_h: DEFAULT_FRAME_H,
                     target_fps: 60.0,
@@ -252,6 +301,7 @@ impl CoreHost {
             dll_path_str,
             last_error,
             loaded_ra_hash,
+            hardcore_mode,
             rewind_enabled,
             rewind_limit_bytes,
             ra_events_out,
@@ -299,6 +349,9 @@ impl CoreHost {
     }
     pub fn set_paused(&self, paused: bool) {
         self.send(EmuCmd::SetPaused(paused));
+    }
+    pub fn frame_advance(&self) {
+        self.send(EmuCmd::FrameAdvance);
     }
     pub fn save_state(&self, path: PathBuf) {
         self.send(EmuCmd::SaveState(path));
@@ -357,8 +410,19 @@ impl CoreHost {
         self.audio.flush_rewind_audio();
         self.send(EmuCmd::RewindStep);
     }
+    pub fn set_rewind_hold(&self, active: bool) {
+        self.audio.set_rewinding(active);
+        self.send(EmuCmd::SetRewindHold(active));
+    }
     pub fn set_cheats(&self, cheats: Vec<CheatEntry>) {
+        if self.hardcore_mode.load(Ordering::Relaxed) {
+            self.send(EmuCmd::SetCheats(Vec::new()));
+            return;
+        }
         self.send(EmuCmd::SetCheats(cheats));
+    }
+    pub fn set_core_options(&self, opts: BTreeMap<String, String>) {
+        self.send(EmuCmd::SetCoreOptions(opts));
     }
     pub fn set_compiler_mode(&self, mode: u32) {
         self.send(EmuCmd::SetCompilerMode(mode));
@@ -367,7 +431,12 @@ impl CoreHost {
         self.send(EmuCmd::SetUpscale(factor));
     }
     pub fn set_fast_forward(&self, mult: f32) {
-        self.send(EmuCmd::SetFastForward(mult));
+        let mut norm = normalize_speed_mult(mult);
+        if self.hardcore_mode.load(Ordering::Relaxed) && norm > 0.0 && norm < 0.99 {
+            norm = 1.0;
+        }
+        self.audio.set_speed(norm);
+        self.send(EmuCmd::SetFastForward(norm));
     }
     pub fn set_stereo_panorama(&self, level: u8) {
         self.audio.set_panorama(level);
@@ -385,13 +454,35 @@ impl CoreHost {
         self.audio.set_latency_ms(ms);
         self.send(EmuCmd::SetAudioLatencyMs(ms));
     }
+    pub fn set_audio_sample_rate(&self, rate: u32) {
+        self.audio.set_target_sample_rate(rate);
+        self.send(EmuCmd::SetAudioSampleRate(rate));
+    }
     pub fn set_hardcore_mode(&self, enabled: bool) {
+        self.hardcore_mode.store(enabled, Ordering::Relaxed);
         self.send(EmuCmd::SetHardcoreMode(enabled));
     }
+    pub fn set_auto_save_sram(&self, enabled: bool) {
+        self.send(EmuCmd::SetAutoSaveSram(enabled));
+    }
+    pub fn set_region(&self, region: String) {
+        self.send(EmuCmd::SetRegion(region));
+    }
+    pub fn set_single_screen_mode(&self, enabled: bool) {
+        self.send(EmuCmd::SetSingleScreenMode(enabled));
+    }
+    pub fn swap_screens(&self) {
+        self.send(EmuCmd::SwapScreens);
+    }
+    pub fn set_runtime_paths(&self, saves_dir: PathBuf, bios_dir: PathBuf) {
+        self.send(EmuCmd::SetRuntimePaths { saves_dir, bios_dir });
+    }
     pub fn set_rewind_config(&self, enabled: bool, buffer_mb: u32) {
+        let clamped_mb = buffer_mb.clamp(4, 256);
         self.rewind_enabled.store(enabled, Ordering::Relaxed);
         self.rewind_limit_bytes
-            .store((buffer_mb.clamp(4, 256) as u64) * 1024 * 1024, Ordering::Relaxed);
+            .store((clamped_mb as u64) * 1024 * 1024, Ordering::Relaxed);
+        self.send(EmuCmd::SetRewindConfig { enabled, buffer_mb: clamped_mb });
     }
     pub fn swap_disc(&self, idx: i32, path: Option<PathBuf>) {
         self.send(EmuCmd::SwapDisc(idx, path));
@@ -481,6 +572,385 @@ fn parse_aspect(s: &str) -> f32 {
     4.0 / 3.0
 }
 
+pub fn normalize_speed_mult(raw: f32) -> f32 {
+    if raw <= 0.01 || raw >= 10.0 {
+        0.0
+    } else if raw < 0.75 {
+        0.5
+    } else {
+        raw.round().clamp(1.0, 6.0)
+    }
+}
+
+pub fn format_speed_label(mult: f32) -> String {
+    let norm = normalize_speed_mult(mult);
+    if norm == 0.0 {
+        "MAX".to_string()
+    } else if (norm - 0.5).abs() < 0.05 {
+        "0.5X".to_string()
+    } else {
+        format!("{}X", norm.round().clamp(1.0, 6.0) as u32)
+    }
+}
+
+pub fn compute_speed_pacing(speed_mult: f32, target_fps: f32) -> (u32, i64, bool) {
+    let base_ns = (1_000_000_000.0 / target_fps.max(15.0) as f64) as i64;
+    let norm = normalize_speed_mult(speed_mult);
+    if norm == 0.0 {
+        (1, 0, true)
+    } else if norm < 0.99 {
+        (1, ((base_ns as f64) / (norm as f64)).round() as i64, false)
+    } else {
+        (norm.round().clamp(1.0, 6.0) as u32, base_ns, false)
+    }
+}
+
+pub fn resolve_platform_and_screens(
+    slug: &str,
+    has_dual_spec: bool,
+    rom_path: Option<&Path>,
+    frame_w: usize,
+    frame_h: usize,
+    single_screen_mode: bool,
+) -> (&'static str, u8, bool) {
+    let ext = rom_path
+        .and_then(|p| p.extension().and_then(|e| e.to_str()))
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default();
+    let fname = rom_path
+        .and_then(|p| p.file_name().and_then(|n| n.to_str()))
+        .map(|s| s.to_ascii_lowercase())
+        .unwrap_or_default();
+    let full_low = rom_path
+        .map(|p| p.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+
+    match slug {
+        "3DS" => {
+            let is_vb = ext == "vb"
+                || ext == "vboy"
+                || fname.contains(".vb.")
+                || fname.contains(".vboy.")
+                || (frame_w == 384 && frame_h == 224);
+            if is_vb {
+                ("virtual_boy", 1, false)
+            } else {
+                let sc = if has_dual_spec && !single_screen_mode { 2 } else { 1 };
+                let plat = if fname.contains("new3ds") || fname.contains("new 3ds") || fname.contains("n3ds") {
+                    "new3ds"
+                } else {
+                    "3ds"
+                };
+                (plat, sc, sc > 1)
+            }
+        }
+        "DS" => {
+            if ext == "pw" || fname.contains("pokewalker") {
+                ("pokewalker", 1, false)
+            } else {
+                let plat = if ext == "dsi" || ext == "app" || fname.contains("dsi") { "dsi" } else { "ds" };
+                let sc = if has_dual_spec && !single_screen_mode { 2 } else { 1 };
+                (plat, sc, sc > 1)
+            }
+        }
+        "WII_U" => {
+            let sc = if has_dual_spec && !single_screen_mode { 2 } else { 1 };
+            let plat = if ext == "wuhb" || fname.contains("homebrew") {
+                "wiiu_homebrew"
+            } else if fname.contains("eshop") || fname.contains("shop") {
+                "wiiu_shop"
+            } else {
+                "wii_u"
+            };
+            (plat, sc, sc > 1)
+        }
+        "NES" => {
+            let plat = if ext == "fds" || fname.contains("fds") {
+                "fds"
+            } else if fname.contains("dendy") {
+                "dendy"
+            } else if fname.contains("famicom") || fname.contains("(j)") || fname.contains("(japan)") {
+                "famicom"
+            } else if fname.contains("vs.") || fname.contains("vs_") || fname.contains("vssystem") {
+                "vs_system"
+            } else if fname.contains("playchoice") || fname.contains("pc10") {
+                "playchoice10"
+            } else if ext == "unf" || ext == "unif" && fname.contains("nesmaker") {
+                "nesmaker"
+            } else {
+                "nes"
+            };
+            (plat, 1, false)
+        }
+        "SNES" => {
+            let plat = if ext == "bs" || fname.contains("satellaview") {
+                "satellaview"
+            } else if ext == "st" || fname.contains("sufami") {
+                "sufami_turbo"
+            } else if ext == "msu" || fname.contains("msu1") || fname.contains("msu-1") {
+                "msu1"
+            } else if fname.contains("nss") {
+                "nss"
+            } else if fname.contains("sfc") || fname.contains("super famicom") || fname.contains("(j)") || fname.contains("(japan)") {
+                "sfc"
+            } else {
+                "snes"
+            };
+            (plat, 1, false)
+        }
+        "MEGA" => {
+            let plat = if ext == "gg" {
+                "game_gear"
+            } else if ext == "sms" {
+                "master_system"
+            } else if ext == "sg" {
+                "sg_1000"
+            } else if ext == "32x" || fname.contains("32x") {
+                "sega_32x"
+            } else if fname.contains("pico") {
+                "pico"
+            } else if matches!(ext.as_str(), "cue" | "chd" | "iso" | "m3u") {
+                "sega_cd"
+            } else if fname.contains("(u)") || fname.contains("(usa)") || fname.contains("genesis") {
+                "genesis"
+            } else {
+                "mega_drive"
+            };
+            (plat, 1, false)
+        }
+        "GBCA" => {
+            let plat = if ext == "min" || fname.contains("pokemini") {
+                "pokemini"
+            } else if ext == "sgb" || fname.contains("sgb") {
+                "sgb"
+            } else if ext == "gbc" {
+                "gbc"
+            } else if ext == "gb" {
+                "gb_dmg"
+            } else {
+                "gba"
+            };
+            (plat, 1, false)
+        }
+        "GRAFX" => {
+            let plat = if ext == "sgx" || fname.contains("supergrafx") {
+                "sgfx"
+            } else if matches!(ext.as_str(), "cue" | "chd" | "iso" | "m3u") {
+                if fname.contains("pcfx") || fname.contains("pc-fx") || full_low.contains("pc-fx") {
+                    "pcfx"
+                } else {
+                    "pc_engine_cd"
+                }
+            } else if matches!(ext.as_str(), "d88" | "t88") {
+                "pc8801"
+            } else if matches!(ext.as_str(), "hdi" | "fdi" | "nfd") {
+                "pc9801"
+            } else if fname.contains("tg16") || fname.contains("turbografx") {
+                "tg16"
+            } else {
+                "pc_engine"
+            };
+            (plat, 1, false)
+        }
+        "SATURN" => {
+            const STV_SETS: &[&str] = &[
+                "diehard", "vfremix", "shienryu", "rsgun", "pblbeach", "groovef",
+                "sokyugrt", "cotton2", "cottonbm", "grdforce", "elandore", "astrass",
+                "danchih", "ejihon", "ffreveng", "fhboxers", "findlove", "finlarch",
+                "hanagumi", "introdon", "kiwames", "maruchan", "mausuke", "microman",
+                "myfairld", "othellos", "puyosun", "sandor", "sasissu", "shanhigw",
+                "stress", "suikoenb", "thoop2", "twcup98", "vfkids", "winterht", "znpwfv",
+            ];
+            let is_stv = fname.contains("stv")
+                || fname.contains("st-v")
+                || full_low.contains("\\stv\\")
+                || full_low.contains("/stv/")
+                || ((ext == "zip" || ext == "7z") && STV_SETS.iter().any(|s| fname.starts_with(s)));
+            let plat = if is_stv {
+                "stv"
+            } else if fname.contains("hisaturn") || fname.contains("hi-saturn") {
+                "hi_saturn"
+            } else if fname.contains("vsaturn") || fname.contains("v-saturn") {
+                "v_saturn"
+            } else {
+                "saturn"
+            };
+            (plat, 1, false)
+        }
+        "SPECTRUM" => {
+            let plat = if ext == "o" || ext == "80" || fname.contains("zx80") {
+                "zx80"
+            } else if ext == "p" || ext == "81" || fname.contains("zx81") {
+                "zx81"
+            } else if ext == "ql" || fname.contains("sinclair_ql") || fname.contains("sinclair ql") {
+                "sinclair_ql"
+            } else if ext == "sad" || ext == "mgt" || fname.contains("sam_coupe") || fname.contains("sam coupe") {
+                "sam_coupe"
+            } else if ext == "ace" || fname.contains("jupiter") {
+                "jupiter_ace"
+            } else if ext == "nex" || fname.contains("next") {
+                "zx_spectrum_next"
+            } else {
+                "zx_spectrum"
+            };
+            (plat, 1, false)
+        }
+        "WINDOS" => {
+            let plat = if ext == "mx1" || ext == "rom" {
+                "msx"
+            } else if ext == "mx2" {
+                "msx2"
+            } else if ext == "jrc" || fname.contains("pcjr") {
+                "ibm_pcjr"
+            } else if fname.contains("win95") || fname.contains("win98") || fname.contains("windows 9") {
+                "windows_9x"
+            } else if fname.contains("win3") || fname.contains("windows 3") {
+                "windows_3x"
+            } else {
+                "ms_dos"
+            };
+            (plat, 1, false)
+        }
+        "N64" => {
+            let plat = if ext == "ndd" || fname.contains("64dd") {
+                "n64dd"
+            } else if ext == "u64" || fname.contains("ique") {
+                "ique"
+            } else if fname.contains("aleck") {
+                "aleck64"
+            } else {
+                "n64"
+            };
+            (plat, 1, false)
+        }
+        "GCW" => {
+            let plat = if matches!(ext.as_str(), "wii" | "wbfs" | "wad") || fname.contains("wii") || full_low.contains("\\wii\\") || full_low.contains("/wii/") {
+                "wii"
+            } else if fname.contains("triforce") {
+                "triforce"
+            } else if fname.contains("panasonic") {
+                "panasonic_q"
+            } else {
+                "gamecube"
+            };
+            (plat, 1, false)
+        }
+        "DREAM" => {
+            let plat = if matches!(ext.as_str(), "vmu" | "lcd" | "vms") {
+                "vmu"
+            } else if fname.contains("naomi2") || full_low.contains("naomi2") {
+                "naomi2"
+            } else if ext == "lst" || fname.contains("naomi") || full_low.contains("naomi") {
+                "naomi"
+            } else if fname.contains("atomiswave") || full_low.contains("atomiswave") {
+                "atomiswave"
+            } else if fname.contains("hikaru") || full_low.contains("hikaru") {
+                "hikaru"
+            } else {
+                "dreamcast"
+            };
+            (plat, 1, false)
+        }
+        "NEOGEO" => {
+            let plat = if ext == "ngp" {
+                "ngp"
+            } else if ext == "ngc" {
+                "ngpc"
+            } else if matches!(ext.as_str(), "cue" | "chd" | "iso" | "m3u") {
+                "neogeo_cd"
+            } else if fname.contains("mvs") {
+                "neogeo_mvs"
+            } else {
+                "neogeo_aes"
+            };
+            (plat, 1, false)
+        }
+        "3DO" => {
+            let plat = if fname.contains("m2") { "panasonic_m2" } else { "3do" };
+            (plat, 1, false)
+        }
+        "ATARI" => {
+            let plat = if ext == "a52" || fname.contains("5200") {
+                "atari_5200"
+            } else if ext == "a78" || fname.contains("7800") {
+                "atari_7800"
+            } else if ext == "xex" || ext == "atr" || fname.contains("xegs") {
+                "atari_xegs"
+            } else {
+                "atari_2600"
+            };
+            (plat, 1, false)
+        }
+        "JAGUAR" => {
+            let plat = if ext == "lnx" || ext == "lyx" {
+                "atari_lynx"
+            } else if matches!(ext.as_str(), "cue" | "chd" | "iso" | "m3u") {
+                "atari_jaguar_cd"
+            } else if fname.contains("cojag") {
+                "atari_cojag"
+            } else {
+                "atari_jaguar"
+            };
+            (plat, 1, false)
+        }
+        _ => {
+            let sc = if has_dual_spec && !single_screen_mode { 2 } else { 1 };
+            ("default", sc, sc > 1)
+        }
+    }
+}
+
+#[derive(Default)]
+struct HostRewindRing {
+    entries: VecDeque<Vec<u8>>,
+    total_bytes: usize,
+    scratch_gz: Vec<u8>,
+}
+
+impl HostRewindRing {
+    fn clear(&mut self) {
+        self.entries.clear();
+        self.total_bytes = 0;
+    }
+
+    fn len(&self) -> u32 {
+        self.entries.len() as u32
+    }
+
+    fn push(&mut self, raw: &[u8], limit_bytes: usize) {
+        if raw.is_empty() || limit_bytes < 64 * 1024 {
+            return;
+        }
+        self.scratch_gz.clear();
+        let mut enc = GzEncoder::new(&mut self.scratch_gz, Compression::fast());
+        if enc.write_all(raw).is_err() || enc.finish().is_err() {
+            return;
+        }
+        if self.scratch_gz.len() > limit_bytes / 2 {
+            return;
+        }
+        let gz = self.scratch_gz.clone();
+        while (!self.entries.is_empty() && self.total_bytes + gz.len() > limit_bytes)
+            || self.entries.len() >= 240
+        {
+            if let Some(old) = self.entries.pop_front() {
+                self.total_bytes = self.total_bytes.saturating_sub(old.len());
+            }
+        }
+        self.total_bytes += gz.len();
+        self.entries.push_back(gz);
+    }
+
+    fn pop(&mut self) -> Option<Vec<u8>> {
+        let gz = self.entries.pop_back()?;
+        self.total_bytes = self.total_bytes.saturating_sub(gz.len());
+        let mut dec = GzDecoder::new(gz.as_slice());
+        let mut out = Vec::new();
+        dec.read_to_end(&mut out).ok()?;
+        Some(out)
+    }
+}
+
 fn to_cstr(s: &str) -> CString {
     CString::new(s.replace('\0', "")).unwrap_or_default()
 }
@@ -563,7 +1033,7 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if u { m |= 1 << 6; }
         if d { m |= 1 << 7; }
         if c { m |= 1 << 8; }
-        if l2 && r2 { m |= 1 << 9; }
+        if r2 { m |= 1 << 9; }
         if x { m |= 1 << 10; }
         if y { m |= 1 << 11; }
         if lb { m |= 1 << 12; }
@@ -576,7 +1046,7 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if b { m |= 1 << 1; }
         if x { m |= 1 << 2; }
         if y { m |= 1 << 3; }
-        if z { m |= 1 << 4; }
+        if rb { m |= 1 << 4; }
         if st { m |= (1 << 5) | (1 << 15); }
         if u { m |= 1 << 6; }
         if d { m |= 1 << 7; }
@@ -589,7 +1059,6 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if sel { m |= 1 << 14; }
         if home { m |= 1 << 18; }
         if c { m |= 1 << 28; }
-        if z { m |= 1 << 29; }
         if z { m |= 1 << 29; }
         m
     } else if prefix.contains("wii_u") {
@@ -640,9 +1109,11 @@ fn remap_keys_for_prefix(host_mask: u32, prefix: &str) -> u32 {
         if x { m |= 1 << 7; }
         if y { m |= 1 << 8; }
         if z { m |= 1 << 9; }
-        if lb { m |= 1 << 10; }
-        if rb { m |= 1 << 11; }
+        if lb || l2 { m |= 1 << 10; }
+        if rb || r2 { m |= 1 << 11; }
         if st { m |= 1 << 12; }
+        if sel { m |= 1 << 13; }
+        if mode { m |= 1 << 14; }
         m
     } else if prefix.contains("spectrum") {
         let mut m = 0u32;
@@ -733,6 +1204,8 @@ struct StandardCore {
     rewind_step: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     rewind_available_frames: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     set_rewind_active: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    set_rewind_config: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int)>,
+    set_region: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
     cheats_clear: Option<unsafe extern "C" fn(*mut c_void)>,
     cheat_add: Option<unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, c_int) -> c_int>,
     set_audio_stereo_panorama: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
@@ -766,6 +1239,10 @@ struct StandardCore {
     vmu_set_buttons: Option<unsafe extern "C" fn(*mut c_void, u32)>,
     fds_flip_side: Option<unsafe extern "C" fn(*mut c_void)>,
     set_mvs_service: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    set_keyboard_key: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int)>,
+    set_output_sample_rate: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    get_audio_sample_rate: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    get_disc_count: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     // Optional RA runtime hooks (Step B1)
     ra_reset: Option<unsafe extern "C" fn(*mut c_void)>,
     ra_clear_all: Option<unsafe extern "C" fn(*mut c_void)>,
@@ -811,11 +1288,16 @@ struct SaturnCore {
     rewind_step: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     rewind_available_frames: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     set_rewind_active: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    set_rewind_config: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int)>,
+    set_region: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
     cheats_clear: Option<unsafe extern "C" fn(*mut c_void)>,
     cheat_add: Option<unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, c_int) -> c_int>,
     set_audio_stereo_panorama: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
     get_loaded_ra_hash: Option<unsafe extern "C" fn(*mut c_void, *mut c_char) -> c_int>,
     set_hardcore_mode: Option<unsafe extern "C" fn(*mut c_void, c_int) -> c_int>,
+    set_compiler_config: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int, c_int, c_int, c_int, c_int, c_int, c_int) -> c_int>,
+    set_compiler_options: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int, c_int) -> c_int>,
+    sync_bios_aliases: Option<unsafe extern "C" fn(*const c_char) -> c_int>,
 }
 
 // ---------- ABI 3: Spectrum ----------
@@ -841,6 +1323,8 @@ struct SpectrumCore {
     rewind_step: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     rewind_available_frames: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
     set_rewind_active: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
+    set_rewind_config: Option<unsafe extern "C" fn(*mut c_void, c_int, c_int)>,
+    set_region: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
     cheats_clear: Option<unsafe extern "C" fn(*mut c_void)>,
     cheat_add: Option<unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, c_int) -> c_int>,
     set_audio_stereo_panorama: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
@@ -849,6 +1333,7 @@ struct SpectrumCore {
     set_hardcore_mode: Option<unsafe extern "C" fn(*mut c_void, c_int) -> c_int>,
     get_loaded_ra_hash: Option<unsafe extern "C" fn(*mut c_void, *mut c_char) -> c_int>,
     flush_rewind_audio: Option<unsafe extern "C" fn(*mut c_void)>,
+    set_compiler_mode: Option<unsafe extern "C" fn(*mut c_void, c_int)>,
 }
 
 // ---------- ABI 4: Windos ----------
@@ -894,6 +1379,12 @@ struct WindosCore {
     get_disk_count: Option<unsafe extern "C" fn(*mut c_void) -> i32>,
     set_upscale: Option<unsafe extern "C" fn(*mut c_void, i32, i32)>,
     set_compiler_mode: Option<unsafe extern "C" fn(*mut c_void, i32)>,
+    set_fast_forward: Option<unsafe extern "C" fn(*mut c_void, f32)>,
+    set_core_option: Option<unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char)>,
+    dbp_cheat_reset: Option<unsafe extern "C" fn()>,
+    dbp_cheat_set: Option<unsafe extern "C" fn(u32, bool, *const c_char)>,
+    bmsx_cheat_reset: Option<unsafe extern "C" fn()>,
+    bmsx_cheat_set: Option<unsafe extern "C" fn(u32, bool, *const c_char)>,
 }
 
 // ---------- ABI 5: StormDs ----------
@@ -956,6 +1447,8 @@ struct StormDsCore {
     rewind_push: Option<unsafe extern "C" fn(*mut c_void) -> i32>,
     rewind_pop: Option<unsafe extern "C" fn(*mut c_void) -> i32>,
     set_cheats: Option<unsafe extern "C" fn(*mut c_void, *const StormDsCheatEntry, i32) -> i32>,
+    set_fast_forward: Option<unsafe extern "C" fn(*mut c_void, f32)>,
+    set_compiler_block_size: Option<unsafe extern "C" fn(*mut c_void, i32)>,
     rewind_count: u32,
 }
 
@@ -1010,6 +1503,12 @@ struct RetroSystemAvInfo {
     timing: RetroSystemTiming,
 }
 
+#[repr(C)]
+struct RetroVariableC {
+    key: *const c_char,
+    value: *const c_char,
+}
+
 struct LibretroBridge {
     pixel_format: i32,
     frame_rgba: Vec<u32>,
@@ -1021,6 +1520,11 @@ struct LibretroBridge {
     ptr_x: i16,
     ptr_y: i16,
     ptr_down: bool,
+    mic_active: bool,
+    lid_closed: bool,
+    amiibo_path: Option<PathBuf>,
+    core_vars: BTreeMap<String, CString>,
+    var_updated: bool,
     sys_dir: CString,
     save_dir: CString,
 }
@@ -1039,6 +1543,11 @@ fn libretro_state() -> &'static Mutex<LibretroBridge> {
             ptr_x: 0,
             ptr_y: 0,
             ptr_down: false,
+            mic_active: false,
+            lid_closed: false,
+            amiibo_path: None,
+            core_vars: BTreeMap::new(),
+            var_updated: false,
             sys_dir: to_cstr(&storage::bios_dir().to_string_lossy()),
             save_dir: to_cstr(&storage::saves_dir().to_string_lossy()),
         })
@@ -1085,7 +1594,31 @@ unsafe extern "C" fn lr_env_cb(cmd: u32, data: *mut c_void) -> bool {
             }
             true
         }
-        RETRO_ENVIRONMENT_GET_VARIABLE => false,
+        17 => {
+            if !data.is_null() {
+                if let Ok(mut g) = libretro_state().lock() {
+                    *(data as *mut bool) = g.var_updated;
+                    g.var_updated = false;
+                    return true;
+                }
+            }
+            false
+        }
+        RETRO_ENVIRONMENT_GET_VARIABLE => {
+            if !data.is_null() {
+                let var = &mut *(data as *mut RetroVariableC);
+                if !var.key.is_null() {
+                    let key = CStr::from_ptr(var.key).to_string_lossy();
+                    if let Ok(g) = libretro_state().lock() {
+                        if let Some(val) = g.core_vars.get(key.as_ref()) {
+                            var.value = val.as_ptr();
+                            return true;
+                        }
+                    }
+                }
+            }
+            false
+        }
         _ => false,
     }
 }
@@ -1209,6 +1742,8 @@ struct LibretroCore {
     serialize_size: Option<unsafe extern "C" fn() -> usize>,
     serialize: Option<unsafe extern "C" fn(*mut c_void, usize) -> bool>,
     unserialize: Option<unsafe extern "C" fn(*const c_void, usize) -> bool>,
+    cheat_reset: Option<unsafe extern "C" fn()>,
+    cheat_set: Option<unsafe extern "C" fn(u32, bool, *const c_char)>,
 }
 
 enum LoadedCore {
@@ -1271,11 +1806,25 @@ struct EmuRunner {
     ra_rich_presence: Arc<Mutex<String>>,
     netplay_out_q: Arc<Mutex<Vec<(u32, u16, u8, u8, Vec<u8>)>>>,
     last_raw_frame: Arc<Mutex<Option<(u32, u32, Vec<u8>)>>>,
+    hardcore_mode: Arc<AtomicBool>,
+    hardcore: bool,
+    sample_rate: u32,
+    max_ds_rewind_frames: u32,
+    core_options: BTreeMap<String, String>,
     rom_loaded: bool,
     game_id: String,
     game_title: String,
     current_sram_path: Option<PathBuf>,
     current_rom_path: Option<PathBuf>,
+    saves_dir: PathBuf,
+    bios_dir: PathBuf,
+    auto_save_sram: bool,
+    region: String,
+    single_screen_mode: bool,
+    swap_screens: bool,
+    rewinding_hold: bool,
+    rewind_frame_counter: u32,
+    host_rewind: HostRewindRing,
     video_w: usize,
     video_h: usize,
     target_fps: f32,
@@ -1322,10 +1871,10 @@ impl EmuRunner {
 
         let loaded = match spec::SPEC.abi_kind {
             AbiKind::Standard => self.bind_standard(lib, prefix, &sys_c, &mut exp),
-            AbiKind::Saturn => self.bind_saturn(lib, prefix, &mut exp),
+            AbiKind::Saturn => self.bind_saturn(lib, prefix, &sys_c, &mut exp),
             AbiKind::Spectrum => self.bind_spectrum(lib, prefix, &mut exp),
             AbiKind::Windos => self.bind_windos(lib, prefix, &sys_c, &save_c, &mut exp),
-            AbiKind::StormDs => self.bind_storm_ds(lib, &save_c, &mut exp),
+            AbiKind::StormDs => self.bind_storm_ds(lib, &storage::bios_dir(), &save_c, &mut exp),
             AbiKind::Libretro3ds => self.bind_libretro3ds(lib, &mut exp),
         };
 
@@ -1380,6 +1929,8 @@ impl EmuRunner {
             rewind_step: load_opt(&lib, pfx, "rewind_step", exp),
             rewind_available_frames: load_opt(&lib, pfx, "rewind_available_frames", exp),
             set_rewind_active: load_opt(&lib, pfx, "set_rewind_active", exp),
+            set_rewind_config: load_opt(&lib, pfx, "set_rewind_config", exp),
+            set_region: load_opt(&lib, pfx, "set_region", exp),
             cheats_clear: load_opt(&lib, pfx, "cheats_clear", exp),
             cheat_add: load_opt(&lib, pfx, "cheat_add", exp),
             set_audio_stereo_panorama: load_opt(&lib, pfx, "set_audio_stereo_panorama", exp),
@@ -1411,6 +1962,10 @@ impl EmuRunner {
             vmu_set_buttons: load_opt(&lib, pfx, "vmu_set_buttons", exp),
             fds_flip_side: load_opt(&lib, pfx, "fds_flip_side", exp),
             set_mvs_service: load_opt(&lib, pfx, "set_mvs_service", exp),
+            set_keyboard_key: load_opt_any(&lib, pfx, &["set_keyboard_key", "send_key"], exp),
+            set_output_sample_rate: load_opt_any(&lib, pfx, &["set_output_sample_rate", "set_audio_sample_rate"], exp),
+            get_audio_sample_rate: load_opt(&lib, pfx, "get_audio_sample_rate", exp),
+            get_disc_count: load_opt(&lib, pfx, "get_disc_count", exp),
             ra_reset: load_opt(&lib, pfx, "ra_reset", exp),
             ra_clear_all: load_opt(&lib, pfx, "ra_clear_all", exp),
             ra_activate_achievement: load_opt(&lib, pfx, "ra_activate_achievement", exp),
@@ -1432,7 +1987,7 @@ impl EmuRunner {
         }))
     }
 
-    fn bind_saturn(&self, lib: Library, pfx: &str, exp: &mut u32) -> Result<LoadedCore, String> {
+    fn bind_saturn(&self, lib: Library, pfx: &str, sys_c: &CString, exp: &mut u32) -> Result<LoadedCore, String> {
         let create: unsafe extern "C" fn() -> *mut c_void =
             load_opt(&lib, pfx, "create", exp).ok_or_else(|| format!("Missing {pfx}_create"))?;
         let load_game: unsafe extern "C" fn(*mut c_void, *const c_char) -> c_int =
@@ -1468,11 +2023,20 @@ impl EmuRunner {
             rewind_step: load_opt(&lib, pfx, "rewind_step", exp),
             rewind_available_frames: load_opt(&lib, pfx, "rewind_available_frames", exp),
             set_rewind_active: load_opt(&lib, pfx, "set_rewind_active", exp),
+            set_rewind_config: load_opt(&lib, pfx, "set_rewind_config", exp),
+            set_region: load_opt(&lib, pfx, "set_region", exp),
             cheats_clear: load_opt(&lib, pfx, "cheats_clear", exp),
             cheat_add: load_opt(&lib, pfx, "cheat_add", exp),
             set_audio_stereo_panorama: load_opt(&lib, pfx, "set_audio_stereo_panorama", exp),
             get_loaded_ra_hash: load_opt(&lib, pfx, "get_loaded_ra_hash", exp),
             set_hardcore_mode: load_opt(&lib, pfx, "set_hardcore_mode", exp),
+            set_compiler_config: load_opt(&lib, pfx, "set_compiler_config", exp),
+            set_compiler_options: load_opt(&lib, pfx, "set_compiler_options", exp),
+            sync_bios_aliases: {
+                let f = load_opt::<unsafe extern "C" fn(*const c_char) -> c_int>(&lib, pfx, "sync_bios_aliases", exp);
+                if let Some(sf) = f { unsafe { let _ = sf(sys_c.as_ptr()); } }
+                f
+            },
             ctx,
             get_audio_sample_rate: load_opt(&lib, "storm_saturn", "get_audio_sample_rate", exp),
             _lib: lib,
@@ -1513,6 +2077,8 @@ impl EmuRunner {
             rewind_step: load_opt(&lib, pfx, "rewind_step", exp),
             rewind_available_frames: load_opt(&lib, pfx, "rewind_available_frames", exp),
             set_rewind_active: load_opt(&lib, pfx, "set_rewind_active", exp),
+            set_rewind_config: load_opt(&lib, pfx, "set_rewind_config", exp),
+            set_region: load_opt(&lib, pfx, "set_region", exp),
             cheats_clear: load_opt(&lib, pfx, "cheats_clear", exp),
             cheat_add: load_opt(&lib, pfx, "cheat_add", exp),
             set_audio_stereo_panorama: load_opt(&lib, pfx, "set_audio_stereo_panorama", exp),
@@ -1521,6 +2087,7 @@ impl EmuRunner {
             set_hardcore_mode: load_opt(&lib, pfx, "set_hardcore_mode", exp),
             get_loaded_ra_hash: load_opt(&lib, pfx, "get_loaded_ra_hash", exp),
             flush_rewind_audio: load_opt(&lib, pfx, "flush_rewind_audio", exp),
+            set_compiler_mode: load_opt(&lib, pfx, "set_compiler_mode", exp),
             ctx,
             _lib: lib,
         }))
@@ -1568,12 +2135,18 @@ impl EmuRunner {
             get_disk_count: load_opt(&lib, pfx, "get_disk_count", exp),
             set_upscale: load_opt(&lib, pfx, "set_upscale", exp),
             set_compiler_mode: load_opt(&lib, pfx, "set_compiler_mode", exp),
+            set_fast_forward: load_opt(&lib, pfx, "set_fast_forward", exp),
+            set_core_option: load_opt(&lib, pfx, "set_core_option", exp),
+            dbp_cheat_reset: unsafe { lib.get(b"dbp_retro_cheat_reset\0").ok().map(|s| { *exp += 1; *s }) },
+            dbp_cheat_set: unsafe { lib.get(b"dbp_retro_cheat_set\0").ok().map(|s| { *exp += 1; *s }) },
+            bmsx_cheat_reset: unsafe { lib.get(b"bmsx_retro_cheat_reset\0").ok().map(|s| { *exp += 1; *s }) },
+            bmsx_cheat_set: unsafe { lib.get(b"bmsx_retro_cheat_set\0").ok().map(|s| { *exp += 1; *s }) },
             ctx,
             _lib: lib,
         }))
     }
 
-    fn bind_storm_ds(&self, lib: Library, save_c: &CString, exp: &mut u32) -> Result<LoadedCore, String> {
+    fn bind_storm_ds(&self, lib: Library, bios_root: &Path, save_c: &CString, exp: &mut u32) -> Result<LoadedCore, String> {
         let create: unsafe extern "C" fn(*const StormDsConfig) -> *mut c_void =
             load_opt(&lib, "storm_ds", "create", exp).ok_or_else(|| "Missing storm_ds_create".to_string())?;
         let load_rom: unsafe extern "C" fn(*mut c_void, *const u8, usize, *const c_char, *const c_char) -> i32 =
@@ -1602,6 +2175,22 @@ impl EmuRunner {
             dsi_nand_path: [0; 512],
             save_dir: [0; 512],
         };
+        let resolve_bios = |cands: &[&str]| -> String {
+            for rel in cands {
+                let p = bios_root.join(rel);
+                if p.exists() && p.is_file() {
+                    return p.to_string_lossy().to_string();
+                }
+            }
+            bios_root.join(cands[0]).to_string_lossy().to_string()
+        };
+        copy_fixed_str(&mut cfg.bios9_path, &resolve_bios(&["bios9.bin", "ds/bios9.bin"]));
+        copy_fixed_str(&mut cfg.bios7_path, &resolve_bios(&["bios7.bin", "ds/bios7.bin"]));
+        copy_fixed_str(&mut cfg.firmware_path, &resolve_bios(&["firmware.bin", "ds/firmware.bin"]));
+        copy_fixed_str(&mut cfg.dsi_bios9_path, &resolve_bios(&["dsi_bios9.bin", "dsi/bios9.bin", "bios9i.bin"]));
+        copy_fixed_str(&mut cfg.dsi_bios7_path, &resolve_bios(&["dsi_bios7.bin", "dsi/bios7.bin", "bios7i.bin"]));
+        copy_fixed_str(&mut cfg.dsi_firmware_path, &resolve_bios(&["dsi_firmware.bin", "dsi/firmware.bin"]));
+        copy_fixed_str(&mut cfg.dsi_nand_path, &resolve_bios(&["dsi_nand.bin", "dsi/nand.bin", "nand.bin"]));
         if let Ok(sd) = save_c.to_str() {
             copy_fixed_str(&mut cfg.save_dir, sd);
         }
@@ -1621,6 +2210,8 @@ impl EmuRunner {
             rewind_push: load_opt(&lib, "storm_ds", "rewind_push", exp),
             rewind_pop: load_opt(&lib, "storm_ds", "rewind_pop", exp),
             set_cheats: load_opt(&lib, "storm_ds", "set_cheats", exp),
+            set_fast_forward: load_opt(&lib, "storm_ds", "set_fast_forward", exp),
+            set_compiler_block_size: load_opt(&lib, "storm_ds", "set_compiler_block_size", exp),
             handle,
             rewind_count: 0,
             _lib: lib,
@@ -1670,6 +2261,8 @@ impl EmuRunner {
             let serialize_size = lib.get(b"retro_serialize_size\0").ok().map(|s| { *exp += 1; *s });
             let serialize = lib.get(b"retro_serialize\0").ok().map(|s| { *exp += 1; *s });
             let unserialize = lib.get(b"retro_unserialize\0").ok().map(|s| { *exp += 1; *s });
+            let cheat_reset = lib.get(b"retro_cheat_reset\0").ok().map(|s| { *exp += 1; *s });
+            let cheat_set = lib.get(b"retro_cheat_set\0").ok().map(|s| { *exp += 1; *s });
 
             Ok(LoadedCore::Libretro3ds(LibretroCore {
                 _lib: lib,
@@ -1683,6 +2276,8 @@ impl EmuRunner {
                 serialize_size,
                 serialize,
                 unserialize,
+                cheat_reset,
+                cheat_set,
             }))
         }
     }
@@ -1696,7 +2291,9 @@ impl EmuRunner {
             // Drain all pending control commands first.
             while let Ok(cmd) = cmd_rx.try_recv() {
                 if matches!(cmd, EmuCmd::Shutdown) {
-                    self.flush_sram();
+                    if self.auto_save_sram {
+                        self.flush_sram();
+                    }
                     self.unload_rom();
                     close_timer(timer);
                     return;
@@ -1704,10 +2301,24 @@ impl EmuRunner {
                 self.handle_cmd(cmd);
             }
 
+            if self.rom_loaded && self.rewinding_hold {
+                if self.hardcore {
+                    self.rewinding_hold = false;
+                } else if self.rewind_enabled.load(Ordering::Relaxed) {
+                    self.rewind_step_inner();
+                    self.publish_frame();
+                    self.update_telemetry(0.0, 16.0);
+                }
+                thread::sleep(Duration::from_millis(24));
+                continue;
+            }
+
             if !self.rom_loaded || self.paused_flag.load(Ordering::Relaxed) {
                 if let Ok(cmd) = cmd_rx.recv_timeout(Duration::from_millis(16)) {
                     if matches!(cmd, EmuCmd::Shutdown) {
-                        self.flush_sram();
+                        if self.auto_save_sram {
+                            self.flush_sram();
+                        }
                         self.unload_rom();
                         close_timer(timer);
                         return;
@@ -1718,10 +2329,18 @@ impl EmuRunner {
             }
 
             let t0 = Instant::now();
-            let steps = (self.fast_forward.round() as u32).clamp(1, 8);
+            let (steps, target_ns, is_unthrottled) = compute_speed_pacing(self.fast_forward, self.target_fps);
             let run_res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                for _ in 0..steps {
-                    self.step_one_frame();
+                if is_unthrottled {
+                    let mut ran = 0u32;
+                    while ran == 0 || (ran < 32 && t0.elapsed() < Duration::from_millis(16)) {
+                        self.step_one_frame();
+                        ran += 1;
+                    }
+                } else {
+                    for _ in 0..steps {
+                        self.step_one_frame();
+                    }
                 }
             }));
             if run_res.is_err() {
@@ -1734,7 +2353,7 @@ impl EmuRunner {
             fps_frames += 1;
             let last_frame_ms = t0.elapsed().as_secs_f32() * 1000.0;
 
-            if self.last_sram_flush.elapsed() >= Duration::from_secs(10) {
+            if self.auto_save_sram && self.last_sram_flush.elapsed() >= Duration::from_secs(10) {
                 self.flush_sram();
                 self.last_sram_flush = Instant::now();
             }
@@ -1747,11 +2366,12 @@ impl EmuRunner {
                 self.update_telemetry(measured_fps, last_frame_ms);
             }
 
-            let target_ns = (1_000_000_000.0 / self.target_fps.max(15.0) as f64) as i64;
-            let elapsed_ns = t0.elapsed().as_nanos() as i64;
-            let remain_ns = target_ns.saturating_sub(elapsed_ns);
-            if remain_ns > 500_000 {
-                wait_timer_ns(timer, remain_ns);
+            if !is_unthrottled && target_ns > 0 {
+                let elapsed_ns = t0.elapsed().as_nanos() as i64;
+                let remain_ns = target_ns.saturating_sub(elapsed_ns);
+                if remain_ns > 500_000 {
+                    wait_timer_ns(timer, remain_ns);
+                }
             }
         }
     }
@@ -1759,19 +2379,37 @@ impl EmuRunner {
     fn handle_cmd(&mut self, cmd: EmuCmd) {
         match cmd {
             EmuCmd::LoadRom { path, game_id, title } => {
-                self.flush_sram();
+                if self.auto_save_sram {
+                    self.flush_sram();
+                }
                 self.unload_rom();
                 if self.core.is_none() {
                     self.try_init_core();
                 }
-                let sram_path = storage::saves_dir().join(format!("{}.srm", storage::sanitize_id(&game_id)));
+                let sram_path = self.saves_dir.join(format!("{}.srm", storage::sanitize_id(&game_id)));
                 let ok = self.load_rom_inner(&path, &sram_path);
                 if ok {
                     self.rom_loaded = true;
                     self.game_id = game_id;
                     self.game_title = title;
+                    let (plat, sc, _) = resolve_platform_and_screens(
+                        spec::SLUG,
+                        spec::SPEC.has_dual_screen,
+                        Some(&path),
+                        self.video_w,
+                        self.video_h,
+                        self.single_screen_mode,
+                    );
+                    if plat == "virtual_boy" {
+                        self.aspect = 384.0 / 224.0;
+                    } else if sc == 2 {
+                        self.aspect = parse_aspect(spec::SPEC.default_aspect);
+                    }
                     self.current_rom_path = Some(path);
                     self.current_sram_path = Some(sram_path);
+                    self.host_rewind.clear();
+                    self.rewind_frame_counter = 0;
+                    self.rewinding_hold = false;
                     self.running_flag.store(true, Ordering::Relaxed);
                     self.paused_flag.store(false, Ordering::Relaxed);
                     self.last_sram_flush = Instant::now();
@@ -1779,17 +2417,27 @@ impl EmuRunner {
                 }
             }
             EmuCmd::Unload => {
-                self.flush_sram();
+                if self.auto_save_sram {
+                    self.flush_sram();
+                }
                 self.unload_rom();
                 self.update_telemetry(0.0, 0.0);
             }
             EmuCmd::Reset { hard } => self.reset_core(hard),
             EmuCmd::SetPaused(p) => {
                 self.paused_flag.store(p, Ordering::Relaxed);
-                if p {
+                if p && self.auto_save_sram {
                     self.flush_sram();
                 }
                 self.update_telemetry(if p { 0.0 } else { self.target_fps }, 0.0);
+            }
+            EmuCmd::FrameAdvance => {
+                if self.rom_loaded && !self.hardcore {
+                    self.paused_flag.store(true, Ordering::Relaxed);
+                    self.step_one_frame();
+                    self.publish_frame();
+                    self.update_telemetry(0.0, 16.6);
+                }
             }
             EmuCmd::SaveState(p) => self.save_state_inner(&p),
             EmuCmd::SaveStateWithThumb { state_path, thumb_path, label, playtime_secs } => {
@@ -1807,22 +2455,165 @@ impl EmuRunner {
                     }
                 }
             }
-            EmuCmd::LoadState(p) => self.load_state_inner(&p),
-            EmuCmd::RewindStep => self.rewind_step_inner(),
+            EmuCmd::LoadState(p) => {
+                if !self.hardcore {
+                    self.load_state_inner(&p);
+                }
+            }
+            EmuCmd::RewindStep => {
+                if !self.hardcore && self.rewind_enabled.load(Ordering::Relaxed) {
+                    self.rewind_step_inner();
+                    self.publish_frame();
+                    self.update_telemetry(0.0, 16.0);
+                }
+            }
+            EmuCmd::SetRewindHold(active) => {
+                self.rewinding_hold = active && !self.hardcore;
+                if !self.rewinding_hold {
+                    self.audio.flush_rewind_audio();
+                }
+            }
+            EmuCmd::SetRewindConfig { enabled, buffer_mb } => {
+                self.max_ds_rewind_frames = (buffer_mb * 4).clamp(16, 240);
+                if !enabled {
+                    self.host_rewind.clear();
+                }
+                if let Some(ref mut c) = self.core {
+                    unsafe {
+                        match c {
+                            LoadedCore::Standard(sc) => {
+                                if let Some(f) = sc.set_rewind_config { f(sc.ctx, if enabled { 1 } else { 0 }, buffer_mb as c_int); }
+                            }
+                            LoadedCore::Saturn(sc) => {
+                                if let Some(f) = sc.set_rewind_config { f(sc.ctx, if enabled { 1 } else { 0 }, buffer_mb as c_int); }
+                            }
+                            LoadedCore::Spectrum(sc) => {
+                                if let Some(f) = sc.set_rewind_config { f(sc.ctx, if enabled { 1 } else { 0 }, buffer_mb as c_int); }
+                            }
+                            LoadedCore::StormDs(sc) => {
+                                if !enabled {
+                                    sc.rewind_count = 0;
+                                    if let Some(pop_fn) = sc.rewind_pop {
+                                        while pop_fn(sc.handle) != 0 {}
+                                    }
+                                }
+                            }
+                            LoadedCore::Windos(_) | LoadedCore::Libretro3ds(_) => {}
+                        }
+                    }
+                }
+            }
             EmuCmd::SetCheats(list) => self.apply_cheats(&list),
+            EmuCmd::SetCoreOptions(opts) => {
+                self.core_options = opts;
+                if let Some(LoadedCore::Windos(ref sc)) = self.core {
+                    if let Some(f) = sc.set_core_option {
+                        for (k, v) in &self.core_options {
+                            let kc = to_cstr(k);
+                            let vc = to_cstr(v);
+                            unsafe { f(sc.ctx, kc.as_ptr(), vc.as_ptr()); }
+                        }
+                    }
+                }
+                if let Ok(mut g) = libretro_state().lock() {
+                    g.core_vars.clear();
+                    for (k, v) in &self.core_options {
+                        g.core_vars.insert(k.clone(), to_cstr(v));
+                    }
+                    g.var_updated = true;
+                }
+            }
             EmuCmd::SetCompilerMode(m) => self.set_compiler_inner(m),
             EmuCmd::SetUpscale(f) => self.set_upscale_inner(f),
             EmuCmd::SetFastForward(ff) => {
-                self.fast_forward = ff.clamp(0.5, 8.0);
+                let mut norm = normalize_speed_mult(ff);
+                if self.hardcore && norm > 0.0 && norm < 0.99 {
+                    norm = 1.0;
+                }
+                self.fast_forward = norm;
+                self.audio.set_speed(self.fast_forward);
+                let core_ff = if self.fast_forward == 0.0 { 16.0 } else { self.fast_forward };
                 if let Some(ref c) = self.core {
                     unsafe {
                         match c {
-                            LoadedCore::Standard(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, self.fast_forward); } }
-                            LoadedCore::Saturn(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, self.fast_forward); } }
-                            LoadedCore::Spectrum(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, self.fast_forward); } }
+                            LoadedCore::Standard(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, core_ff); } }
+                            LoadedCore::Saturn(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, core_ff); } }
+                            LoadedCore::Spectrum(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, core_ff); } }
+                            LoadedCore::Windos(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.ctx, core_ff); } }
+                            LoadedCore::StormDs(sc) => { if let Some(f) = sc.set_fast_forward { f(sc.handle, core_ff); } }
+                            LoadedCore::Libretro3ds(_) => {}
+                        }
+                    }
+                }
+                self.update_telemetry(self.target_fps, 0.0);
+            }
+            EmuCmd::SetAutoSaveSram(en) => {
+                self.auto_save_sram = en;
+            }
+            EmuCmd::SetRegion(reg) => {
+                self.region = reg;
+                let code = match self.region.to_ascii_lowercase().as_str() {
+                    "ntsc" | "usa" | "us" | "u" | "ntsc-u" => 1,
+                    "pal" | "eur" | "eu" | "e" => 2,
+                    "jpn" | "jp" | "j" | "ntsc-j" => 3,
+                    _ => 0,
+                };
+                if let Some(ref c) = self.core {
+                    unsafe {
+                        match c {
+                            LoadedCore::Standard(sc) => { if let Some(f) = sc.set_region { f(sc.ctx, code); } }
+                            LoadedCore::Saturn(sc) => { if let Some(f) = sc.set_region { f(sc.ctx, code); } }
+                            LoadedCore::Spectrum(sc) => { if let Some(f) = sc.set_region { f(sc.ctx, code); } }
                             _ => {}
                         }
                     }
+                }
+            }
+            EmuCmd::SetSingleScreenMode(en) => {
+                self.single_screen_mode = en;
+                self.update_telemetry(self.target_fps, 0.0);
+            }
+            EmuCmd::SwapScreens => {
+                self.swap_screens = !self.swap_screens;
+            }
+            EmuCmd::SetAudioSampleRate(sr) => {
+                let clean_sr = sr.clamp(22_050, 192_000);
+                self.sample_rate = clean_sr;
+                self.audio.set_target_sample_rate(clean_sr);
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.set_output_sample_rate {
+                        unsafe { f(sc.ctx, clean_sr as c_int); }
+                    }
+                }
+            }
+            EmuCmd::SetRuntimePaths { saves_dir, bios_dir } => {
+                self.saves_dir = saves_dir.clone();
+                self.bios_dir = bios_dir.clone();
+                if let Some(LoadedCore::Standard(ref sc)) = self.core {
+                    if let Some(f) = sc.set_system_dir {
+                        let c = to_cstr(&bios_dir.to_string_lossy());
+                        unsafe { f(sc.ctx, c.as_ptr()); }
+                    }
+                }
+                if let Some(LoadedCore::Saturn(ref sc)) = self.core {
+                    if let Some(f) = sc.sync_bios_aliases {
+                        let c = to_cstr(&bios_dir.to_string_lossy());
+                        unsafe { let _ = f(c.as_ptr()); }
+                    }
+                }
+                if let Some(LoadedCore::Windos(ref sc)) = self.core {
+                    if let Some(f) = sc.set_system_dir {
+                        let c = to_cstr(&bios_dir.to_string_lossy());
+                        unsafe { f(sc.ctx, c.as_ptr()); }
+                    }
+                    if let Some(f) = sc.set_save_dir {
+                        let c = to_cstr(&saves_dir.to_string_lossy());
+                        unsafe { f(sc.ctx, c.as_ptr()); }
+                    }
+                }
+                if let Ok(mut g) = libretro_state().lock() {
+                    g.sys_dir = to_cstr(&bios_dir.to_string_lossy());
+                    g.save_dir = to_cstr(&saves_dir.to_string_lossy());
                 }
             }
             EmuCmd::SetStereoPanorama(lvl) => {
@@ -1845,17 +2636,53 @@ impl EmuRunner {
                 }
             }
             EmuCmd::SetHardcoreMode(en) => {
+                self.hardcore = en;
+                self.hardcore_mode.store(en, Ordering::Relaxed);
+                if en {
+                    self.rewinding_hold = false;
+                    self.host_rewind.clear();
+                    if self.fast_forward > 0.0 && self.fast_forward < 0.99 {
+                        self.fast_forward = 1.0;
+                        self.audio.set_speed(1.0);
+                    }
+                }
                 let v = if en { 1 } else { 0 };
                 if let Some(ref c) = self.core {
                     unsafe {
                         match c {
-                            LoadedCore::Standard(sc) => { if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); } }
-                            LoadedCore::Saturn(sc) => { if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); } }
-                            LoadedCore::Spectrum(sc) => { if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); } }
-                            _ => {}
+                            LoadedCore::Standard(sc) => {
+                                if en { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                                if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); }
+                            }
+                            LoadedCore::Saturn(sc) => {
+                                if en { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                                if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); }
+                            }
+                            LoadedCore::Spectrum(sc) => {
+                                if en { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                                if let Some(f) = sc.set_hardcore_mode { let _ = f(sc.ctx, v); }
+                            }
+                            LoadedCore::Windos(sc) => {
+                                if en && self.rom_loaded {
+                                    let is_msx = self.is_windos_msx_active();
+                                    if !is_msx { if let Some(clr) = sc.dbp_cheat_reset { clr(); } }
+                                    if is_msx { if let Some(clr) = sc.bmsx_cheat_reset { clr(); } }
+                                }
+                            }
+                            LoadedCore::StormDs(sc) => {
+                                if en && self.rom_loaded {
+                                    if let Some(set_c) = sc.set_cheats { let _ = set_c(sc.handle, ptr::null(), 0); }
+                                }
+                            }
+                            LoadedCore::Libretro3ds(lc) => {
+                                if en && self.rom_loaded {
+                                    if let Some(clr) = lc.cheat_reset { clr(); }
+                                }
+                            }
                         }
                     }
                 }
+                self.update_telemetry(self.target_fps, 0.0);
             }
             EmuCmd::SwapDisc(idx, path_opt) => {
                 if let Some(ref c) = self.core {
@@ -1907,12 +2734,22 @@ impl EmuRunner {
                         unsafe { let _ = f(sc.ctx, cp.as_ptr()); }
                     }
                 }
+                if let Ok(mut g) = libretro_state().lock() {
+                    g.amiibo_path = Some(p.clone());
+                    g.core_vars.insert("citra_amiibo_path".to_string(), to_cstr(&p.to_string_lossy()));
+                    g.var_updated = true;
+                }
             }
             EmuCmd::RemoveAmiibo => {
                 if let Some(LoadedCore::Standard(ref sc)) = self.core {
                     if let Some(f) = sc.remove_amiibo {
                         unsafe { f(sc.ctx); }
                     }
+                }
+                if let Ok(mut g) = libretro_state().lock() {
+                    g.amiibo_path = None;
+                    g.core_vars.remove("citra_amiibo_path");
+                    g.var_updated = true;
                 }
             }
             EmuCmd::TapeAction(act) => {
@@ -2114,7 +2951,7 @@ impl EmuRunner {
         if !self.rom_loaded {
             return;
         }
-        if let Some(ref c) = self.core {
+        if let Some(ref mut c) = self.core {
             unsafe {
                 match c {
                     LoadedCore::Standard(sc) => { if let Some(f) = sc.unload_rom { f(sc.ctx); } }
@@ -2122,26 +2959,35 @@ impl EmuRunner {
                     LoadedCore::Spectrum(sc) => { if let Some(f) = sc.unload { f(sc.ctx); } }
                     LoadedCore::Windos(sc) => { if let Some(f) = sc.unload_game { f(sc.ctx); } }
                     LoadedCore::Libretro3ds(lc) => { if let Some(f) = lc.unload_game { f(); } }
-                    LoadedCore::StormDs(_) => {}
+                    LoadedCore::StormDs(sc) => { sc.rewind_count = 0; }
                 }
             }
         }
         self.rom_loaded = false;
+        self.current_rom_path = None;
+        self.host_rewind.clear();
+        self.rewind_frame_counter = 0;
+        self.rewinding_hold = false;
         self.running_flag.store(false, Ordering::Relaxed);
         self.paused_flag.store(false, Ordering::Relaxed);
         self.input.set_rumble(0.0);
         self.audio.flush_rewind_audio();
     }
 
-    fn reset_core(&self, hard: bool) {
-        if let Some(ref c) = self.core {
+    fn reset_core(&mut self, hard: bool) {
+        self.host_rewind.clear();
+        self.rewind_frame_counter = 0;
+        if let Some(ref mut c) = self.core {
             unsafe {
                 match c {
                     LoadedCore::Standard(sc) => { if let Some(f) = sc.reset { f(sc.ctx); } }
                     LoadedCore::Saturn(sc) => { if let Some(f) = sc.reset { f(sc.ctx); } }
                     LoadedCore::Spectrum(sc) => { if let Some(f) = sc.reset { f(sc.ctx, if hard { 1 } else { 0 }); } }
                     LoadedCore::Windos(sc) => { if let Some(f) = sc.reset { f(sc.ctx); } }
-                    LoadedCore::StormDs(sc) => { if let Some(f) = sc.reset { f(sc.handle); } }
+                    LoadedCore::StormDs(sc) => {
+                        sc.rewind_count = 0;
+                        if let Some(f) = sc.reset { f(sc.handle); }
+                    }
                     LoadedCore::Libretro3ds(lc) => { if let Some(f) = lc.reset { f(); } }
                 }
             }
@@ -2158,6 +3004,14 @@ impl EmuRunner {
         let vmu_k = self.input.vmu_keys();
         let mut rumble = 0.0f32;
         self.has_vmu_frame = false;
+
+        let speed_now = self.fast_forward;
+        let rewinding_now = self.rewinding_hold;
+        let rewind_on = self.rewind_enabled.load(Ordering::Relaxed);
+        let rewind_limit = self.rewind_limit_bytes.load(Ordering::Relaxed) as usize;
+        self.rewind_frame_counter = self.rewind_frame_counter.wrapping_add(1);
+        let capture_host_rewind = rewind_on && !rewinding_now && (self.rewind_frame_counter % 15 == 0);
+        let swap_ds = self.swap_screens;
 
         let Some(ref mut core) = self.core else {
             return;
@@ -2179,9 +3033,14 @@ impl EmuRunner {
                     if let Some(fm) = sc.set_mic { fm(sc.ctx, if mic { 1 } else { 0 }); }
                     if let Some(fz) = sc.set_zapper { fz(sc.ctx, px, py, if pdown { 1 } else { 0 }, if poff { 1 } else { 0 }); }
                     if let Some(fl) = sc.set_lightgun { fl(sc.ctx, px, py, if pdown { 1 } else { 0 }, if poff { 1 } else { 0 }); }
-                    if let Some(fkp) = sc.set_keypad { fkp(sc.ctx, 0, vmu_k); }
+                    if let Some(fkp) = sc.set_keypad { fkp(sc.ctx, 0, (ports[0] >> 20) | vmu_k); }
                     if let Some(fvb) = sc.vmu_set_buttons { fvb(sc.ctx, vmu_k); }
                     if let Some(fsvc) = sc.set_mvs_service { fsvc(sc.ctx, if (ports[0] & input::HKEY_MODE) != 0 { 1 } else { 0 }); }
+                    if let Some(fkb) = sc.set_keyboard_key {
+                        for (code, down) in k_events {
+                            fkb(sc.ctx, code as c_int, if down { 1 } else { 0 });
+                        }
+                    }
 
                     let _ = (sc.run_frame)(sc.ctx);
 
@@ -2202,7 +3061,12 @@ impl EmuRunner {
                         let max_f = (self.scratch_audio.len() / 2) as c_int;
                         let n = ra(sc.ctx, self.scratch_audio.as_mut_ptr(), max_f);
                         if n > 0 {
-                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], 48000);
+                            let sr = sc.get_audio_sample_rate
+                                .map(|f| f(sc.ctx))
+                                .filter(|&r| (8000..=192000).contains(&r))
+                                .map(|r| r as u32)
+                                .unwrap_or_else(|| if sc.set_output_sample_rate.is_some() { self.sample_rate } else { 48000 });
+                            self.audio.push_interleaved_for_speed(&self.scratch_audio[..(n as usize * 2)], sr, speed_now, false);
                         }
                     }
                     if let Some(fr) = sc.get_rumble_strength {
@@ -2247,7 +3111,7 @@ impl EmuRunner {
                         let n = ra(sc.ctx, self.scratch_audio.as_mut_ptr(), max_f);
                         if n > 0 {
                             let sr = sc.get_audio_sample_rate.map(|f| f(sc.ctx)).filter(|&r| r >= 8000 && r <= 192000).unwrap_or(44100) as u32;
-                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], sr);
+                            self.audio.push_interleaved_for_speed(&self.scratch_audio[..(n as usize * 2)], sr, speed_now, false);
                         }
                     }
                 }
@@ -2278,7 +3142,7 @@ impl EmuRunner {
                         let max_f = (self.scratch_audio.len() / 2) as c_int;
                         let n = ra(sc.ctx, self.scratch_audio.as_mut_ptr(), max_f);
                         if n > 0 {
-                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], 48000);
+                            self.audio.push_interleaved_for_speed(&self.scratch_audio[..(n as usize * 2)], 48000, speed_now, false);
                         }
                     }
                 }
@@ -2319,7 +3183,18 @@ impl EmuRunner {
                         let sr = if ai.sample_rate > 8000 { ai.sample_rate as u32 } else { 48000 };
                         let n = ra(sc.ctx, self.scratch_audio.as_mut_ptr(), (self.scratch_audio.len() / 2) as i32);
                         if n > 0 {
-                            self.audio.push_interleaved(&self.scratch_audio[..(n as usize * 2)], sr);
+                            self.audio.push_interleaved_for_speed(&self.scratch_audio[..(n as usize * 2)], sr, speed_now, true);
+                        }
+                    }
+                    if capture_host_rewind {
+                        if let (Some(gsz), Some(sv)) = (sc.get_state_size, sc.save_state) {
+                            let sz = gsz(sc.ctx);
+                            if sz > 0 && sz < 128 * 1024 * 1024 {
+                                let mut raw = vec![0u8; sz];
+                                if sv(sc.ctx, raw.as_mut_ptr() as *mut c_void, sz) > 0 {
+                                    self.host_rewind.push(&raw, rewind_limit);
+                                }
+                            }
                         }
                     }
                 }
@@ -2365,22 +3240,25 @@ impl EmuRunner {
                     // Pack top+bottom 256x192 BGRA -> 256x384 RGBA with zero per-frame allocs.
                     let px_half = 256 * 192;
                     for i in 0..px_half {
-                        let t = self.scratch_top[i];
-                        let b = self.scratch_bot[i];
+                        let (t, b) = if swap_ds {
+                            (self.scratch_bot[i], self.scratch_top[i])
+                        } else {
+                            (self.scratch_top[i], self.scratch_bot[i])
+                        };
                         self.scratch_rgba[i] = (t & 0xFF00_FF00) | ((t & 0xFF) << 16) | ((t >> 16) & 0xFF);
                         self.scratch_rgba[px_half + i] = (b & 0xFF00_FF00) | ((b & 0xFF) << 16) | ((b >> 16) & 0xFF);
                     }
                     self.video_w = 256;
                     self.video_h = 384;
-                    self.aspect = 256.0 / 384.0;
+                    self.aspect = if self.single_screen_mode { 256.0 / 192.0 } else { 256.0 / 384.0 };
                     if stats.audio_frames_written > 0 {
                         let n = (stats.audio_frames_written as usize * 2).min(self.scratch_audio.len());
-                        self.audio.push_interleaved(&self.scratch_audio[..n], 32768);
+                        self.audio.push_interleaved_for_speed(&self.scratch_audio[..n], 32768, speed_now, true);
                     }
-                    if self.rewind_enabled.load(Ordering::Relaxed) && stats.frame_index % 15 == 0 {
+                    if capture_host_rewind {
                         if let Some(rp) = sc.rewind_push {
                             if rp(sc.handle) != 0 {
-                                sc.rewind_count = sc.rewind_count.saturating_add(1).min(240);
+                                sc.rewind_count = sc.rewind_count.saturating_add(1).min(self.max_ds_rewind_frames);
                             }
                         }
                     }
@@ -2391,6 +3269,8 @@ impl EmuRunner {
                         g.ptr_x = ((px * 2.0 - 1.0) * 32767.0).clamp(-32767.0, 32767.0) as i16;
                         g.ptr_y = ((py * 2.0 - 1.0) * 32767.0).clamp(-32767.0, 32767.0) as i16;
                         g.ptr_down = pdown;
+                        g.mic_active = mic;
+                        g.lid_closed = lid;
                         g.audio_buf.clear();
                     }
                     (lc.run)();
@@ -2400,8 +3280,19 @@ impl EmuRunner {
                         self.video_w = g.frame_w.max(1);
                         self.video_h = g.frame_h.max(1);
                         if !g.audio_buf.is_empty() {
-                            self.audio.push_interleaved(&g.audio_buf, g.sample_rate);
+                            self.audio.push_interleaved_for_speed(&g.audio_buf, g.sample_rate, speed_now, true);
                             g.audio_buf.clear();
+                        }
+                    }
+                    if capture_host_rewind {
+                        if let (Some(gsz), Some(sv)) = (lc.serialize_size, lc.serialize) {
+                            let sz = gsz();
+                            if sz > 0 && sz < 128 * 1024 * 1024 {
+                                let mut raw = vec![0u8; sz];
+                                if sv(raw.as_mut_ptr() as *mut c_void, sz) {
+                                    self.host_rewind.push(&raw, rewind_limit);
+                                }
+                            }
                         }
                     }
                 }
@@ -2416,8 +3307,20 @@ impl EmuRunner {
         let px_bytes = (w as usize) * (h as usize) * 4;
         let seq = self.frame_seq.fetch_add(1, Ordering::Relaxed).wrapping_add(1) as u32;
 
+        let (plat, _sc, dual_stacked) = resolve_platform_and_screens(
+            spec::SLUG,
+            spec::SPEC.has_dual_screen,
+            self.current_rom_path.as_deref(),
+            self.video_w,
+            self.video_h,
+            self.single_screen_mode,
+        );
+        if plat == "virtual_boy" && self.video_w == 384 && self.video_h == 224 {
+            self.aspect = 384.0 / 224.0;
+        }
+
         let mut flags = 0u32;
-        if spec::SPEC.has_dual_screen { flags |= FRAME_FLAG_DUAL_STACKED; }
+        if dual_stacked { flags |= FRAME_FLAG_DUAL_STACKED; }
         if self.has_vmu_frame { flags |= FRAME_FLAG_VMU_ATTACHED; }
         if self.paused_flag.load(Ordering::Relaxed) { flags |= FRAME_FLAG_PAUSED; }
         if spec::SPEC.has_rumble { flags |= FRAME_FLAG_HAS_RUMBLE; }
@@ -2591,7 +3494,7 @@ impl EmuRunner {
     }
 
     fn load_state_inner(&self, path: &Path) {
-        if !path.exists() {
+        if self.hardcore || !path.exists() {
             return;
         }
         let pc = to_cstr(&path.to_string_lossy());
@@ -2626,6 +3529,10 @@ impl EmuRunner {
     }
 
     fn rewind_step_inner(&mut self) {
+        if self.hardcore || !self.rewind_enabled.load(Ordering::Relaxed) {
+            return;
+        }
+        let host_snap = self.host_rewind.pop();
         if let Some(ref mut c) = self.core {
             unsafe {
                 match c {
@@ -2648,18 +3555,57 @@ impl EmuRunner {
                     }
                     LoadedCore::StormDs(sc) => {
                         if let Some(f) = sc.rewind_pop {
-                            if f(sc.handle) == 0 {
+                            if f(sc.handle) != 0 {
                                 sc.rewind_count = sc.rewind_count.saturating_sub(1);
                             }
                         }
                     }
-                    _ => {}
+                    LoadedCore::Windos(sc) => {
+                        if let (Some(ld), Some(buf)) = (sc.load_state, host_snap.as_ref()) {
+                            let _ = ld(sc.ctx, buf.as_ptr() as *const c_void, buf.len());
+                        }
+                    }
+                    LoadedCore::Libretro3ds(lc) => {
+                        if let (Some(ld), Some(buf)) = (lc.unserialize, host_snap.as_ref()) {
+                            let _ = ld(buf.as_ptr() as *const c_void, buf.len());
+                        }
+                    }
                 }
             }
         }
     }
 
+    fn is_windos_msx_active(&self) -> bool {
+        let ext = self.current_rom_path.as_deref()
+            .and_then(|p| p.extension())
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        matches!(ext.as_str(), "rom" | "mx1" | "mx2" | "dsk" | "cas" | "ri" | "sc" | "sg" | "col" | "m3u")
+    }
+
     fn apply_cheats(&self, cheats: &[CheatEntry]) {
+        if self.hardcore {
+            if let Some(ref c) = self.core {
+                unsafe {
+                    match c {
+                        LoadedCore::Standard(sc) => { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                        LoadedCore::Saturn(sc) => { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                        LoadedCore::Spectrum(sc) => { if let Some(clr) = sc.cheats_clear { clr(sc.ctx); } }
+                        LoadedCore::StormDs(sc) => { if self.rom_loaded { if let Some(set_c) = sc.set_cheats { let _ = set_c(sc.handle, ptr::null(), 0); } } }
+                        LoadedCore::Windos(sc) => {
+                            if self.rom_loaded {
+                                let is_msx = self.is_windos_msx_active();
+                                if !is_msx { if let Some(clr) = sc.dbp_cheat_reset { clr(); } }
+                                if is_msx { if let Some(clr) = sc.bmsx_cheat_reset { clr(); } }
+                            }
+                        }
+                        LoadedCore::Libretro3ds(lc) => { if self.rom_loaded { if let Some(clr) = lc.cheat_reset { clr(); } } }
+                    }
+                }
+            }
+            return;
+        }
         if let Some(ref c) = self.core {
             unsafe {
                 match c {
@@ -2718,7 +3664,33 @@ impl EmuRunner {
                             let _ = set_c(sc.handle, native.as_ptr(), native.len() as i32);
                         }
                     }
-                    _ => {}
+                    LoadedCore::Windos(sc) => {
+                        if !self.rom_loaded { return; }
+                        let is_msx = self.is_windos_msx_active();
+                        if !is_msx { if let Some(clr) = sc.dbp_cheat_reset { clr(); } }
+                        if is_msx { if let Some(clr) = sc.bmsx_cheat_reset { clr(); } }
+                        if !self.hardcore {
+                            for (idx, ch) in cheats.iter().enumerate() {
+                                if !ch.enabled { continue; }
+                                let cd = to_cstr(&ch.code);
+                                if !is_msx { if let Some(set_c) = sc.dbp_cheat_set { set_c(idx as u32, ch.enabled, cd.as_ptr()); } }
+                                if is_msx { if let Some(set_c) = sc.bmsx_cheat_set { set_c(idx as u32, ch.enabled, cd.as_ptr()); } }
+                            }
+                        }
+                    }
+                    LoadedCore::Libretro3ds(lc) => {
+                        if !self.rom_loaded { return; }
+                        if let Some(clr) = lc.cheat_reset { clr(); }
+                        if !self.hardcore {
+                            if let Some(set_c) = lc.cheat_set {
+                                for (idx, ch) in cheats.iter().enumerate() {
+                                    if !ch.enabled { continue; }
+                                    let cd = to_cstr(&ch.code);
+                                    set_c(idx as u32, ch.enabled, cd.as_ptr());
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -2729,8 +3701,22 @@ impl EmuRunner {
             unsafe {
                 match c {
                     LoadedCore::Standard(sc) => { if let Some(f) = sc.set_compiler_config { f(sc.ctx, 1, mode as c_int); } }
+                    LoadedCore::Saturn(sc) => {
+                        if let Some(f) = sc.set_compiler_config {
+                            let _ = f(sc.ctx, mode as c_int, 64, 100, 1, 1, 1, 1, 0);
+                        } else if let Some(f) = sc.set_compiler_options {
+                            let _ = f(sc.ctx, 1, mode as c_int, 100);
+                        }
+                    }
+                    LoadedCore::Spectrum(sc) => { if let Some(f) = sc.set_compiler_mode { f(sc.ctx, mode as c_int); } }
                     LoadedCore::Windos(sc) => { if let Some(f) = sc.set_compiler_mode { f(sc.ctx, mode as i32); } }
-                    _ => {}
+                    LoadedCore::StormDs(sc) => {
+                        if let Some(f) = sc.set_compiler_block_size {
+                            let bs = match mode { 0 => 1, 1 => 8, 2 => 16, _ => 32 };
+                            f(sc.handle, bs);
+                        }
+                    }
+                    LoadedCore::Libretro3ds(_) => {}
                 }
             }
         }
@@ -2751,29 +3737,43 @@ impl EmuRunner {
     }
 
     fn update_telemetry(&self, fps: f32, frame_ms: f32) {
-        let (_disc_idx, _disc_cnt, rewind_f) = if let Some(ref c) = self.core {
+        let (disc_idx, disc_cnt, rewind_f) = if let Some(ref c) = self.core {
             unsafe {
                 match c {
-                    LoadedCore::Standard(sc) => (0u32, 1u32, sc.rewind_available_frames.map(|f| f(sc.ctx).max(0) as u32).unwrap_or(0)),
+                    LoadedCore::Standard(sc) => (
+                        0u32,
+                        sc.get_disc_count.map(|f| f(sc.ctx).max(1) as u32).unwrap_or(1),
+                        sc.rewind_available_frames.map(|f| f(sc.ctx).max(0) as u32).unwrap_or(0),
+                    ),
                     LoadedCore::Saturn(sc) => (
                         sc.disc_get_index.map(|f| f(sc.ctx).max(0) as u32).unwrap_or(0),
                         sc.disc_get_count.map(|f| f(sc.ctx).max(1) as u32).unwrap_or(1),
                         sc.rewind_available_frames.map(|f| f(sc.ctx).max(0) as u32).unwrap_or(0),
                     ),
                     LoadedCore::Spectrum(sc) => (0u32, 1u32, sc.rewind_available_frames.map(|f| f(sc.ctx).max(0) as u32).unwrap_or(0)),
-                    LoadedCore::Windos(sc) => (0u32, sc.get_disk_count.map(|f| f(sc.ctx).max(1) as u32).unwrap_or(1), 0u32),
+                    LoadedCore::Windos(sc) => (0u32, sc.get_disk_count.map(|f| f(sc.ctx).max(1) as u32).unwrap_or(1), self.host_rewind.len()),
                     LoadedCore::StormDs(sc) => (0u32, 1u32, sc.rewind_count),
-                    LoadedCore::Libretro3ds(_) => (0u32, 1u32, 0u32),
+                    LoadedCore::Libretro3ds(_) => (0u32, 1u32, self.host_rewind.len()),
                 }
             }
         } else {
             (0, 1, 0)
         };
+        let (plat, sc_cnt, _) = resolve_platform_and_screens(
+            spec::SLUG,
+            spec::SPEC.has_dual_screen,
+            self.current_rom_path.as_deref(),
+            self.video_w,
+            self.video_h,
+            self.single_screen_mode,
+        );
         let err = self.last_error.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Ok(mut t) = self.telemetry.lock() {
             t.running = self.running_flag.load(Ordering::Relaxed);
             t.paused = self.paused_flag.load(Ordering::Relaxed);
             t.core_loaded = self.loaded_flag.load(Ordering::Relaxed);
+            t.active_platform = plat.to_string();
+            t.screen_count = sc_cnt;
             t.game_id = self.game_id.clone();
             t.game_title = self.game_title.clone();
             t.fps = fps;
@@ -2782,8 +3782,13 @@ impl EmuRunner {
             t.width = self.video_w as u32;
             t.height = self.video_h as u32;
             t.aspect = self.aspect;
+            t.disc_index = disc_idx;
+            t.disc_count = disc_cnt;
+            t.ra_hardcore = self.hardcore;
             t.rewind_frames = rewind_f;
             t.fast_forward = self.fast_forward;
+            t.speed_multiplier = self.fast_forward;
+            t.speed_label = format_speed_label(self.fast_forward);
             t.audio_underruns = self.audio.underruns();
             t.audio_fill_ratio = self.audio.fill_ratio();
             t.xinput_connected = self.input.connected_mask();
@@ -2850,5 +3855,66 @@ mod tests {
         let m = remap_keys_for_prefix(input::HKEY_L3 | input::HKEY_L2 | input::HKEY_R2, "storm_n64");
         assert_ne!(m & (1 << 8), 0);
         assert_ne!(m & (1 << 9), 0);
+        let m_cleft_only = remap_keys_for_prefix(input::HKEY_R2, "storm_n64");
+        assert_ne!(m_cleft_only & (1 << 9), 0);
+    }
+
+    #[test]
+    fn keymap_gcw_separates_r3_and_z_and_saturn_select_stv() {
+        let gcw_r3 = remap_keys_for_prefix(input::HKEY_R3, "storm_gcw");
+        assert_ne!(gcw_r3 & (1 << 29), 0);
+        assert_eq!(gcw_r3 & (1 << 4), 0);
+        let sat = remap_keys_for_prefix(input::HKEY_SELECT | input::HKEY_L2 | input::HKEY_R2, "storm_saturn");
+        assert_ne!(sat & (1 << 13), 0);
+        assert_ne!(sat & (1 << 10), 0);
+        assert_ne!(sat & (1 << 11), 0);
+        let (plat, sc, _) = resolve_platform_and_screens("SATURN", false, Some(Path::new("vfremix.zip")), 320, 224, false);
+        assert_eq!(plat, "stv");
+        assert_eq!(sc, 1);
+    }
+
+    #[test]
+    fn vb_single_screen_yields_one_screen_and_no_dual_flag() {
+        for rom in ["WarioLand.vb", "RedAlarm.vboy"] {
+            let (plat, sc, dual_flag) =
+                resolve_platform_and_screens("3DS", true, Some(Path::new(rom)), 384, 224, false);
+            assert_eq!(plat, "virtual_boy");
+            assert_eq!(sc, 1);
+            assert!(!dual_flag, "FRAME_FLAG_DUAL_STACKED must not be set for {rom}");
+        }
+        let (plat_3ds, sc_3ds, dual_3ds) =
+            resolve_platform_and_screens("3DS", true, Some(Path::new("Game.3ds")), 400, 480, false);
+        assert_eq!(plat_3ds, "3ds");
+        assert_eq!(sc_3ds, 2);
+        assert!(dual_3ds);
+    }
+
+    #[test]
+    fn speed_pacing_covers_half_to_max() {
+        let presets: &[(f32, &str, u32, bool)] = &[
+            (0.5, "0.5X", 1, false),
+            (1.0, "1X", 1, false),
+            (2.0, "2X", 2, false),
+            (3.0, "3X", 3, false),
+            (4.0, "4X", 4, false),
+            (5.0, "5X", 5, false),
+            (6.0, "6X", 6, false),
+            (0.0, "MAX", 1, true),
+            (16.0, "MAX", 1, true),
+        ];
+        let base_ns = (1_000_000_000.0 / 60.0f64) as i64;
+        for &(raw, label, exp_steps, exp_unthrottled) in presets {
+            assert_eq!(format_speed_label(raw), label);
+            let (steps, target_ns, unthrottled) = compute_speed_pacing(raw, 60.0);
+            assert_eq!(steps, exp_steps);
+            assert_eq!(unthrottled, exp_unthrottled);
+            if (raw - 0.5).abs() < 0.01 {
+                assert!((target_ns - base_ns * 2).abs() <= 2);
+            } else if exp_unthrottled {
+                assert_eq!(target_ns, 0);
+            } else {
+                assert_eq!(target_ns, base_ns);
+            }
+        }
     }
 }

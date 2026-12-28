@@ -96,12 +96,14 @@
         <item>Die Bildschirmsteuerung ist immer ausgeblendet.</item>
     </string-array>
     <string-array name="fast_forward_speed_multiplier_options" tools:ignore="InconsistentArrays">
-        <item>Unbegrenzt</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="rom_icon_filtering_options" tools:ignore="InconsistentArrays">
         <item>Keine (Pixelig)</item>
@@ -230,7 +232,6 @@
         <item>Nintendo Super Famicom / SNES (Vier Farben)</item>
         <item>Nintendo Switch Neon (Rot und Blau)</item>
         <item>Nintendo Switch OLED (Mattweiß)</item>
-        <item>Nintendo Virtual Boy (Laser-Rot und Void)</item>
         <item>Nintendo Wii (Kristallweiß und Blau)</item>
         <item>Nintendo Wii U (Dunkelschiefer und Cyan)</item>
         <item>STORM ARCADE RETRO (Klassischer Arcade-Automat / 4 Farben)</item>

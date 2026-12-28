@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.diagnostics
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.app.ActivityManager
 import android.content.ClipData
 import android.content.Context
@@ -68,7 +70,7 @@ object ProblemReportGenerator {
                 generateAndShare(activity, lastRom)
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     fun generateAndShare(activity: AppCompatActivity, lastRom: Rom? = null) {

@@ -258,12 +258,14 @@
     <string name="background_deleted">Plano de fundo deletado</string>
     <string name="background_add_processing_failed">Falha ao processar a imagem de plano de fundo selecionada. Certifique-se de que não está corrompida.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Ilimitado</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="rom_icon_filtering_options">
         <item>Nenhum (Pixelado)</item>
@@ -598,8 +600,6 @@
     <string name="pause_hint_accept">Confirmar</string>
     <string name="pause_hint_resume">Continuar</string>
     <string name="pause_hint_back">Voltar</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">Abrir</string>
     <string name="external_hint_favorite">Favorito</string>
     <string name="save_state_slot_quick">RÁPIDO</string>
@@ -1806,7 +1806,6 @@ Importá-los para o STORM DS?</string>
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1845,4 +1844,23 @@ Importá-los para o STORM DS?</string>
     <string name="storm_walkthrough_applied">Código ativado</string>
     <string name="storm_walkthrough_open">Abrir</string>
     <string name="storm_walkthrough_opacity">Opacidade</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MÁX</string>
+    <string name="rewind_speed_fmt">Retroceder %s</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Salvamento rápido</string>
+    <string name="a11y_hotkey_load">Carregamento rápido</string>
+    <string name="a11y_hotkey_ff">Avanço rápido</string>
+    <string name="a11y_hotkey_rewind">Retroceder</string>
+    <string name="a11y_hotkey_screenshot">Captura de tela</string>
+    <string name="a11y_hotkey_mode">Modo de controle</string>
+    <string name="a11y_hotkey_swap">Trocar telas</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

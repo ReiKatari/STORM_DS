@@ -1,5 +1,8 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.installImmersiveGuard
+
 import android.app.Activity
 import android.app.Dialog
 import android.content.ComponentName
@@ -29,11 +32,16 @@ class FreedrenoRestartDialog : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         isCancelable = false
-        return AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
+        val dialog = AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.freedreno_settings)
             .setMessage(R.string.freedreno_restart)
             .setPositiveButton(R.string.freedreno_restart_button, null)
             .create()
+        dialog.setOnShowListener {
+            dialog.window?.installImmersiveGuard()
+        }
+        dialog.window?.applyImmersiveFullscreen()
+        return dialog
     }
 
     override fun onStart() {

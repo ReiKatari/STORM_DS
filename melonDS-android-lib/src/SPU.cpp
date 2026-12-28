@@ -2283,6 +2283,7 @@ void SPU::InitOutput()
             free(OutputBuffer);
         OutputBuffer = (s16*) malloc(2 * newBufferSize * 2);
         OutputBufferSize = newBufferSize;
+        OutputBufferSizeAtomic.store(newBufferSize, std::memory_order_release);
     }
 
     memset(OutputBuffer, 0, 2*OutputBufferSize*2);
@@ -2340,7 +2341,8 @@ int SPU::ReadOutput(s16* data, int samples)
     if (modoEsperado == 2)
         return 0;
 
-    Platform::Mutex_Lock(AudioLock);
+    if (!Platform::Mutex_TryLock(AudioLock))
+        return 0;
     if (OutputLogicalLevelLocked() == 0)
     {
         Platform::Mutex_Unlock(AudioLock);
@@ -2365,9 +2367,7 @@ int SPU::ReadOutputAdaptivo(
     if (samples <= 0)
         return 0;
 
-    Platform::Mutex_Lock(AudioLock);
-    const int capacidad = (int)OutputBufferSize;
-    Platform::Mutex_Unlock(AudioLock);
+    const int capacidad = static_cast<int>(OutputBufferSizeAtomic.load(std::memory_order_acquire));
     const OutputAdaptiveGeometry geometry =
         GetOutputAdaptiveGeometry((u32)capacidad,
             OutputControlCapacity.load(std::memory_order_acquire));
@@ -2489,7 +2489,14 @@ int SPU::ReadOutputAdaptivo(
     u64 nivelLogico;
     int leidos = 0;
 
-    Platform::Mutex_Lock(AudioLock);
+    if (!Platform::Mutex_TryLock(AudioLock))
+    {
+        if (observation)
+        {
+            observation->unclassifiedFrames = static_cast<u32>(samples);
+        }
+        return 0;
+    }
     const u32 resetEpoch = AdaptResetEpoch.load(std::memory_order_acquire);
     if (observation)
     {

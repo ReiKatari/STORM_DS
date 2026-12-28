@@ -28,7 +28,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-3d btn-ghost btn-sm" id="btnSavesReveal" type="button">${app.esc(app.t("btn_open_folder"))}</button>
-            <button class="btn-3d btn-ghost btn-sm" id="btnSavesUndo" type="button">${app.esc(app.t("btn_undo_load"))}</button>
+            <button class="btn-3d btn-ghost btn-sm ${app.settings && app.settings.ra_hardcore ? "disabled" : ""}" id="btnSavesUndo" type="button" ${app.settings && app.settings.ra_hardcore ? `aria-disabled="true" title="${app.esc(app.t("ra_hc_blocked"))}"` : ""}>${app.esc(app.t("btn_undo_load"))}</button>
             ${app.state.running ? `<button class="btn-3d btn-primary btn-sm" id="btnSavesNewManual" type="button">${app.esc(app.t("btn_new_save"))}</button>` : ""}
           </div>
         </div>
@@ -52,7 +52,7 @@
               <div style="font-size:11.5px;color:var(--muted)">${app.esc(sv.game_title)}</div>
               <div style="font-size:11px;color:var(--muted)" class="tabular">${app.esc(app.fmtSize(sv.size_bytes))} - ${app.esc((sv.created_at || "").slice(0, 16).replace("T", " "))}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-                ${sv.kind !== "sram" ? `<button class="btn-3d btn-primary btn-xs" data-sv-load="${app.esc(sv.file_name)}" type="button">${app.esc(app.t("hk_load"))}</button>` : ""}
+                ${sv.kind !== "sram" ? `<button class="btn-3d btn-primary btn-xs ${app.settings && app.settings.ra_hardcore ? "disabled" : ""}" data-sv-load="${app.esc(sv.file_name)}" type="button" ${app.settings && app.settings.ra_hardcore ? `aria-disabled="true" title="${app.esc(app.t("ra_hc_blocked"))}"` : ""}>${app.esc(app.t("hk_load"))}</button>` : ""}
                 ${sv.kind !== "sram" ? `<button class="btn-3d btn-ghost btn-xs" data-sv-ren="${app.esc(sv.file_name)}" type="button">${app.esc(app.t("btn_rename"))}</button>` : ""}
                 ${sv.kind !== "sram" ? `<button class="btn-3d btn-ghost btn-xs" data-sv-dup="${app.esc(sv.file_name)}" type="button">${app.esc(app.t("btn_duplicate"))}</button>` : ""}
                 <button class="btn-3d btn-ghost btn-xs" data-sv-rev="${app.esc(sv.id)}" type="button">${app.esc(app.t("btn_reveal"))}</button>
@@ -68,25 +68,29 @@
       if (rv) rv.onclick = () => app.api("/api/saves/reveal", { method: "POST", body: "{}" }).catch(() => {});
       const un = document.getElementById("btnSavesUndo");
       if (un) un.onclick = async () => {
+        if (app.settings && app.settings.ra_hardcore) { app.toast(app.t("ra_hc_blocked"), "error"); return; }
         const r = await app.api("/api/saves/undo", { method: "POST", body: "{}" }).catch(() => null);
         app.toast(r && r.ok ? app.t("toast_saved") : app.t("saves_no_undo"), r && r.ok ? "success" : "info");
       };
       const nm = document.getElementById("btnSavesNewManual");
-      if (nm) nm.onclick = () => {
-        const label = prompt(app.t("prompt_save_name"), "Checkpoint");
+      if (nm) nm.onclick = async () => {
+        const label = await app.modalPrompt(app.t("prompt_save_name"), "Checkpoint");
         if (!label) return;
         app.api("/api/saves/save", { method: "POST", body: JSON.stringify({ label }) })
           .then(() => { app.toast(app.t("toast_saved"), "success"); this.renderSavesView(root, app); })
           .catch((e) => app.toast(e.message, "error"));
       };
       root.querySelectorAll("[data-sv-load]").forEach((b) => {
-        b.onclick = () => app.api("/api/saves/load", { method: "POST", body: JSON.stringify({ file_name: b.dataset.svLoad }) })
-          .then(() => app.toast(app.t("hk_load"), "success"))
-          .catch((e) => app.toast(e.message, "error"));
+        b.onclick = () => {
+          if (app.settings && app.settings.ra_hardcore) { app.toast(app.t("ra_hc_blocked"), "error"); return; }
+          app.api("/api/saves/load", { method: "POST", body: JSON.stringify({ file_name: b.dataset.svLoad }) })
+            .then(() => app.toast(app.t("hk_load"), "success"))
+            .catch((e) => app.toast(e.message, "error"));
+        };
       });
       root.querySelectorAll("[data-sv-ren]").forEach((b) => {
-        b.onclick = () => {
-          const l = prompt(app.t("btn_rename"), "");
+        b.onclick = async () => {
+          const l = await app.modalPrompt(app.t("btn_rename"), "");
           if (!l) return;
           app.api("/api/saves/rename", { method: "POST", body: JSON.stringify({ file_name: b.dataset.svRen, label: l }) })
             .then(() => this.renderSavesView(root, app));
@@ -100,8 +104,8 @@
         b.onclick = () => app.api("/api/saves/reveal", { method: "POST", body: JSON.stringify({ id: b.dataset.svRev }) });
       });
       root.querySelectorAll("[data-sv-del]").forEach((b) => {
-        b.onclick = () => {
-          if (!confirm(app.t("confirm_delete"))) return;
+        b.onclick = async () => {
+          if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
           app.api("/api/saves/delete", { method: "POST", body: JSON.stringify({ id: b.dataset.svDel }) })
             .then(() => this.renderSavesView(root, app));
         };
@@ -205,7 +209,7 @@
       root.querySelectorAll("[data-fdel]").forEach((b) => {
         b.onclick = async (ev) => {
           ev.stopPropagation();
-          if (!confirm(app.t("confirm_delete"))) return;
+          if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
           await app.api(`/api/media/${kind}/delete`, { method: "POST", body: JSON.stringify({ rel_path: b.dataset.fdel }) });
           if (this.mediaFolder[kind] === b.dataset.fdel) this.mediaFolder[kind] = "";
           this.renderMediaView(root, app, kind);
@@ -225,7 +229,7 @@
       });
       root.querySelectorAll("[data-mren]").forEach((b) => {
         b.onclick = async () => {
-          const nn = prompt(app.t("btn_rename"), b.dataset.mren.split("/").pop());
+          const nn = await app.modalPrompt(app.t("btn_rename"), b.dataset.mren.split("/").pop());
           if (!nn) return;
           await app.api(`/api/media/${kind}/rename`, { method: "POST", body: JSON.stringify({ rel_path: b.dataset.mren, new_name: nn }) })
             .catch((e) => app.toast(e.message, "error"));
@@ -235,7 +239,7 @@
       root.querySelectorAll("[data-mtag]").forEach((b) => {
         b.onclick = async () => {
           const item = this.mediaList[kind].find((i) => i.rel_path === b.dataset.mtag);
-          const raw = prompt(app.t("prompt_tags"), item ? item.tags.join(", ") : "");
+          const raw = await app.modalPrompt(app.t("prompt_tags"), item ? item.tags.join(", ") : "");
           if (raw === null) return;
           const tags = raw.split(",").map((s) => s.trim()).filter(Boolean);
           await app.api(`/api/media/${kind}/meta`, { method: "POST", body: JSON.stringify({ rel_path: b.dataset.mtag, tags }) });
@@ -244,7 +248,7 @@
       });
       root.querySelectorAll("[data-mdel]").forEach((b) => {
         b.onclick = async () => {
-          if (!confirm(app.t("confirm_delete"))) return;
+          if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
           await app.api(`/api/media/${kind}/delete`, { method: "POST", body: JSON.stringify({ rel_path: b.dataset.mdel }) });
           this.renderMediaView(root, app, kind);
         };
@@ -252,7 +256,7 @@
 
       const nf = document.getElementById("btnMediaNewFolder");
       if (nf) nf.onclick = async () => {
-        const name = prompt(app.t("btn_new_folder"), "");
+        const name = await app.modalPrompt(app.t("btn_new_folder"), "");
         if (!name) return;
         await app.api(`/api/media/${kind}/folder`, { method: "POST", body: JSON.stringify({ parent: folder, name }) });
         this.renderMediaView(root, app, kind);
@@ -302,7 +306,7 @@
         document.getElementById("mvNext").onclick = () => { idx = (idx + 1) % list.length; render(); };
         document.getElementById("mvReveal").onclick = () => app.api(`/api/media/${kind}/reveal`, { method: "POST", body: JSON.stringify({ rel_path: item.rel_path }) });
         document.getElementById("mvDel").onclick = async () => {
-          if (!confirm(app.t("confirm_delete"))) return;
+          if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
           await app.api(`/api/media/${kind}/delete`, { method: "POST", body: JSON.stringify({ rel_path: item.rel_path }) });
           list.splice(idx, 1);
           if (!list.length) { app.closeModal(); app.render(); } else { idx = idx % list.length; render(); }
@@ -327,6 +331,13 @@
           });
           app.toast(app.t("toast_saved"), "success");
         };
+        const onKey = (ev) => {
+          if (ev.key === "ArrowLeft") { ev.preventDefault(); idx = (idx - 1 + list.length) % list.length; render(); }
+          else if (ev.key === "ArrowRight") { ev.preventDefault(); idx = (idx + 1) % list.length; render(); }
+          else if (ev.key === "Escape") { ev.preventDefault(); app.closeModal(); }
+        };
+        document.addEventListener("keydown", onKey);
+        app.modalCleanup = () => document.removeEventListener("keydown", onKey);
       };
       render();
     },
@@ -351,7 +362,7 @@
           </div>
         </div>
         <div class="lib-toolbar" style="margin-bottom:14px">
-          <div class="search-box"><input class="storm-input" id="noteSearch" type="text" placeholder="${app.esc(app.t("search_ph"))}" value="${app.esc(this.notesSearch)}"/></div>
+          <div class="search-box"><svg viewBox="0 0 24 24" fill="var(--ico-cyan)" fill-opacity="0.18" stroke="var(--ico-cyan)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="storm-input" id="noteSearch" type="text" placeholder="${app.esc(app.t("search_ph"))}" value="${app.esc(this.notesSearch)}"/></div>
         </div>
         ${notes.length ? `<div class="notes-grid">${notes.map((n) => `
           <div class="card note-card" style="border-top:3px solid ${app.esc(n.color || "#8b5cf6")}">
@@ -370,7 +381,21 @@
       const ns = document.getElementById("noteSearch");
       if (ns) ns.oninput = () => { this.notesSearch = ns.value; this.renderNotesView(root, app); };
       const ne = document.getElementById("btnNoteExport");
-      if (ne) ne.onclick = () => { window.open(`/api/notes/export?token=${encodeURIComponent(app.token)}`, "_blank"); };
+      if (ne) ne.onclick = async () => {
+        try {
+          const md = await app.api("/api/notes/export");
+          const blob = new Blob([typeof md === "string" ? md : JSON.stringify(md, null, 2)], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "storm_notes.md";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          app.toast(app.t("notes_exported"), "success");
+        } catch (err) { app.toast(err.message, "error"); }
+      };
       const nn = document.getElementById("btnNoteNew");
       if (nn) nn.onclick = () => this.openNoteEditor(app, { id: "", title: "", content: "", color: colors[0], pinned: false, tags: [], game_id: app.state.game_id || "", game_title: app.state.game_title || "" }, () => this.renderNotesView(root, app));
       root.querySelectorAll("[data-nedit]").forEach((b) => {
@@ -381,7 +406,7 @@
       });
       root.querySelectorAll("[data-ndel]").forEach((b) => {
         b.onclick = async () => {
-          if (!confirm(app.t("confirm_delete"))) return;
+          if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
           await app.api("/api/notes/delete", { method: "POST", body: JSON.stringify({ id: b.dataset.ndel }) });
           this.renderNotesView(root, app);
         };
@@ -484,7 +509,7 @@
       document.getElementById("colCancel").onclick = () => app.closeModal();
       const cd = document.getElementById("colDel");
       if (cd) cd.onclick = async () => {
-        if (!confirm(app.t("confirm_delete"))) return;
+        if (!(await app.modalConfirm(app.t("btn_delete"), app.t("confirm_delete")))) return;
         const r = await app.api("/api/collections/delete", { method: "POST", body: JSON.stringify({ id: existing.id }) });
         app.collections = r.collections || [];
         if (app.nav === "col:" + existing.id) app.nav = "library";

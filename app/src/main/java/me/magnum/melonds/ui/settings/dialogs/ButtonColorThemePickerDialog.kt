@@ -61,7 +61,6 @@ internal fun resolveButtonSwatches(key: String): ButtonSwatchColors {
             glow = Color(0xFF0AB9E6),
         )
         "switch_oled" -> solid(0xFFF8FAFC, 0xFFCBD5E1, 0xFF94A3B8)
-        "virtual_boy" -> solid(0xFF2B0008, 0xFF0A0002, 0xFFFF0033)
         "gamecube_indigo" -> ButtonSwatchColors(
             capA = Color(0xFF00B894) to Color(0xFF006266),
             capB = Color(0xFFD63031) to Color(0xFF740E10),

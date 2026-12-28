@@ -18,6 +18,7 @@ fn main() {
     println!("cargo:rerun-if-changed=ui/shaders.js");
     println!("cargo:rerun-if-changed=ui/viewport.js");
     println!("cargo:rerun-if-changed=ui/guide.js");
+    println!("cargo:rerun-if-changed=ui/walkthrough.js");
     println!("cargo:rerun-if-changed=ui/app.js");
     println!("cargo:rerun-if-changed=build.rs");
 
@@ -35,13 +36,14 @@ fn main() {
         if Path::new(icon_rel).exists() {
             res.set_icon(icon_rel);
         }
-        res.set("ProductName", "STORM NES");
-        res.set("FileDescription", "STORM NES");
+        res.set("ProductName", "STORM DS");
+        res.set("FileDescription", "STORM DS");
+        res.set("OriginalFilename", "STORM DS.exe");
         res.set("CompanyName", "STORM TEAM");
         res.set("ProductVersion", clean_ver);
         res.set("FileVersion", &win_ver);
 
-        let manifest_name = "STORM NES"
+        let manifest_name = "STORM DS"
             .chars()
             .map(|c| if c.is_ascii_alphanumeric() { c } else { '.' })
             .collect::<String>();
@@ -50,7 +52,7 @@ fn main() {
             r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <assemblyIdentity version="{win_ver}" processorArchitecture="*" name="{manifest_name}.App" type="win32"/>
-  <description>STORM NES</description>
+  <description>STORM DS</description>
   <dependency>
     <dependentAssembly>
       <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>

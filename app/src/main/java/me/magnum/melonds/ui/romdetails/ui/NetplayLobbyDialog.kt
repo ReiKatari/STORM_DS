@@ -263,6 +263,7 @@ fun NetplayLobbyDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()

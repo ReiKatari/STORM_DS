@@ -297,6 +297,36 @@ namespace MelonDSAndroid
         return retryableTransition && result == oboe::Result::ErrorInvalidState;
     }
 
+    void applyPendingOutputBufferSize()
+    {
+        const int32_t pending = storm_ds_take_pending_buffer_frames();
+        if (pending <= 0)
+            return;
+
+        std::shared_ptr<AudioOutputBundle> target;
+        {
+            std::lock_guard<std::mutex> stateLock(audioOutputStateMutex);
+            if (!audioOutputBundle ||
+                !audioOutputBundle->ready ||
+                audioOutputShuttingDown ||
+                !audioOutputConfigured)
+            {
+                return;
+            }
+            target = audioOutputBundle;
+        }
+
+        std::lock_guard<std::mutex> operationLock(target->operationMutex);
+        if (target->stream && target->stream->getState() < oboe::StreamState::Closing)
+        {
+            const int32_t cap = target->stream->getBufferCapacityInFrames();
+            if (cap > 0)
+            {
+                target->stream->setBufferSizeInFrames(std::min(cap, pending));
+            }
+        }
+    }
+
     class AudioOutputRunWorker
     {
     public:

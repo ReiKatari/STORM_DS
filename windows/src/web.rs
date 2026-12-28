@@ -363,6 +363,7 @@ pub async fn start_local_server(
         .route("/api/notes", get(api_notes_list).post(api_notes_save))
         .route("/api/notes/delete", post(api_notes_delete))
         .route("/api/notes/export", get(api_notes_export))
+        .route("/api/notes/export_save", post(api_notes_export_save))
         // Saves Manager (Item 6)
         .route("/api/saves", get(api_saves_list))
         .route("/api/saves/thumb/{file}", get(api_saves_thumb))
@@ -496,7 +497,9 @@ fn spawn_ra_runtime_loop(st: Arc<WebState>) {
                 if let Ok(mut g) = st.ra_state.lock() {
                     g.rich_presence_text = rp.clone();
                 }
-                st.ra.send_ping(game_id, &rp, &game_hash, hardcore).await;
+                if st.library.read(|ls| ls.settings.ra_presence) {
+                    st.ra.send_ping(game_id, &rp, &game_hash, hardcore).await;
+                }
                 let _ = st.ra.flush_pending_queue().await;
             }
         }
@@ -667,8 +670,50 @@ async fn serve_asset_file(AxumPath(rel): AxumPath<String>) -> Response {
     }
 }
 
+fn hardcore_forbidden(action: &str) -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({
+            "ok": false,
+            "hardcore_blocked": true,
+            "action": action,
+            "error": format!("Blocked in RetroAchievements Hardcore mode: {action}"),
+        })),
+    )
+        .into_response()
+}
+
+fn parse_speed_json_val(val: &Value) -> Option<f32> {
+    if let Some(num) = val.as_f64() {
+        return Some(crate::core_abi::normalize_speed_mult(num as f32));
+    }
+    if let Some(sv) = val.as_str() {
+        let t = sv.trim();
+        if t.eq_ignore_ascii_case("max") {
+            return Some(0.0);
+        }
+        if let Ok(num) = t.trim_end_matches(['x', 'X']).parse::<f32>() {
+            return Some(crate::core_abi::normalize_speed_mult(num));
+        }
+    }
+    None
+}
+
 async fn api_spec() -> Json<Value> {
-    let buttons: Value = serde_json::from_str(spec::SPEC.buttons_spec_json).unwrap_or_else(|_| json!([]));
+    let buttons_spec: Value = serde_json::from_str(spec::SPEC.buttons_spec_json).unwrap_or_else(|_| json!({}));
+    let buttons: Vec<Value> = if let Some(arr) = buttons_spec.as_array() {
+        arr.clone()
+    } else {
+        buttons_spec
+            .get("buttons")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default()
+    };
+    let has_keypad = buttons_spec
+        .get("has_keypad")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(spec::SPEC.has_12key);
     let short_name = spec::APP_NAME.strip_prefix("STORM ").unwrap_or(spec::APP_NAME);
     Json(json!({
         "name": spec::APP_NAME,
@@ -692,6 +737,7 @@ async fn api_spec() -> Json<Value> {
         "has_vmu": spec::SPEC.has_vmu,
         "has_keyboard": spec::SPEC.has_keyboard,
         "has_12key": spec::SPEC.has_12key,
+        "has_keypad": has_keypad,
         "has_turbo": spec::SPEC.has_turbo,
         "has_lid_close": spec::SPEC.has_lid_close,
         "has_cheats": true,
@@ -701,13 +747,24 @@ async fn api_spec() -> Json<Value> {
         "os_name": std::env::consts::OS,
         "default_aspect": spec::SPEC.default_aspect,
         "buttons_spec_json": spec::SPEC.buttons_spec_json,
+        "buttons_spec": buttons_spec,
         "buttons": buttons,
     }))
 }
 
 async fn api_state(State(st): State<Arc<WebState>>) -> Json<Value> {
     let tel = st.core.telemetry();
-    Json(serde_json::to_value(&tel).unwrap_or_else(|_| json!({})))
+    let mut val = serde_json::to_value(&tel).unwrap_or_else(|_| json!({}));
+    if let Some(map) = val.as_object_mut() {
+        map.insert("speed_multiplier".to_string(), json!(tel.fast_forward));
+        map.insert("speed_label".to_string(), json!(tel.speed_label));
+        map.insert("fast_forward".to_string(), json!(tel.fast_forward));
+        map.insert("active_platform".to_string(), json!(tel.active_platform));
+        map.insert("screen_count".to_string(), json!(tel.screen_count));
+        map.insert("disc_index".to_string(), json!(tel.disc_index));
+        map.insert("disc_count".to_string(), json!(tel.disc_count));
+    }
+    Json(val)
 }
 
 async fn api_stats(State(st): State<Arc<WebState>>) -> Json<Value> {
@@ -749,6 +806,9 @@ async fn api_get_settings(State(st): State<Arc<WebState>>) -> Json<Value> {
         map.insert("muted".to_string(), json!(s.audio_muted));
         map.insert("audio_latency".to_string(), json!(s.audio_latency_ms));
         map.insert("ff_speed".to_string(), json!(s.fast_forward_mult));
+        map.insert("speed_multiplier".to_string(), json!(s.fast_forward_mult));
+        map.insert("ecosystem_sync".to_string(), json!(s.ecosystem_sync));
+        map.insert("ecosystem_profile_sync".to_string(), json!(s.ecosystem_sync));
         map.insert("show_pad".to_string(), json!(s.overlay_visible));
         if let Ok(extra) = st.extra_settings.lock() {
             for (k, v) in extra.iter() {
@@ -787,9 +847,14 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
             s_str!("accent", s.accent);
             s_str!("font", s.font);
             if let Some(v) = m.get("language").or_else(|| m.get("lang")).and_then(|x| x.as_str()) { s.language = storage::normalize_language_code(v); }
-            if let Some(v) = m.get("ui_scale").and_then(|x| x.as_f64()) { s.ui_scale = v.clamp(0.75, 1.5); }
+            if let Some(v) = m.get("ui_scale").and_then(|x| x.as_f64()) { s.ui_scale = v.clamp(0.75, 2.0); }
             s_bool!("compact_mode", s.compact_mode);
             s_bool!("sidebar_collapsed", s.sidebar_collapsed);
+            s_u32!("sidebar_width", s.sidebar_width, 224, 420);
+            if let Some(v) = m.get("ecosystem_sync").or_else(|| m.get("ecosystem_profile_sync")).and_then(|x| x.as_bool()) {
+                s.ecosystem_sync = v;
+            }
+            s_bool!("single_screen_mode", s.single_screen_mode);
             s_bool!("close_to_tray", s.close_to_tray);
             s_str!("region", s.region);
             s_str!("view_mode", s.view_mode);
@@ -800,9 +865,19 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
             s_bool!("integer_scale", s.integer_scale);
             s_u32!("upscale_factor", s.upscale_factor, 1, 4);
             s_bool!("bezel_enabled", s.bezel_enabled);
-            s_str!("bezel_id", s.bezel_id);
+            if let Some(v) = m.get("bezel_id").and_then(|x| x.as_str()) {
+                s.bezel_id = v.to_string();
+                if !m.contains_key("bezel_enabled") {
+                    s.bezel_enabled = !v.trim().is_empty() && v != "none";
+                }
+            }
             s_bool!("skin3d_enabled", s.skin3d_enabled);
-            s_str!("skin3d_id", s.skin3d_id);
+            if let Some(v) = m.get("skin3d_id").and_then(|x| x.as_str()) {
+                s.skin3d_id = v.to_string();
+                if !m.contains_key("skin3d_enabled") {
+                    s.skin3d_enabled = !v.trim().is_empty() && v != "none";
+                }
+            }
             s_bool!("tv_calibration_background", s.tv_calibration_background);
             s_f32!("brightness", s.tv_calibration.brightness, 0.3, 2.0);
             s_f32!("contrast", s.tv_calibration.contrast, 0.3, 2.0);
@@ -822,14 +897,25 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
             if let Some(v) = m.get("audio_muted").or_else(|| m.get("muted")).and_then(|x| x.as_bool()) { s.audio_muted = v; }
             s_str!("sample_rate", s.sample_rate);
             if let Some(v) = m.get("audio_latency_ms").or_else(|| m.get("audio_latency")).and_then(|x| x.as_u64()) { s.audio_latency_ms = (v as u32).clamp(16, 200); }
-            if let Some(v) = m.get("audio_stereo_panorama").and_then(|x| x.as_u64()) { s.audio_stereo_panorama = (v as u8).min(12); }
-            if let Some(v) = m.get("compiler_mode").and_then(|x| x.as_u64()) { s.compiler_mode = v as u32; }
-            if let Some(v) = m.get("fast_forward_mult").or_else(|| m.get("ff_speed")).and_then(|x| x.as_f64()) { s.fast_forward_mult = (v as f32).clamp(1.0, 8.0); }
+            if let Some(v) = m.get("audio_stereo_panorama").and_then(crate::models::parse_stereo_panorama_json) {
+                s.audio_stereo_panorama = v;
+            }
+            if let Some(v) = m.get("compiler_mode").and_then(crate::models::parse_compiler_mode_json) {
+                s.compiler_mode = v;
+            }
+            if let Some(val) = m.get("speed_multiplier").or_else(|| m.get("fast_forward_mult")).or_else(|| m.get("ff_speed")) {
+                if let Some(norm) = parse_speed_json_val(val) {
+                    s.fast_forward_mult = norm;
+                }
+            }
             s_bool!("rewind_enabled", s.rewind_enabled);
             s_u32!("rewind_buffer_mb", s.rewind_buffer_mb, 4, 256);
             s_u32!("run_ahead", s.run_ahead, 0, 4);
             s_bool!("auto_save_sram", s.auto_save_sram);
             if let Some(v) = m.get("dual_screen_layout").or_else(|| m.get("dual_layout")).and_then(|x| x.as_str()) { s.dual_screen_layout = v.to_string(); }
+            s_bool!("vmu_visible", s.vmu_visible);
+            if let Some(v) = m.get("vmu_x").and_then(|x| x.as_i64()) { s.vmu_x = (v as i32).clamp(-2000, 4000); }
+            if let Some(v) = m.get("vmu_y").and_then(|x| x.as_i64()) { s.vmu_y = (v as i32).clamp(-2000, 4000); }
             if let Some(v) = m.get("overlay_visible").or_else(|| m.get("show_pad")).and_then(|x| x.as_bool()) { s.overlay_visible = v; }
             s_f32!("overlay_opacity", s.overlay_opacity, 0.2, 1.0);
             s_f32!("overlay_scale", s.overlay_scale, 0.6, 1.5);
@@ -885,6 +971,12 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
                 for (k, v) in m {
                     extra.insert(k.clone(), v.clone());
                 }
+                extra.insert("speed_multiplier".to_string(), json!(s.fast_forward_mult));
+                extra.insert("ff_speed".to_string(), json!(s.fast_forward_mult));
+                extra.insert("ecosystem_sync".to_string(), json!(s.ecosystem_sync));
+                extra.insert("ecosystem_profile_sync".to_string(), json!(s.ecosystem_sync));
+                extra.insert("audio_stereo_panorama".to_string(), json!(s.audio_stereo_panorama));
+                extra.insert("compiler_mode".to_string(), json!(s.compiler_mode));
             }
         }
         let _ = storage::save_settings(s);
@@ -896,9 +988,26 @@ async fn api_save_settings(State(st): State<Arc<WebState>>, Json(patch): Json<Va
     st.core.set_audio_volume(updated.audio_volume);
     st.core.set_audio_muted(updated.audio_muted);
     st.core.set_audio_latency_ms(updated.audio_latency_ms);
+    st.core.set_audio_sample_rate(updated.sample_rate.parse::<u32>().unwrap_or(48_000));
     st.core.set_stereo_panorama(updated.audio_stereo_panorama);
     st.core.set_rewind_config(updated.rewind_enabled, updated.rewind_buffer_mb);
     st.core.set_hardcore_mode(updated.ra_hardcore);
+    if updated.ra_hardcore {
+        st.core.set_cheats(Vec::new());
+        let cur_ff = st.core.telemetry().fast_forward;
+        if cur_ff > 0.0 && cur_ff < 0.99 {
+            st.core.set_fast_forward(1.0);
+        }
+    }
+    st.core.set_auto_save_sram(updated.auto_save_sram);
+    st.core.set_region(updated.region.clone());
+    st.core.set_single_screen_mode(updated.single_screen_mode);
+    st.core.set_runtime_paths(
+        storage::effective_saves_dir(&updated),
+        storage::effective_bios_dir(&updated),
+    );
+    st.core.input().set_rumble_enabled(updated.rumble);
+    st.core.input().set_turbo_hz(updated.turbo_hz);
     st.netplay.set_relay_url(&updated.netplay_relay);
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTheme {
@@ -997,7 +1106,17 @@ async fn api_library_scan(State(st): State<Arc<WebState>>, Json(body): Json<Valu
     let dirs: Vec<PathBuf> = if let Some(p) = body.get("path").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
         vec![PathBuf::from(p)]
     } else {
-        st.library.read(|s| s.settings.rom_dirs.iter().map(PathBuf::from).collect())
+        st.library.read(|s| {
+            let mut list: Vec<PathBuf> = s.settings.rom_dirs.iter().map(PathBuf::from).collect();
+            let rd = s.settings.roms_dir.trim();
+            if !rd.is_empty() {
+                let pb = PathBuf::from(rd);
+                if pb.is_dir() && !list.iter().any(|x| x == &pb) {
+                    list.push(pb);
+                }
+            }
+            list
+        })
     };
     let lib = st.library.clone();
     let summary = tokio::task::spawn_blocking(move || lib.scan_directories(&dirs)).await.unwrap_or_default();
@@ -1051,14 +1170,33 @@ async fn api_library_per_game(State(st): State<Arc<WebState>>, Json(body): Json<
     }
     st.library.write(|s| {
         let ov = s.settings.per_game.entry(id).or_insert_with(PerGameOverride::default);
-        if let Some(v) = body.get("shader").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.video_shader = Some(v.to_string()); }
+        if let Some(v) = body.get("video_shader").or_else(|| body.get("shader")).and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.video_shader = Some(v.to_string()); }
         if let Some(v) = body.get("aspect_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.aspect_mode = Some(v.to_string()); }
         if let Some(v) = body.get("region").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.region = Some(v.to_string()); }
-        if let Some(v) = body.get("bezel_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.bezel_id = Some(v.to_string()); }
-        if let Some(v) = body.get("skin3d_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.skin3d_id = Some(v.to_string()); }
+        if let Some(v) = body.get("bezel_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") {
+            ov.bezel_id = Some(v.to_string());
+            ov.bezel_enabled = Some(!v.trim().is_empty() && v != "none");
+        }
+        if let Some(v) = body.get("skin3d_id").and_then(|x| x.as_str()).filter(|x| *x != "inherit") {
+            ov.skin3d_id = Some(v.to_string());
+            ov.skin3d_enabled = Some(!v.trim().is_empty() && v != "none");
+        }
+        if let Some(v) = body.get("bezel_enabled").and_then(|x| x.as_bool()) { ov.bezel_enabled = Some(v); }
+        if let Some(v) = body.get("skin3d_enabled").and_then(|x| x.as_bool()) { ov.skin3d_enabled = Some(v); }
+        if let Some(v) = body.get("compiler_mode").and_then(crate::models::parse_compiler_mode_json) { ov.compiler_mode = Some(v); }
+        if let Some(v) = body.get("audio_latency_ms").and_then(|x| x.as_u64()) { ov.audio_latency_ms = Some((v as u32).clamp(16, 200)); }
+        if let Some(v) = body.get("audio_stereo_panorama").and_then(crate::models::parse_stereo_panorama_json) { ov.audio_stereo_panorama = Some(v); }
+        if let Some(v) = body.get("dual_screen_layout").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.dual_screen_layout = Some(v.to_string()); }
         if let Some(v) = body.get("neural_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.neural_mode = Some(v.to_string()); }
         if let Some(v) = body.get("depth3d_mode").and_then(|x| x.as_str()).filter(|x| *x != "inherit") { ov.depth3d_mode = Some(v.to_string()); }
-        if let Some(v) = body.get("upscale_factor").and_then(|x| x.as_u64()) { ov.upscale_factor = Some(v as u32); }
+        if let Some(v) = body.get("upscale_factor").and_then(|x| x.as_u64()) { ov.upscale_factor = Some((v as u32).clamp(1, 4)); }
+        if let Some(opts) = body.get("core_options").and_then(|x| x.as_object()) {
+            for (k, v) in opts {
+                if let Some(sv) = v.as_str() {
+                    ov.core_options.insert(k.clone(), sv.to_string());
+                }
+            }
+        }
         let _ = storage::save_settings(&s.settings);
     });
     Json(json!({ "ok": true }))
@@ -1177,6 +1315,28 @@ async fn api_notes_export() -> Response {
     )
 }
 
+async fn api_notes_export_save() -> Json<Value> {
+    let list = notes::list_notes(None, None);
+    let md = notes::export_markdown(&list);
+    let picked = tokio::task::spawn_blocking(|| {
+        rfd::FileDialog::new()
+            .set_file_name("storm_notes.md")
+            .add_filter("Markdown", &["md"])
+            .save_file()
+    })
+    .await
+    .ok()
+    .flatten();
+    if let Some(dest) = picked {
+        match storage::write_atomic_bytes(&dest, md.as_bytes()) {
+            Ok(()) => Json(json!({ "ok": true, "path": dest.to_string_lossy() })),
+            Err(e) => Json(json!({ "ok": false, "error": e })),
+        }
+    } else {
+        Json(json!({ "ok": false, "cancelled": true }))
+    }
+}
+
 // ---------- Saves Manager (Item 6) ----------
 async fn api_saves_list(State(st): State<Arc<WebState>>, Query(q): Query<SavesQuery>) -> Json<Value> {
     let (settings, roms) = st.library.read(|s| (s.settings.clone(), s.roms.clone()));
@@ -1226,6 +1386,9 @@ async fn api_saves_create(State(st): State<Arc<WebState>>, Json(body): Json<Valu
 
 async fn api_saves_load(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
     let settings = st.library.read(|s| s.settings.clone());
+    if settings.ra_hardcore {
+        return hardcore_forbidden("load_state");
+    }
     let file_name = body.get("file_name").and_then(|v| v.as_str()).unwrap_or("");
     let Ok((p, is_sram)) = saves_mgr::resolve_save_path(&settings, file_name) else {
         return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Invalid save file" }))).into_response();
@@ -1242,16 +1405,19 @@ async fn api_saves_load(State(st): State<Arc<WebState>>, Json(body): Json<Value>
     Json(json!({ "ok": true })).into_response()
 }
 
-async fn api_saves_undo(State(st): State<Arc<WebState>>) -> Json<Value> {
+async fn api_saves_undo(State(st): State<Arc<WebState>>) -> Response {
     let settings = st.library.read(|s| s.settings.clone());
+    if settings.ra_hardcore {
+        return hardcore_forbidden("undo_load");
+    }
     let tel = st.core.telemetry();
     let gid = storage::sanitize_id(if tel.game_id.is_empty() { "quick" } else { &tel.game_id });
     let undo_path = storage::effective_states_dir(&settings).join(format!("{gid}.undo.state"));
     if undo_path.exists() {
         st.core.load_state(undo_path);
-        Json(json!({ "ok": true }))
+        Json(json!({ "ok": true })).into_response()
     } else {
-        Json(json!({ "ok": false, "error": "No undo backup available" }))
+        Json(json!({ "ok": false, "error": "No undo backup available" })).into_response()
     }
 }
 
@@ -1603,11 +1769,92 @@ async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value
     if !rom_path.exists() {
         return (StatusCode::NOT_FOUND, Json(json!({ "error": "ROM file not found" }))).into_response();
     }
+    let settings = st.library.read(|ls| ls.settings.clone());
+    let ov = settings.per_game.get(&game_id).cloned();
+
+    // Apply ALL 15 PerGameOverride fields and effective paths/settings on game launch.
+    let eff_upscale = ov.as_ref().and_then(|o| o.upscale_factor).unwrap_or(settings.upscale_factor);
+    let eff_compiler = ov.as_ref().and_then(|o| o.compiler_mode).unwrap_or(settings.compiler_mode);
+    let eff_latency = ov.as_ref().and_then(|o| o.audio_latency_ms).unwrap_or(settings.audio_latency_ms);
+    let eff_pano = ov.as_ref().and_then(|o| o.audio_stereo_panorama).unwrap_or(settings.audio_stereo_panorama);
+    let eff_region = ov.as_ref().and_then(|o| o.region.clone()).unwrap_or_else(|| settings.region.clone());
+    let eff_shader = ov.as_ref().and_then(|o| o.video_shader.clone()).unwrap_or_else(|| settings.video_shader.clone());
+    let eff_aspect = ov.as_ref().and_then(|o| o.aspect_mode.clone()).unwrap_or_else(|| settings.aspect_mode.clone());
+    let eff_bezel_id = ov.as_ref().and_then(|o| o.bezel_id.clone()).unwrap_or_else(|| settings.bezel_id.clone());
+    let eff_bezel_en = ov.as_ref().and_then(|o| o.bezel_enabled).unwrap_or_else(|| {
+        if ov.as_ref().and_then(|o| o.bezel_id.as_ref()).is_some() {
+            !eff_bezel_id.trim().is_empty() && eff_bezel_id != "none"
+        } else {
+            settings.bezel_enabled
+        }
+    });
+    let eff_skin_id = ov.as_ref().and_then(|o| o.skin3d_id.clone()).unwrap_or_else(|| settings.skin3d_id.clone());
+    let eff_skin_en = ov.as_ref().and_then(|o| o.skin3d_enabled).unwrap_or_else(|| {
+        if ov.as_ref().and_then(|o| o.skin3d_id.as_ref()).is_some() {
+            !eff_skin_id.trim().is_empty() && eff_skin_id != "none"
+        } else {
+            settings.skin3d_enabled
+        }
+    });
+    let eff_neural = ov.as_ref().and_then(|o| o.neural_mode.clone()).unwrap_or_else(|| settings.neural_mode.clone());
+    let eff_depth3d = ov.as_ref().and_then(|o| o.depth3d_mode.clone()).unwrap_or_else(|| settings.depth3d_mode.clone());
+    let eff_dual_layout = ov.as_ref().and_then(|o| o.dual_screen_layout.clone()).unwrap_or_else(|| settings.dual_screen_layout.clone());
+    let eff_core_options = ov.as_ref().map(|o| o.core_options.clone()).unwrap_or_default();
+
+    st.core.set_runtime_paths(
+        storage::effective_saves_dir(&settings),
+        storage::effective_bios_dir(&settings),
+    );
+    st.core.set_hardcore_mode(settings.ra_hardcore);
+    st.core.set_auto_save_sram(settings.auto_save_sram);
+    st.core.set_single_screen_mode(settings.single_screen_mode);
+    st.core.set_upscale(eff_upscale);
+    st.core.set_compiler_mode(eff_compiler);
+    st.core.set_audio_latency_ms(eff_latency);
+    st.core.set_stereo_panorama(eff_pano);
+    st.core.set_region(eff_region.clone());
+    st.core.set_core_options(eff_core_options.clone());
+    st.core.set_rewind_config(settings.rewind_enabled && !settings.ra_hardcore, settings.rewind_buffer_mb);
+    st.core.set_fast_forward(1.0);
+    st.core.input().set_rumble_enabled(settings.rumble);
+    st.core.input().set_turbo_hz(settings.turbo_hz);
+
+    let effective_settings = json!({
+        "video_shader": eff_shader,
+        "aspect_mode": eff_aspect,
+        "upscale_factor": eff_upscale,
+        "region": eff_region,
+        "bezel_enabled": eff_bezel_en,
+        "bezel_id": eff_bezel_id,
+        "skin3d_enabled": eff_skin_en,
+        "skin3d_id": eff_skin_id,
+        "neural_mode": eff_neural,
+        "depth3d_mode": eff_depth3d,
+        "compiler_mode": eff_compiler,
+        "audio_latency_ms": eff_latency,
+        "audio_stereo_panorama": eff_pano,
+        "dual_screen_layout": eff_dual_layout,
+        "core_options": eff_core_options,
+    });
+
     st.library.mark_played(&game_id, 0);
     st.core.load_rom(rom_path, game_id.clone(), title.clone());
-    let cheats = storage::load_cheats(&game_id);
-    if !cheats.is_empty() {
-        st.core.set_cheats(cheats);
+    if settings.ra_hardcore {
+        st.core.set_cheats(Vec::new());
+    } else {
+        let cheats = storage::load_cheats_for(&settings, &game_id);
+        if !cheats.is_empty() {
+            st.core.set_cheats(cheats);
+        }
+    }
+    if let Some(cb) = &st.on_event {
+        if ov.is_some() {
+            if let Ok(eff_js) = serde_json::to_string(&effective_settings) {
+                cb(UserEvent::EvalJs(format!(
+                    "window.STORM_VIEWPORT?.applySettings?.(Object.assign({{}}, window.__STORM_APP__?.settings || {{}}, {eff_js}));"
+                )));
+            }
+        }
     }
     // Auto-start RA session in background if logged in.
     if storage::load_ra_credentials().is_some() {
@@ -1631,12 +1878,19 @@ async fn api_game_launch(State(st): State<Arc<WebState>>, Json(body): Json<Value
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTooltip(format!("{} - {}", spec::APP_NAME, title)));
     }
-    Json(json!({ "ok": true, "game_id": game_id, "title": title })).into_response()
+    Json(json!({ "ok": true, "game_id": game_id, "title": title, "overrides": ov, "effective_settings": effective_settings })).into_response()
 }
 
 async fn api_game_stop(State(st): State<Arc<WebState>>) -> Json<Value> {
     st.core.ra_reset();
     st.core.unload_rom();
+    let settings = st.library.read(|ls| ls.settings.clone());
+    st.core.set_upscale(settings.upscale_factor);
+    st.core.set_compiler_mode(settings.compiler_mode);
+    st.core.set_audio_latency_ms(settings.audio_latency_ms);
+    st.core.set_stereo_panorama(settings.audio_stereo_panorama);
+    st.core.set_region(settings.region);
+    st.core.set_fast_forward(1.0);
     if let Some(cb) = &st.on_event {
         cb(UserEvent::UpdateTooltip(spec::APP_NAME.to_string()));
     }
@@ -1654,7 +1908,7 @@ async fn api_game_reset(State(st): State<Arc<WebState>>) -> Json<Value> {
     Json(json!({ "ok": true }))
 }
 
-async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
+async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Response {
     let settings = st.library.read(|s| s.settings.clone());
     let action = body.get("action").and_then(|v| v.as_str()).unwrap_or("");
     let tel = st.core.telemetry();
@@ -1668,19 +1922,169 @@ async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value
             st.core.save_state_with_thumb(state_path, thumb_path, format!("Slot {slot}"), 0);
         }
         "load_state" | "load" => {
+            if settings.ra_hardcore { return hardcore_forbidden("load_state"); }
             let undo = states_dir.join(format!("{gid}.undo.state"));
             st.core.save_state(undo);
             st.core.load_state(state_path);
         }
         "undo_load" => {
+            if settings.ra_hardcore { return hardcore_forbidden("undo_load"); }
             let undo = states_dir.join(format!("{gid}.undo.state"));
             if undo.exists() { st.core.load_state(undo); }
         }
-        "rewind" => st.core.rewind_step(),
-        "fast_forward" | "ff" => {
-            let mult = body.get("mult").and_then(|v| v.as_f64()).unwrap_or(settings.fast_forward_mult as f64) as f32;
-            let next = if tel.fast_forward > 1.1 { 1.0 } else { mult };
+        "rewind" | "rewind_step" => {
+            if settings.ra_hardcore { return hardcore_forbidden("rewind"); }
+            st.core.rewind_step();
+        }
+        "rewind_start" => {
+            if settings.ra_hardcore { return hardcore_forbidden("rewind_start"); }
+            st.core.set_rewind_hold(true);
+        }
+        "rewind_stop" => st.core.set_rewind_hold(false),
+        "frame_advance" => {
+            if settings.ra_hardcore { return hardcore_forbidden("frame_advance"); }
+            st.core.frame_advance();
+        }
+        "set_speed" => {
+            let norm = body
+                .get("speed_multiplier")
+                .or_else(|| body.get("mult"))
+                .or_else(|| body.get("speed"))
+                .or_else(|| body.get("value"))
+                .and_then(parse_speed_json_val)
+                .unwrap_or(1.0);
+            if settings.ra_hardcore && norm > 0.0 && norm < 0.99 {
+                return hardcore_forbidden("slow_motion");
+            }
+            st.core.set_fast_forward(norm);
+            return Json(json!({
+                "ok": true,
+                "action": action,
+                "speed_multiplier": norm,
+                "speed_label": crate::core_abi::format_speed_label(norm),
+            })).into_response();
+        }
+        "cycle_speed" => {
+            const PRESETS: [f32; 8] = [0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 0.0];
+            let mut next = if body.get("reset").and_then(|v| v.as_bool()).unwrap_or(false) {
+                1.0
+            } else {
+                let cur = crate::core_abi::normalize_speed_mult(tel.fast_forward);
+                let idx = PRESETS.iter().position(|&p| (p - cur).abs() < 0.05).unwrap_or(1);
+                PRESETS[(idx + 1) % PRESETS.len()]
+            };
+            if settings.ra_hardcore && next > 0.0 && next < 0.99 {
+                next = 1.0;
+            }
             st.core.set_fast_forward(next);
+            return Json(json!({
+                "ok": true,
+                "action": action,
+                "speed_multiplier": next,
+                "speed_label": crate::core_abi::format_speed_label(next),
+            })).into_response();
+        }
+        "slow_motion" => {
+            if settings.ra_hardcore { return hardcore_forbidden("slow_motion"); }
+            let cur = crate::core_abi::normalize_speed_mult(tel.fast_forward);
+            let next = body
+                .get("active")
+                .and_then(|v| v.as_bool())
+                .map(|on| if on { 0.5 } else { 1.0 })
+                .unwrap_or_else(|| if (cur - 0.5).abs() < 0.05 { 1.0 } else { 0.5 });
+            st.core.set_fast_forward(next);
+            return Json(json!({
+                "ok": true,
+                "action": action,
+                "speed_multiplier": next,
+                "speed_label": crate::core_abi::format_speed_label(next),
+            })).into_response();
+        }
+        "fast_forward" | "ff" => {
+            let explicit = body
+                .get("speed_multiplier")
+                .or_else(|| body.get("mult"))
+                .or_else(|| body.get("speed"));
+            let target = explicit
+                .and_then(parse_speed_json_val)
+                .unwrap_or_else(|| crate::core_abi::normalize_speed_mult(settings.fast_forward_mult));
+            let cur = crate::core_abi::normalize_speed_mult(tel.fast_forward);
+            let is_active = cur == 0.0 || (cur - 1.0).abs() > 0.05;
+            let next = if explicit.is_some() {
+                target
+            } else if is_active {
+                1.0
+            } else if (target - 1.0).abs() < 0.05 {
+                2.0
+            } else {
+                target
+            };
+            if settings.ra_hardcore && next > 0.0 && next < 0.99 {
+                return hardcore_forbidden("slow_motion");
+            }
+            st.core.set_fast_forward(next);
+            return Json(json!({
+                "ok": true,
+                "action": action,
+                "speed_multiplier": next,
+                "speed_label": crate::core_abi::format_speed_label(next),
+            })).into_response();
+        }
+        "swap_screens" => {
+            st.core.swap_screens();
+        }
+        "toggle_single_screen" => {
+            let en = body.get("enabled").and_then(|v| v.as_bool()).unwrap_or(!settings.single_screen_mode);
+            st.library.write(|ls| {
+                ls.settings.single_screen_mode = en;
+                let _ = storage::save_settings(&ls.settings);
+            });
+            st.core.set_single_screen_mode(en);
+        }
+        "toggle_walkthrough" => {
+            return Json(json!({ "ok": true, "action": "toggle_walkthrough" })).into_response();
+        }
+        "cheats_list" => {
+            let list = storage::load_cheats_for(&settings, &gid);
+            return Json(json!({ "ok": true, "action": action, "cheats": list })).into_response();
+        }
+        "cheats_toggle" => {
+            if settings.ra_hardcore { return hardcore_forbidden("cheats_toggle"); }
+            let cid = body.get("id").and_then(|v| v.as_str()).unwrap_or("");
+            let idx_opt = body.get("index").and_then(|v| v.as_u64()).map(|n| n as usize);
+            let mut list = storage::load_cheats_for(&settings, &gid);
+            if !cid.is_empty() {
+                for ch in &mut list {
+                    if ch.id == cid {
+                        ch.enabled = !ch.enabled;
+                    }
+                }
+            } else if let Some(idx) = idx_opt {
+                if let Some(ch) = list.get_mut(idx) {
+                    ch.enabled = !ch.enabled;
+                }
+            }
+            let _ = storage::save_cheats_for(&settings, &gid, &list);
+            st.core.set_cheats(list.clone());
+            return Json(json!({ "ok": true, "action": action, "cheats": list })).into_response();
+        }
+        "cheats_add" => {
+            if settings.ra_hardcore { return hardcore_forbidden("cheats_add"); }
+            let name = body.get("name").and_then(|v| v.as_str()).unwrap_or("Cheat").trim().to_string();
+            let code = body.get("code").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+            let enabled = body.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true);
+            let mut list = storage::load_cheats_for(&settings, &gid);
+            if !code.is_empty() {
+                let id = format!("ch_{:08x}", rand::random::<u32>());
+                list.push(crate::models::CheatEntry { id, name, code, enabled });
+                let _ = storage::save_cheats_for(&settings, &gid, &list);
+                st.core.set_cheats(list.clone());
+            }
+            return Json(json!({ "ok": true, "action": action, "cheats": list })).into_response();
+        }
+        "turbo_toggle" => {
+            let active = st.core.input().toggle_turbo();
+            return Json(json!({ "ok": true, "action": action, "turbo_active": active })).into_response();
         }
         "reset" => st.core.reset(false),
         "hard_reset" => st.core.reset(true),
@@ -1696,6 +2100,20 @@ async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value
                 st.core.load_amiibo(PathBuf::from(p));
             }
         }
+        "amiibo" => {
+            if body.get("remove").and_then(|v| v.as_bool()).unwrap_or(false) {
+                st.core.remove_amiibo();
+            } else if let Some(p) = body.get("path").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+                st.core.load_amiibo(PathBuf::from(p));
+            } else {
+                let picked = tokio::task::spawn_blocking(|| {
+                    rfd::FileDialog::new().add_filter("Amiibo / NFC", &["bin", "nfc"]).pick_file()
+                }).await.ok().flatten();
+                if let Some(p) = picked {
+                    st.core.load_amiibo(p);
+                }
+            }
+        }
         "mic_on" | "mic" => st.core.input().set_mic(!st.core.input().mic_active()),
         "mic_off" => st.core.input().set_mic(false),
         "lid_close" | "lid" => st.core.input().set_lid_closed(!st.core.input().lid_closed()),
@@ -1705,7 +2123,7 @@ async fn api_game_action(State(st): State<Arc<WebState>>, Json(body): Json<Value
         "tape_rewind" => st.core.tape_action("rewind"),
         _ => {}
     }
-    Json(json!({ "ok": true, "action": action }))
+    Json(json!({ "ok": true, "action": action })).into_response()
 }
 
 async fn api_input_state(State(st): State<Arc<WebState>>, Json(body): Json<Value>) -> Json<Value> {
@@ -1724,22 +2142,27 @@ async fn api_input_pointer(State(st): State<Arc<WebState>>, Json(body): Json<Val
     Json(json!({ "ok": true }))
 }
 
-async fn api_get_cheats(AxumPath(game_id): AxumPath<String>) -> Json<Value> {
-    Json(json!({ "cheats": storage::load_cheats(&game_id) }))
+async fn api_get_cheats(State(st): State<Arc<WebState>>, AxumPath(game_id): AxumPath<String>) -> Json<Value> {
+    let settings = st.library.read(|ls| ls.settings.clone());
+    Json(json!({ "cheats": storage::load_cheats_for(&settings, &game_id) }))
 }
 
 async fn api_save_cheats(
     State(st): State<Arc<WebState>>,
     AxumPath(game_id): AxumPath<String>,
     Json(body): Json<Value>,
-) -> Json<Value> {
+) -> Response {
+    let settings = st.library.read(|ls| ls.settings.clone());
+    if settings.ra_hardcore {
+        return hardcore_forbidden("cheats_save");
+    }
     let entries: Vec<crate::models::CheatEntry> = body
         .get("cheats")
         .and_then(|v| serde_json::from_value(v.clone()).ok())
         .unwrap_or_default();
-    let _ = storage::save_cheats(&game_id, &entries);
+    let _ = storage::save_cheats_for(&settings, &game_id, &entries);
     st.core.set_cheats(entries);
-    Json(json!({ "ok": true }))
+    Json(json!({ "ok": true })).into_response()
 }
 
 // ---------- SGW Store (strictly platform-scoped!) ----------
@@ -1967,6 +2390,7 @@ async fn api_updater_check(State(st): State<Arc<WebState>>) -> Json<Value> {
         "latest_version": info.latest_version,
         "title": info.title,
         "notes": info.notes,
+        "published_at": info.published_at,
         "source": info.source,
         "asset_name": info.asset_name,
         "download_url": info.download_url,
@@ -2057,6 +2481,12 @@ async fn handle_ws_video(st: Arc<WebState>, socket: WebSocket) {
                     "rewind_frames": t.rewind_frames,
                     "paused": t.paused,
                     "running": t.running,
+                    "active_platform": t.active_platform,
+                    "screen_count": t.screen_count,
+                    "dual_screen": t.screen_count > 1,
+                    "fast_forward": t.fast_forward,
+                    "speed_multiplier": t.fast_forward,
+                    "speed_label": t.speed_label,
                     "netplay_active": np.active,
                     "netplay_ping": np.ping_ms,
                     "netplay_players": np.player_count,

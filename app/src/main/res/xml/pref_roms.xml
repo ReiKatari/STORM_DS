@@ -29,7 +29,7 @@
     <ListPreference
             android:key="rom_icon_filtering"
             android:title="@string/rom_icon_filtering"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_icon_filtering_options"
             android:entryValues="@array/rom_icon_filtering_values"
@@ -38,7 +38,7 @@
     <ListPreference
             android:key="rom_display_name_mode"
             android:title="@string/rom_display_name_mode"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_display_name_mode_options"
             android:entryValues="@array/rom_display_name_mode_values"
@@ -47,7 +47,7 @@
     <ListPreference
             android:key="rom_view_mode"
             android:title="@string/rom_view_mode"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_view_mode_options"
             android:entryValues="@array/rom_view_mode_values"

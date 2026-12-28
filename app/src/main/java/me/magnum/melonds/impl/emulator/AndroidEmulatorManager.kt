@@ -1816,10 +1816,11 @@ class AndroidEmulatorManager(
     private fun setupEmulator(emulatorConfiguration: EmulatorConfiguration, customVulkanDriverName: String? = null) {
         runCatching { stopNativeEmulation() }
         if (emulatorConfiguration.rendererConfiguration.renderer == VideoRenderer.VULKAN) {
-            val driverConfig = getVulkanDriverConfigurationForRom(customVulkanDriverName)
+            val driverMgr = me.magnum.melonds.impl.AdrenoVulkanDriverManager(context, settingsRepository)
+            val rawConfig = getVulkanDriverConfigurationForRom(customVulkanDriverName)
+            val driverConfig = driverMgr.resolveSafeDriverConfiguration(rawConfig)
             runCatching {
-                me.magnum.melonds.impl.AdrenoVulkanDriverManager(context, settingsRepository)
-                    .updatePipelineCachePathForConfig(driverConfig)
+                driverMgr.updatePipelineCachePathForConfig(driverConfig)
             }
             MelonDSAndroidInterface.configureVulkanDriver(driverConfig)
         }

@@ -52,7 +52,9 @@ import me.magnum.melonds.R
 import me.magnum.melonds.ui.common.StormSettingsIconBadge
 import me.magnum.melonds.ui.common.StormTvCalibrationFullscreenDialog
 import me.magnum.melonds.ui.common.TvCalibrationMode
+import me.magnum.melonds.extensions.ApplyImmersiveDialogWindow
 import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.showImmersive
 import me.magnum.melonds.ui.theme.LocalWatermelonColors
 import me.magnum.melonds.ui.theme.MelonTheme
 import me.magnum.melonds.ui.theme.SpaceGrotesk
@@ -103,8 +105,7 @@ fun showSettingsComposeDialog(
     }
 
     dialog.setContentView(composeView)
-    dialog.show()
-    dialog.window?.applyImmersiveFullscreen()
+    dialog.showImmersive()
     return dialog
 }
 
@@ -117,6 +118,7 @@ fun SettingsDialogScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalWatermelonColors.current
+    ApplyImmersiveDialogWindow()
 
     Box(
         modifier = Modifier

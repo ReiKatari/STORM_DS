@@ -329,13 +329,6 @@ class ModernDpadView @JvmOverloads constructor(
                 stickTrackPaint.color = Color.parseColor("#330F172A")
                 stickTrackStrokePaint.color = Color.parseColor("#4D38BDF8")
             }
-            ButtonColorStyle.VIRTUAL_BOY -> {
-                bodyPaint.color = Color.parseColor("#E61A0005")
-                bevelLightPaint.color = Color.parseColor("#80FF0033")
-                centerDishPaint.color = Color.parseColor("#CC0A0002")
-                stickTrackPaint.color = Color.parseColor("#40000000")
-                stickTrackStrokePaint.color = Color.parseColor("#66FF0033")
-            }
             ButtonColorStyle.GAMECUBE_INDIGO -> {
                 bodyPaint.color = Color.parseColor("#E63C3B6E")
                 bevelLightPaint.color = Color.parseColor("#806C5CE7")
@@ -497,7 +490,6 @@ class ModernDpadView @JvmOverloads constructor(
                 else -> Color.parseColor("#660AB9E6")
             }
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#6694A3B8")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#80FF0033")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#666C5CE7")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#66C70039")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#66706FD3")
@@ -697,7 +689,6 @@ class ModernDpadView @JvmOverloads constructor(
         val arrowSize = armWidth * 0.19f
         val idleArrowCol = when (style) {
             ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#0F172A")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
             else -> Color.parseColor("#D8E2EE")

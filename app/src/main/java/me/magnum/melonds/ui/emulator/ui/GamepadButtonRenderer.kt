@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -139,12 +143,6 @@ internal data class StormOverlayButtonStyle(
                 Color(0xFFF8FAFC), Color(0xFFCBD5E1), Color(0xFFF8FAFC), Color(0xFFCBD5E1),
                 Color(0xFFF8FAFC), Color(0xFFCBD5E1), Color(0xFFF8FAFC), Color(0xFFCBD5E1),
                 Color(0xFF334155), Color(0xFF0F172A), Color(0xFFF1F5F9),
-            )
-            ButtonColorStyle.VIRTUAL_BOY -> StormOverlayButtonStyle(
-                Color(0xE61A0005), Color(0xCC0A0002), Color(0xFFFF0033), Color(0xFFFF0033), Color(0xFFFF0033),
-                Color(0xFF2B0008), Color(0xFF0A0002), Color(0xFF2B0008), Color(0xFF0A0002),
-                Color(0xFF2B0008), Color(0xFF0A0002), Color(0xFF2B0008), Color(0xFF0A0002),
-                Color(0xFF2B0008), Color(0xFF0A0002), Color(0xFF1A0005),
             )
             ButtonColorStyle.GAMECUBE_INDIGO -> StormOverlayButtonStyle(
                 Color(0xE63C3B6E), Color(0xCC2A2952), Color(0xFF6C5CE7), Color(0xFF6C5CE7), Color.White,
@@ -576,6 +574,8 @@ internal fun FloatingQuickActionButton(
     pressed: Boolean = false,
     alpha: Float = 0.90f,
     pulseWhenActive: Boolean = false,
+    speedBadgeText: String? = null,
+    contentDescription: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -608,33 +608,55 @@ internal fun FloatingQuickActionButton(
         modifier = modifier
             .offset { IntOffset((center.x - radiusPx).roundToInt(), (center.y - radiusPx).roundToInt()) }
             .size(diameterDp)
-            .graphicsLayer {
-                val s = (1f + 0.05f * activeAnim) * (1f - 0.08f * pressAnim)
-                scaleX = s
-                scaleY = s
-                translationY = pressDepthPx * pressAnim
-            }
-            .drawBehind {
-                if (pressAnim > 0.01f || activeAnim > 0.01f) {
-                    val intensity = maxOf(0.55f * activeAnim * pulsePhase, pressAnim)
-                    val ringR = radiusPx * (1.06f + 0.24f * maxOf(pressAnim, activeAnim * pulsePhase * 0.6f))
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            listOf(accent.copy(alpha = 0.38f * intensity), Color.Transparent),
-                            Offset(radiusPx, radiusPx),
-                            ringR,
-                        ),
-                        radius = ringR,
-                    )
-                }
-            }
-            .alpha((alpha.coerceIn(0.45f, 0.96f)) + (1f - alpha.coerceIn(0.45f, 0.96f)) * activeAnim)
-            .shadow(if (active) 10.dp else 5.dp, CircleShape, spotColor = if (active) accent else borderGlow)
-            .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(bgTop, Color(0xDD090C14))))
-            .border(if (active || pressed) 1.8.dp else 1.1.dp, borderCol, CircleShape),
+            .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(iconDp))
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val s = (1f + 0.05f * activeAnim) * (1f - 0.08f * pressAnim)
+                    scaleX = s
+                    scaleY = s
+                    translationY = pressDepthPx * pressAnim
+                }
+                .drawBehind {
+                    if (pressAnim > 0.01f || activeAnim > 0.01f) {
+                        val intensity = maxOf(0.55f * activeAnim * pulsePhase, pressAnim)
+                        val ringR = radiusPx * (1.06f + 0.24f * maxOf(pressAnim, activeAnim * pulsePhase * 0.6f))
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(accent.copy(alpha = 0.38f * intensity), Color.Transparent),
+                                Offset(radiusPx, radiusPx),
+                                ringR,
+                            ),
+                            radius = ringR,
+                        )
+                    }
+                }
+                .alpha((alpha.coerceIn(0.45f, 0.96f)) + (1f - alpha.coerceIn(0.45f, 0.96f)) * activeAnim)
+                .shadow(if (active) 10.dp else 5.dp, CircleShape, spotColor = if (active) accent else borderGlow)
+                .clip(CircleShape)
+                .background(Brush.verticalGradient(listOf(bgTop, Color(0xDD090C14))))
+                .border(if (active || pressed) 1.8.dp else 1.1.dp, borderCol, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = contentDescription, tint = iconTint, modifier = Modifier.size(iconDp))
+        }
+        if (!speedBadgeText.isNullOrBlank()) {
+            Text(
+                text = speedBadgeText,
+                color = Color.White,
+                fontSize = 7.5.sp,
+                lineHeight = 8.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 2.dp, y = 2.dp)
+                    .background(accent.copy(alpha = 0.92f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 3.dp, vertical = 0.5.dp),
+            )
+        }
     }
 }

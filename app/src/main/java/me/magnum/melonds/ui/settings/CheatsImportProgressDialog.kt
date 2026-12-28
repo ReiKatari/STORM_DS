@@ -1,5 +1,8 @@
 package me.magnum.melonds.ui.settings
 
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.installImmersiveGuard
+
 import android.app.Dialog
 import android.os.Bundle
 import android.widget.Toast
@@ -26,14 +29,19 @@ class CheatsImportProgressDialog : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         binding = DialogCheatsImportProgressBinding.inflate(layoutInflater)
 
-        return AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
+        val dialog = AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
             .setTitle(R.string.importing_cheats)
             .setView(binding.root)
-            .setPositiveButton(R.string.move_to_background) { dialog, _ ->
-                dialog.dismiss()
+            .setPositiveButton(R.string.move_to_background) { d, _ ->
+                d.dismiss()
             }
             .setCancelable(false)
             .create()
+        dialog.setOnShowListener {
+            dialog.window?.installImmersiveGuard()
+        }
+        dialog.window?.applyImmersiveFullscreen()
+        return dialog
     }
 
     override fun onStart() {

@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.common
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
@@ -46,7 +48,7 @@ class TextInputDialog : DialogFragment() {
                     onConfirmListener?.invoke(text)
                 }
                 .setNegativeButton(R.string.cancel, null)
-                .show()
+                .create().showImmersive()
 
         binding.editText.doOnTextChanged { text, _, _, _ ->
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = (text?.length ?: 0) > 0

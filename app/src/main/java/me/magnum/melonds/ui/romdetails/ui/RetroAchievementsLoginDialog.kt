@@ -75,6 +75,7 @@ fun RetroAchievementsLoginDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .widthIn(max = 460.dp)

@@ -1,5 +1,7 @@
 package me.magnum.melonds.multiplayer.phantom
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.app.ActivityManager
 import android.app.ActivityOptions
 import android.app.Service
@@ -29,6 +31,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.magnum.melonds.R
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.applyImmersiveToActivityWindow
 import me.magnum.melonds.extensions.parcelable
 import me.magnum.melonds.multiplayer.MultiplayerSession
 import me.magnum.melonds.parcelables.RomParcelable
@@ -65,6 +69,8 @@ class PhantomActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
         val content = FrameLayout(this)
         content.addView(ProgressBar(this), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         setContentView(content)
@@ -84,6 +90,18 @@ class PhantomActivity : AppCompatActivity() {
                 }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { fail(e.localizedMessage) }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 
@@ -217,7 +235,7 @@ class PhantomActivity : AppCompatActivity() {
             .setPositiveButton(R.string.phantom_keep) { _, _ -> finalizeSaves(true) }
             .setNegativeButton(R.string.phantom_discard) { _, _ -> finalizeSaves(false) }
             .setNeutralButton(R.string.cancel) { _, _ -> finish() }
-            .setCancelable(false).show()
+            .setCancelable(false).create().showImmersive()
     }
 
     private fun finalizeSaves(keep: Boolean) {
@@ -235,7 +253,7 @@ class PhantomActivity : AppCompatActivity() {
 
     private fun fail(message: String?) {
         AlertDialog.Builder(this, R.style.WatermelonAlertDialog).setTitle(R.string.phantom_title).setMessage(message ?: getString(R.string.phantom_unavailable))
-            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }.setOnCancelListener { finish() }.show()
+            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }.setOnCancelListener { finish() }.create().showImmersive()
     }
 
     override fun onDestroy() {

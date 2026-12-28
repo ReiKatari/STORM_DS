@@ -493,7 +493,7 @@ private fun Content(
                 onClick = {
                     fastForwardSpeedDialogState.show(
                         title = context.getString(R.string.fast_forward_max_speed),
-                        items = listOf(null, -1f, 1.5f, 2f, 3f, 4f, 8f),
+                        items = listOf(null, 0.5f, 1f, 2f, 3f, 4f, 5f, 6f, -1f),
                         labelOf = {
                             when (it) {
                                 null -> useGlobalWithValue(
@@ -945,7 +945,7 @@ private fun Content(
     }
 
     if (showResetConfirmDialog) {
-        androidx.compose.material.AlertDialog(
+        me.magnum.melonds.ui.common.StormModalDialog(
             onDismissRequest = { showResetConfirmDialog = false },
             backgroundColor = me.magnum.melonds.ui.theme.watermelon.surface,
             title = {

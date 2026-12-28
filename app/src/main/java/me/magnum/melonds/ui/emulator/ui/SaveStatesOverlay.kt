@@ -665,6 +665,7 @@ private fun RenameSaveStateDialog(
     )
 
     Dialog(onDismissRequest = onDismiss) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = colors.surface,
@@ -790,6 +791,7 @@ private fun DuplicateSaveStateDialog(
     val colors = watermelon
 
     Dialog(onDismissRequest = onDismiss) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = colors.surface,

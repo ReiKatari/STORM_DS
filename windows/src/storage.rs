@@ -281,6 +281,168 @@ pub fn effective_states_dir(settings: &AppSettings) -> PathBuf {
     states_dir()
 }
 
+pub fn effective_cheats_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.cheats_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    ensure_sub("cheats")
+}
+
+pub fn effective_bios_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.bios_path.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if p.is_file() {
+            if let Some(parent) = p.parent() {
+                return parent.to_path_buf();
+            }
+        }
+        if fs::create_dir_all(&p).is_ok() {
+            return p;
+        }
+    }
+    bios_dir()
+}
+
+#[allow(dead_code)]
+pub fn effective_roms_dir(settings: &AppSettings) -> PathBuf {
+    let custom = settings.roms_dir.trim();
+    if !custom.is_empty() {
+        let p = PathBuf::from(custom);
+        if p.is_dir() {
+            return p;
+        }
+    }
+    roms_dir()
+}
+
+pub fn cheats_path_for(settings: &AppSettings, game_id: &str) -> PathBuf {
+    let safe = sanitize_id(game_id);
+    effective_cheats_dir(settings).join(format!("{safe}.json"))
+}
+
+pub fn load_cheats_for(settings: &AppSettings, game_id: &str) -> Vec<CheatEntry> {
+    let p = cheats_path_for(settings, game_id);
+    if p.exists() {
+        load_json_or_default(&p)
+    } else {
+        load_cheats(game_id)
+    }
+}
+
+pub fn save_cheats_for(settings: &AppSettings, game_id: &str, entries: &[CheatEntry]) -> Result<(), String> {
+    save_json(&cheats_path_for(settings, game_id), &entries)
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct EcosystemProfile {
+    pub theme: Option<String>,
+    pub accent: Option<String>,
+    pub font: Option<String>,
+    pub language: Option<String>,
+    pub ui_scale: Option<f64>,
+    pub compact_mode: Option<bool>,
+    pub updated_at: Option<String>,
+    pub updated_by: Option<String>,
+}
+
+pub fn ecosystem_profile_path() -> Option<PathBuf> {
+    if let Some(lock) = DATA_DIR_OVERRIDE.get() {
+        if let Ok(g) = lock.read() {
+            if let Some(ref p) = *g {
+                return Some(p.join("ecosystem_profile.json"));
+            }
+        }
+    }
+    std::env::var("APPDATA")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .map(|a| PathBuf::from(a).join("STORM").join("ecosystem_profile.json"))
+}
+
+pub fn sync_from_ecosystem_profile(s: &mut AppSettings) -> bool {
+    if !s.ecosystem_sync {
+        return false;
+    }
+    let Some(path) = ecosystem_profile_path() else {
+        return false;
+    };
+    let Ok(bytes) = fs::read(&path) else {
+        return false;
+    };
+    let Ok(prof) = serde_json::from_slice::<EcosystemProfile>(&bytes) else {
+        return false;
+    };
+    let mut changed = false;
+    if let Some(ref t) = prof.theme {
+        let clean = t.trim().to_ascii_lowercase();
+        if !clean.is_empty() && s.theme != clean {
+            s.theme = clean;
+            changed = true;
+        }
+    }
+    if let Some(ref a) = prof.accent {
+        let clean = a.trim().to_string();
+        if clean.starts_with('#') && clean.len() >= 4 && s.accent != clean {
+            s.accent = clean;
+            changed = true;
+        }
+    }
+    if let Some(ref f) = prof.font {
+        let clean = f.trim().to_string();
+        if !clean.is_empty() && s.font != clean {
+            s.font = clean;
+            changed = true;
+        }
+    }
+    if let Some(ref l) = prof.language {
+        let norm = normalize_language_code(l);
+        if s.language != norm {
+            s.language = norm;
+            changed = true;
+        }
+    }
+    if let Some(sc) = prof.ui_scale {
+        let cl = sc.clamp(0.75, 2.0);
+        if (s.ui_scale - cl).abs() > 0.001 {
+            s.ui_scale = cl;
+            changed = true;
+        }
+    }
+    if let Some(cm) = prof.compact_mode {
+        if s.compact_mode != cm {
+            s.compact_mode = cm;
+            changed = true;
+        }
+    }
+    changed
+}
+
+pub fn write_ecosystem_profile(s: &AppSettings) {
+    if !s.ecosystem_sync {
+        return;
+    }
+    let Some(path) = ecosystem_profile_path() else {
+        return;
+    };
+    let prof = EcosystemProfile {
+        theme: Some(s.theme.clone()),
+        accent: Some(s.accent.clone()),
+        font: Some(s.font.clone()),
+        language: Some(s.language.clone()),
+        ui_scale: Some(s.ui_scale.clamp(0.75, 2.0)),
+        compact_mode: Some(s.compact_mode),
+        updated_at: Some(chrono::Utc::now().to_rfc3339()),
+        updated_by: Some(crate::spec::APP_NAME.to_string()),
+    };
+    let _ = save_json(&path, &prof);
+}
+
 pub fn collections_path() -> PathBuf {
     data_dir().join("collections.json")
 }
@@ -420,7 +582,23 @@ pub fn load_settings() -> AppSettings {
     } else {
         AppSettings::default()
     };
-    if normalize_loaded_settings(&mut s) && p.exists() {
+    let mut changed = normalize_loaded_settings(&mut s);
+    let eco_newer = ecosystem_profile_path()
+        .and_then(|ep| fs::metadata(&ep).ok().and_then(|em| em.modified().ok()))
+        .map(|et| {
+            fs::metadata(&p)
+                .ok()
+                .and_then(|sm| sm.modified().ok())
+                .map(|st| et > st)
+                .unwrap_or(true)
+        })
+        .unwrap_or(false);
+    if (!p.exists() || eco_newer) && sync_from_ecosystem_profile(&mut s) {
+        changed = true;
+    }
+    s.sidebar_width = s.sidebar_width.clamp(224, 420);
+    s.ui_scale = s.ui_scale.clamp(0.75, 2.0);
+    if changed && p.exists() {
         let _ = save_json(&p, &s);
     }
     merge_default_hotkeys(&mut s.hotkey_map);
@@ -428,7 +606,11 @@ pub fn load_settings() -> AppSettings {
 }
 
 pub fn save_settings(s: &AppSettings) -> Result<(), String> {
-    save_json(&settings_path(), s)
+    let res = save_json(&settings_path(), s);
+    if res.is_ok() {
+        write_ecosystem_profile(s);
+    }
+    res
 }
 
 pub fn load_library() -> Vec<RomRecord> {
@@ -647,5 +829,28 @@ mod wave2_storage_tests {
         assert_eq!(normalize_language_code("ru"), "ru");
         assert_eq!(normalize_language_code("pt_BR"), "pt-BR");
         assert_eq!(normalize_language_code("xx"), "en");
+    }
+
+    #[test]
+    fn test_ecosystem_profile_roundtrip() {
+        let mut s = AppSettings::default();
+        s.theme = "storm".to_string();
+        s.accent = "#06b6d4".to_string();
+        s.ui_scale = 1.25;
+        let prof = EcosystemProfile {
+            theme: Some("day".to_string()),
+            accent: Some("#10b981".to_string()),
+            font: Some("Century Gothic".to_string()),
+            language: Some("ru".to_string()),
+            ui_scale: Some(1.5),
+            compact_mode: Some(true),
+            updated_at: None,
+            updated_by: None,
+        };
+        let raw = serde_json::to_string(&prof).unwrap();
+        let parsed: EcosystemProfile = serde_json::from_str(&raw).unwrap();
+        assert_eq!(parsed.theme.as_deref(), Some("day"));
+        assert_eq!(parsed.ui_scale, Some(1.5));
+        assert!(s.ecosystem_sync);
     }
 }

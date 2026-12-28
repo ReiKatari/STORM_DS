@@ -1,4 +1,5 @@
 package me.magnum.melonds.ui.settings.compose
+import androidx.compose.foundation.layout.systemBarsPadding
 
 import android.content.SharedPreferences
 import androidx.compose.animation.animateColorAsState
@@ -497,6 +498,7 @@ fun StormDsEditTextPreferenceCard(
     if (showDialog) {
         var draft by remember { mutableStateOf(currentVal) }
         Dialog(onDismissRequest = { showDialog = false }) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -544,6 +546,7 @@ fun StormSimpleChoiceDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -816,8 +819,9 @@ fun StormSettingsSearchModal(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -830,26 +834,30 @@ fun StormSettingsSearchModal(
                     .padding(20.dp)
                     .widthIn(max = 520.dp)
                     .fillMaxWidth()
-                    .fillMaxHeight(0.82f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(colors.surface)
-                    .border(1.dp, colors.line, RoundedCornerShape(18.dp))
-                    .clickable(enabled = false) {}
-                    .padding(16.dp),
+                    .fillMaxHeight(0.86f)
+                    .systemBarsPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.v780_search_settings_title),
-                        color = colors.text,
-                        fontFamily = SpaceGrotesk,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Filled.Close, contentDescription = null, tint = colors.text2)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(colors.surface)
+                        .border(1.dp, colors.line, RoundedCornerShape(18.dp))
+                        .clickable(enabled = false) {}
+                        .padding(16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.v780_search_settings_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
-                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = query,
@@ -891,6 +899,9 @@ fun StormSettingsSearchModal(
                         }
                     }
                 }
+                }
+                Spacer(Modifier.height(10.dp))
+                UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

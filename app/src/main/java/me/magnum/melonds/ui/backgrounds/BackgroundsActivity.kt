@@ -23,6 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
 import me.magnum.melonds.domain.model.Background
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
 import me.magnum.melonds.parcelables.BackgroundParcelable
 import me.magnum.melonds.ui.backgrounds.ui.BackgroundListScreen
 import me.magnum.melonds.ui.backgrounds.ui.BackgroundPreviewScreen
@@ -41,9 +42,9 @@ class BackgroundsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         me.magnum.melonds.ui.theme.AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        me.magnum.melonds.extensions.applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
 
         val initialBackgroundId = intent.getStringExtra(KEY_INITIAL_BACKGROUND_ID)?.let {
             runCatching { UUID.fromString(it) }.getOrNull()
@@ -92,6 +93,18 @@ class BackgroundsActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

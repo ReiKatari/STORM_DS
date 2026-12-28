@@ -271,6 +271,7 @@ fun SaveActionsButton(
             }
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            me.magnum.melonds.extensions.StormPopupImmersiveEffect()
             DropdownMenuItem(onClick = { menuOpen = false; onSendSaveFile() }) {
                 Text(stringResource(R.string.rom_action_send_save_file))
             }

@@ -1026,12 +1026,14 @@
     <string name="retroachievements_unsynchronized_data_exiting">The emulator will now exit.</string>
 
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Unlimited</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
 
     <string-array name="frame_limit_speed_multiplier_options">
@@ -1315,7 +1317,6 @@
         <item>Nintendo Super Famicom / SNES (Four Colors)</item>
         <item>Nintendo Switch Neon (Red and Blue)</item>
         <item>Nintendo Switch OLED (Matte White)</item>
-        <item>Nintendo Virtual Boy (Laser Red and Void)</item>
         <item>Nintendo Wii (Crystal White and Blue)</item>
         <item>Nintendo Wii U (Dark Slate and Cyan)</item>
         <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
@@ -1343,7 +1344,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -2014,4 +2014,23 @@
     <string name="storm_walkthrough_applied">Cheat enabled live</string>
     <string name="storm_walkthrough_open">Open</string>
     <string name="storm_walkthrough_opacity">Opacity</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Rewind %s</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Quick Save</string>
+    <string name="a11y_hotkey_load">Quick Load</string>
+    <string name="a11y_hotkey_ff">Fast Forward</string>
+    <string name="a11y_hotkey_rewind">Rewind</string>
+    <string name="a11y_hotkey_screenshot">Screenshot</string>
+    <string name="a11y_hotkey_mode">Control Mode</string>
+    <string name="a11y_hotkey_swap">Swap Screens</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import me.magnum.melonds.R
 import me.magnum.melonds.common.DirectoryAccessValidator
 import me.magnum.melonds.common.UriPermissionManager
+import me.magnum.melonds.extensions.showImmersive
 import me.magnum.melonds.impl.SettingsBackupManager
 import me.magnum.melonds.ui.settings.PreferenceFragmentHelper
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
@@ -198,7 +199,8 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                                     preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", false)?.apply()
                                     updatingMirrorPreference = false
                                 }
-                                .show()
+                                .create()
+                                .showImmersive()
                         }
                     }
                 } catch (e: Exception) {

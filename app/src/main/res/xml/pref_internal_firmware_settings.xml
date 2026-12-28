@@ -6,7 +6,6 @@
     <EditTextPreference
             android:key="firmware_settings_nickname"
             android:title="@string/firmware_nickname"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="true"
             android:defaultValue="Player" />
@@ -14,7 +13,6 @@
     <EditTextPreference
             android:key="firmware_settings_message"
             android:title="@string/firmware_message"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="true"
             android:defaultValue="Hello!" />

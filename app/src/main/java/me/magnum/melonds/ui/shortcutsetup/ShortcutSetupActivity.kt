@@ -32,6 +32,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import me.magnum.melonds.R
 import me.magnum.melonds.databinding.ActivityShortcutSetupBinding
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.applyImmersiveToActivityWindow
+import me.magnum.melonds.ui.common.StormBottomBackBar
+import me.magnum.melonds.ui.theme.MelonTheme
 import me.magnum.melonds.domain.model.RomIconFiltering
 import me.magnum.melonds.domain.model.rom.Rom
 import me.magnum.melonds.ui.emulator.EmulatorActivity
@@ -57,6 +61,13 @@ class ShortcutSetupActivity : AppCompatActivity() {
         binding = ActivityShortcutSetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
+        binding.viewBottomBackBar.setContent {
+            MelonTheme {
+                StormBottomBackBar(onBack = { finish() })
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -65,7 +76,7 @@ class ShortcutSetupActivity : AppCompatActivity() {
                 right = insets.right,
             )
             binding.viewStatusBarBackground.updateLayoutParams {
-                height = insets.top
+                height = 0
             }
             binding.layoutRoot.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = insets.left
@@ -88,6 +99,18 @@ class ShortcutSetupActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

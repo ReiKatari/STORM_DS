@@ -1,5 +1,8 @@
 package me.magnum.melonds.ui.common
 
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.installImmersiveGuard
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -8,6 +11,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import me.magnum.melonds.ui.Theme
@@ -24,6 +28,18 @@ import me.magnum.melonds.ui.theme.SolarWatermelonColors
 import me.magnum.melonds.ui.theme.getCustomizedAccentColors
 
 class LoadingDialog(context: Context) : Dialog(context) {
+
+    override fun show() {
+        val w = window
+        w?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        w?.applyImmersiveFullscreen()
+        super.show()
+        w?.apply {
+            applyImmersiveFullscreen()
+            clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            decorView.post { applyImmersiveFullscreen() }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,6 +101,8 @@ class LoadingDialog(context: Context) : Dialog(context) {
         setContentView(container)
         setCancelable(false)
         setCanceledOnTouchOutside(false)
+        window?.installImmersiveGuard()
+        window?.applyImmersiveFullscreen()
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 }

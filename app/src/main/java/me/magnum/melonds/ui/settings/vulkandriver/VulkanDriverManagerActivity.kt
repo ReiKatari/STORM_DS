@@ -5,6 +5,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.applyImmersiveToActivityWindow
 import me.magnum.melonds.ui.theme.AppThemeManager
 import me.magnum.melonds.ui.theme.MelonTheme
 
@@ -15,9 +17,9 @@ class VulkanDriverManagerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
 
         setContent {
             MelonTheme {
@@ -26,6 +28,18 @@ class VulkanDriverManagerActivity : AppCompatActivity() {
                     onBackClick = { finish() }
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 }

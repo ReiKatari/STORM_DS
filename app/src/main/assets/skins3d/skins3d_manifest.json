@@ -5,7 +5,7 @@
       "id": "ds__atomic_smoke_3d",
       "platform": "ds",
       "style": "atomic_smoke_3d",
-      "assetFile": "ds/atomic_smoke_3d.webp",
+      "assetFile": "ds/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "ds/atomic_smoke_3d.webp",
       "landscapeAssetFile": "ds/atomic_smoke_3d_landscape.webp",
       "file": "ds/atomic_smoke_3d_landscape.webp",
@@ -169,7 +169,7 @@
       "id": "ds__classic_3d",
       "platform": "ds",
       "style": "classic_3d",
-      "assetFile": "ds/classic_3d.webp",
+      "assetFile": "ds/classic_3d_landscape.webp",
       "portraitAssetFile": "ds/classic_3d.webp",
       "landscapeAssetFile": "ds/classic_3d_landscape.webp",
       "file": "ds/classic_3d_landscape.webp",
@@ -333,7 +333,7 @@
       "id": "ds__cobalt_matte_3d",
       "platform": "ds",
       "style": "cobalt_matte_3d",
-      "assetFile": "ds/cobalt_matte_3d.webp",
+      "assetFile": "ds/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "ds/cobalt_matte_3d.webp",
       "landscapeAssetFile": "ds/cobalt_matte_3d_landscape.webp",
       "file": "ds/cobalt_matte_3d_landscape.webp",
@@ -497,7 +497,7 @@
       "id": "ds__obsidian_3d",
       "platform": "ds",
       "style": "obsidian_3d",
-      "assetFile": "ds/obsidian_3d.webp",
+      "assetFile": "ds/obsidian_3d_landscape.webp",
       "portraitAssetFile": "ds/obsidian_3d.webp",
       "landscapeAssetFile": "ds/obsidian_3d_landscape.webp",
       "file": "ds/obsidian_3d_landscape.webp",
@@ -661,7 +661,7 @@
       "id": "ds__pearl_white_3d",
       "platform": "ds",
       "style": "pearl_white_3d",
-      "assetFile": "ds/pearl_white_3d.webp",
+      "assetFile": "ds/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "ds/pearl_white_3d.webp",
       "landscapeAssetFile": "ds/pearl_white_3d_landscape.webp",
       "file": "ds/pearl_white_3d_landscape.webp",
@@ -825,7 +825,7 @@
       "id": "dsi__atomic_smoke_3d",
       "platform": "dsi",
       "style": "atomic_smoke_3d",
-      "assetFile": "dsi/atomic_smoke_3d.webp",
+      "assetFile": "dsi/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "dsi/atomic_smoke_3d.webp",
       "landscapeAssetFile": "dsi/atomic_smoke_3d_landscape.webp",
       "file": "dsi/atomic_smoke_3d_landscape.webp",
@@ -989,7 +989,7 @@
       "id": "dsi__classic_3d",
       "platform": "dsi",
       "style": "classic_3d",
-      "assetFile": "dsi/classic_3d.webp",
+      "assetFile": "dsi/classic_3d_landscape.webp",
       "portraitAssetFile": "dsi/classic_3d.webp",
       "landscapeAssetFile": "dsi/classic_3d_landscape.webp",
       "file": "dsi/classic_3d_landscape.webp",
@@ -1153,7 +1153,7 @@
       "id": "dsi__cobalt_matte_3d",
       "platform": "dsi",
       "style": "cobalt_matte_3d",
-      "assetFile": "dsi/cobalt_matte_3d.webp",
+      "assetFile": "dsi/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "dsi/cobalt_matte_3d.webp",
       "landscapeAssetFile": "dsi/cobalt_matte_3d_landscape.webp",
       "file": "dsi/cobalt_matte_3d_landscape.webp",
@@ -1317,7 +1317,7 @@
       "id": "dsi__obsidian_3d",
       "platform": "dsi",
       "style": "obsidian_3d",
-      "assetFile": "dsi/obsidian_3d.webp",
+      "assetFile": "dsi/obsidian_3d_landscape.webp",
       "portraitAssetFile": "dsi/obsidian_3d.webp",
       "landscapeAssetFile": "dsi/obsidian_3d_landscape.webp",
       "file": "dsi/obsidian_3d_landscape.webp",
@@ -1481,7 +1481,7 @@
       "id": "dsi__pearl_white_3d",
       "platform": "dsi",
       "style": "pearl_white_3d",
-      "assetFile": "dsi/pearl_white_3d.webp",
+      "assetFile": "dsi/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "dsi/pearl_white_3d.webp",
       "landscapeAssetFile": "dsi/pearl_white_3d_landscape.webp",
       "file": "dsi/pearl_white_3d_landscape.webp",
@@ -1645,7 +1645,7 @@
       "id": "dsi_enhanced__atomic_smoke_3d",
       "platform": "dsi_enhanced",
       "style": "atomic_smoke_3d",
-      "assetFile": "dsi_enhanced/atomic_smoke_3d.webp",
+      "assetFile": "dsi_enhanced/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "dsi_enhanced/atomic_smoke_3d.webp",
       "landscapeAssetFile": "dsi_enhanced/atomic_smoke_3d_landscape.webp",
       "file": "dsi_enhanced/atomic_smoke_3d_landscape.webp",
@@ -1809,7 +1809,7 @@
       "id": "dsi_enhanced__classic_3d",
       "platform": "dsi_enhanced",
       "style": "classic_3d",
-      "assetFile": "dsi_enhanced/classic_3d.webp",
+      "assetFile": "dsi_enhanced/classic_3d_landscape.webp",
       "portraitAssetFile": "dsi_enhanced/classic_3d.webp",
       "landscapeAssetFile": "dsi_enhanced/classic_3d_landscape.webp",
       "file": "dsi_enhanced/classic_3d_landscape.webp",
@@ -1973,7 +1973,7 @@
       "id": "dsi_enhanced__cobalt_matte_3d",
       "platform": "dsi_enhanced",
       "style": "cobalt_matte_3d",
-      "assetFile": "dsi_enhanced/cobalt_matte_3d.webp",
+      "assetFile": "dsi_enhanced/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "dsi_enhanced/cobalt_matte_3d.webp",
       "landscapeAssetFile": "dsi_enhanced/cobalt_matte_3d_landscape.webp",
       "file": "dsi_enhanced/cobalt_matte_3d_landscape.webp",
@@ -2137,7 +2137,7 @@
       "id": "dsi_enhanced__obsidian_3d",
       "platform": "dsi_enhanced",
       "style": "obsidian_3d",
-      "assetFile": "dsi_enhanced/obsidian_3d.webp",
+      "assetFile": "dsi_enhanced/obsidian_3d_landscape.webp",
       "portraitAssetFile": "dsi_enhanced/obsidian_3d.webp",
       "landscapeAssetFile": "dsi_enhanced/obsidian_3d_landscape.webp",
       "file": "dsi_enhanced/obsidian_3d_landscape.webp",
@@ -2301,7 +2301,7 @@
       "id": "dsi_enhanced__pearl_white_3d",
       "platform": "dsi_enhanced",
       "style": "pearl_white_3d",
-      "assetFile": "dsi_enhanced/pearl_white_3d.webp",
+      "assetFile": "dsi_enhanced/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "dsi_enhanced/pearl_white_3d.webp",
       "landscapeAssetFile": "dsi_enhanced/pearl_white_3d_landscape.webp",
       "file": "dsi_enhanced/pearl_white_3d_landscape.webp",
@@ -2465,7 +2465,7 @@
       "id": "pokewalker__atomic_smoke_3d",
       "platform": "pokewalker",
       "style": "atomic_smoke_3d",
-      "assetFile": "pokewalker/atomic_smoke_3d.webp",
+      "assetFile": "pokewalker/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "pokewalker/atomic_smoke_3d.webp",
       "landscapeAssetFile": "pokewalker/atomic_smoke_3d_landscape.webp",
       "file": "pokewalker/atomic_smoke_3d_landscape.webp",
@@ -2479,16 +2479,16 @@
       "cutouts": [
         {
           "left": 0.0597,
-          "top": 0.1125,
+          "top": 0.1292,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3934
         }
       ],
       "landscapeCutouts": [
         {
-          "left": 0.185,
+          "left": 0.1456,
           "top": 0.08,
-          "right": 0.815,
+          "right": 0.8544,
           "bottom": 0.92
         }
       ],
@@ -2581,19 +2581,19 @@
         }
       },
       "portraitCutoutLeft": 0.0597,
-      "portraitCutoutTop": 0.1125,
+      "portraitCutoutTop": 0.1292,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
-      "cutoutLeft": 0.185,
+      "portraitCutoutBottom": 0.3934,
+      "cutoutLeft": 0.1456,
       "cutoutTop": 0.08,
-      "cutoutRight": 0.815,
+      "cutoutRight": 0.8544,
       "cutoutBottom": 0.92
     },
     {
       "id": "pokewalker__classic_3d",
       "platform": "pokewalker",
       "style": "classic_3d",
-      "assetFile": "pokewalker/classic_3d.webp",
+      "assetFile": "pokewalker/classic_3d_landscape.webp",
       "portraitAssetFile": "pokewalker/classic_3d.webp",
       "landscapeAssetFile": "pokewalker/classic_3d_landscape.webp",
       "file": "pokewalker/classic_3d_landscape.webp",
@@ -2607,16 +2607,16 @@
       "cutouts": [
         {
           "left": 0.0597,
-          "top": 0.1125,
+          "top": 0.1292,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3934
         }
       ],
       "landscapeCutouts": [
         {
-          "left": 0.185,
+          "left": 0.1456,
           "top": 0.08,
-          "right": 0.815,
+          "right": 0.8544,
           "bottom": 0.92
         }
       ],
@@ -2709,19 +2709,19 @@
         }
       },
       "portraitCutoutLeft": 0.0597,
-      "portraitCutoutTop": 0.1125,
+      "portraitCutoutTop": 0.1292,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
-      "cutoutLeft": 0.185,
+      "portraitCutoutBottom": 0.3934,
+      "cutoutLeft": 0.1456,
       "cutoutTop": 0.08,
-      "cutoutRight": 0.815,
+      "cutoutRight": 0.8544,
       "cutoutBottom": 0.92
     },
     {
       "id": "pokewalker__cobalt_matte_3d",
       "platform": "pokewalker",
       "style": "cobalt_matte_3d",
-      "assetFile": "pokewalker/cobalt_matte_3d.webp",
+      "assetFile": "pokewalker/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "pokewalker/cobalt_matte_3d.webp",
       "landscapeAssetFile": "pokewalker/cobalt_matte_3d_landscape.webp",
       "file": "pokewalker/cobalt_matte_3d_landscape.webp",
@@ -2735,16 +2735,16 @@
       "cutouts": [
         {
           "left": 0.0597,
-          "top": 0.1125,
+          "top": 0.1292,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3934
         }
       ],
       "landscapeCutouts": [
         {
-          "left": 0.185,
+          "left": 0.1456,
           "top": 0.08,
-          "right": 0.815,
+          "right": 0.8544,
           "bottom": 0.92
         }
       ],
@@ -2837,19 +2837,19 @@
         }
       },
       "portraitCutoutLeft": 0.0597,
-      "portraitCutoutTop": 0.1125,
+      "portraitCutoutTop": 0.1292,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
-      "cutoutLeft": 0.185,
+      "portraitCutoutBottom": 0.3934,
+      "cutoutLeft": 0.1456,
       "cutoutTop": 0.08,
-      "cutoutRight": 0.815,
+      "cutoutRight": 0.8544,
       "cutoutBottom": 0.92
     },
     {
       "id": "pokewalker__obsidian_3d",
       "platform": "pokewalker",
       "style": "obsidian_3d",
-      "assetFile": "pokewalker/obsidian_3d.webp",
+      "assetFile": "pokewalker/obsidian_3d_landscape.webp",
       "portraitAssetFile": "pokewalker/obsidian_3d.webp",
       "landscapeAssetFile": "pokewalker/obsidian_3d_landscape.webp",
       "file": "pokewalker/obsidian_3d_landscape.webp",
@@ -2863,16 +2863,16 @@
       "cutouts": [
         {
           "left": 0.0597,
-          "top": 0.1125,
+          "top": 0.1292,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3934
         }
       ],
       "landscapeCutouts": [
         {
-          "left": 0.185,
+          "left": 0.1456,
           "top": 0.08,
-          "right": 0.815,
+          "right": 0.8544,
           "bottom": 0.92
         }
       ],
@@ -2965,19 +2965,19 @@
         }
       },
       "portraitCutoutLeft": 0.0597,
-      "portraitCutoutTop": 0.1125,
+      "portraitCutoutTop": 0.1292,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
-      "cutoutLeft": 0.185,
+      "portraitCutoutBottom": 0.3934,
+      "cutoutLeft": 0.1456,
       "cutoutTop": 0.08,
-      "cutoutRight": 0.815,
+      "cutoutRight": 0.8544,
       "cutoutBottom": 0.92
     },
     {
       "id": "pokewalker__pearl_white_3d",
       "platform": "pokewalker",
       "style": "pearl_white_3d",
-      "assetFile": "pokewalker/pearl_white_3d.webp",
+      "assetFile": "pokewalker/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "pokewalker/pearl_white_3d.webp",
       "landscapeAssetFile": "pokewalker/pearl_white_3d_landscape.webp",
       "file": "pokewalker/pearl_white_3d_landscape.webp",
@@ -2991,16 +2991,16 @@
       "cutouts": [
         {
           "left": 0.0597,
-          "top": 0.1125,
+          "top": 0.1292,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3934
         }
       ],
       "landscapeCutouts": [
         {
-          "left": 0.185,
+          "left": 0.1456,
           "top": 0.08,
-          "right": 0.815,
+          "right": 0.8544,
           "bottom": 0.92
         }
       ],
@@ -3093,12 +3093,12 @@
         }
       },
       "portraitCutoutLeft": 0.0597,
-      "portraitCutoutTop": 0.1125,
+      "portraitCutoutTop": 0.1292,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
-      "cutoutLeft": 0.185,
+      "portraitCutoutBottom": 0.3934,
+      "cutoutLeft": 0.1456,
       "cutoutTop": 0.08,
-      "cutoutRight": 0.815,
+      "cutoutRight": 0.8544,
       "cutoutBottom": 0.92
     }
   ]

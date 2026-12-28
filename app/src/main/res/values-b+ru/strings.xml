@@ -513,12 +513,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">Все данные синхронизированы!</string>
     <string name="retroachievements_unsynchronized_data_exiting">Эмулятор завершает работу.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Без ограничений</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x (Нормальная)</item>
@@ -839,8 +841,6 @@
     <string name="pause_hint_accept">Выбрать</string>
     <string name="pause_hint_resume">Продолжить</string>
     <string name="pause_hint_back">Назад</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">STORM DS</string>
     <string name="external_hint_open">Запустить</string>
     <string name="external_hint_favorite">Избранное</string>
     <string name="save_state_slot_quick">Быстрое сохранение</string>
@@ -1249,7 +1249,6 @@
         <item>Nintendo Super Famicom / SNES (Четыре цвета)</item>
         <item>Nintendo Switch Neon (Красный и синий)</item>
         <item>Nintendo Switch OLED (Матовый белый)</item>
-        <item>Nintendo Virtual Boy (Лазерный красный)</item>
         <item>Nintendo Wii (Кристально-белый и голубой)</item>
         <item>Nintendo Wii U (Темный сланец и циан)</item>
         <item>STORM ARCADE RETRO (Классический аркадный автомат / 4 цвета)</item>
@@ -1277,7 +1276,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1695,9 +1693,6 @@
     <string name="freedreno_save_failed">Не удалось сохранить настройку. Нажмите «Перезапустить», чтобы повторить попытку.</string>
     <string name="freedreno_settings">Настройки Freedreno</string>
     <string name="freedreno_summary">Расширенные параметры Turnip/Freedreno. Оставьте пустым для настроек драйвера по умолчанию. Изменения требуют перезапуска приложения. Неподдерживаемые параметры могут игнорироваться драйвером.</string>
-    <string name="freedreno_name_fd_dev_features" ns0:ignore="ExtraTranslation">Функции устройства Freedreno (FD_DEV_FEATURES)</string>
-    <string name="freedreno_name_tu_debug" ns0:ignore="ExtraTranslation">Отладка Turnip (TU_DEBUG)</string>
-    <string name="freedreno_name_fd_mesa_debug" ns0:ignore="ExtraTranslation">Отладка Mesa Freedreno (FD_MESA_DEBUG)</string>
     <string name="hint_search_cheats">Найти чит-коды</string>
     <string name="info_rendered_ir">IR %1$dx / %2$dx</string>
     <string name="input_combo">Комбинация</string>
@@ -1926,4 +1921,23 @@
     <string name="storm_walkthrough_applied">Чит включен в игре</string>
     <string name="storm_walkthrough_open">Открыть</string>
     <string name="storm_walkthrough_opacity">Прозрачность</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">МАКС</string>
+    <string name="rewind_speed_fmt">Перемотка %s</string>
+    <string name="a11y_hotkey_menu">Меню</string>
+    <string name="a11y_hotkey_save">Быстрое сохранение</string>
+    <string name="a11y_hotkey_load">Быстрая загрузка</string>
+    <string name="a11y_hotkey_ff">Ускорение</string>
+    <string name="a11y_hotkey_rewind">Перемотка назад</string>
+    <string name="a11y_hotkey_screenshot">Скриншот</string>
+    <string name="a11y_hotkey_mode">Режим управления</string>
+    <string name="a11y_hotkey_swap">Поменять экраны</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

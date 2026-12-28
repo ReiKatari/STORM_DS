@@ -15,8 +15,9 @@ import kotlinx.coroutines.withContext
 import me.magnum.melonds.R
 import me.magnum.melonds.common.DirectoryAccessValidator
 import me.magnum.melonds.common.UriPermissionManager
-import me.magnum.melonds.impl.SettingsBackupManager
 import me.magnum.melonds.extensions.addOnPreferenceChangeListener
+import me.magnum.melonds.extensions.showImmersive
+import me.magnum.melonds.impl.SettingsBackupManager
 import me.magnum.melonds.ui.settings.PreferenceFragmentHelper
 import me.magnum.melonds.ui.settings.PreferenceFragmentTitleProvider
 import me.magnum.melonds.ui.settings.preferences.StoragePickerPreference
@@ -150,7 +151,8 @@ class SaveFilesPreferencesFragment : BasePreferenceFragment(), PreferenceFragmen
                         settingsBackupManager.requestMirrorWrite()
                     }
                 }
-                .show()
+                .create()
+                .showImmersive()
         }
     }
 }

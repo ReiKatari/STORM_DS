@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.inputsetup
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -223,6 +225,6 @@ class InputSetupActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.v780_input_clear_all_success, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 }

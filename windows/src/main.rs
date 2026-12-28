@@ -24,32 +24,49 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::ptr;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use serde_json::{json, Value};
 use tao::dpi::{LogicalPosition, LogicalSize};
 use tao::event::{Event, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoopBuilder};
+use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use tao::platform::windows::WindowExtWindows;
 use tao::window::{Icon, Window, WindowBuilder};
 use windows_sys::core::BOOL;
-use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, HWND, LPARAM};
+use windows_sys::Win32::Foundation::{
+    CloseHandle, GetLastError, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM,
+    LRESULT, RECT, WPARAM,
+};
 use windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute;
 use windows_sys::Win32::Graphics::Gdi::{
     CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
-    ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
+    GetMonitorInfoW, MonitorFromWindow, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER,
+    BI_RGB, DIB_RGB_COLORS, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+};
+use windows_sys::Win32::Security::{
+    GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY,
 };
 use windows_sys::Win32::Storage::Xps::PrintWindow;
-use windows_sys::Win32::System::Threading::CreateMutexW;
-use windows_sys::Win32::UI::HiDpi::{
-    SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+use windows_sys::Win32::System::Threading::{
+    CreateMutexW, GetCurrentProcess, OpenProcessToken,
 };
-use windows_sys::Win32::UI::Shell::{DragAcceptFiles, SetCurrentProcessExplicitAppUserModelID};
+use windows_sys::Win32::UI::HiDpi::{
+    GetDpiForWindow, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+};
+use windows_sys::Win32::UI::Shell::{
+    DefSubclassProc, DragAcceptFiles, DragFinish, DragQueryFileW,
+    SetCurrentProcessExplicitAppUserModelID, SetWindowSubclass, HDROP,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AllowSetForegroundWindow, ChangeWindowMessageFilterEx, EnumWindows, GetClientRect, GetWindowLongPtrW, GetWindowTextW,
-    IsIconic, SetForegroundWindow, SetWindowLongPtrW, ShowWindow, ASFW_ANY, GWL_EXSTYLE, MSGFLT_ALLOW,
-    SW_RESTORE, SW_SHOW, SW_SHOWNOACTIVATE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    AllowSetForegroundWindow, ChangeWindowMessageFilter, ChangeWindowMessageFilterEx,
+    EnumChildWindows, EnumWindows, GetClientRect, GetWindowLongPtrW, GetWindowRect,
+    GetWindowTextW, IsIconic, IsZoomed, SetForegroundWindow, SetWindowLongPtrW, ShowWindow,
+    GetWindowPlacement, ASFW_ANY, GWL_EXSTYLE, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT,
+    HTLEFT, HTMAXBUTTON, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, MSGFLT_ADD, MSGFLT_ALLOW,
+    SW_RESTORE, SW_SHOW, SW_SHOWMAXIMIZED, SW_SHOWNOACTIVATE, WINDOWPLACEMENT, WM_NCHITTEST,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use wry::{DragDropEvent, WebContext, WebViewBuilder};
 
@@ -65,6 +82,120 @@ const WM_DROPFILES_MSG: u32 = 0x0233;
 const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
 const DWMWA_CLOAK: u32 = 13;
 const PW_RENDERFULLCONTENT: u32 = 2;
+
+#[link(name = "ole32")]
+extern "system" {
+    fn RevokeDragDrop(hwnd: HWND) -> i32;
+}
+
+static SUBCLASS_PROXY: OnceLock<EventLoopProxy<UserEvent>> = OnceLock::new();
+static COMPACT_ACTIVE: AtomicBool = AtomicBool::new(false);
+static MAIN_HWND: AtomicIsize = AtomicIsize::new(0);
+
+fn is_process_elevated() -> bool {
+    unsafe {
+        let mut token: HANDLE = ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 || token.is_null() {
+            return false;
+        }
+        let mut elev = TOKEN_ELEVATION { TokenIsElevated: 0 };
+        let mut ret_len: u32 = 0;
+        let ok = GetTokenInformation(
+            token,
+            TokenElevation,
+            &mut elev as *mut TOKEN_ELEVATION as *mut _,
+            std::mem::size_of::<TOKEN_ELEVATION>() as u32,
+            &mut ret_len,
+        );
+        let _ = CloseHandle(token);
+        ok != 0 && elev.TokenIsElevated != 0
+    }
+}
+
+unsafe extern "system" fn revoke_child_dnd_proc(hwnd: HWND, _lp: LPARAM) -> BOOL {
+    let _ = RevokeDragDrop(hwnd);
+    DragAcceptFiles(hwnd, 1);
+    let _ = ChangeWindowMessageFilterEx(hwnd, WM_DROPFILES_MSG, MSGFLT_ALLOW, ptr::null_mut());
+    let _ = ChangeWindowMessageFilterEx(hwnd, WM_COPYDATA_MSG, MSGFLT_ALLOW, ptr::null_mut());
+    let _ = ChangeWindowMessageFilterEx(hwnd, WM_COPYGLOBALDATA_MSG, MSGFLT_ALLOW, ptr::null_mut());
+    let _ = SetWindowSubclass(hwnd, Some(storm_wnd_subclass_proc), 2, 0);
+    1
+}
+
+fn enable_elevated_drop_fallback(hwnd: HWND) {
+    unsafe {
+        let _ = RevokeDragDrop(hwnd);
+        EnumChildWindows(hwnd, Some(revoke_child_dnd_proc), 0);
+        DragAcceptFiles(hwnd, 1);
+    }
+}
+
+unsafe extern "system" fn storm_wnd_subclass_proc(
+    hwnd: HWND,
+    umsg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _uid_subclass: usize,
+    _dw_ref_data: usize,
+) -> LRESULT {
+    if umsg == WM_DROPFILES_MSG {
+        let hdrop = wparam as HDROP;
+        let count = DragQueryFileW(hdrop, 0xFFFF_FFFF, ptr::null_mut(), 0);
+        let mut paths = Vec::with_capacity(count as usize);
+        for i in 0..count {
+            let len = DragQueryFileW(hdrop, i, ptr::null_mut(), 0);
+            if len > 0 {
+                let mut buf = vec![0u16; (len as usize) + 1];
+                let got = DragQueryFileW(hdrop, i, buf.as_mut_ptr(), len + 1);
+                if got > 0 {
+                    let s = String::from_utf16_lossy(&buf[..got as usize]);
+                    paths.push(PathBuf::from(s));
+                }
+            }
+        }
+        DragFinish(hdrop);
+        if !paths.is_empty() {
+            if let Some(proxy) = SUBCLASS_PROXY.get() {
+                let _ = proxy.send_event(UserEvent::DropFilesFromNative(paths));
+            }
+        }
+        return 0;
+    }
+
+    if umsg == WM_NCHITTEST && hwnd as isize == MAIN_HWND.load(Ordering::Relaxed) {
+        let mut rc = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+        if GetWindowRect(hwnd, &mut rc) != 0 {
+            let x = (lparam & 0xFFFF) as i16 as i32;
+            let y = ((lparam >> 16) & 0xFFFF) as i16 as i32;
+            let dpi = GetDpiForWindow(hwnd).max(96) as i32;
+            let scale_px = |dp: i32| -> i32 { (dp * dpi + 48) / 96 };
+            let max_left = rc.right - scale_px(89);
+            let max_right = rc.right - scale_px(49);
+            let max_top = rc.top + scale_px(4);
+            let max_bot = rc.top + scale_px(36);
+            if x >= max_left && x <= max_right && y >= max_top && y <= max_bot {
+                return HTMAXBUTTON as LRESULT;
+            }
+            if IsZoomed(hwnd) == 0 {
+                let border = scale_px(6);
+                let on_left = x >= rc.left && x < rc.left + border;
+                let on_right = x <= rc.right && x > rc.right - border;
+                let on_top = y >= rc.top && y < rc.top + border;
+                let on_bottom = y <= rc.bottom && y > rc.bottom - border;
+                if on_top && on_left { return HTTOPLEFT as LRESULT; }
+                if on_top && on_right { return HTTOPRIGHT as LRESULT; }
+                if on_bottom && on_left { return HTBOTTOMLEFT as LRESULT; }
+                if on_bottom && on_right { return HTBOTTOMRIGHT as LRESULT; }
+                if on_left { return HTLEFT as LRESULT; }
+                if on_right { return HTRIGHT as LRESULT; }
+                if on_top { return HTTOP as LRESULT; }
+                if on_bottom { return HTBOTTOM as LRESULT; }
+            }
+        }
+    }
+
+    DefSubclassProc(hwnd, umsg, wparam, lparam)
+}
 
 fn to_wide(s: &str) -> Vec<u16> {
     OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
@@ -197,22 +328,111 @@ fn load_window_icon() -> Option<Icon> {
     None
 }
 
-fn apply_normal_geometry(window: &Window, saved_w: Option<u32>, saved_h: Option<u32>) {
+fn persist_window_placement(
+    window: &Window,
+    library: &LibraryEngine,
+    normal_x: Option<i32>,
+    normal_y: Option<i32>,
+    normal_w: Option<u32>,
+    normal_h: Option<u32>,
+    last_max: bool,
+) {
+    let mut rx = normal_x;
+    let mut ry = normal_y;
+    let mut rw = normal_w;
+    let mut rh = normal_h;
+    let mut rmax = last_max;
+    if !COMPACT_ACTIVE.load(Ordering::Relaxed) {
+        let scale = window.scale_factor().max(1.0);
+        let mut wp: WINDOWPLACEMENT = unsafe { std::mem::zeroed() };
+        wp.length = std::mem::size_of::<WINDOWPLACEMENT>() as u32;
+        if unsafe { GetWindowPlacement(window.hwnd() as HWND, &mut wp) } != 0 {
+            rmax = wp.showCmd == SW_SHOWMAXIMIZED as u32 || window.is_maximized();
+            let nrc = wp.rcNormalPosition;
+            let lw = ((nrc.right - nrc.left) as f64 / scale).round() as i32;
+            let lh = ((nrc.bottom - nrc.top) as f64 / scale).round() as i32;
+            let lx = (nrc.left as f64 / scale).round() as i32;
+            let ly = (nrc.top as f64 / scale).round() as i32;
+            if lw >= 1000 && lh >= 600 {
+                rx = Some(lx);
+                ry = Some(ly);
+                rw = Some(lw as u32);
+                rh = Some(lh as u32);
+            }
+        }
+    }
+    library.write(|s| {
+        s.settings.window_x = rx;
+        s.settings.window_y = ry;
+        s.settings.window_w = rw;
+        s.settings.window_h = rh;
+        s.settings.window_maximized = rmax;
+        let _ = storage::save_settings(&s.settings);
+    });
+}
+
+fn apply_normal_geometry(
+    window: &Window,
+    saved_x: Option<i32>,
+    saved_y: Option<i32>,
+    saved_w: Option<u32>,
+    saved_h: Option<u32>,
+    saved_max: bool,
+) {
     let w = saved_w.unwrap_or(1360).max(1140) as f64;
     let h = saved_h.unwrap_or(840).max(680) as f64;
     window.set_min_inner_size(Some(LogicalSize::new(1140.0, 680.0)));
-    if let Some(m) = window.current_monitor().or_else(|| window.primary_monitor()) {
-        let scale = m.scale_factor();
-        let lw = m.size().width as f64 / scale;
-        let lh = m.size().height as f64 / scale;
+
+    let scale = window.scale_factor().max(1.0);
+    let mut work = None;
+    unsafe {
+        let hwnd = window.hwnd() as HWND;
+        let hmon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if !hmon.is_null() {
+            let mut mi: MONITORINFO = std::mem::zeroed();
+            mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
+            if GetMonitorInfoW(hmon, &mut mi) != 0 {
+                let wx = mi.rcWork.left as f64 / scale;
+                let wy = mi.rcWork.top as f64 / scale;
+                let ww = (mi.rcWork.right - mi.rcWork.left) as f64 / scale;
+                let wh = (mi.rcWork.bottom - mi.rcWork.top) as f64 / scale;
+                work = Some((wx, wy, ww, wh));
+            }
+        }
+    }
+
+    if let Some((wx, wy, ww, wh)) = work {
+        let cw = w.min((ww - 16.0).max(1140.0));
+        let ch = h.min((wh - 16.0).max(680.0));
+        let (cx, cy) = if let (Some(sx), Some(sy)) = (saved_x, saved_y) {
+            (
+                (sx as f64).clamp(wx, (wx + ww - cw).max(wx)),
+                (sy as f64).clamp(wy, (wy + wh - ch).max(wy)),
+            )
+        } else {
+            (
+                wx + ((ww - cw) / 2.0).max(0.0),
+                wy + ((wh - ch) / 2.0).max(0.0),
+            )
+        };
+        window.set_inner_size(LogicalSize::new(cw, ch));
+        window.set_outer_position(LogicalPosition::new(cx, cy));
+    } else if let Some(m) = window.current_monitor().or_else(|| window.primary_monitor()) {
+        let mscale = m.scale_factor().max(1.0);
+        let lw = m.size().width as f64 / mscale;
+        let lh = m.size().height as f64 / mscale;
         let cw = w.min((lw - 40.0).max(1140.0));
         let ch = h.min((lh - 60.0).max(680.0));
         window.set_inner_size(LogicalSize::new(cw, ch));
-        let x = (m.position().x as f64 / scale) + ((lw - cw) / 2.0).max(0.0);
-        let y = (m.position().y as f64 / scale) + ((lh - ch) / 2.0).max(0.0);
+        let x = (m.position().x as f64 / mscale) + ((lw - cw) / 2.0).max(0.0);
+        let y = (m.position().y as f64 / mscale) + ((lh - ch) / 2.0).max(0.0);
         window.set_outer_position(LogicalPosition::new(x, y));
     } else {
         window.set_inner_size(LogicalSize::new(w, h));
+    }
+
+    if saved_max {
+        window.set_maximized(true);
     }
 }
 
@@ -562,8 +782,18 @@ fn main() {
     let core = Arc::new(CoreHost::spawn(Arc::clone(&audio), Arc::clone(&input)));
     core.set_upscale(settings.upscale_factor);
     core.set_compiler_mode(settings.compiler_mode);
+    core.set_audio_sample_rate(settings.sample_rate.parse::<u32>().unwrap_or(48_000));
     core.set_rewind_config(settings.rewind_enabled, settings.rewind_buffer_mb);
     core.set_hardcore_mode(settings.ra_hardcore);
+    core.set_auto_save_sram(settings.auto_save_sram);
+    core.set_region(settings.region.clone());
+    core.set_single_screen_mode(settings.single_screen_mode);
+    core.set_runtime_paths(
+        storage::effective_saves_dir(&settings),
+        storage::effective_bios_dir(&settings),
+    );
+    input.set_rumble_enabled(settings.rumble);
+    input.set_turbo_hz(settings.turbo_hz);
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -613,6 +843,9 @@ fn main() {
         }
     };
     let win_hwnd = window.hwnd();
+    MAIN_HWND.store(win_hwnd as isize, Ordering::Relaxed);
+    let elevated = is_process_elevated();
+    let _ = SUBCLASS_PROXY.set(proxy.clone());
     unsafe {
         let dark: i32 = if settings.theme == "day" { 0 } else { 1 };
         let _ = DwmSetWindowAttribute(
@@ -622,11 +855,23 @@ fn main() {
             std::mem::size_of::<i32>() as u32,
         );
         DragAcceptFiles(win_hwnd as HWND, 1);
+        let _ = ChangeWindowMessageFilter(WM_DROPFILES_MSG, MSGFLT_ADD);
+        let _ = ChangeWindowMessageFilter(WM_COPYDATA_MSG, MSGFLT_ADD);
+        let _ = ChangeWindowMessageFilter(WM_COPYGLOBALDATA_MSG, MSGFLT_ADD);
         let _ = ChangeWindowMessageFilterEx(win_hwnd as HWND, WM_DROPFILES_MSG, MSGFLT_ALLOW, ptr::null_mut());
         let _ = ChangeWindowMessageFilterEx(win_hwnd as HWND, WM_COPYDATA_MSG, MSGFLT_ALLOW, ptr::null_mut());
         let _ = ChangeWindowMessageFilterEx(win_hwnd as HWND, WM_COPYGLOBALDATA_MSG, MSGFLT_ALLOW, ptr::null_mut());
+        let _ = SetWindowSubclass(win_hwnd as HWND, Some(storm_wnd_subclass_proc), 1, 0);
     }
-    apply_normal_geometry(&window, settings.window_w, settings.window_h);
+    COMPACT_ACTIVE.store(settings.compact_mode, Ordering::Relaxed);
+    apply_normal_geometry(
+        &window,
+        settings.window_x,
+        settings.window_y,
+        settings.window_w,
+        settings.window_h,
+        settings.window_maximized,
+    );
 
     let taskbar_ctrl = taskbar::TaskbarController::new();
     taskbar_ctrl.set_thumbnail_tooltip(win_hwnd, spec::APP_NAME);
@@ -667,6 +912,7 @@ fn main() {
                     let _ = dnd_proxy.send_event(UserEvent::EvalJs(
                         "document.getElementById('dragOverlay')?.classList.add('hidden');".to_string(),
                     ));
+                    let cnt = paths.len();
                     for p in paths {
                         if p.is_dir() {
                             let _ = dnd_lib.scan_directories(&[p]);
@@ -674,9 +920,10 @@ fn main() {
                             let _ = dnd_lib.add_or_update_file(&p);
                         }
                     }
-                    let _ = dnd_proxy.send_event(UserEvent::EvalJs(
-                        "window.__STORM_APP__?.loadLibrary?.();".to_string(),
-                    ));
+                    let _ = dnd_proxy.send_event(UserEvent::EvalJs(format!(
+                        "window.__STORM_APP__?.loadLibrary?.().then?.(() => window.__STORM_APP__?.render?.()); window.__STORM_APP__?.toast?.('+{}', 'success');",
+                        cnt
+                    )));
                 }
                 _ => {}
             }
@@ -692,6 +939,9 @@ fn main() {
             std::process::exit(1);
         }
     };
+    if elevated {
+        enable_elevated_drop_fallback(win_hwnd as HWND);
+    }
 
     let init_proxy = proxy.clone();
     let init_lib = library.clone();
@@ -708,20 +958,66 @@ fn main() {
     });
 
     let mut shown_once = false;
+    let mut normal_x = settings.window_x;
+    let mut normal_y = settings.window_y;
+    let mut normal_w = settings.window_w;
+    let mut normal_h = settings.window_h;
+    let mut last_max = settings.window_maximized;
+
     event_loop.run(move |event, _, control_flow| {
         let _ = &web_context;
         *control_flow = ControlFlow::Wait;
         match event {
             Event::WindowEvent {
+                event: WindowEvent::Moved(pos),
+                ..
+            } => {
+                if !window.is_maximized() && window.fullscreen().is_none() && !COMPACT_ACTIVE.load(Ordering::Relaxed) {
+                    let scale = window.scale_factor().max(1.0);
+                    let lx = (pos.x as f64 / scale).round() as i32;
+                    let ly = (pos.y as f64 / scale).round() as i32;
+                    if lx > -30_000 && ly > -30_000 {
+                        normal_x = Some(lx);
+                        normal_y = Some(ly);
+                    }
+                }
+            }
+            Event::WindowEvent {
+                event: WindowEvent::Resized(size),
+                ..
+            } => {
+                let is_max = window.is_maximized();
+                last_max = is_max;
+                if !is_max && window.fullscreen().is_none() && !COMPACT_ACTIVE.load(Ordering::Relaxed) {
+                    let scale = window.scale_factor().max(1.0);
+                    let lw = (size.width as f64 / scale).round() as u32;
+                    let lh = (size.height as f64 / scale).round() as u32;
+                    if lw >= 1000 && lh >= 600 {
+                        normal_w = Some(lw);
+                        normal_h = Some(lh);
+                    }
+                }
+            }
+            Event::WindowEvent {
+                event: WindowEvent::DroppedFile(path),
+                ..
+            } => {
+                let _ = proxy.send_event(UserEvent::DropFilesFromNative(vec![path]));
+            }
+            Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
+                persist_window_placement(&window, &library, normal_x, normal_y, normal_w, normal_h, last_max);
                 // E333: Closing the emulator always exits cleanly (<=1500ms watchdog, zero zombies).
                 let _ = control_flow;
                 perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
             }
             Event::UserEvent(ue) => match ue {
                 UserEvent::UiReady => {
+                    if elevated {
+                        enable_elevated_drop_fallback(win_hwnd as HWND);
+                    }
                     if !shown_once {
                         shown_once = true;
                         let hidden_qa = std::env::var("STORM_QA_HIDDEN")
@@ -768,18 +1064,25 @@ fn main() {
                     });
                 }
                 UserEvent::ToggleCompact => {
-                    let compact = library.write(|s| {
+                    let (compact, sx, sy, sw, sh, smax) = library.write(|s| {
                         s.settings.compact_mode = !s.settings.compact_mode;
                         let _ = storage::save_settings(&s.settings);
-                        s.settings.compact_mode
+                        (
+                            s.settings.compact_mode,
+                            s.settings.window_x,
+                            s.settings.window_y,
+                            s.settings.window_w,
+                            s.settings.window_h,
+                            s.settings.window_maximized,
+                        )
                     });
+                    COMPACT_ACTIVE.store(compact, Ordering::Relaxed);
                     if compact {
                         let _ = window.set_maximized(false);
                         window.set_min_inner_size(Some(LogicalSize::new(420.0, 540.0)));
                         window.set_inner_size(LogicalSize::new(480.0, 720.0));
                     } else {
-                        let (sw, sh) = library.read(|s| (s.settings.window_w, s.settings.window_h));
-                        apply_normal_geometry(&window, sw, sh);
+                        apply_normal_geometry(&window, sx, sy, sw, sh, smax);
                     }
                 }
                 UserEvent::DragWindow => {
@@ -834,6 +1137,24 @@ fn main() {
                         core.load_rom(p, rec.id, rec.title);
                     }
                 }
+                UserEvent::DropFilesFromNative(paths) => {
+                    let _ = webview.evaluate_script(
+                        "document.getElementById('dragOverlay')?.classList.add('hidden');",
+                    );
+                    let mut dropped = Vec::new();
+                    for p in paths {
+                        dropped.push(p.to_string_lossy().to_string());
+                        if p.is_dir() {
+                            let _ = library.scan_directories(&[p]);
+                        } else {
+                            let _ = library.add_or_update_file(&p);
+                        }
+                    }
+                    let pj = serde_json::to_string(&dropped).unwrap_or_else(|_| "[]".to_string());
+                    let _ = webview.evaluate_script(&format!(
+                        "window.__STORM_APP__?.loadLibrary?.().then?.(() => window.__STORM_APP__?.render?.()); window.__stormOnFilesDropped?.({pj});"
+                    ));
+                }
                 UserEvent::LaunchInstaller(path) => {
                     let _ = updater::launch_installer_uac(&path);
                     perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
@@ -849,6 +1170,7 @@ fn main() {
                     ));
                 }
                 UserEvent::ExitApp => {
+                    persist_window_placement(&window, &library, normal_x, normal_y, normal_w, normal_h, last_max);
                     perform_clean_exit(&window, &core, &audio, &netplay_for_exit, &tray_handle);
                 }
             },

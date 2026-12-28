@@ -1,12 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>무제한</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x</item>
@@ -192,7 +194,6 @@
         <item>Nintendo Super Famicom / SNES (4색)</item>
         <item>Nintendo Switch Neon (레드 &amp; 블루)</item>
         <item>Nintendo Switch OLED (매트 화이트)</item>
-        <item>Nintendo Virtual Boy (레이저 레드)</item>
         <item>Nintendo Wii (크리스탈 화이트 &amp; 블루)</item>
         <item>Nintendo Wii U (다크 슬레이트 &amp; 시안)</item>
         <item>STORM ARCADE RETRO (클래식 아케이드 / 4색)</item>
@@ -220,7 +221,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1910,4 +1910,23 @@
     <string name="storm_walkthrough_applied">치트 활성화됨</string>
     <string name="storm_walkthrough_open">열기</string>
     <string name="storm_walkthrough_opacity">투명도</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">최대</string>
+    <string name="rewind_speed_fmt">되감기 %s</string>
+    <string name="a11y_hotkey_menu">메뉴</string>
+    <string name="a11y_hotkey_save">빠른 저장</string>
+    <string name="a11y_hotkey_load">빠른 불러오기</string>
+    <string name="a11y_hotkey_ff">빨리 감기</string>
+    <string name="a11y_hotkey_rewind">되감기</string>
+    <string name="a11y_hotkey_screenshot">스크린샷</string>
+    <string name="a11y_hotkey_mode">조작 모드</string>
+    <string name="a11y_hotkey_swap">화면 전환</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

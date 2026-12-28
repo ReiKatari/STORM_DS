@@ -206,6 +206,7 @@ private fun BackgroundItemBase(
                             onDismissRequest = { isOptionsPopupVisible = false },
                             modifier = Modifier.background(colors.surface),
                         ) {
+                            me.magnum.melonds.extensions.StormPopupImmersiveEffect()
                             DropdownMenuItem(
                                 onClick = {
                                     isOptionsPopupVisible = false

@@ -55,9 +55,12 @@ void RewindManager::UpdateRewindSettings(bool enabled, int rewindLengthSeconds, 
     {
         if (!enabled || RewindWindowSize() <= 0)
         {
-            for (const auto& state : RewindWindow)
-                DeleteRewindSaveState(state);
-            RewindWindow.clear();
+            Entries.clear();
+            std::vector<u8>().swap(LastRawState);
+            StagingBuffer.reset();
+            StagingScreenshot.reset();
+            StagingState = {};
+            CapturesSinceKeyframe = 0;
         }
         else
         {
@@ -82,55 +85,139 @@ bool RewindManager::ShouldCaptureState(int currentFrame)
 RewindSaveState* RewindManager::GetNextRewindSaveState(int currentFrame)
 {
     std::lock_guard<std::mutex> lock(RewindMutex);
-    const int windowSize = RewindWindowSize();
-    if (windowSize <= 0)
+    if (!Enabled || RewindWindowSize() <= 0 || SavestateBufferSize == 0)
         return nullptr;
 
-    if (RewindWindow.size() < static_cast<size_t>(windowSize))
+    if (!StagingBuffer)
+        StagingBuffer = std::make_unique<u8[]>(SavestateBufferSize);
+    if (!StagingScreenshot && ScreenshotBufferSize > 0)
+        StagingScreenshot = std::make_unique<u8[]>(ScreenshotBufferSize);
+
+    StagingState.buffer = StagingBuffer.get();
+    StagingState.bufferSize = SavestateBufferSize;
+    StagingState.bufferContentSize = 0;
+    StagingState.screenshot = StagingScreenshot.get();
+    StagingState.screenshotSize = ScreenshotBufferSize;
+    StagingState.frame = currentFrame;
+    return &StagingState;
+}
+
+void RewindManager::CommitCurrentRewindState()
+{
+    std::lock_guard<std::mutex> lock(RewindMutex);
+    const int windowSize = RewindWindowSize();
+    if (!Enabled || windowSize <= 0 || !StagingBuffer || StagingState.bufferContentSize == 0)
+        return;
+
+    const u32 contentSize = std::min(StagingState.bufferContentSize, SavestateBufferSize);
+    const u8* curr = StagingBuffer.get();
+
+    RewindCompressedEntry entry;
+    entry.frame = StagingState.frame;
+    entry.rawSize = contentSize;
+    if (StagingScreenshot && ScreenshotBufferSize > 0)
     {
-        // Window is not yet full. Create new savestate
-        RewindSaveState newRewindSaveState = CreateRewindSaveState(currentFrame);
-        RewindWindow.push_front(newRewindSaveState);
+        entry.screenshot.assign(StagingScreenshot.get(), StagingScreenshot.get() + ScreenshotBufferSize);
+    }
+
+    const bool canDelta = !Entries.empty()
+        && LastRawState.size() == contentSize
+        && CapturesSinceKeyframe < kKeyframeInterval;
+
+    if (!canDelta)
+    {
+        entry.isKeyframe = true;
+        entry.payload.assign(curr, curr + contentSize);
+        CapturesSinceKeyframe = 0;
     }
     else
     {
-        // Window is already full. Reuse the oldest savestate and move it to the front
-        auto oldestState = RewindWindow.back();
-        oldestState.frame = currentFrame;
-        oldestState.bufferContentSize = 0;
-        RewindWindow.pop_back();
-        RewindWindow.push_front(oldestState);
+        entry.isKeyframe = false;
+        constexpr u32 kChunkBytes = 64u;
+        const u8* prev = LastRawState.data();
+        for (u32 offset = 0; offset < contentSize; offset += kChunkBytes)
+        {
+            const u32 len = std::min(kChunkBytes, contentSize - offset);
+            if (diff_segment_64(prev + offset, curr + offset, len, true) > 0)
+            {
+                if (!entry.chunks.empty() && entry.chunks.back().offset + entry.chunks.back().length == offset)
+                {
+                    entry.chunks.back().length += len;
+                }
+                else
+                {
+                    entry.chunks.push_back(RewindDeltaBlock{offset, len});
+                }
+                const size_t baseOut = entry.payload.size();
+                entry.payload.resize(baseOut + len);
+                for (u32 j = 0; j < len; ++j)
+                {
+                    entry.payload[baseOut + j] = static_cast<u8>(prev[offset + j] ^ curr[offset + j]);
+                }
+            }
+        }
+        ++CapturesSinceKeyframe;
     }
 
-    return &*RewindWindow.begin();
+    LastRawState.assign(curr, curr + contentSize);
+    Entries.push_back(std::move(entry));
+    TrimRewindWindowIfRequired();
 }
 
 std::list<RewindSaveState> RewindManager::GetRewindWindow()
 {
     std::lock_guard<std::mutex> lock(RewindMutex);
     std::list<RewindSaveState> snapshot;
-    for (const auto& state : RewindWindow)
+    std::vector<u8> reconstructBuf;
+
+    for (const auto& entry : Entries)
     {
-        if (state.buffer == nullptr || state.bufferSize == 0 || state.bufferContentSize == 0 ||
-            state.screenshot == nullptr || state.screenshotSize == 0)
-        {
+        if (entry.rawSize == 0)
             continue;
+
+        if (entry.isKeyframe)
+        {
+            reconstructBuf = entry.payload;
+        }
+        else
+        {
+            if (reconstructBuf.size() != entry.rawSize)
+                continue;
+            size_t payloadOffset = 0;
+            for (const auto& chunk : entry.chunks)
+            {
+                if (chunk.offset + chunk.length > reconstructBuf.size() ||
+                    payloadOffset + chunk.length > entry.payload.size())
+                    break;
+                xor_update_segment_64(
+                    reconstructBuf.data() + chunk.offset,
+                    entry.payload.data() + payloadOffset,
+                    chunk.length,
+                    true);
+                payloadOffset += chunk.length;
+            }
         }
 
-        const u32 copyBufferSize = std::min(state.bufferContentSize, state.bufferSize);
-        std::shared_ptr<u8[]> copiedBuffer(new u8[copyBufferSize]);
-        std::memcpy(copiedBuffer.get(), state.buffer, copyBufferSize);
+        const u32 copySize = static_cast<u32>(reconstructBuf.size());
+        std::shared_ptr<u8[]> copiedBuffer(new u8[copySize]);
+        std::memcpy(copiedBuffer.get(), reconstructBuf.data(), copySize);
 
-        std::shared_ptr<u8[]> copiedScreenshot(new u8[state.screenshotSize]);
-        std::memcpy(copiedScreenshot.get(), state.screenshot, state.screenshotSize);
+        const u32 ssSize = static_cast<u32>(entry.screenshot.size());
+        std::shared_ptr<u8[]> copiedScreenshot;
+        if (ssSize > 0)
+        {
+            copiedScreenshot.reset(new u8[ssSize]);
+            std::memcpy(copiedScreenshot.get(), entry.screenshot.data(), ssSize);
+        }
 
-        snapshot.push_back(RewindSaveState {
+        // Preserve newest-first ordering expected by Android rewind carousel
+        snapshot.push_front(RewindSaveState {
             .buffer = copiedBuffer.get(),
-            .bufferSize = copyBufferSize,
-            .bufferContentSize = copyBufferSize,
-            .screenshot = copiedScreenshot.get(),
-            .screenshotSize = state.screenshotSize,
-            .frame = state.frame,
+            .bufferSize = copySize,
+            .bufferContentSize = copySize,
+            .screenshot = copiedScreenshot ? copiedScreenshot.get() : nullptr,
+            .screenshotSize = ssSize,
+            .frame = entry.frame,
             .ownedBuffer = std::move(copiedBuffer),
             .ownedScreenshot = std::move(copiedScreenshot),
         });
@@ -141,55 +228,90 @@ std::list<RewindSaveState> RewindManager::GetRewindWindow()
 void RewindManager::OnRewindFromState(RewindSaveState state)
 {
     std::lock_guard<std::mutex> lock(RewindMutex);
-    auto iterator = RewindWindow.begin();
-    while (iterator != RewindWindow.end() && (*iterator).frame > state.frame)
+    while (!Entries.empty() && Entries.back().frame > state.frame)
     {
-        RewindSaveState lastState = *iterator;
-        DeleteRewindSaveState(lastState);
-        iterator = RewindWindow.erase(iterator);
+        Entries.pop_back();
     }
-}
-
-RewindSaveState RewindManager::CreateRewindSaveState(int frame)
-{
-    return RewindSaveState {
-        .buffer = new u8[SavestateBufferSize],
-        .bufferSize = SavestateBufferSize,
-        .bufferContentSize = 0,
-        .screenshot = new u8[ScreenshotBufferSize],
-        .screenshotSize = ScreenshotBufferSize,
-        .frame = frame
-    };
+    RebuildLastRawStateLocked();
 }
 
 void RewindManager::TrimRewindWindowIfRequired()
 {
     const size_t windowSize = static_cast<size_t>(std::max(0, RewindWindowSize()));
-    while (RewindWindow.size() > windowSize)
+    while (Entries.size() > windowSize)
     {
-        auto lastState = RewindWindow.back();
-        DeleteRewindSaveState(lastState);
-        RewindWindow.pop_back();
+        if (Entries.size() > 1 && !Entries[1].isKeyframe && Entries[0].isKeyframe)
+        {
+            std::vector<u8> promoted = std::move(Entries[0].payload);
+            const auto& delta = Entries[1];
+            if (promoted.size() == delta.rawSize)
+            {
+                size_t payloadOffset = 0;
+                for (const auto& chunk : delta.chunks)
+                {
+                    if (chunk.offset + chunk.length <= promoted.size() &&
+                        payloadOffset + chunk.length <= delta.payload.size())
+                    {
+                        xor_update_segment_64(
+                            promoted.data() + chunk.offset,
+                            delta.payload.data() + payloadOffset,
+                            chunk.length,
+                            true);
+                    }
+                    payloadOffset += chunk.length;
+                }
+                Entries[1].payload = std::move(promoted);
+                Entries[1].chunks.clear();
+                Entries[1].isKeyframe = true;
+            }
+        }
+        Entries.pop_front();
     }
+}
+
+void RewindManager::RebuildLastRawStateLocked()
+{
+    std::vector<u8> reconstructBuf;
+    int sinceKeyframe = 0;
+    for (const auto& entry : Entries)
+    {
+        if (entry.isKeyframe)
+        {
+            reconstructBuf = entry.payload;
+            sinceKeyframe = 0;
+        }
+        else if (reconstructBuf.size() == entry.rawSize)
+        {
+            size_t payloadOffset = 0;
+            for (const auto& chunk : entry.chunks)
+            {
+                if (chunk.offset + chunk.length <= reconstructBuf.size() &&
+                    payloadOffset + chunk.length <= entry.payload.size())
+                {
+                    xor_update_segment_64(
+                        reconstructBuf.data() + chunk.offset,
+                        entry.payload.data() + payloadOffset,
+                        chunk.length,
+                        true);
+                }
+                payloadOffset += chunk.length;
+            }
+            ++sinceKeyframe;
+        }
+    }
+    LastRawState = std::move(reconstructBuf);
+    CapturesSinceKeyframe = sinceKeyframe;
 }
 
 void RewindManager::Reset()
 {
     std::lock_guard<std::mutex> lock(RewindMutex);
-    for (const auto& state : RewindWindow)
-    {
-        DeleteRewindSaveState(state);
-    }
-
-    RewindWindow.clear();
-}
-
-void RewindManager::DeleteRewindSaveState(RewindSaveState state)
-{
-    if (!state.ownedBuffer)
-        delete[] state.buffer;
-    if (!state.ownedScreenshot)
-        delete[] state.screenshot;
+    Entries.clear();
+    std::vector<u8>().swap(LastRawState);
+    StagingBuffer.reset();
+    StagingScreenshot.reset();
+    StagingState = {};
+    CapturesSinceKeyframe = 0;
 }
 
 

@@ -28,7 +28,6 @@
         <me.magnum.melonds.ui.settings.preferences.SoftwareInputBehaviourPreference
                 android:key="soft_input_behaviour"
                 android:title="@string/soft_input_behaviour"
-                android:summary="%s"
                 android:entries="@array/soft_input_behaviour_options"
                 android:entryValues="@array/soft_input_behaviour"
                 android:defaultValue="hide_system_buttons_when_controller_connected"
@@ -89,7 +88,7 @@
         <ListPreference
                 android:key="button_color_theme"
                 android:title="@string/button_color_theme"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/button_color_theme_options"
                 android:entryValues="@array/button_color_theme_values"
@@ -98,7 +97,7 @@
         <ListPreference
                 android:key="left_control_mode"
                 android:title="@string/left_control_mode_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/left_control_mode_options"
                 android:entryValues="@array/left_control_mode_values"
@@ -290,7 +289,6 @@
         <ListPreference
                 android:key="pokewalker_skin_variant"
                 android:title="@string/pokewalker_pref_skin_title"
-                android:summary="%s"
                 android:entries="@array/pokewalker_edition_entries"
                 android:entryValues="@array/pokewalker_edition_values"
                 android:defaultValue="pokewalker_classic"

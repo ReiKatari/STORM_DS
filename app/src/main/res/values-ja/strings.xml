@@ -361,8 +361,6 @@
     <string name="pause_hint_accept">決定</string>
     <string name="pause_hint_resume">再開</string>
     <string name="pause_hint_back">戻る</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">開く</string>
     <string name="external_hint_favorite">お気に入り</string>
     <string name="save_state_slot_quick">クイック</string>
@@ -1267,12 +1265,14 @@
     <string name="settings_sub_main">エミュレータのパラメータと設定</string>
     <string name="settings_sub_default">パラメータと設定</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>無制限</item>
-        <item>1.5倍</item>
-        <item>2倍</item>
-        <item>3倍</item>
-        <item>4倍</item>
-        <item>8倍</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0倍 (等速)</item>
@@ -1458,7 +1458,6 @@
         <item>任天堂スーパーファミコン / SNES (4色カラー)</item>
         <item>Nintendo Switch ネオン (レッド &amp; ブルー)</item>
         <item>Nintendo Switch OLED (マットホワイト)</item>
-        <item>Nintendo Virtual Boy (レーザーレッド &amp; ヴォイド)</item>
         <item>Nintendo Wii (クリスタルホワイト &amp; ブルー)</item>
         <item>Nintendo Wii U (ダークスレート &amp; シアン)</item>
         <item>STORM ARCADE RETRO (クラシックアーケード筐体 / 4色)</item>
@@ -1486,7 +1485,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1908,4 +1906,23 @@
     <string name="storm_walkthrough_applied">チートを有効化しました</string>
     <string name="storm_walkthrough_open">開く</string>
     <string name="storm_walkthrough_opacity">透明度</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">最大</string>
+    <string name="rewind_speed_fmt">巻き戻し %s</string>
+    <string name="a11y_hotkey_menu">メニュー</string>
+    <string name="a11y_hotkey_save">クイックセーブ</string>
+    <string name="a11y_hotkey_load">クイックロード</string>
+    <string name="a11y_hotkey_ff">早送り</string>
+    <string name="a11y_hotkey_rewind">巻き戻し</string>
+    <string name="a11y_hotkey_screenshot">スクリーンショット</string>
+    <string name="a11y_hotkey_mode">操作モード</string>
+    <string name="a11y_hotkey_swap">画面入れ替え</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

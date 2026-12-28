@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.common.rom
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.content.Context
 import android.content.Intent
 import android.view.Gravity
@@ -227,7 +229,7 @@ class EmulatorLaunchValidatorDelegate(
         dismissActiveDialog()
         activeDialog = dialog
         isProgressDialogShowing = isProgress
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun abortValidation() {

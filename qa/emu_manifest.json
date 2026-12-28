@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM DS",
   "package": "com.stormds.emulator",
-  "version": "9.8.12",
-  "version_code": 935,
-  "artifact_path": "Files/STORM_DS_9.8.12.apk",
+  "version": "9.8.13",
+  "version_code": 936,
+  "artifact_path": "Files/STORM_DS_9.8.13.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -50,9 +50,9 @@
     "Nintendo DSi": 60.0,
     "Nintendo DSiWare": 60.0
   },
-  "notes": "EQ8 Ultra 333-rule Wave 2 release 9.8.12 (STORM DS): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
-  "verified_at_utc": "2026-12-27T20:27:55Z",
-  "previous_version": "9.8.11",
+  "notes": "EQ8 Ultra 333-rule Wave 3 release 9.8.13 (STORM DS): Canonical circular hotkey dock bar across all 18 Android & Windows apps; Virtual Boy single-screen 384:224 fix & authentic multi-platform 3D-skins/bezels/controls; full speeds 0.5X..6X/MAX, smooth rewind & glitch-free audio (WSOLA/Oboe/WASAPI); bottom-center UnifiedBackButton & hidden system bars; STORM HYPER VELVET 2.0.0 (Laws 1-76, Win11 Snap, live Drag-and-Drop); 797/797 STORM TEAM audit findings fixed & verified.",
+  "verified_at_utc": "2026-12-28T21:38:25Z",
+  "previous_version": "9.8.12",
   "platforms_verified": [
     {
       "platform": "Nintendo DS",
@@ -80,22 +80,22 @@
     }
   ],
   "status": "release",
-  "artifact_sha256": "a16dfc2309b8647b3c4f7ddfa01ce5fba3a78b0aae359d79867a0515712cb7f4",
+  "artifact_sha256": "de855ea8e7a0aa21bcb2e1a800fcbf41bbd6bec3cce382780e63c2c5eda1e0c5",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_DS_9.8.12.apk",
-      "sha256": "a16dfc2309b8647b3c4f7ddfa01ce5fba3a78b0aae359d79867a0515712cb7f4",
-      "size_bytes": 85902128
+      "path": "Files/STORM_DS_9.8.13.apk",
+      "sha256": "de855ea8e7a0aa21bcb2e1a800fcbf41bbd6bec3cce382780e63c2c5eda1e0c5",
+      "size_bytes": 85959346
     },
     "windows_setup": {
-      "path": "Files/STORM_DS_9.8.12_Setup.exe",
-      "sha256": "ab8957ec7c511daa27736c566e5114e6729ddf00da1207e09300510b4012623b",
-      "size_bytes": 130270784
+      "path": "Files/STORM_DS_9.8.13_Setup.exe",
+      "sha256": "211f8bc3650b188938e99e0f462e3eeb9ad0d6e12fd6e82732e658664b7d9831",
+      "size_bytes": 130389568
     },
     "windows_zip": {
-      "path": "Files/STORM_DS_9.8.12_Portable.zip",
-      "sha256": "2bc8ebaecde5668765fd852f0cc446f23d71a9409441d4459ad72b8717c5b56f",
-      "size_bytes": 12465442
+      "path": "Files/STORM_DS_9.8.13_Portable.zip",
+      "sha256": "9e620f9efcb54615c6c14d25ebe63f4ee38e85f170527951a7a4ca91b25f2a7f",
+      "size_bytes": 12577326
     }
   }
 }

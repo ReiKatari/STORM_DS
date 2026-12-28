@@ -348,6 +348,7 @@ private:
         std::unique_ptr<OutputSpillNode> node);
 
     u32 OutputBufferSize = 0;
+    std::atomic<u32> OutputBufferSizeAtomic {0};
     double OutputSampleRate;
     double OutputSkew = 1.0;
     melonDS::NDS& NDS;

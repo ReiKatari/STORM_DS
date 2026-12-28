@@ -19,9 +19,11 @@
 #ifndef REWINDMANAGER_H
 #define REWINDMANAGER_H
 
+#include <deque>
 #include <list>
 #include <memory>
 #include <mutex>
+#include <vector>
 #include "types.h"
 
 namespace melonDS
@@ -51,6 +53,7 @@ public:
     void UpdateRewindSettings(bool enabled, int rewindLengthSeconds, int rewindCapturingIntervalSeconds);
     bool ShouldCaptureState(int currentFrame);
     RewindSaveState* GetNextRewindSaveState(int currentFrame);
+    void CommitCurrentRewindState();
     std::list<RewindSaveState> GetRewindWindow();
     void OnRewindFromState(RewindSaveState state);
     void Reset();
@@ -58,9 +61,24 @@ public:
     static void xor_update_segment_64(u8* dst, const u8* delta, size_t len, bool use_simd = true);
 
 private:
-    RewindSaveState CreateRewindSaveState(int frame);
+    struct RewindDeltaBlock {
+        u32 offset;
+        u32 length;
+    };
+
+    struct RewindCompressedEntry {
+        int frame = 0;
+        u32 rawSize = 0;
+        bool isKeyframe = true;
+        std::vector<u8> payload{};
+        std::vector<RewindDeltaBlock> chunks{};
+        std::vector<u8> screenshot{};
+    };
+
+    static constexpr int kKeyframeInterval = 8;
+
     void TrimRewindWindowIfRequired();
-    void DeleteRewindSaveState(RewindSaveState state);
+    void RebuildLastRawStateLocked();
     int RewindWindowSize() const
     {
         if (RewindCapturingIntervalSeconds <= 0 || RewindLengthSeconds <= 0)
@@ -71,7 +89,12 @@ private:
 private:
     mutable std::mutex RewindMutex;
     bool Enabled;
-    std::list<RewindSaveState> RewindWindow = std::list<RewindSaveState>();
+    std::deque<RewindCompressedEntry> Entries;
+    std::vector<u8> LastRawState;
+    std::unique_ptr<u8[]> StagingBuffer;
+    std::unique_ptr<u8[]> StagingScreenshot;
+    RewindSaveState StagingState{};
+    int CapturesSinceKeyframe = 0;
     int RewindLengthSeconds;
     int RewindCapturingIntervalSeconds;
     u32 SavestateBufferSize;

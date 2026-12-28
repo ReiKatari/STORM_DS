@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.content.ClipData
@@ -205,7 +207,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     "• Avalonia UI, SkiaSharp & .NET 10 (Windows Edition)"
                 )
                 .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .create().showImmersive()
             true
         }
     }

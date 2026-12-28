@@ -193,18 +193,6 @@ fun PauseMenuCustomizerDialog(
                         )
                     }
                 }
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.cancel),
-                        tint = colors.text2,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
             }
 
             Spacer(Modifier.height(14.dp))

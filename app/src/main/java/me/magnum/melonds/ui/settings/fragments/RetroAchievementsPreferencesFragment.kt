@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.app.Activity

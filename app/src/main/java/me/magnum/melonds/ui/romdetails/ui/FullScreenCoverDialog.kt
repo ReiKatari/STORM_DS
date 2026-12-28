@@ -1,4 +1,5 @@
 package me.magnum.melonds.ui.romdetails.ui
+import androidx.compose.ui.res.stringResource
 
 import android.content.ContentValues
 import android.content.Context
@@ -165,8 +166,9 @@ fun FullScreenCoverDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -204,14 +206,15 @@ fun FullScreenCoverDialog(
                 )
             }
 
-            // Top Bar: Game Title & Close Button
+            // Top Bar: Game Title
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
-                    .padding(horizontal = 16.dp, vertical = 24.dp),
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.Start
             ) {
                 Text(
                     text = romDisplayName(rom),
@@ -221,23 +224,14 @@ fun FullScreenCoverDialog(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(end = 12.dp)
                 )
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White)
-                }
             }
 
-            // Bottom Actions Bar: Save Button & Format Selection & Pick from Gallery
+            // Bottom Actions Bar: Save Button & Format Selection & Pick from Gallery & Back
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 36.dp),
+                    .navigationBarsPadding()
+                    .padding(bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (showFormatSelector) {
@@ -332,6 +326,9 @@ fun FullScreenCoverDialog(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(14.dp))
+                me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

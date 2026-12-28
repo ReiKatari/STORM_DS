@@ -18,6 +18,7 @@ import me.magnum.melonds.ui.common.views.IAnimatedInputView
 class SpeedHotkeyGestureController(
     private val holdThresholdMs: Long = DEFAULT_HOLD_THRESHOLD_MS,
     private val doubleTapWindowMs: Long = DEFAULT_DOUBLE_TAP_WINDOW_MS,
+    private val immediateHold: Boolean = false,
     private val nowMs: () -> Long = { SystemClock.uptimeMillis() },
     private val scheduleDelayed: (delayMs: Long, action: () -> Unit) -> CancellableHandle,
     private val isActive: () -> Boolean,
@@ -64,6 +65,9 @@ class SpeedHotkeyGestureController(
         isHoldActivated = false
         downTimestampMs = now
         preTapActiveState = isActive()
+        if (immediateHold && !preTapActiveState) {
+            onSetActive(true)
+        }
         holdHandle = scheduleDelayed(holdThresholdMs) {
             onHoldThresholdReached()
         }
@@ -99,11 +103,12 @@ class SpeedHotkeyGestureController(
         holdHandle?.cancel()
         holdHandle = null
         val wasHold = isHoldActivated
+        val shouldRevertImmediate = immediateHold && !preTapActiveState && !ignoreUntilUp
         isPointerDown = false
         isHoldActivated = false
         ignoreUntilUp = false
         lastShortTapUpMs = -1L
-        if (wasHold) {
+        if (wasHold || shouldRevertImmediate) {
             onSetActive(false)
         }
     }
@@ -170,6 +175,7 @@ class SpeedHotkeyTouchListener(
     isActive: () -> Boolean,
     onSetActive: (Boolean) -> Unit,
     onOpenRadialWheel: () -> Unit,
+    immediateHold: Boolean = false,
 ) : FeedbackInputHandler(inputListener, enableHapticFeedback, touchVibrator) {
 
     private val handler = Handler(Looper.getMainLooper())
@@ -177,6 +183,7 @@ class SpeedHotkeyTouchListener(
     private var activeView: View? = null
 
     private val controller = SpeedHotkeyGestureController(
+        immediateHold = immediateHold,
         scheduleDelayed = { delayMs, action ->
             val runnable = Runnable { action() }
             handler.postDelayed(runnable, delayMs)

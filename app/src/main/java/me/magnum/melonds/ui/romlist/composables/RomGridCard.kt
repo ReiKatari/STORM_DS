@@ -1,4 +1,5 @@
 package me.magnum.melonds.ui.romlist.composables
+import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background

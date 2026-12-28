@@ -255,7 +255,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#F2FFFFFF")
             ButtonColorStyle.WII_U_DARK -> Color.parseColor("#E61E222B")
             ButtonColorStyle.SWITCH_NEON, ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#E61E293B")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#E61A0005")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#E63C3B6E")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#E6801336")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#E6575FCF")
@@ -275,7 +274,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#E6DDE3EA")
             ButtonColorStyle.WII_U_DARK -> Color.parseColor("#E6111318")
             ButtonColorStyle.SWITCH_NEON, ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#E60F172A")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#E60A0002")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#E62A2952")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#E64A0E17")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#E62C2C54")
@@ -296,7 +294,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.WII_U_DARK -> Color.parseColor("#80475569")
             ButtonColorStyle.SWITCH_NEON -> Color.parseColor("#80FF3B30")
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#80FFFFFF")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#80FF0033")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#806C5CE7")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#805856D6")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#80706FD3")
@@ -317,7 +314,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.WII_U_DARK -> Color.parseColor("#6638BDF8")
             ButtonColorStyle.SWITCH_NEON -> Color.parseColor("#66FF3E3E")
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#6694A3B8")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#80FF0033")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#666C5CE7")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#66C70039")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#66706FD3")
@@ -338,7 +334,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
             ButtonColorStyle.WII_U_DARK -> Color.parseColor("#38BDF8")
             ButtonColorStyle.SWITCH_NEON -> Color.parseColor("#FF3E3E")
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#FFFFFF")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
             ButtonColorStyle.GAMECUBE_INDIGO -> Color.parseColor("#6C5CE7")
             ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#FF4081")
             ButtonColorStyle.GBA_GLACIER -> Color.parseColor("#706FD3")
@@ -734,7 +729,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 ButtonColorStyle.MIDNIGHT_PURPLE -> Color.parseColor("#C084FC")
                 ButtonColorStyle.GOLD_LUXURY -> Color.parseColor("#FFD700")
                 ButtonColorStyle.EMERALD_MATRIX -> Color.parseColor("#00E676")
-                ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
                 ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
                 ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
                 ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
@@ -743,7 +737,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
         } else {
             textPaint.color = when (style) {
                 ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL, ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
-                ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
                 ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
                 ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
                 ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#F2C9D8")
@@ -784,7 +777,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 else -> Pair(Color.parseColor("#0AB9E6"), Color.parseColor("#0284C7"))
             }
             ButtonColorStyle.SWITCH_OLED -> Pair(Color.parseColor("#F8FAFC"), Color.parseColor("#CBD5E1"))
-            ButtonColorStyle.VIRTUAL_BOY -> Pair(Color.parseColor("#2B0008"), Color.parseColor("#0A0002"))
             ButtonColorStyle.GAMECUBE_INDIGO -> when (faceInput) {
                 Input.A -> Pair(Color.parseColor("#00B894"), Color.parseColor("#006266"))
                 Input.B -> Pair(Color.parseColor("#D63031"), Color.parseColor("#740E10"))
@@ -995,7 +987,6 @@ class ModernSingleButtonView @JvmOverloads constructor(
         textPaint.color = when (style) {
             ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL -> if (buttonGlow > 0f) Color.parseColor("#0284C7") else Color.parseColor("#0F172A")
             ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
-            ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
             ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
             ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
             ButtonColorStyle.GAMEBOY_DMG -> if (buttonGlow > 0f) Color.WHITE else Color.parseColor("#F2C9D8")

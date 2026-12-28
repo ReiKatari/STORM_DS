@@ -54,7 +54,7 @@ OboeCallback::onAudioReady(oboe::AudioStream *stream, void *audioData, int32_t n
     const bool fastForwardMuted = fastForwardActive && (
         MelonDSAndroid::isMuteOnFastForward() ||
         fastForwardSpeed <= 0.0f ||
-        fastForwardSpeed > 4.0f
+        fastForwardSpeed > 6.5f
     );
     const float targetOutputGain = (rewindActive || fastForwardMuted) ? 0.0f : 1.0f;
     s16* samples = static_cast<s16*>(audioData);

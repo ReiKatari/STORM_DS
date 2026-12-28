@@ -46,6 +46,7 @@ fun DecryptionDialog(
             dismissOnClickOutside = state != DecryptionState.DECRYPTING
         )
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxWidth()

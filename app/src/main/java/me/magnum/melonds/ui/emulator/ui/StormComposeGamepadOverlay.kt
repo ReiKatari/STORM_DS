@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -42,12 +43,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.magnum.melonds.R
 import me.magnum.melonds.domain.model.Input
 import me.magnum.melonds.domain.model.Rect
 import me.magnum.melonds.domain.model.layout.LayoutComponent
@@ -55,7 +58,9 @@ import me.magnum.melonds.domain.model.layout.PositionedLayoutComponent
 import me.magnum.melonds.domain.model.layout.VirtualButtonMode
 import me.magnum.melonds.ui.common.views.ButtonColorStyle
 import me.magnum.melonds.ui.common.views.ButtonThemeManager
+import me.magnum.melonds.ui.emulator.input.FrontendInputHandler
 import me.magnum.melonds.ui.emulator.input.IInputListener
+import me.magnum.melonds.ui.emulator.input.SpeedHotkeyGestureController
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
@@ -76,6 +81,8 @@ data class StormComposeOverlaySnapshot(
     val portraitDockBarRect: Rect? = null,
     val isCustomLayout: Boolean = false,
     val isOverlayHidden: Boolean = false,
+    val fastForwardSpeedMultiplier: Float = -1.0f,
+    val rewindSpeedMultiplier: Float = 1.0f,
 )
 
 private val STORM_DOCK_BG = Color(0xEB0B0F1A)
@@ -141,7 +148,10 @@ fun StormComposeGamepadOverlay(
         if (!snapshot.isPortrait) {
             null
         } else {
-            snapshot.portraitDockBarRect?.takeIf { it.width > 0 && it.height > 0 } ?: if (snapshot.isCustomLayout) {
+            val minDockH = (46f * density.density).toInt().coerceAtLeast(1)
+            snapshot.portraitDockBarRect?.takeIf { it.width > 0 && it.height > 0 }?.let { rawRect ->
+                if (rawRect.height < minDockH) rawRect.copy(height = minDockH) else rawRect
+            } ?: if (snapshot.isCustomLayout) {
                 null
             } else run {
                 val hotkeys = visibleMap.filter { it.component.isHotkeyButton() }
@@ -150,7 +160,8 @@ fun StormComposeGamepadOverlay(
                     val maxY = hotkeys.maxOf { it.rect.bottom }
                     val pad = (4f * density.density).toInt()
                     val fullW = context.resources.displayMetrics.widthPixels
-                    Rect(0, (minY - pad).coerceAtLeast(0), fullW, (maxY - minY + pad * 2).coerceAtLeast(1))
+                    val computedH = (maxY - minY + pad * 2).coerceAtLeast(minDockH)
+                    Rect(0, (minY - pad).coerceAtLeast(0), fullW, computedH)
                 }
             }
         }
@@ -187,7 +198,12 @@ fun StormComposeGamepadOverlay(
                     )
                     .alpha(snapshot.baseAlpha.coerceIn(0.65f, 1.0f))
                     .background(STORM_DOCK_BG)
-                    .border(0.8.dp, STORM_DOCK_BORDER.copy(alpha = 0.28f)),
+                    .drawBehind {
+                        val strokePx = 0.8.dp.toPx()
+                        val lineColor = STORM_DOCK_BORDER.copy(alpha = 0.28f)
+                        drawLine(lineColor, Offset(0f, strokePx * 0.5f), Offset(size.width, strokePx * 0.5f), strokePx)
+                        drawLine(lineColor, Offset(0f, size.height - strokePx * 0.5f), Offset(size.width, size.height - strokePx * 0.5f), strokePx)
+                    },
             )
         }
 
@@ -410,17 +426,34 @@ fun StormComposeGamepadOverlay(
                 comp.isHotkeyButton() -> {
                     val inp = comp.matchingInputs.singleOrNull() ?: return@forEach
                     val listener = if (comp == LayoutComponent.BUTTON_HINGE) systemInputListener else frontendInputListener
+                    val frontendHandler = listener as? FrontendInputHandler
                     val isPressed = inp in pressedInputs[comp].orEmpty()
                     val isSpeed = comp == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE || comp == LayoutComponent.BUTTON_REWIND
-                    val toggledOn = snapshot.toggleStates[comp] ?: !isSpeed
+                    val toggledOn = when (comp) {
+                        LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ->
+                            frontendHandler?.isFastForwardActive() ?: (snapshot.toggleStates[comp] ?: false)
+                        LayoutComponent.BUTTON_REWIND ->
+                            frontendHandler?.isRewindActive() ?: (snapshot.toggleStates[comp] ?: false)
+                        else -> snapshot.toggleStates[comp] ?: true
+                    }
                     val isActive = if (isSpeed) (toggledOn || isPressed) else isPressed
                     val accent = hotkeyAccent(comp)
                     val borderGlow = if (comp == LayoutComponent.BUTTON_REWIND) Color(0xFFA855F7) else STORM_DOCK_BORDER
                     val icon = hotkeyIcon(comp)
+                    val a11yText = hotkeyContentDescResFor(comp)?.let { stringResource(it) }
+                    val speedBadgeText = when (comp) {
+                        LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ->
+                            if (isActive || kotlin.math.abs(snapshot.fastForwardSpeedMultiplier - 1.0f) > 0.05f) {
+                                formatDsSpeedBadge(snapshot.fastForwardSpeedMultiplier, stringResource(R.string.speed_max))
+                            } else null
+                        LayoutComponent.BUTTON_REWIND ->
+                            if (isActive) {
+                                formatDsSpeedBadge(snapshot.rewindSpeedMultiplier, stringResource(R.string.speed_max))
+                            } else null
+                        else -> null
+                    }
                     val longPressCallback: (() -> Unit)? = when (comp) {
                         LayoutComponent.BUTTON_QUICK_SAVE, LayoutComponent.BUTTON_QUICK_LOAD -> onQuickSlotCarouselRequested
-                        LayoutComponent.BUTTON_REWIND -> onRewindRadialMenuRequested
-                        LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> onFastForwardRadialMenuRequested
                         else -> null
                     }
                     val radius = (min(r.width, r.height) * 0.45f).coerceAtLeast(8f)
@@ -436,20 +469,50 @@ fun StormComposeGamepadOverlay(
                             pressed = isPressed,
                             alpha = finalAlpha,
                             pulseWhenActive = isSpeed,
+                            speedBadgeText = speedBadgeText,
+                            contentDescription = a11yText,
                         )
                     }
 
-                    HotkeyTouchHitbox(
-                        comp = comp,
-                        rect = r,
-                        input = inp,
-                        listener = listener,
-                        onLongPress = longPressCallback,
-                        onPressedChange = { down ->
-                            pressedInputs[comp] = if (down) setOf(inp) else emptySet()
-                        },
-                        onHaptic = ::triggerHaptic,
-                    )
+                    if (isSpeed) {
+                        val isRewind = comp == LayoutComponent.BUTTON_REWIND
+                        val radialCallback = if (isRewind) onRewindRadialMenuRequested else onFastForwardRadialMenuRequested
+                        SpeedHotkeyTouchBox(
+                            comp = comp,
+                            rect = r,
+                            immediateHold = isRewind,
+                            isActive = {
+                                if (isRewind) (frontendHandler?.isRewindActive() ?: false)
+                                else (frontendHandler?.isFastForwardActive() ?: false)
+                            },
+                            onSetActive = { active ->
+                                if (isRewind) {
+                                    if (frontendHandler != null) frontendHandler.onRewindSetActive(active)
+                                    else if (active) listener?.onKeyPress(inp) else listener?.onKeyReleased(inp)
+                                } else {
+                                    if (frontendHandler != null) frontendHandler.onFastForwardSetActive(active)
+                                    else if (active) listener?.onKeyPress(inp) else listener?.onKeyReleased(inp)
+                                }
+                            },
+                            onOpenRadialWheel = { radialCallback?.invoke() },
+                            onPressedChange = { down ->
+                                pressedInputs[comp] = if (down) setOf(inp) else emptySet()
+                            },
+                            onHaptic = ::triggerHaptic,
+                        )
+                    } else {
+                        HotkeyTouchHitbox(
+                            comp = comp,
+                            rect = r,
+                            input = inp,
+                            listener = listener,
+                            onLongPress = longPressCallback,
+                            onPressedChange = { down ->
+                                pressedInputs[comp] = if (down) setOf(inp) else emptySet()
+                            },
+                            onHaptic = ::triggerHaptic,
+                        )
+                    }
                 }
             }
         }
@@ -584,6 +647,101 @@ private fun HotkeyTouchHitbox(
     )
 }
 
+@Composable
+private fun SpeedHotkeyTouchBox(
+    comp: LayoutComponent,
+    rect: Rect,
+    immediateHold: Boolean,
+    isActive: () -> Boolean,
+    onSetActive: (Boolean) -> Unit,
+    onOpenRadialWheel: () -> Unit,
+    onPressedChange: (Boolean) -> Unit,
+    onHaptic: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val controller = remember(comp, immediateHold) {
+        SpeedHotkeyGestureController(
+            immediateHold = immediateHold,
+            scheduleDelayed = { delayMs, action ->
+                val job = scope.launch {
+                    delay(delayMs)
+                    action()
+                }
+                SpeedHotkeyGestureController.CancellableHandle { job.cancel() }
+            },
+            isActive = isActive,
+            onSetActive = onSetActive,
+            onOpenRadialWheel = onOpenRadialWheel,
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(rect.x, rect.y) }
+            .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
+            .pointerInput(controller) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    onPressedChange(true)
+                    onHaptic()
+                    controller.onPointerDown()
+                    var cancelled = false
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        val ch = ev.changes.firstOrNull { it.id == down.id }
+                        if (ch == null) {
+                            cancelled = true
+                            break
+                        }
+                        if (!ch.pressed) {
+                            ch.consume()
+                            break
+                        }
+                        ch.consume()
+                    }
+                    onPressedChange(false)
+                    if (cancelled) {
+                        controller.onCancel()
+                    } else {
+                        onHaptic()
+                        controller.onPointerUp()
+                    }
+                }
+            },
+    )
+}
+
+private fun formatDsSpeedBadge(multiplier: Float, maxLabel: String): String = when {
+    multiplier <= 0f || multiplier >= 15.5f -> maxLabel
+    kotlin.math.abs(multiplier - 0.5f) < 0.05f -> "0.5X"
+    else -> {
+        val rounded = multiplier.roundToInt()
+        if (kotlin.math.abs(multiplier - rounded.toFloat()) < 0.05f) "${rounded}X" else "${multiplier}X"
+    }
+}
+
+private fun hotkeyContentDescResFor(component: LayoutComponent): Int? = when (component) {
+    LayoutComponent.BUTTON_PAUSE -> R.string.a11y_hotkey_menu
+    LayoutComponent.BUTTON_QUICK_SAVE -> R.string.a11y_hotkey_save
+    LayoutComponent.BUTTON_QUICK_LOAD -> R.string.a11y_hotkey_load
+    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> R.string.a11y_hotkey_ff
+    LayoutComponent.BUTTON_REWIND -> R.string.a11y_hotkey_rewind
+    LayoutComponent.BUTTON_SCREENSHOT -> R.string.a11y_hotkey_screenshot
+    LayoutComponent.BUTTON_SWAP_SCREENS -> R.string.a11y_hotkey_swap
+    LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> R.string.a11y_hotkey_mode
+    LayoutComponent.BUTTON_HINGE -> R.string.v870_comp_desc_hinge
+    LayoutComponent.BUTTON_TRANSLATE -> R.string.v870_comp_desc_translate
+    LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> R.string.v870_comp_desc_mic
+    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> R.string.v870_comp_desc_extra
+    LayoutComponent.BUTTON_LOCK_ROTATION -> R.string.v870_comp_desc_lock_rot
+    LayoutComponent.BUTTON_RESET -> R.string.v870_comp_desc_reset
+    LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> R.string.v870_comp_desc_soft_toggle
+    LayoutComponent.BUTTON_POKEWALKER -> R.string.pokewalker_title
+    else -> null
+}
+
 private fun resolveRadialDpadInputs(dx: Float, dy: Float, deadzone: Float): Set<Input> {
     if (sqrt(dx * dx + dy * dy) < deadzone) return emptySet()
     var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
@@ -603,7 +761,6 @@ private fun resolveRadialDpadInputs(dx: Float, dy: Float, deadzone: Float): Set<
 private fun resolveFaceLabelColor(style: ButtonColorStyle, input: Input, pressed: Boolean): Color = when (style) {
     ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL -> if (pressed) Color(0xFF0284C7) else Color(0xFF0F172A)
     ButtonColorStyle.SWITCH_OLED -> Color(0xFF0F172A)
-    ButtonColorStyle.VIRTUAL_BOY -> Color(0xFFFF0033)
     ButtonColorStyle.FAMICOM_RETRO -> Color(0xFFFFD700)
     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color(0xFF00FFFF)
     ButtonColorStyle.GAMEBOY_DMG -> if (pressed) Color.White else Color(0xFFF2C9D8)

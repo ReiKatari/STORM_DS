@@ -298,6 +298,7 @@ private fun InputSetupScreenContent(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                 ) {
+                    me.magnum.melonds.extensions.StormPopupImmersiveEffect()
                     DropdownMenuItem(onClick = {
                         menuExpanded = false
                         onAutoMapClick()

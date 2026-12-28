@@ -19,7 +19,8 @@
       "height": 900,
       "sizeBytes": 29718,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "classic_cartridge",
@@ -39,7 +40,8 @@
       "height": 900,
       "sizeBytes": 14806,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "super_border",
@@ -59,7 +61,8 @@
       "height": 900,
       "sizeBytes": 16600,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "cyber_arcade",
@@ -79,7 +82,8 @@
       "height": 900,
       "sizeBytes": 23636,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "museum_dark",
@@ -99,7 +103,8 @@
       "height": 900,
       "sizeBytes": 11586,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "retro_magazine",
@@ -119,7 +124,8 @@
       "height": 900,
       "sizeBytes": 37786,
       "portraitWidth": 720,
-      "portraitHeight": 1600
+      "portraitHeight": 1600,
+      "platform": "ds"
     },
     {
       "id": "ds__hardware_art",

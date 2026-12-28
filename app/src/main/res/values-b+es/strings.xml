@@ -432,12 +432,14 @@
     <string name="leaderboard_submission_info">%1$s • Puesto %2$d de %3$d</string>
     <string name="leaderboard_best_score">Mejor marca personal: %1$s</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Ilimitado</item>
-        <item>1,5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1,0x</item>
@@ -798,8 +800,6 @@
     <string name="rom_filter_dsi_empty">No se encontraron juegos de Nintendo DSi</string>
     <string name="rom_filter_retro_achievements_empty">No se encontraron juegos con RetroAchievements</string>
     <string name="rom_config">Configuración de la ROM</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">DS</string>
     <string name="block_bios_download_title">Bloquear descarga de archivos BIOS</string>
     <string name="block_bios_download_summary">Oculta los botones de descarga automática de archivos BIOS y firmware verificados</string>
     <string name="auto_download_ds_bios_title">Download Official DS BIOS Files</string>
@@ -1822,7 +1822,6 @@ Rechazos permanentes del servidor: %7$d.</string>
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1861,4 +1860,23 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="storm_walkthrough_applied">Truco activado</string>
     <string name="storm_walkthrough_open">Abrir</string>
     <string name="storm_walkthrough_opacity">Opacidad</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MÁX</string>
+    <string name="rewind_speed_fmt">Rebobinar %s</string>
+    <string name="a11y_hotkey_menu">Menú</string>
+    <string name="a11y_hotkey_save">Guardado rápido</string>
+    <string name="a11y_hotkey_load">Carga rápida</string>
+    <string name="a11y_hotkey_ff">Avance rápido</string>
+    <string name="a11y_hotkey_rewind">Rebobinar</string>
+    <string name="a11y_hotkey_screenshot">Captura de pantalla</string>
+    <string name="a11y_hotkey_mode">Modo de control</string>
+    <string name="a11y_hotkey_swap">Intercambiar pantallas</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

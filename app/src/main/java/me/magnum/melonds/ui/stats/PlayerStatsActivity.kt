@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.applyImmersiveToActivityWindow
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -177,9 +179,10 @@ class PlayerStatsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
 
         setContent {
             MelonTheme {
@@ -232,6 +235,18 @@ class PlayerStatsActivity : AppCompatActivity() {
                     },
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 
@@ -374,7 +389,7 @@ private fun PlayerStatsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding(),
+                .padding(top = 6.dp),
         ) {
             // Header Bar (No top-left Back arrow; UnifiedBackButton is centered at bottom)
             Row(
@@ -1054,7 +1069,7 @@ private fun InteractiveDailyChartCard(
             ) {
                 Icon(
                     imageVector = if (style == ChartStyle.BARS) Icons.Filled.ShowChart else Icons.Filled.BarChart,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.v792_stats_chart_title),
                     tint = colors.text2,
                     modifier = Modifier.size(17.dp),
                 )

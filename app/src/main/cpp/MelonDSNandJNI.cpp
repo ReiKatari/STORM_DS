@@ -1004,16 +1004,35 @@ Java_me_magnum_melonds_MelonDSiNand_listTitles(JNIEnv* env, jobject thiz)
     nandMount->ListTitles(category, titleList);
 
     jclass listClass = env->FindClass("java/util/ArrayList");
+    if (!listClass || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jmethodID listConstructor = env->GetMethodID(listClass, "<init>", "()V");
     jmethodID listAddMethod = env->GetMethodID(listClass, "add", "(ILjava/lang/Object;)V");
+    if (!listConstructor || !listAddMethod || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(listClass);
+        return nullptr;
+    }
     jobject jniTitleList = env->NewObject(listClass, listConstructor);
+    env->DeleteLocalRef(listClass);
+    if (!jniTitleList || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
 
     int index = 0;
     for (std::vector<u32>::iterator it = titleList.begin(); it != titleList.end(); it++)
     {
         u32 titleId = *it;
         jobject titleData = getTitleData(env, category, titleId);
-        env->CallVoidMethod(jniTitleList, listAddMethod, index++, titleData);
+        if (titleData && !env->ExceptionCheck()) {
+            env->CallVoidMethod(jniTitleList, listAddMethod, index++, titleData);
+            env->DeleteLocalRef(titleData);
+        } else if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+        }
     }
 
     return jniTitleList;

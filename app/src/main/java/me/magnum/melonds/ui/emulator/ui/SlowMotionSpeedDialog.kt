@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.magnum.melonds.R
 import me.magnum.melonds.ui.common.RequestInitialFocus
+import me.magnum.melonds.ui.common.UnifiedBackButton
 import me.magnum.melonds.ui.common.bouncingClickable
 import me.magnum.melonds.ui.theme.Manrope
 import me.magnum.melonds.ui.theme.WatermelonMono
@@ -155,23 +156,6 @@ fun SlowMotionSpeedDialog(
                             fontSize = 11.5.sp,
                         )
                     }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(colors.surface2)
-                        .border(1.dp, colors.line, CircleShape)
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = colors.text,
-                        modifier = Modifier.size(17.dp),
-                    )
                 }
             }
 
@@ -324,6 +308,9 @@ fun SlowMotionSpeedDialog(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            UnifiedBackButton(onClick = onDismiss)
         }
 
         RequestInitialFocus(applyFocusRequester)

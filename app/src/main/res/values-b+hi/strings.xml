@@ -1,12 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>असीमित</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x</item>
@@ -192,7 +194,6 @@
         <item>Nintendo Super Famicom / SNES (चार रंग)</item>
         <item>Nintendo Switch Neon (लाल और नीला)</item>
         <item>Nintendo Switch OLED (मैट सफ़ेद)</item>
-        <item>Nintendo Virtual Boy (लेज़र रेड)</item>
         <item>Nintendo Wii (क्रिस्टल सफ़ेद और नीला)</item>
         <item>Nintendo Wii U (गहरा स्लेट और सियान)</item>
         <item>STORM ARCADE RETRO (क्लासिक आर्केड / 4 रंग)</item>
@@ -220,7 +221,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1910,4 +1910,23 @@
     <string name="storm_walkthrough_applied">चीट चालू हुआ</string>
     <string name="storm_walkthrough_open">खोलें</string>
     <string name="storm_walkthrough_opacity">पारदर्शिता</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">अधिकतम</string>
+    <string name="rewind_speed_fmt">रिवाइंड %s</string>
+    <string name="a11y_hotkey_menu">मेनू</string>
+    <string name="a11y_hotkey_save">त्वरित सहेजें</string>
+    <string name="a11y_hotkey_load">त्वरित लोड करें</string>
+    <string name="a11y_hotkey_ff">फास्ट फॉरवर्ड</string>
+    <string name="a11y_hotkey_rewind">रिवाइंड</string>
+    <string name="a11y_hotkey_screenshot">स्क्रीनशॉट</string>
+    <string name="a11y_hotkey_mode">नियंत्रण मोड</string>
+    <string name="a11y_hotkey_swap">स्क्रीन बदलें</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

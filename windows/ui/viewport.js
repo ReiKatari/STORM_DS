@@ -36,6 +36,7 @@
   const BTN_BITS = {
     B: 1 << 0,
     Y: 1 << 1,
+    C_DOWN: 1 << 1,
     SELECT: 1 << 2,
     COIN: 1 << 2,
     START: 1 << 3,
@@ -46,6 +47,8 @@
     A: 1 << 8,
     FIRE: 1 << 8,
     X: 1 << 9,
+    D: 1 << 9,
+    C_UP: 1 << 9,
     L: 1 << 10,
     L1: 1 << 10,
     R: 1 << 11,
@@ -54,14 +57,58 @@
     ZL: 1 << 12,
     R2: 1 << 13,
     ZR: 1 << 13,
+    C_LEFT: 1 << 13,
     C: 1 << 14,
+    C_RIGHT: 1 << 14,
     FIRE2: 1 << 14,
     Z: 1 << 15,
     HOME: 1 << 16,
     MODE: 1 << 17,
     TURBO_A: 1 << 18,
-    TURBO_B: 1 << 19
+    TURBO_B: 1 << 19,
+    KEY_1: 1 << 20,
+    KEY_2: 1 << 21,
+    KEY_3: 1 << 22,
+    KEY_4: 1 << 23,
+    KEY_5: 1 << 24,
+    KEY_6: 1 << 25,
+    KEY_7: 1 << 26,
+    KEY_8: 1 << 27,
+    KEY_9: 1 << 28,
+    "KEY_*": 1 << 29,
+    KEY_STAR: 1 << 29,
+    KEY_0: 1 << 30,
+    "KEY_#": 1 << 31,
+    KEY_HASH: 1 << 31
   };
+
+  const ASPECT_RATIOS = {
+    "4:3": 4 / 3,
+    "16:9": 16 / 9,
+    "16:10": 16 / 10,
+    "3:2": 3 / 2,
+    "5:3": 5 / 3,
+    "8:7": 8 / 7,
+    "10:9": 10 / 9,
+    "12:7": 384 / 224,
+    "384:224": 384 / 224,
+    "160:102": 160 / 102,
+    "20:19": 20 / 19
+  };
+
+  function resolvePlatformAspect(plat, fw, fh) {
+    const p = String(plat || "").toLowerCase();
+    if (p.includes("virtual_boy") || p.includes("virtualboy")) return 384 / 224;
+    if (p.includes("pokewalker") || p.includes("pokemini") || p.includes("pokemon_mini") || p === "gba" || p === "vmu") return 3 / 2;
+    if (p === "gb" || p === "gb_dmg" || p === "gbpocket" || p === "gbc" || p.includes("game_gear") || p === "gg") return 10 / 9;
+    if (p.includes("pc8001") || p.includes("pc88") || p.includes("pc98") || p.includes("sinclair_ql") || p === "ql" || p === "vga") return 16 / 10;
+    if (p.includes("wii_u") || p.includes("wiiu") || p === "wii" || p === "wii_based") return 16 / 9;
+    if (p.includes("lynx")) return 160 / 102;
+    if (p === "ngp" || p === "ngpc" || p.includes("neogeo_pocket")) return 20 / 19;
+    if (p === "3ds" || p === "new3ds") return 5 / 3;
+    if (fw > 0 && fh > 0) return fw / fh;
+    return 4 / 3;
+  }
 
   const Viewport = {
     canvas: null,
@@ -76,7 +123,10 @@
     frameSeq: 0,
     dualMode: "vertical",
     dualSwapped: false,
-    aspectMode: "4:3",
+    screenCount: 2,
+    activePlatform: "",
+    _dualSubRects: null,
+    aspectMode: "auto",
     integerScale: false,
     brightness: 1.0,
     contrast: 1.0,
@@ -339,36 +389,53 @@
       } catch (_e) {}
     },
 
+    findManifestDecor(manifest, id) {
+      if (!manifest || !id || id === "none") return null;
+      const list = Array.isArray(manifest) ? manifest : (manifest.skins || manifest.bezels || manifest.items || []);
+      return list.find((it) => (it.id || it.name) === id) || null;
+    },
+
+    resolveEffectiveDecor(decor, manifest, isPortrait) {
+      if (!decor) return null;
+      const list = Array.isArray(manifest) ? manifest : (manifest && (manifest.skins || manifest.bezels || manifest.items)) || [];
+      const plat = String(this.activePlatform || "").toLowerCase();
+      const isSingle = this.screenCount === 1 || plat.includes("virtual_boy") || plat.includes("pokewalker");
+      if (!isSingle) return decor;
+      const cutouts = this.resolveDecorCutouts(decor, isPortrait, false);
+      const isDualDecor = Boolean(decor.dual || decor.dualScreen || cutouts.length >= 2);
+      const style = decor.style || decor.variantStyle || String(decor.id || "").split("__").pop();
+      const targetPlat = plat.includes("virtual_boy") ? "virtual_boy" : (plat.includes("pokewalker") ? "pokewalker" : "");
+      const decorPlat = String(decor.platform || "").toLowerCase();
+      if (targetPlat && decorPlat !== targetPlat) {
+        const match = list.find((it) => String(it.platform || "").toLowerCase() === targetPlat && (it.style === style || it.variantStyle === style || String(it.id || "").endsWith("__" + style)))
+          || list.find((it) => String(it.platform || "").toLowerCase() === targetPlat);
+        return match || null;
+      }
+      if (isDualDecor && !decor.dualSupported) {
+        const match = list.find((it) => {
+          const ip = String(it.platform || "").toLowerCase();
+          const ic = this.resolveDecorCutouts(it, isPortrait, false);
+          return !it.dual && !it.dualScreen && ic.length === 1 && (!targetPlat || ip === targetPlat || ip === decorPlat);
+        });
+        return match || null;
+      }
+      return decor;
+    },
+
     applySkin(skinId) {
       this._previewSkinId = skinId || "none";
       const layer = document.getElementById("skin3dLayer");
       const img = document.getElementById("skin3dImg");
       if (!layer || !img) return;
-      if (!skinId || skinId === "none" || !this.skinsManifest) {
+      const found = this.findManifestDecor(this.skinsManifest, skinId);
+      if (!found) {
         this.activeSkin = null;
         layer.classList.add("hidden");
         img.removeAttribute("src");
         this.fitStage();
         return;
       }
-      const list = Array.isArray(this.skinsManifest)
-        ? this.skinsManifest
-        : (this.skinsManifest.skins || this.skinsManifest.items || []);
-      const found = list.find((s) => (s.id || s.name) === skinId);
-      if (!found) {
-        this.activeSkin = null;
-        layer.classList.add("hidden");
-        this.fitStage();
-        return;
-      }
       this.activeSkin = found;
-      const isPortrait = window.innerHeight > window.innerWidth;
-      const src = isPortrait
-        ? (found.portraitAssetFile || found.portraitFile || found.portrait || found.assetFile || found.file || "")
-        : (found.landscapeAssetFile || found.file || found.landscape || found.assetFile || found.image || "");
-      img.src = src.startsWith("/") ? src : ("/assets/skins3d/" + src);
-      layer.classList.remove("hidden");
-      this.renderSkinTouchZones(found, isPortrait);
       this.fitStage();
     },
 
@@ -419,47 +486,46 @@
       const layer = document.getElementById("bezelLayer");
       const img = document.getElementById("bezelImg");
       if (!layer || !img) return;
-      if (!bezelId || bezelId === "none" || !this.bezelsManifest) {
+      const found = this.findManifestDecor(this.bezelsManifest, bezelId);
+      if (!found) {
         this.activeBezel = null;
         layer.classList.add("hidden");
         img.removeAttribute("src");
         this.fitStage();
         return;
       }
-      const list = Array.isArray(this.bezelsManifest)
-        ? this.bezelsManifest
-        : (this.bezelsManifest.bezels || this.bezelsManifest.items || []);
-      const found = list.find((b) => (b.id || b.name) === bezelId);
-      if (!found) {
-        this.activeBezel = null;
-        layer.classList.add("hidden");
-        this.fitStage();
-        return;
-      }
       this.activeBezel = found;
-      const isPortrait = window.innerHeight > window.innerWidth;
-      const src = isPortrait
-        ? (found.portraitAssetFile || found.portraitFile || found.portrait || found.assetFile || found.file || "")
-        : (found.assetFile || found.file || found.landscape || found.image || "");
-      img.src = src.startsWith("/") ? src : ("/assets/bezels/" + src);
-      layer.classList.remove("hidden");
       this.fitStage();
     },
 
-    resolveDecorCutout(decor, isPortrait) {
-      if (!decor) return null;
-      if (isPortrait && decor.portraitCutoutRight > decor.portraitCutoutLeft) {
-        return { x: decor.portraitCutoutLeft, y: decor.portraitCutoutTop, w: decor.portraitCutoutRight - decor.portraitCutoutLeft, h: decor.portraitCutoutBottom - decor.portraitCutoutTop };
-      }
-      if (!isPortrait && decor.cutoutRight > decor.cutoutLeft) {
-        return { x: decor.cutoutLeft, y: decor.cutoutTop, w: decor.cutoutRight - decor.cutoutLeft, h: decor.cutoutBottom - decor.cutoutTop };
+    resolveDecorCutouts(decor, isPortrait, wantDual) {
+      if (!decor) return [];
+      const dualArr = isPortrait ? decor.dualCutouts : (decor.landscapeDualCutouts || decor.dualCutouts);
+      if (wantDual && Array.isArray(dualArr) && dualArr.length >= 2) {
+        const validDual = dualArr
+          .filter((c) => c && c.right > c.left && c.bottom > c.top)
+          .map((c) => ({ x: c.left, y: c.top, w: c.right - c.left, h: c.bottom - c.top }));
+        if (validDual.length >= 2) return validDual;
       }
       const arr = isPortrait ? decor.cutouts : (decor.landscapeCutouts || decor.cutouts);
-      if (Array.isArray(arr) && arr.length > 0 && arr[0].right > arr[0].left) {
-        const c = arr[0];
-        return { x: c.left, y: c.top, w: c.right - c.left, h: c.bottom - c.top };
+      if (Array.isArray(arr) && arr.length > 0) {
+        const valid = arr
+          .filter((c) => c && c.right > c.left && c.bottom > c.top)
+          .map((c) => ({ x: c.left, y: c.top, w: c.right - c.left, h: c.bottom - c.top }));
+        if (valid.length > 0) return valid;
       }
-      return (isPortrait ? decor.cutout_portrait : decor.cutout_landscape) || decor.viewport || null;
+      if (isPortrait && decor.portraitCutoutRight > decor.portraitCutoutLeft) {
+        return [{ x: decor.portraitCutoutLeft, y: decor.portraitCutoutTop, w: decor.portraitCutoutRight - decor.portraitCutoutLeft, h: decor.portraitCutoutBottom - decor.portraitCutoutTop }];
+      }
+      if (!isPortrait && decor.cutoutRight > decor.cutoutLeft) {
+        return [{ x: decor.cutoutLeft, y: decor.cutoutTop, w: decor.cutoutRight - decor.cutoutLeft, h: decor.cutoutBottom - decor.cutoutTop }];
+      }
+      const fb = (isPortrait ? decor.cutout_portrait : decor.cutout_landscape) || decor.viewport || null;
+      return fb ? [fb] : [];
+    },
+    resolveDecorCutout(decor, isPortrait) {
+      const list = this.resolveDecorCutouts(decor, isPortrait);
+      return list.length ? list[0] : null;
     },
 
     connect(token) {
@@ -532,6 +598,16 @@
       if (msg.vmu_b64) {
         this.decodeVmuBase64(msg.vmu_b64);
       }
+      let stageDirty = false;
+      if (typeof msg.screen_count === "number" && msg.screen_count !== this.screenCount) {
+        this.screenCount = msg.screen_count;
+        stageDirty = true;
+      }
+      if (msg.active_platform && msg.active_platform !== this.activePlatform) {
+        this.activePlatform = msg.active_platform;
+        stageDirty = true;
+      }
+      if (stageDirty) this.fitStage();
       if (this.onTelemetry) {
         this.onTelemetry({
           fps: typeof msg.fps === "number" ? msg.fps : null,
@@ -541,6 +617,14 @@
           disc_count: msg.disc_count || 1,
           rewind_frames: msg.rewind_frames || 0,
           paused: Boolean(msg.paused),
+          fast_forward: typeof msg.fast_forward === "number" ? msg.fast_forward : Boolean(msg.fast_forward),
+          speed_multiplier: typeof msg.speed_multiplier === "number" ? msg.speed_multiplier : (typeof msg.fast_forward === "number" ? msg.fast_forward : null),
+          speed_label: msg.speed_label || null,
+          active_platform: msg.active_platform || "",
+          screen_count: typeof msg.screen_count === "number" ? msg.screen_count : null,
+          rewinding: Boolean(msg.rewinding),
+          mic_active: Boolean(msg.mic_active),
+          lid_closed: Boolean(msg.lid_closed),
           running: msg.running !== false
         });
       }
@@ -677,15 +761,79 @@
       if (!stage || !frame || !this.canvas) return;
       const sw = stage.clientWidth || 640;
       const sh = stage.clientHeight || 480;
-
-      const activeDecor = this.activeBezel || this.activeSkin;
       const isPortrait = sh > sw;
-      const cutout = this.resolveDecorCutout(activeDecor, isPortrait);
-      if (cutout && cutout.w > 0 && cutout.h > 0) {
-        const x = Math.round(cutout.x * sw);
-        const y = Math.round(cutout.y * sh);
-        const w = Math.round(cutout.w * sw);
-        const h = Math.round(cutout.h * sh);
+
+      const plat = String(this.activePlatform || "").toLowerCase();
+      const effBezel = this.resolveEffectiveDecor(this.activeBezel, this.bezelsManifest, isPortrait);
+      const effSkin = this.resolveEffectiveDecor(this.activeSkin, this.skinsManifest, isPortrait);
+
+      const skinLayer = document.getElementById("skin3dLayer");
+      const skinImg = document.getElementById("skin3dImg");
+      if (skinLayer && skinImg) {
+        if (effSkin) {
+          const sSrc = isPortrait
+            ? (effSkin.portraitAssetFile || effSkin.portraitFile || effSkin.portrait || effSkin.assetFile || effSkin.file || "")
+            : (effSkin.landscapeAssetFile || effSkin.file || effSkin.landscape || effSkin.assetFile || effSkin.image || "");
+          const fullSrc = sSrc.startsWith("/") ? sSrc : ("/assets/skins3d/" + sSrc);
+          if (skinImg.getAttribute("src") !== fullSrc) skinImg.src = fullSrc;
+          skinLayer.classList.remove("hidden");
+          this.renderSkinTouchZones(effSkin, isPortrait);
+        } else {
+          skinLayer.classList.add("hidden");
+        }
+      }
+
+      const bezelLayer = document.getElementById("bezelLayer");
+      const bezelImg = document.getElementById("bezelImg");
+      if (bezelLayer && bezelImg) {
+        if (effBezel) {
+          const bSrc = isPortrait
+            ? (effBezel.portraitAssetFile || effBezel.portraitFile || effBezel.portrait || effBezel.assetFile || effBezel.file || "")
+            : (effBezel.assetFile || effBezel.file || effBezel.landscape || effBezel.image || "");
+          const fullSrc = bSrc.startsWith("/") ? bSrc : ("/assets/bezels/" + bSrc);
+          if (bezelImg.getAttribute("src") !== fullSrc) bezelImg.src = fullSrc;
+          bezelLayer.classList.remove("hidden");
+        } else {
+          bezelLayer.classList.add("hidden");
+        }
+      }
+
+      const isDualRaw = Boolean(this.frameFlags & FLAG_DUAL_STACKED) || (this.screenCount === 2 && (plat.includes("wii_u") || plat.includes("wiiu") || plat === "ds" || plat === "dsi" || plat === "3ds" || plat === "new3ds"));
+      const isDual = isDualRaw && this.screenCount !== 1;
+      const activeDecor = effBezel || effSkin;
+      const cutouts = this.resolveDecorCutouts(activeDecor, isPortrait, isDual);
+      this._dualSubRects = null;
+
+      if (cutouts.length > 0 && cutouts[0].w > 0 && cutouts[0].h > 0) {
+        if (isDual && cutouts.length >= 2) {
+          const minX = Math.min(cutouts[0].x, cutouts[1].x);
+          const minY = Math.min(cutouts[0].y, cutouts[1].y);
+          const maxX = Math.max(cutouts[0].x + cutouts[0].w, cutouts[1].x + cutouts[1].w);
+          const maxY = Math.max(cutouts[0].y + cutouts[0].h, cutouts[1].y + cutouts[1].h);
+          const uw = Math.max(0.01, maxX - minX);
+          const uh = Math.max(0.01, maxY - minY);
+          this._dualSubRects = [
+            { x: (cutouts[0].x - minX) / uw, y: (cutouts[0].y - minY) / uh, w: cutouts[0].w / uw, h: cutouts[0].h / uh },
+            { x: (cutouts[1].x - minX) / uw, y: (cutouts[1].y - minY) / uh, w: cutouts[1].w / uw, h: cutouts[1].h / uh }
+          ];
+          const x = Math.round(minX * sw);
+          const y = Math.round(minY * sh);
+          const w = Math.max(120, Math.round(uw * sw));
+          const h = Math.max(90, Math.round(uh * sh));
+          frame.style.left = x + "px";
+          frame.style.top = y + "px";
+          frame.style.width = w + "px";
+          frame.style.height = h + "px";
+          frame.style.transform = "none";
+          this.resizeCanvasTo(w, h);
+          return;
+        }
+        // Single-screen lock: never leave a 2nd cutout exposed; fit into cutouts[0]
+        const c0 = cutouts[0];
+        const x = Math.round(c0.x * sw);
+        const y = Math.round(c0.y * sh);
+        const w = Math.max(120, Math.round(c0.w * sw));
+        const h = Math.max(90, Math.round(c0.h * sh));
         frame.style.left = x + "px";
         frame.style.top = y + "px";
         frame.style.width = w + "px";
@@ -695,22 +843,26 @@
         return;
       }
 
-      const fw = this.frameW || this._lastCanvasInfo.w || 256;
-      const fh = this.frameH || this._lastCanvasInfo.h || 224;
-      const isDual = Boolean(this.frameFlags & FLAG_DUAL_STACKED);
-      let targetRatio = fw / fh;
+      const defaultW = plat.includes("wii_u") || plat.includes("wiiu") ? 1280 : (plat.includes("virtual_boy") ? 384 : (this._lastCanvasInfo.w || 256));
+      const defaultH = plat.includes("wii_u") || plat.includes("wiiu") ? (isDual ? 1440 : 720) : (plat.includes("virtual_boy") ? 224 : (this._lastCanvasInfo.h || 224));
+      const fw = this.frameW || defaultW;
+      const fh = this.frameH || defaultH;
+      let targetRatio = resolvePlatformAspect(plat, this.frameW, this.frameH);
 
       if (isDual) {
         const singleH = fh * 0.5;
-        if (this.dualMode === "horizontal") targetRatio = (fw * 2) / singleH;
-        else if (this.dualMode === "focus_top" || this.dualMode === "focus_bottom") targetRatio = fw / singleH;
-        else targetRatio = fw / (singleH * 2);
-      } else if (this.aspectMode === "4:3") {
-        targetRatio = 4 / 3;
-      } else if (this.aspectMode === "16:9") {
-        targetRatio = 16 / 9;
+        const singleRatio = (plat.includes("wii_u") || plat.includes("wiiu")) ? (16 / 9) : (fw / singleH);
+        if (this.dualMode === "horizontal") targetRatio = singleRatio * 2;
+        else if (this.dualMode === "focus_top" || this.dualMode === "focus_bottom" || this.dualMode === "pip") targetRatio = singleRatio;
+        else targetRatio = singleRatio * 0.5;
       } else if (this.aspectMode === "stretch") {
         targetRatio = sw / sh;
+      } else if (this.aspectMode === "native") {
+        targetRatio = fw / fh;
+      } else if (ASPECT_RATIOS[this.aspectMode]) {
+        targetRatio = ASPECT_RATIOS[this.aspectMode];
+      } else {
+        targetRatio = resolvePlatformAspect(plat, this.frameW, this.frameH);
       }
 
       let w = sw;
@@ -792,13 +944,34 @@
         gl.uniform1f(progInfo.uScanStrength, this.scanStrength);
         gl.clearColor(0, 0, 0, 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        const isDual = Boolean(this.frameFlags & FLAG_DUAL_STACKED);
+        const isDual = (Boolean(this.frameFlags & FLAG_DUAL_STACKED) || (this.screenCount === 2 && this.frameH > this.frameW * 0.9)) && this.screenCount !== 1;
         if (isDual) {
           const uv0 = [0, 0, 1, 0.5];
           const uv1 = [0, 0.5, 1, 1];
           const topUv = this.dualSwapped ? uv1 : uv0;
           const botUv = this.dualSwapped ? uv0 : uv1;
-          if (this.dualMode === "focus_top") {
+          if (this._dualSubRects && this._dualSubRects.length >= 2) {
+            const s0 = this._dualSubRects[0];
+            const s1 = this._dualSubRects[1];
+            const drawSub = (s, uv) => {
+              const vx = Math.round(s.x * cw);
+              const vw = Math.max(1, Math.round(s.w * cw));
+              const vh = Math.max(1, Math.round(s.h * ch));
+              const vy = Math.max(0, ch - Math.round((s.y + s.h) * ch));
+              gl.viewport(vx, vy, vw, vh);
+              gl.uniform2f(progInfo.uOutSize, vw, vh);
+              gl.uniform4fv(progInfo.uUvRect, uv);
+              gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            };
+            drawSub(s0, topUv);
+            drawSub(s1, botUv);
+          } else if (this.dualMode === "pip") {
+            gl.viewport(0, 0, cw, ch); gl.uniform2f(progInfo.uOutSize, cw, ch); gl.uniform4fv(progInfo.uUvRect, topUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            const pw = Math.max(48, Math.round(cw * 0.30));
+            const ph = Math.max(36, Math.round(ch * 0.30));
+            const pad = Math.max(8, Math.round(cw * 0.015));
+            gl.viewport(cw - pw - pad, pad, pw, ph); gl.uniform2f(progInfo.uOutSize, pw, ph); gl.uniform4fv(progInfo.uUvRect, botUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          } else if (this.dualMode === "focus_top") {
             gl.viewport(0, 0, cw, ch); gl.uniform2f(progInfo.uOutSize, cw, ch); gl.uniform4fv(progInfo.uUvRect, topUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           } else if (this.dualMode === "focus_bottom") {
             gl.viewport(0, 0, cw, ch); gl.uniform2f(progInfo.uOutSize, cw, ch); gl.uniform4fv(progInfo.uUvRect, botUv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -973,7 +1146,7 @@
       const handle = document.getElementById("vmuDragHandle");
       const btnHide = document.getElementById("btnVmuHide");
       if (!widget || !handle) return;
-      if (btnHide) btnHide.onclick = () => widget.classList.add("hidden");
+      if (btnHide) btnHide.onclick = () => { widget.classList.add("hidden"); window.STORM_APP?.saveSettings({ vmu_visible: false }); };
 
       handle.addEventListener("pointerdown", (ev) => {
         if (ev.target.closest("button")) return;
@@ -992,21 +1165,50 @@
         widget.style.right = "auto";
         widget.style.bottom = "auto";
       });
-      const stop = () => { this._vmuDrag = null; };
+      const stop = () => {
+        if (this._vmuDrag) {
+          this._vmuDrag = null;
+          const x = parseInt(widget.style.left, 10);
+          const y = parseInt(widget.style.top, 10);
+          if (!Number.isNaN(x) && !Number.isNaN(y)) {
+            window.STORM_APP?.saveSettings({ vmu_x: x, vmu_y: y, vmu_visible: !widget.classList.contains("hidden") });
+          }
+        }
+      };
       handle.addEventListener("pointerup", stop);
       handle.addEventListener("pointercancel", stop);
     },
 
-    renderPad(spec, dpadStyle) {
+    renderPad(spec, dpadStyle, activePlatform) {
       const root = document.getElementById("padOverlay");
       if (!root) return;
-      const buttons = (spec && Array.isArray(spec.buttons))
+      const plat = String(activePlatform || this.activePlatform || "").toLowerCase();
+      let rawSpecObj = (spec && spec.buttons && !Array.isArray(spec.buttons)) ? spec.buttons : null;
+      if (!rawSpecObj && spec && typeof spec.buttons_spec_json === "string") {
+        try {
+          const parsed = JSON.parse(spec.buttons_spec_json);
+          if (parsed && !Array.isArray(parsed)) rawSpecObj = parsed;
+          else if (Array.isArray(parsed)) rawSpecObj = { buttons: parsed };
+        } catch (_e) {}
+      }
+      let buttons = (spec && Array.isArray(spec.buttons))
         ? spec.buttons
-        : ["UP", "DOWN", "LEFT", "RIGHT", "SELECT", "START", "A", "B", "X", "Y", "L", "R"];
-      const hasTurbo = Boolean(spec && spec.has_turbo);
-      const is12Key = buttons.includes("KEY_1") || Boolean(spec && spec.has_keypad);
+        : (rawSpecObj && Array.isArray(rawSpecObj.buttons) ? rawSpecObj.buttons : ["UP", "DOWN", "LEFT", "RIGHT", "SELECT", "START", "A", "B", "X", "Y", "L", "R"]);
+      if (plat.includes("virtual_boy")) {
+        buttons = ["UP", "DOWN", "LEFT", "RIGHT", "SELECT", "START", "A", "B", "L", "R"];
+      } else if (plat.includes("pokewalker")) {
+        buttons = ["LEFT", "A", "RIGHT"];
+      }
+      const hasTurbo = Boolean((spec && spec.has_turbo) || (rawSpecObj && rawSpecObj.has_turbo));
+      const is12Key = buttons.some((b) => String(b).startsWith("KEY_")) || Boolean(spec && (spec.has_keypad || spec.has_12key)) || Boolean(rawSpecObj && rawSpecObj.has_keypad);
       const hasTriggers = buttons.some((b) => ["L", "R", "L1", "R1", "L2", "R2", "ZL", "ZR"].includes(b));
-      const faceNames = ["Y", "X", "B", "A", "C", "Z", "FIRE", "FIRE2"].filter((b) => buttons.includes(b));
+      const shortName = String((spec && spec.short_name) || (rawSpecObj && rawSpecObj.short_name) || "").toUpperCase();
+      let faceSource = buttons.slice();
+      if (shortName === "NEOGEO" && faceSource.includes("X") && !faceSource.includes("D")) {
+        faceSource = faceSource.map((b) => (b === "X" ? "D" : b));
+      }
+      const hasCStick = ["3DS", "WII U", "N64"].includes(shortName) && !plat.includes("virtual_boy");
+      const faceNames = ["Y", "X", "B", "A", "C", "D", "Z", "FIRE", "FIRE2"].filter((b) => faceSource.includes(b));
       if (hasTurbo && !faceNames.includes("TURBO_A")) faceNames.push("TURBO_A", "TURBO_B");
       const shoulderL = ["L2", "ZL", "L1", "L"].filter((b) => buttons.includes(b));
       const shoulderR = ["R2", "ZR", "R1", "R"].filter((b) => buttons.includes(b));
@@ -1031,7 +1233,7 @@
       const btnClass = (b) => {
         if (b === "A" || b === "FIRE") return "pad-face pad-c-a";
         if (b === "B" || b === "FIRE2") return "pad-face pad-c-b";
-        if (b === "X" || b === "C") return "pad-face pad-c-x";
+        if (b === "X" || b === "C" || b === "D") return "pad-face pad-c-x";
         if (b === "Y" || b === "Z") return "pad-face pad-c-y";
         if (b.startsWith("TURBO")) return "pad-face pad-c-turbo";
         return "pad-shoulder";
@@ -1039,7 +1241,11 @@
 
       const keypadHtml = is12Key
         ? `<div class="pad-keypad">${["1","2","3","4","5","6","7","8","9","*","0","#"].map((k) =>
-            `<button class="pad-btn pad-key" data-btn="KEY_${k}" type="button">${k}</button>`).join("")}</div>`
+            `<button class="pad-btn pad-key" data-btn="KEY_${k}" type="button" aria-label="KEY ${k}">${k}</button>`).join("")}</div>`
+        : "";
+
+      const cStickHtml = hasCStick
+        ? `<div class="pad-cstick" aria-label="C-Stick"><button class="pad-btn pad-key" data-btn="C_UP" type="button" aria-label="C-Up">C^</button><button class="pad-btn pad-key" data-btn="C_LEFT" type="button" aria-label="C-Left">C&lt;</button><button class="pad-btn pad-key" data-btn="C_RIGHT" type="button" aria-label="C-Right">C&gt;</button><button class="pad-btn pad-key" data-btn="C_DOWN" type="button" aria-label="C-Down">Cv</button></div>`
         : "";
 
       root.innerHTML = `
@@ -1047,7 +1253,7 @@
         <div class="pad-shoulders-right">${hasTriggers ? shoulderR.map((b) => `<button class="pad-btn pad-shoulder" data-btn="${b}" type="button">${b}</button>`).join("") : ""}</div>
         <div class="pad-cluster-left">${dpadHtml}</div>
         <div class="pad-cluster-mid">${midNames.map((b) => `<button class="pad-btn pad-pill" data-btn="${b}" type="button">${b}</button>`).join("")}</div>
-        <div class="pad-cluster-right">${keypadHtml}<div class="pad-face-grid count-${Math.min(faceNames.length, 6)}">${faceNames.map((b) => `<button class="pad-btn ${btnClass(b)}" data-btn="${b}" type="button">${b.replace("TURBO_", "T")}</button>`).join("")}</div></div>
+        <div class="pad-cluster-right">${keypadHtml}${cStickHtml}<div class="pad-face-grid count-${Math.min(faceNames.length, 6)}">${faceNames.map((b) => `<button class="pad-btn ${btnClass(b)}" data-btn="${b}" type="button">${b.replace("TURBO_", "T")}</button>`).join("")}</div></div>
       `;
 
       const emit = () => {

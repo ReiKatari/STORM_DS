@@ -649,6 +649,7 @@ fun RomCheatsUi(
             onDismissRequest = { showJusrcheatBrowser = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -666,7 +667,7 @@ fun RomCheatsUi(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -680,14 +681,6 @@ fun RomCheatsUi(
                                 fontSize = 14.sp
                             )
                         }
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = "Close",
-                            tint = colors.text2,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clickable { showJusrcheatBrowser = false }
-                        )
                     }
 
                     Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
@@ -698,8 +691,17 @@ fun RomCheatsUi(
                         onCheatAttached = {
                             refreshCheats()
                         },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.weight(1f).fillMaxWidth()
                     )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        me.magnum.melonds.ui.common.UnifiedBackButton(onClick = { showJusrcheatBrowser = false })
+                    }
                 }
             }
         }

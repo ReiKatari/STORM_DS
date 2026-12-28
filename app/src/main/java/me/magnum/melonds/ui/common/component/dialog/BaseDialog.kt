@@ -37,6 +37,7 @@ fun BaseDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Card(
             modifier = Modifier
                 .widthIn(max = 450.dp)

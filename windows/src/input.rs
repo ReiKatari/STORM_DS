@@ -117,6 +117,10 @@ pub struct InputManager {
     last_lt: AtomicU8,
     last_rt: AtomicU8,
     last_rumble_pct: AtomicI32,
+    rumble_enabled: AtomicBool,
+    turbo_hz: AtomicU32,
+    turbo_active: AtomicBool,
+    turbo_tick: AtomicU32,
     pending_keys: Mutex<Vec<(u32, bool)>>,
 }
 
@@ -143,8 +147,34 @@ impl InputManager {
             last_lt: AtomicU8::new(0),
             last_rt: AtomicU8::new(0),
             last_rumble_pct: AtomicI32::new(0),
+            rumble_enabled: AtomicBool::new(true),
+            turbo_hz: AtomicU32::new(15),
+            turbo_active: AtomicBool::new(false),
+            turbo_tick: AtomicU32::new(0),
             pending_keys: Mutex::new(Vec::new()),
         }
+    }
+
+    pub fn set_rumble_enabled(&self, enabled: bool) {
+        self.rumble_enabled.store(enabled, Ordering::Relaxed);
+        if !enabled {
+            self.set_rumble(0.0);
+        }
+    }
+
+    pub fn set_turbo_hz(&self, hz: u32) {
+        self.turbo_hz.store(hz.clamp(5, 30), Ordering::Relaxed);
+    }
+
+    pub fn toggle_turbo(&self) -> bool {
+        let next = !self.turbo_active.load(Ordering::Relaxed);
+        self.turbo_active.store(next, Ordering::Relaxed);
+        next
+    }
+
+    #[allow(dead_code)]
+    pub fn is_turbo_active(&self) -> bool {
+        self.turbo_active.load(Ordering::Relaxed)
     }
 
     pub fn set_web_keys(&self, port: usize, mask: u32) {
@@ -269,11 +299,31 @@ impl InputManager {
             }
         }
         self.connected_mask.store(conn, Ordering::Relaxed);
+        let tick = self.turbo_tick.fetch_add(1, Ordering::Relaxed);
+        let hz = self.turbo_hz.load(Ordering::Relaxed).clamp(5, 30);
+        let period = (60u32 / hz).max(2);
+        let turbo_high = (tick % period) < (period / 2);
+        let global_turbo = self.turbo_active.load(Ordering::Relaxed);
+        for m in &mut masks {
+            if (*m & HKEY_TURBO_A) != 0 {
+                if turbo_high { *m |= HKEY_A; } else { *m &= !HKEY_A; }
+            }
+            if (*m & HKEY_TURBO_B) != 0 {
+                if turbo_high { *m |= HKEY_B; } else { *m &= !HKEY_B; }
+            }
+            if global_turbo && !turbo_high {
+                *m &= !(HKEY_A | HKEY_B | HKEY_X | HKEY_Y);
+            }
+        }
         masks
     }
 
     pub fn set_rumble(&self, strength_0_to_1: f32) {
-        let clamped = strength_0_to_1.clamp(0.0, 1.0);
+        let clamped = if self.rumble_enabled.load(Ordering::Relaxed) {
+            strength_0_to_1.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
         let pct = (clamped * 100.0) as i32;
         if self.last_rumble_pct.swap(pct, Ordering::Relaxed) == pct {
             return;

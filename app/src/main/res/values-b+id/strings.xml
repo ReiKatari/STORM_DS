@@ -437,12 +437,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">Semua data telah disinkronisasi!</string>
     <string name="retroachievements_unsynchronized_data_exiting">Emulator akan keluar sekarang.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Tidak terbatas</item>
-        <item>1.5x</item>
-        <item>2x</item>
-        <item>3x</item>
-        <item>4x</item>
-        <item>8x</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="rom_icon_filtering_options">
         <item>Tidak ada (Berpiksel)</item>
@@ -781,8 +783,6 @@
     <string name="pause_hint_accept">Pilih</string>
     <string name="pause_hint_resume">Lanjutkan</string>
     <string name="pause_hint_back">Kembali</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">Buka</string>
     <string name="external_hint_favorite">Favorit</string>
     <string name="save_state_slot_quick">CEPAT</string>
@@ -1832,7 +1832,6 @@ Impor ke STORM DS?</string>
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1871,4 +1870,23 @@ Impor ke STORM DS?</string>
     <string name="storm_walkthrough_applied">Cheat diaktifkan</string>
     <string name="storm_walkthrough_open">Buka</string>
     <string name="storm_walkthrough_opacity">Transparansi</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAKS</string>
+    <string name="rewind_speed_fmt">Putar balik %s</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Simpan Cepat</string>
+    <string name="a11y_hotkey_load">Muat Cepat</string>
+    <string name="a11y_hotkey_ff">Percepat</string>
+    <string name="a11y_hotkey_rewind">Putar Balik</string>
+    <string name="a11y_hotkey_screenshot">Tangkapan Layar</string>
+    <string name="a11y_hotkey_mode">Mode Kontrol</string>
+    <string name="a11y_hotkey_swap">Tukar Layar</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

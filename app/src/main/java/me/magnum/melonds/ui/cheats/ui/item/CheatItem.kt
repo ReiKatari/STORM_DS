@@ -151,6 +151,7 @@ fun CheatItem(
                 expanded = showCheatOptions,
                 onDismissRequest = { showCheatOptions = false },
             ) {
+                me.magnum.melonds.extensions.StormPopupImmersiveEffect()
                 DropdownMenuItem(
                     onClick = {
                         showCheatOptions = false

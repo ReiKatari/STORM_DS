@@ -1,5 +1,8 @@
 package me.magnum.melonds.ui.settings
 
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.installImmersiveGuard
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -503,9 +506,16 @@ class SettingsSearchDialog(
 
     private fun dp(value: Int): Int = (value * density).toInt()
 
+    override fun show() {
+        window?.applyImmersiveFullscreen()
+        super.show()
+        window?.applyImmersiveFullscreen()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestWindowFeature(Window.FEATURE_NO_TITLE)
+        window?.installImmersiveGuard()
 
         val isDark = AppThemeManager.isDarkTheme(context)
         val accentColor = AppThemeManager.getAccentColor(context)

@@ -1,5 +1,7 @@
 package me.magnum.melonds.translator
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
@@ -503,7 +505,7 @@ class GameTranslatorManager(
             }
         }
         bottomSheetDialog.setContentView(composeView)
-        bottomSheetDialog.show()
+        bottomSheetDialog.showImmersive()
     }
 
     fun openRegionEditor() {

@@ -128,6 +128,7 @@ fun <T> StormIconDropdown(
             onDismissRequest = { expanded = false },
             modifier = Modifier.background(colors.surface),
         ) {
+            me.magnum.melonds.extensions.StormPopupImmersiveEffect()
             options.forEach { opt ->
                 val isSelected = opt.value == selected
                 DropdownMenuItem(

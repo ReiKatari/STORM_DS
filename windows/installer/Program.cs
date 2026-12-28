@@ -132,15 +132,27 @@ namespace StormDs.Installer
             int by = (Height - boxSize) / 2;
             bool rtl = RightToLeft == RightToLeft.Yes;
             var boxRect = rtl ? new Rectangle(Width - boxSize - 2, by, boxSize, boxSize) : new Rectangle(1, by, boxSize, boxSize);
-            using var boxPath = InstallerForm.GetRoundedRectPath(boxRect, 3);
+            using var boxPath = InstallerForm.GetRoundedRectPath(boxRect, 4);
 
-            // Solid accent square with zero checkmarks (STORM Law)
             if (Checked)
             {
                 using var fill = new SolidBrush(AccentColor);
                 g.FillPath(fill, boxPath);
                 using var topPen = new Pen(Color.FromArgb(95, 255, 255, 255), 1f);
                 g.DrawPath(topPen, boxPath);
+                using var checkPen = new Pen(Color.White, 2.0f)
+                {
+                    StartCap = LineCap.Round,
+                    EndCap = LineCap.Round,
+                    LineJoin = LineJoin.Round
+                };
+                var pts = new[]
+                {
+                    new PointF(boxRect.X + 3.5f, boxRect.Y + 8.3f),
+                    new PointF(boxRect.X + 6.8f, boxRect.Y + 11.6f),
+                    new PointF(boxRect.X + 12.4f, boxRect.Y + 4.8f)
+                };
+                g.DrawLines(checkPen, pts);
             }
             else
             {
@@ -1296,7 +1308,8 @@ namespace StormDs.Installer
     public sealed class InstallerForm : Form
     {
         private const string AppDisplayName = "STORM DS";
-        private const string AppVersion = "9.8.12";
+        private const string FallbackAppVersion = "9.8.13";
+        private static readonly string AppVersion = ResolveAppVersion();
         private const string AppFolderName = "STORM DS";
         private const string ExeName = "STORM DS.exe";
         private const string UninstallExeName = "Uninstall.exe";
@@ -1357,6 +1370,9 @@ namespace StormDs.Installer
         [DllImport("dwmapi.dll", PreserveSig = true)]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+        [DllImport("ole32.dll")]
+        private static extern int RevokeDragDrop(IntPtr hwnd);
+
         [DllImport("shell32.dll")]
         private static extern void DragAcceptFiles(IntPtr hwnd, bool fAccept);
 
@@ -1385,6 +1401,216 @@ namespace StormDs.Installer
         private const uint WM_COPYGLOBALDATA = 0x0049;
         private const int SHCNE_ASSOCCHANGED = 0x08000000;
         private const int SHCNF_IDLIST = 0x0000;
+
+        private static string ResolveAppVersion()
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                var info = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+                if (!string.IsNullOrWhiteSpace(info))
+                {
+                    var clean = info.Split('+')[0].Trim().TrimStart('v', 'V');
+                    if (!string.IsNullOrWhiteSpace(clean)) return clean;
+                }
+                var self = Environment.ProcessPath;
+                if (!string.IsNullOrEmpty(self) && File.Exists(self))
+                {
+                    var fv = FileVersionInfo.GetVersionInfo(self).ProductVersion ?? FileVersionInfo.GetVersionInfo(self).FileVersion;
+                    if (!string.IsNullOrWhiteSpace(fv))
+                    {
+                        var clean = fv.Split('+')[0].Trim().TrimStart('v', 'V');
+                        if (!string.IsNullOrWhiteSpace(clean)) return clean;
+                    }
+                }
+            }
+            catch { }
+            return FallbackAppVersion;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetShellWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern IntPtr OpenProcess(uint dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, uint dwProcessId);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetCurrentProcess();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CloseHandle(IntPtr hObject);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool OpenProcessToken(IntPtr ProcessHandle, uint DesiredAccess, out IntPtr TokenHandle);
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool LookupPrivilegeValueW(string? lpSystemName, string lpName, out LUID lpLuid);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool AdjustTokenPrivileges(
+            IntPtr TokenHandle, [MarshalAs(UnmanagedType.Bool)] bool DisableAllPrivileges,
+            ref TOKEN_PRIVILEGES NewState, uint BufferLength, IntPtr PreviousState, IntPtr ReturnLength);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DuplicateTokenEx(
+            IntPtr hExistingToken, uint dwDesiredAccess, IntPtr lpTokenAttributes,
+            int ImpersonationLevel, int TokenType, out IntPtr phNewToken);
+
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CreateProcessWithTokenW(
+            IntPtr hToken, uint dwLogonFlags, string? lpApplicationName, string? lpCommandLine,
+            uint dwCreationFlags, IntPtr lpEnvironment, string? lpCurrentDirectory,
+            ref STARTUPINFO lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct LUID { public uint LowPart; public int HighPart; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct TOKEN_PRIVILEGES
+        {
+            public uint PrivilegeCount;
+            public LUID Luid;
+            public uint Attributes;
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct STARTUPINFO
+        {
+            public int cb;
+            public string? lpReserved;
+            public string? lpDesktop;
+            public string? lpTitle;
+            public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+            public short wShowWindow, cbReserved2;
+            public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PROCESS_INFORMATION
+        {
+            public IntPtr hProcess, hThread;
+            public uint dwProcessId, dwThreadId;
+        }
+
+        internal static void LaunchAppDeElevated(string exePath, string workingDir)
+        {
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath)) return;
+
+            IntPtr hCurToken = IntPtr.Zero;
+            IntPtr hShellProc = IntPtr.Zero;
+            IntPtr hShellToken = IntPtr.Zero;
+            IntPtr hPrimaryToken = IntPtr.Zero;
+            try
+            {
+                const uint TOKEN_ADJUST_PRIVILEGES = 0x0020;
+                const uint TOKEN_QUERY = 0x0008;
+                const uint TOKEN_DUPLICATE = 0x0002;
+                const uint TOKEN_ASSIGN_PRIMARY = 0x0001;
+                const uint TOKEN_ADJUST_DEFAULT = 0x0080;
+                const uint TOKEN_ADJUST_SESSIONID = 0x0100;
+                const uint PROCESS_QUERY_INFORMATION = 0x0400;
+                const uint SE_PRIVILEGE_ENABLED = 0x00000002;
+                const uint LOGON_WITH_PROFILE = 0x00000001;
+
+                if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, out hCurToken))
+                {
+                    if (LookupPrivilegeValueW(null, "SeIncreaseQuotaPrivilege", out var luid))
+                    {
+                        var tp = new TOKEN_PRIVILEGES { PrivilegeCount = 1, Luid = luid, Attributes = SE_PRIVILEGE_ENABLED };
+                        AdjustTokenPrivileges(hCurToken, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
+                    }
+                }
+
+                IntPtr shellWnd = GetShellWindow();
+                if (shellWnd != IntPtr.Zero)
+                {
+                    GetWindowThreadProcessId(shellWnd, out uint shellPid);
+                    if (shellPid != 0)
+                    {
+                        hShellProc = OpenProcess(PROCESS_QUERY_INFORMATION, false, shellPid);
+                        if (hShellProc != IntPtr.Zero && OpenProcessToken(hShellProc, TOKEN_DUPLICATE | TOKEN_QUERY, out hShellToken))
+                        {
+                            uint desiredAccess = TOKEN_ASSIGN_PRIMARY | TOKEN_DUPLICATE | TOKEN_QUERY
+                                               | TOKEN_ADJUST_DEFAULT | TOKEN_ADJUST_SESSIONID;
+                            if (DuplicateTokenEx(hShellToken, desiredAccess, IntPtr.Zero, 2, 1, out hPrimaryToken))
+                            {
+                                var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>() };
+                                if (CreateProcessWithTokenW(
+                                        hPrimaryToken, LOGON_WITH_PROFILE, exePath, $"\"{exePath}\"", 0,
+                                        IntPtr.Zero, string.IsNullOrWhiteSpace(workingDir) ? Path.GetDirectoryName(exePath) : workingDir,
+                                        ref si, out var pi))
+                                {
+                                    if (pi.hThread != IntPtr.Zero) CloseHandle(pi.hThread);
+                                    if (pi.hProcess != IntPtr.Zero) CloseHandle(pi.hProcess);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                if (hPrimaryToken != IntPtr.Zero) CloseHandle(hPrimaryToken);
+                if (hShellToken != IntPtr.Zero) CloseHandle(hShellToken);
+                if (hShellProc != IntPtr.Zero) CloseHandle(hShellProc);
+                if (hCurToken != IntPtr.Zero) CloseHandle(hCurToken);
+            }
+
+            try
+            {
+                var shellType = Type.GetTypeFromProgID("Shell.Application");
+                if (shellType != null)
+                {
+                    dynamic? shell = Activator.CreateInstance(shellType);
+                    if (shell != null)
+                    {
+                        shell.ShellExecute(exePath, "", workingDir, "open", 1);
+                        return;
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+                    Arguments = $"\"{exePath}\"",
+                    UseShellExecute = true
+                });
+                return;
+            }
+            catch { }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = exePath,
+                    WorkingDirectory = workingDir,
+                    UseShellExecute = true
+                });
+            }
+            catch { }
+        }
 
         private static LangPack[] BuildLanguages() => new[]
         {
@@ -2033,6 +2259,7 @@ namespace StormDs.Installer
             {
                 int dark = isDayTheme ? 0 : 1;
                 DwmSetWindowAttribute(this.Handle, 20, ref dark, sizeof(int));
+                try { RevokeDragDrop(this.Handle); } catch { }
                 DragAcceptFiles(this.Handle, true);
                 ChangeWindowMessageFilterEx(this.Handle, WM_DROPFILES, MSGFLT_ALLOW, IntPtr.Zero);
                 ChangeWindowMessageFilterEx(this.Handle, WM_COPYDATA, MSGFLT_ALLOW, IntPtr.Zero);
@@ -2103,7 +2330,7 @@ namespace StormDs.Installer
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
-            this.AllowDrop = true;
+            this.AllowDrop = false;
             this.BackColor = Color.FromArgb(13, 11, 24);
             this.ForeColor = Color.FromArgb(248, 250, 252);
             this.Font = new Font("Century Gothic", 9.3f, FontStyle.Regular);
@@ -2673,7 +2900,7 @@ namespace StormDs.Installer
 
                 if (chkRunAfter.Checked && File.Exists(targetExe))
                 {
-                    Process.Start(new ProcessStartInfo { FileName = targetExe, WorkingDirectory = targetDir, UseShellExecute = true });
+                    LaunchAppDeElevated(targetExe, targetDir);
                     await Task.Delay(350);
                     this.Close();
                 }
@@ -3009,7 +3236,7 @@ namespace StormDs.Installer
                     string exePath = Path.Combine(target, "STORM DS.exe");
                     if (File.Exists(exePath))
                     {
-                        try { Process.Start(new ProcessStartInfo { FileName = exePath, WorkingDirectory = target, UseShellExecute = true }); } catch { }
+                        InstallerForm.LaunchAppDeElevated(exePath, target);
                     }
                 }
                 return;

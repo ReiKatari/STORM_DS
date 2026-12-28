@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.content.Context
@@ -196,7 +198,7 @@ class PreferenceFragmentHelper(
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
             .setCancelable(true)
-            .show()
+            .create().showImmersive()
     }
 
     private fun showDirectoryManagementDialog(

@@ -17,7 +17,6 @@ enum class ButtonColorStyle {
     WII_U_DARK,
     SWITCH_NEON,
     SWITCH_OLED,
-    VIRTUAL_BOY,
     GAMECUBE_INDIGO,
     GAMEBOY_DMG,
     GBA_GLACIER,
@@ -70,7 +69,6 @@ object ButtonThemeManager {
             "wii_u_dark" -> ButtonColorStyle.WII_U_DARK
             "switch_neon" -> ButtonColorStyle.SWITCH_NEON
             "switch_oled" -> ButtonColorStyle.SWITCH_OLED
-            "virtual_boy" -> ButtonColorStyle.VIRTUAL_BOY
             "gamecube_indigo" -> ButtonColorStyle.GAMECUBE_INDIGO
             "gameboy_dmg" -> ButtonColorStyle.GAMEBOY_DMG
             "gba_glacier" -> ButtonColorStyle.GBA_GLACIER

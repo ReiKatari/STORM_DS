@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.dialogs
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color as AndroidColor
@@ -198,7 +200,7 @@ fun showGamepadTesterDialog(
     }
 
     dialog.setContentView(composeView)
-    dialog.show()
+    dialog.showImmersive()
     dialog.window?.applyImmersiveFullscreen()
     return dialog
 }

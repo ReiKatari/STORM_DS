@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.app.ActivityManager
@@ -246,7 +248,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                         resetVideoEnhancements()
                     }
                     .setNegativeButton(R.string.cancel, null)
-                    .show()
+                    .create().showImmersive()
                 true
             }
         }
@@ -273,7 +275,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     )
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
             false
         }
 
@@ -633,7 +635,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                         preferenceManager.sharedPreferences?.edit()?.putBoolean("video_frame_gen_enabled", true)?.apply()
                     }
                     .setNegativeButton(R.string.cancel, null)
-                    .show()
+                    .create().showImmersive()
                 false
             }
         }
@@ -1195,7 +1197,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun handleVulkanDriverImport(uri: Uri) {
@@ -1280,7 +1282,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 removeVulkanDriver(driver, modePreference, removePreference)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun removeVulkanDriver(
@@ -1499,7 +1501,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             retroArchPresetScanJob?.cancel()
             retroArchPresetScanJob = null
         }
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun loadShaderBrowserDirectory(
@@ -2024,7 +2026,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     }
                 }
             }
-            .show()
+            .create()
+            .showImmersive()
     }
 
     private fun saveShaderCompatibilityLog(lines: List<String>) {
@@ -2098,7 +2101,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
 
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun scanAndImportRetroArchShaders() {
@@ -2163,7 +2166,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create()
+                .showImmersive()
         }
     }
 
@@ -2185,7 +2189,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun checkShaderUpdates() {
@@ -2207,7 +2211,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     .setMessage(R.string.video_retroarch_shader_update_available)
                     .setPositiveButton(android.R.string.ok) { _, _ -> startShaderInstall() }
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                    .create().showImmersive()
             } else {
                 Toast.makeText(ctx, R.string.video_retroarch_shader_up_to_date, Toast.LENGTH_LONG).show()
             }
@@ -2228,7 +2232,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private var isShaderInstallBackgrounded = false
@@ -2396,7 +2400,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 dialog.dismiss()
             }
             .create()
-            .also { it.show() }
+            .also { it.showImmersive() }
     }
 
     private fun dismissShaderInstallProgressDialog() {
@@ -2432,7 +2436,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             .setMessage(message)
             .setPositiveButton(R.string.video_retroarch_shader_retry) { _, _ -> startShaderInstall() }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun videoFilteringOrNone(value: String?): VideoFiltering {
@@ -2513,7 +2517,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 selectDsLitePreset(DSLITE_PRESETS[which].second)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun selectDsLitePreset(preset: String, allowDownload: Boolean = true) {
@@ -2552,7 +2556,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                         startShaderInstall()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                    .create().showImmersive()
             } else {
                 Toast.makeText(requireContext(), R.string.video_dslite_unavailable, Toast.LENGTH_LONG).show()
             }
@@ -2569,7 +2573,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             .setTitle(R.string.renderer_init_failed_title)
             .setMessage(getString(R.string.renderer_init_failed_message, "Vulkan"))
             .setPositiveButton(R.string.ok, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun updateDsiCameraImagePreference(preference: StoragePickerPreference, dsiCameraSourceValue: String) {
@@ -2883,7 +2887,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         dialog.setContentView(composeView)
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showFillAreaOptionsDialog(
@@ -2968,7 +2972,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 )
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun showVerticalAlignmentOptionsDialog(
@@ -3080,7 +3084,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 onValuesConfirmed(pendingInternalAlignment, pendingExternalAlignment)
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun getVerticalAlignmentSummary(

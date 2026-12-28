@@ -382,24 +382,7 @@ fun StormBottomBackBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = watermelon
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(colors.bg)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-            .navigationBarsPadding(),
-    ) {
-        WatermelonRowSeparator()
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp, bottom = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            UnifiedBackButton(onClick = onBack)
-        }
-    }
+    me.magnum.melonds.ui.common.StormBottomBackBar(onBack = onBack, modifier = modifier)
 }
 
 @Composable
@@ -436,22 +419,10 @@ fun MultiplayerHeader(
             Modifier
                 .fillMaxWidth()
                 .sizeIn(minHeight = 56.dp)
-                .padding(start = if (onBack != null) 8.dp else 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (onBack != null) {
-                Pressable(
-                    onClick = onBack,
-                    modifier = Modifier.size(40.dp),
-                    shape = CircleShape,
-                    background = Color.Transparent,
-                    border = null,
-                    label = stringResource(R.string.multiplayer_back),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = colors.text2, modifier = Modifier.align(Alignment.Center).size(22.dp))
-                }
-            }
             leading()
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

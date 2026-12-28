@@ -71,6 +71,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     var onOverlaySnapshotChanged: ((me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot) -> Unit)? = null
     var portraitDockBarRectOverride: me.magnum.melonds.domain.model.Rect? = null
+    var fastForwardSpeedMultiplierOverride: Float? = null
     private val componentToggleStates = mutableMapOf<LayoutComponent, Boolean>()
     private var lastVisibleComponents: Set<LayoutComponent> = emptySet()
     private var overlayButtonSpread: Float = 1.0f
@@ -99,7 +100,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             swapDpadAndStick = prefs.getBoolean("swap_dpad_and_stick", false)
             applySwapDpadAndStick()
         }
-        if (key == null || key == "left_control_mode" || key == "pref_touch_dpad_stick_mode") {
+        if (key == null || key == "left_control_mode" || key == "pref_touch_dpad_stick_mode" ||
+            key == "fast_forward_speed_multiplier" || key == "rewind_speed"
+        ) {
             invalidateInputControlViews()
         }
     }
@@ -257,6 +260,10 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         } else {
             null
         }
+        val ffMult = fastForwardSpeedMultiplierOverride
+            ?: defaultPrefs.getString("fast_forward_speed_multiplier", "-1")?.toFloatOrNull()
+            ?: -1f
+        val rwMult = defaultPrefs.getString("rewind_speed", "1.0")?.toFloatOrNull() ?: 1.0f
         cb(
             me.magnum.melonds.ui.emulator.ui.StormComposeOverlaySnapshot(
                 components = components,
@@ -270,6 +277,8 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 portraitDockBarRect = resolvedDockRect,
                 isCustomLayout = runtime.isCustomLayout,
                 isOverlayHidden = visibility != View.VISIBLE,
+                fastForwardSpeedMultiplier = ffMult,
+                rewindSpeedMultiplier = rwMult,
             )
         )
     }
@@ -409,6 +418,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                         isActive = { frontendHandler.isRewindActive() },
                         onSetActive = { active -> frontendHandler.onRewindSetActive(active) },
                         onOpenRadialWheel = { onRewindRadialMenuRequested?.invoke() },
+                        immediateHold = true,
                     )
                     speedHotkeyTouchListeners.add(listener)
                     rwComp.view.setOnTouchListener(listener)

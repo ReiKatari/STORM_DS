@@ -148,23 +148,6 @@ fun QuickSlotCarouselOverlay(
                         fontSize = 12.sp,
                     )
                 }
-
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.surface2)
-                        .border(1.dp, colors.line, CircleShape)
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = colors.text,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -188,6 +171,11 @@ fun QuickSlotCarouselOverlay(
                         onLoad = { onLoadFromSlot(slot) },
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onDismiss)
             }
         }
 

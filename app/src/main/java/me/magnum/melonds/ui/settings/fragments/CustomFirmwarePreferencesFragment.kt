@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.net.Uri
@@ -105,7 +107,7 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                 .setView(container)
                 .setCancelable(false)
                 .create()
-            dialog.show()
+            dialog.showImmersive()
             return dialog to progressBar
         }
 
@@ -134,13 +136,13 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                         .setTitle(R.string.bios_download_success_title)
                         .setMessage(getString(R.string.bios_download_ds_success_msg, targetDir.absolutePath))
                         .setPositiveButton(R.string.ok, null)
-                        .show()
+                        .create().showImmersive()
                 } else {
                     AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_error_title)
                         .setMessage(getString(R.string.bios_download_ds_error_msg, result.exceptionOrNull()?.localizedMessage.orEmpty()))
                         .setPositiveButton(R.string.ok, null)
-                        .show()
+                        .create().showImmersive()
                 }
             }
             true
@@ -171,13 +173,13 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                         .setTitle(R.string.bios_download_success_title)
                         .setMessage(getString(R.string.bios_download_dsi_success_msg, targetDir.absolutePath))
                         .setPositiveButton(R.string.ok, null)
-                        .show()
+                        .create().showImmersive()
                 } else {
                     AlertDialog.Builder(requireContext(), R.style.WatermelonAlertDialog)
                         .setTitle(R.string.bios_download_error_title)
                         .setMessage(getString(R.string.bios_download_dsi_error_msg, result.exceptionOrNull()?.localizedMessage.orEmpty()))
                         .setPositiveButton(R.string.ok, null)
-                        .show()
+                        .create().showImmersive()
                 }
             }
             true
@@ -421,7 +423,7 @@ class CustomFirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFr
                         }
                     }
                 }
-                builder.show()
+                builder.create().showImmersive()
             }
         }
     }

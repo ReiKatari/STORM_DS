@@ -101,7 +101,7 @@
         <ListPreference
             android:key="ra_notification_position"
             android:title="@string/ra_notification_position_title"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             android:entries="@array/ra_notification_position_options"
             android:entryValues="@array/ra_notification_position_values"
             android:defaultValue="top"
@@ -110,7 +110,7 @@
         <ListPreference
             android:key="ra_notification_style"
             android:title="@string/ra_notification_style_title"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             android:entries="@array/ra_notification_style_options"
             android:entryValues="@array/ra_notification_style_values"
             android:defaultValue="detailed"
@@ -119,7 +119,7 @@
         <ListPreference
             android:key="ra_notification_sound"
             android:title="@string/ra_notification_sound_title"
-            android:summary="%s"
+            app:useSimpleSummaryProvider="true"
             android:entries="@array/ra_notification_sound_options"
             android:entryValues="@array/ra_notification_sound_values"
             android:defaultValue="chime"

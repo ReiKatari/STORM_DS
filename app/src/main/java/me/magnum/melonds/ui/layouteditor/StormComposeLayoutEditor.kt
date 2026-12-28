@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.view.KeyEvent
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -170,6 +171,8 @@ fun StormComposeLayoutEditor(
         ButtonThemeManager.init(context)
         StormOverlayButtonStyle.fromTheme(ButtonThemeManager.currentStyle)
     }
+
+    BackHandler { controller.handleBackNavigation() }
 
     LaunchedEffect(layoutState) {
         val st = layoutState ?: return@LaunchedEffect
@@ -575,6 +578,17 @@ fun StormComposeLayoutEditor(
 
         // Bottom inspector panel when a component is selected
         val activeComp = selectedComponent?.let { sel -> components.firstOrNull { it.component == sel } }
+        if (activeComp == null && !liveTestMode) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                UnifiedBackButton(onClick = { controller.handleBackNavigation() })
+            }
+        }
         if (activeComp != null && !liveTestMode) {
             val compName = stringResource(getLayoutComponentName(activeComp.component))
             var sliderSize by remember(activeComp.component, activeComp.rect.width) {

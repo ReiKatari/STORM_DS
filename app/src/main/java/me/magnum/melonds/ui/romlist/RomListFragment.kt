@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.romlist
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
@@ -343,7 +345,7 @@ class RomListFragment : Fragment() {
                 .setMessage(getString(R.string.rom_save_file_import_message, rom.config.customName ?: rom.name))
                 .setPositiveButton(android.R.string.ok) { _, _ -> importSaveFile(rom, sourceUri) }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
         }
     }
 

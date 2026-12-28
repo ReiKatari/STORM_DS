@@ -4113,7 +4113,11 @@ u32 MelonInstance::runFrame(bool frameskipSolicitado, u64 wmFrameDeadline)
     {
         const u64 rewindStartNs = measuringVulkan ? PerfNowNs() : 0;
         auto nextRewindState = rewindManager.GetNextRewindSaveState(frame);
-        saveRewindState(nextRewindState);
+        if (nextRewindState != nullptr)
+        {
+            saveRewindState(nextRewindState);
+            rewindManager.CommitCurrentRewindState();
+        }
         if (measuringVulkan)
             vulkanPostRewindCpuWindow.Add(PerfNowNs() - rewindStartNs);
     }
@@ -4206,6 +4210,7 @@ void MelonInstance::handleVulkanRuntimeFailure(const char* reason)
 void MelonInstance::stop()
 {
     emulationStopped.store(true, std::memory_order_release);
+    rewindManager.Reset();
     abortExactLiveGuide(
         static_cast<std::uint32_t>(ExactLiveGuide::AbortReason::Stop));
 
@@ -8685,11 +8690,17 @@ void MelonInstance::logVulkanPerformanceIfNeeded()
 
 void MelonInstance::saveRewindState(RewindSaveState* rewindSaveState)
 {
+    if (rewindSaveState == nullptr || rewindSaveState->buffer == nullptr || rewindSaveState->bufferSize == 0)
+        return;
+
     Savestate* savestate = new Savestate(rewindSaveState->buffer, rewindSaveState->bufferSize, true);
     if (saveState(savestate, false))
     {
         rewindSaveState->bufferContentSize = savestate->Length();
-        memcpy(rewindSaveState->screenshot, screenshotRenderer->getScreenshot(), rewindSaveState->screenshotSize);
+        if (rewindSaveState->screenshot != nullptr && rewindSaveState->screenshotSize > 0)
+        {
+            memcpy(rewindSaveState->screenshot, screenshotRenderer->getScreenshot(), rewindSaveState->screenshotSize);
+        }
     }
 
     delete savestate;

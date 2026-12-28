@@ -471,6 +471,7 @@ private fun LayoutItem(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
             ) {
+                me.magnum.melonds.extensions.StormPopupImmersiveEffect()
                 DropdownMenuItem(
                     onClick = {
                         showMenu = false

@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.layouteditor
 
+import me.magnum.melonds.extensions.showImmersive
+
 import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
@@ -1517,7 +1519,7 @@ class LayoutEditorManagerView(
             setType(WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG)
             attributes.token = this@LayoutEditorManagerView.windowToken
         }
-        dialog.show()
+        dialog.showImmersive()
         return dialog
     }
 }

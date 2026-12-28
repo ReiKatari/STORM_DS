@@ -243,10 +243,6 @@ class ModernButtonsView @JvmOverloads constructor(
                 platePaint.color = Color.parseColor("#26000000")
                 plateStrokePaint.color = Color.parseColor("#4DFFFFFF")
             }
-            ButtonColorStyle.VIRTUAL_BOY -> {
-                platePaint.color = Color.parseColor("#40000000")
-                plateStrokePaint.color = Color.parseColor("#66FF0033")
-            }
             ButtonColorStyle.GAMECUBE_INDIGO -> {
                 platePaint.color = Color.parseColor("#333C3B6E")
                 plateStrokePaint.color = Color.parseColor("#4D6C5CE7")
@@ -343,7 +339,6 @@ class ModernButtonsView @JvmOverloads constructor(
                     else -> Color.parseColor("#660AB9E6")
                 }
                 ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#6694A3B8")
-                ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#80FF0033")
                 ButtonColorStyle.GAMECUBE_INDIGO -> when (input) {
                     Input.A -> Color.parseColor("#6600B894")
                     Input.B -> Color.parseColor("#66D63031")
@@ -424,7 +419,6 @@ class ModernButtonsView @JvmOverloads constructor(
                     else -> Pair(Color.parseColor("#0AB9E6"), Color.parseColor("#0284C7"))
                 }
                 ButtonColorStyle.SWITCH_OLED -> Pair(Color.parseColor("#F8FAFC"), Color.parseColor("#CBD5E1"))
-                ButtonColorStyle.VIRTUAL_BOY -> Pair(Color.parseColor("#2B0008"), Color.parseColor("#0A0002"))
                 ButtonColorStyle.GAMECUBE_INDIGO -> when (input) {
                     Input.A -> Pair(Color.parseColor("#00B894"), Color.parseColor("#006266"))
                     Input.B -> Pair(Color.parseColor("#D63031"), Color.parseColor("#740E10"))
@@ -505,7 +499,6 @@ class ModernButtonsView @JvmOverloads constructor(
                     else -> Color.parseColor("#0AB9E6")
                 }
                 ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#FFFFFF")
-                ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
                 ButtonColorStyle.GAMECUBE_INDIGO -> when (input) {
                     Input.A -> Color.parseColor("#00B894")
                     Input.B -> Color.parseColor("#D63031")
@@ -636,7 +629,6 @@ class ModernButtonsView @JvmOverloads constructor(
                 textPaint.color = when (style) {
                     ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#0284C7")
                     ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
-                    ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
                     ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
                     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
                     ButtonColorStyle.SNES_SUPER, ButtonColorStyle.STORM_ARCADE_RETRO -> when (input) {
@@ -658,7 +650,6 @@ class ModernButtonsView @JvmOverloads constructor(
             } else {
                 textPaint.color = when (style) {
                     ButtonColorStyle.CLASSIC_WHITE, ButtonColorStyle.WII_CRYSTAL, ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#0F172A")
-                    ButtonColorStyle.VIRTUAL_BOY -> Color.parseColor("#FF0033")
                     ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#FFD700")
                     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#00FFFF")
                     ButtonColorStyle.GAMEBOY_DMG -> Color.parseColor("#F2C9D8")

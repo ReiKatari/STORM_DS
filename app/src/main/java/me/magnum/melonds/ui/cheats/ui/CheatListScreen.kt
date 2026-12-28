@@ -123,7 +123,7 @@ private fun List(
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
                                             imageVector = Icons.Filled.Clear,
-                                            contentDescription = null,
+                                            contentDescription = stringResource(R.string.clear),
                                             tint = me.magnum.melonds.ui.theme.watermelon.text3,
                                         )
                                     }

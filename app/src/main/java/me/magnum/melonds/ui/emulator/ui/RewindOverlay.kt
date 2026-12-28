@@ -233,22 +233,6 @@ fun RewindOverlay(
                                 }
                             }
                         }
-                        Spacer(Modifier.width(6.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .focusRequester(closeFocusRequester)
-                                .clip(CircleShape)
-                                .clickable(onClick = onDismiss),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = colors.text3,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
                     }
 
                     Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))

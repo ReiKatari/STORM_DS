@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.settings.fragments
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.extensions.setSummarySafe
 
 import android.net.Uri
@@ -102,7 +104,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                     volumeFolderLauncher.launch(volumes[idx].rootTreeUri)
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
             true
         }
 
@@ -138,7 +140,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                     }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
             true
         }
     }
@@ -331,7 +333,8 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                         settingsBackupManager.requestMirrorWrite()
                     }
                 }
-                .show()
+                .create()
+                .showImmersive()
         }
     }
 }

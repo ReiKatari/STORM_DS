@@ -1,5 +1,7 @@
 package me.magnum.melonds.ui.romlist
 
+import me.magnum.melonds.extensions.showImmersive
+
 import me.magnum.melonds.StormUserStorage
 import android.app.Dialog
 import android.app.SearchManager
@@ -745,7 +747,7 @@ class RomListActivity : AppCompatActivity() {
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
             .setCancelable(true)
-            .show()
+            .create().showImmersive()
     }
 
     override fun onDestroy() {

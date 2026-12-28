@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -794,81 +795,90 @@ private fun LeaderboardRankingContent(
     onRetry: () -> Unit,
     onViewLeaderboard: (RALeaderboard) -> Unit,
 ) {
-    LazyColumn(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        contentPadding = PaddingValues(vertical = LIST_CONTENT_PADDING),
-    ) {
-        item(contentType = CONTENT_TYPE_LEADERBOARD_HEADER) {
-            LeaderboardRankingHeader(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                leaderboard = leaderboard,
-                state = state,
-                onBack = onBack,
-                onViewLeaderboard = onViewLeaderboard,
-            )
-            Divider(
-                modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp),
-                color = MaterialTheme.colors.onSurface,
-            )
-        }
+    BackHandler(onBack = onBack)
+    Box(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            contentPadding = PaddingValues(top = LIST_CONTENT_PADDING, bottom = LIST_CONTENT_PADDING + 72.dp),
+        ) {
+            item(contentType = CONTENT_TYPE_LEADERBOARD_HEADER) {
+                LeaderboardRankingHeader(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    leaderboard = leaderboard,
+                    state = state,
+                    onViewLeaderboard = onViewLeaderboard,
+                )
+                Divider(
+                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp),
+                    color = MaterialTheme.colors.onSurface,
+                )
+            }
 
-        when (state) {
-            LeaderboardRankingUiState.Loading -> {
-                item(contentType = CONTENT_TYPE_LEADERBOARD) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = MaterialTheme.colors.secondary)
+            when (state) {
+                LeaderboardRankingUiState.Loading -> {
+                    item(contentType = CONTENT_TYPE_LEADERBOARD) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(color = MaterialTheme.colors.secondary)
+                        }
                     }
                 }
-            }
-            LeaderboardRankingUiState.Error -> {
-                item(contentType = CONTENT_TYPE_LEADERBOARD) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.leaderboard_ranking_load_failed),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.body2,
-                        )
-                        Button(
-                            onClick = onRetry,
-                            colors = melonButtonColors(),
+                LeaderboardRankingUiState.Error -> {
+                    item(contentType = CONTENT_TYPE_LEADERBOARD) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            Text(text = stringResource(id = R.string.retry).uppercase())
+                            Text(
+                                text = stringResource(R.string.leaderboard_ranking_load_failed),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.body2,
+                            )
+                            Button(
+                                onClick = onRetry,
+                                colors = melonButtonColors(),
+                            ) {
+                                Text(text = stringResource(id = R.string.retry).uppercase())
+                            }
+                        }
+                    }
+                }
+                is LeaderboardRankingUiState.Loaded -> {
+                    if (state.ranking.entries.isEmpty()) {
+                        item(contentType = CONTENT_TYPE_LEADERBOARD) {
+                            Text(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+                                text = stringResource(R.string.leaderboard_ranking_empty),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.body2,
+                            )
+                        }
+                    } else {
+                        items(
+                            items = state.ranking.entries,
+                            key = { "${leaderboard.id}-${it.rank}-${it.user}" },
+                            contentType = { CONTENT_TYPE_LEADERBOARD },
+                        ) {
+                            LeaderboardRankingEntryUi(
+                                modifier = Modifier.fillMaxWidth(),
+                                entry = it,
+                            )
                         }
                     }
                 }
             }
-            is LeaderboardRankingUiState.Loaded -> {
-                if (state.ranking.entries.isEmpty()) {
-                    item(contentType = CONTENT_TYPE_LEADERBOARD) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-                            text = stringResource(R.string.leaderboard_ranking_empty),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.body2,
-                        )
-                    }
-                } else {
-                    items(
-                        items = state.ranking.entries,
-                        key = { "${leaderboard.id}-${it.rank}-${it.user}" },
-                        contentType = { CONTENT_TYPE_LEADERBOARD },
-                    ) {
-                        LeaderboardRankingEntryUi(
-                            modifier = Modifier.fillMaxWidth(),
-                            entry = it,
-                        )
-                    }
-                }
-            }
         }
+        me.magnum.melonds.ui.common.UnifiedBackButton(
+            onClick = onBack,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
+        )
     }
 }
 
@@ -877,7 +887,6 @@ private fun LeaderboardRankingHeader(
     modifier: Modifier,
     leaderboard: RALeaderboard,
     state: LeaderboardRankingUiState,
-    onBack: () -> Unit,
     onViewLeaderboard: (RALeaderboard) -> Unit,
 ) {
     Column(modifier = modifier) {
@@ -885,13 +894,6 @@ private fun LeaderboardRankingHeader(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.navigate_back),
-                )
-            }
-            Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = leaderboard.title,

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
@@ -166,6 +167,8 @@ data class Skin3DSpec(
     val assetFile: String,
     val dual: Boolean,
     val cutouts: List<Skin3DCutout>,
+    val portraitAssetFile: String? = null,
+    val landscapeCutouts: List<Skin3DCutout> = emptyList(),
 )
 
 object Skin3DRepository {
@@ -207,6 +210,7 @@ object Skin3DRepository {
                         val platform = obj.optString("platform", "ds")
                         val style = obj.optString("style")
                         val assetFile = obj.optString("assetFile")
+                        val portraitAssetFile = obj.optString("portraitAssetFile").ifBlank { obj.optString("portraitFile") }.ifBlank { null }
                         val dual = obj.optBoolean("dual", true)
                         val cutoutsArr = obj.optJSONArray("cutouts")
                         val cutouts = buildList {
@@ -224,8 +228,24 @@ object Skin3DRepository {
                                 }
                             }
                         }
+                        val landCutoutsArr = obj.optJSONArray("landscapeCutouts")
+                        val landscapeCutouts = buildList {
+                            if (landCutoutsArr != null) {
+                                for (j in 0 until landCutoutsArr.length()) {
+                                    val c = landCutoutsArr.optJSONObject(j) ?: continue
+                                    add(
+                                        Skin3DCutout(
+                                            left = c.optDouble("left", 0.0).toFloat(),
+                                            top = c.optDouble("top", 0.0).toFloat(),
+                                            right = c.optDouble("right", 1.0).toFloat(),
+                                            bottom = c.optDouble("bottom", 1.0).toFloat(),
+                                        ),
+                                    )
+                                }
+                            }
+                        }
                         if (style.isNotBlank() && assetFile.isNotBlank()) {
-                            add(Skin3DSpec(id, platform, style, assetFile, dual, cutouts))
+                            add(Skin3DSpec(id, platform, style, assetFile, dual, cutouts, portraitAssetFile, landscapeCutouts))
                         }
                     }
                 }
@@ -272,7 +292,8 @@ object Skin3DRepository {
             ).distinct()
         } else {
             listOfNotNull(
-                spec?.assetFile?.let { "skins3d/$it" },
+                spec?.portraitAssetFile?.let { "skins3d/$it" },
+                spec?.assetFile?.takeIf { !it.endsWith("_landscape.webp", ignoreCase = true) }?.let { "skins3d/$it" },
                 "skins3d/$cleanPlat/$cleanStyle.webp",
                 "skins3d/ds/$cleanStyle.webp",
             ).distinct()
@@ -1430,29 +1451,55 @@ fun ConsoleSkinFullFrame(
             val isPortraitViewport = h >= w
             val hasLandscapeCompatiblePhoto = !isPortraitViewport && photo3dImage != null &&
                 (photo3dImage.width >= photo3dImage.height || photo3dSpec?.dual == false)
+            val allowPhotoForScreenCount = isDualScreen || photo3dSpec?.dual == false
             val canDrawPhoto3d = photo3dImage != null &&
-                ((isVertical && isPortraitViewport) || (!isDualScreen && (isPortraitViewport || hasLandscapeCompatiblePhoto)))
+                allowPhotoForScreenCount &&
+                ((isVertical && isPortraitViewport) || (!isPortraitViewport && hasLandscapeCompatiblePhoto) || (!isDualScreen && isPortraitViewport))
             if (canDrawPhoto3d) {
                 drawRect(color = palette.primaryBody)
-                val imgW = photo3dImage!!.width.toFloat().coerceAtLeast(1f)
-                val imgH = photo3dImage.height.toFloat().coerceAtLeast(1f)
-                val cutouts = photo3dSpec?.cutouts.orEmpty()
-                val upperTarget = if (primaryA != null && primaryB != null) {
-                    if (primaryA.y <= primaryB.y) primaryA else primaryB
+                val imgW = photo3dImage!!.width
+                val imgH = photo3dImage.height
+                val cutouts = if (!isPortraitViewport && !photo3dSpec?.landscapeCutouts.isNullOrEmpty()) {
+                    photo3dSpec?.landscapeCutouts.orEmpty()
                 } else {
-                    primaryA
+                    photo3dSpec?.cutouts.orEmpty()
                 }
-                if (upperTarget != null && cutouts.isNotEmpty()) {
-                    // Draw full photorealistic 3D chassis scaled cleanly to viewport; cutouts stay 100% open via ClipOp.Difference
-                    drawImage(
-                        image = photo3dImage,
-                        dstOffset = IntOffset.Zero,
-                        dstSize = IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
-                    )
+                if (primaryA != null && cutouts.isNotEmpty() && imgW > 4 && imgH > 4) {
+                    if (isDualScreen && primaryB != null) {
+                        val c0 = cutouts[0]
+                        val c1 = cutouts.getOrElse(1) { c0 }
+                        val dx = kotlin.math.abs((primaryA.x + primaryA.width * 0.5f) - (primaryB.x + primaryB.width * 0.5f))
+                        val dy = kotlin.math.abs((primaryA.y + primaryA.height * 0.5f) - (primaryB.y + primaryB.height * 0.5f))
+                        if (dy >= dx) {
+                            val (topScr, botScr) = if (primaryA.y <= primaryB.y) primaryA to primaryB else primaryB to primaryA
+                            val (topCut, botCut) = if (c0.top <= c1.top) c0 to c1 else c1 to c0
+                            val midY = ((topScr.bottom + botScr.y) * 0.5f).coerceIn(0f, h)
+                            clipRect(0f, 0f, w, midY) {
+                                drawNineSliceSkin3DFrame(photo3dImage, topCut, topScr, w, h)
+                            }
+                            clipRect(0f, midY, w, h) {
+                                drawNineSliceSkin3DFrame(photo3dImage, botCut, botScr, w, h)
+                            }
+                        } else {
+                            val (leftScr, rightScr) = if (primaryA.x <= primaryB.x) primaryA to primaryB else primaryB to primaryA
+                            val (leftCut, rightCut) = if (c0.left <= c1.left) c0 to c1 else c1 to c0
+                            val midX = ((leftScr.right + rightScr.x) * 0.5f).coerceIn(0f, w)
+                            clipRect(0f, 0f, midX, h) {
+                                drawNineSliceSkin3DFrame(photo3dImage, leftCut, leftScr, w, h)
+                            }
+                            clipRect(midX, 0f, w, h) {
+                                drawNineSliceSkin3DFrame(photo3dImage, rightCut, rightScr, w, h)
+                            }
+                        }
+                    } else {
+                        drawNineSliceSkin3DFrame(photo3dImage, cutouts[0], primaryA, w, h)
+                    }
                 } else {
-                    val scale = maxOf(w / imgW, h / imgH)
-                    val dw = (imgW * scale).toInt().coerceAtLeast(1)
-                    val dh = (imgH * scale).toInt().coerceAtLeast(1)
+                    val fW = imgW.toFloat().coerceAtLeast(1f)
+                    val fH = imgH.toFloat().coerceAtLeast(1f)
+                    val scale = maxOf(w / fW, h / fH)
+                    val dw = (fW * scale).toInt().coerceAtLeast(1)
+                    val dh = (fH * scale).toInt().coerceAtLeast(1)
                     val dx = ((w - dw) * 0.5f).toInt()
                     val dy = ((h - dh) * 0.5f).toInt()
                     drawImage(
@@ -1510,6 +1557,54 @@ fun ConsoleSkinFullFrame(
             if (dimAlpha > 0.005f) {
                 drawRect(color = Color.Black.copy(alpha = dimAlpha))
             }
+        }
+    }
+}
+
+private fun DrawScope.drawNineSliceSkin3DFrame(
+    image: ImageBitmap,
+    cutout: Skin3DCutout,
+    screen: Rect,
+    canvasW: Float,
+    canvasH: Float,
+) {
+    val imgW = image.width
+    val imgH = image.height
+    if (imgW <= 4 || imgH <= 4) return
+
+    val cw = canvasW.toInt().coerceAtLeast(1)
+    val ch = canvasH.toInt().coerceAtLeast(1)
+    val dLeft = screen.x.coerceIn(0, cw)
+    val dTop = screen.y.coerceIn(0, ch)
+    val dRight = screen.right.coerceIn(dLeft, cw)
+    val dBottom = screen.bottom.coerceIn(dTop, ch)
+
+    val sx1 = (imgW * cutout.left).toInt().coerceIn(1, imgW - 2)
+    val sx2 = (imgW * cutout.right).toInt().coerceIn(sx1 + 1, imgW - 1)
+    val sy1 = (imgH * cutout.top).toInt().coerceIn(1, imgH - 2)
+    val sy2 = (imgH * cutout.bottom).toInt().coerceIn(sy1 + 1, imgH - 1)
+
+    val srcX = intArrayOf(0, sx1, sx2, imgW)
+    val srcY = intArrayOf(0, sy1, sy2, imgH)
+    val dstX = intArrayOf(0, dLeft, dRight, cw)
+    val dstY = intArrayOf(0, dTop, dBottom, ch)
+
+    for (row in 0 until 3) {
+        val sh = srcY[row + 1] - srcY[row]
+        val dh = dstY[row + 1] - dstY[row]
+        if (sh <= 0 || dh <= 0) continue
+        for (col in 0 until 3) {
+            if (row == 1 && col == 1) continue
+            val sw = srcX[col + 1] - srcX[col]
+            val dw = dstX[col + 1] - dstX[col]
+            if (sw <= 0 || dw <= 0) continue
+            drawImage(
+                image = image,
+                srcOffset = IntOffset(srcX[col], srcY[row]),
+                srcSize = IntSize(sw, sh),
+                dstOffset = IntOffset(dstX[col], dstY[row]),
+                dstSize = IntSize(dw, dh),
+            )
         }
     }
 }

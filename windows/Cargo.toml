@@ -1,6 +1,6 @@
 [package]
 name = "storm_ds"
-version = "9.8.12"
+version = "9.8.13"
 edition = "2021"
 description = "STORM DS - Unified STORM Desktop Emulator"
 

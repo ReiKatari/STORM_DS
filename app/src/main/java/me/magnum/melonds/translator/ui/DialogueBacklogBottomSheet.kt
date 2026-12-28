@@ -1,4 +1,7 @@
 package me.magnum.melonds.translator.ui
+import androidx.compose.material.IconButton
+
+import me.magnum.melonds.extensions.showImmersive
 
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -89,7 +92,7 @@ object DialogueBacklogBottomSheet {
         bottomSheetDialog.setContentView(composeView)
         bottomSheetDialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         bottomSheetDialog.behavior.skipCollapsed = true
-        bottomSheetDialog.show()
+        bottomSheetDialog.showImmersive()
     }
 }
 
@@ -159,10 +162,10 @@ fun DialogueBacklogContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Header with Title and Close Button
+        // Header with Title
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -171,14 +174,6 @@ fun DialogueBacklogContent(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
-            IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = null,
-                    tint = textMuted,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -243,8 +238,9 @@ fun DialogueBacklogContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Tab Content
-        if (selectedTab == 0) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // Tab Content
+            if (selectedTab == 0) {
             // === TAB 0: DIALOGUE BACKLOG HISTORY ===
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -452,6 +448,12 @@ fun DialogueBacklogContent(
                     }
                 }
             }
+        }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onClose)
         }
     }
 
@@ -819,7 +821,7 @@ fun GlossaryEntryCard(
                 IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Filled.Edit,
-                        contentDescription = null,
+                        contentDescription = context.getString(R.string.edit),
                         tint = textMuted,
                         modifier = Modifier.size(17.dp)
                     )
@@ -827,7 +829,7 @@ fun GlossaryEntryCard(
                 IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
-                        contentDescription = null,
+                        contentDescription = context.getString(R.string.delete),
                         tint = Color(0xFFEF4444),
                         modifier = Modifier.size(17.dp)
                     )
@@ -864,6 +866,7 @@ fun AddOrEditGlossaryTermDialog(
     val accentGreen = colors.green
 
     Dialog(onDismissRequest = onDismiss) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Card(
             shape = RoundedCornerShape(16.dp),
             backgroundColor = cardDark,

@@ -169,7 +169,7 @@ fun WatermelonLibraryHeader(
                     },
                     modifier = Modifier.size(38.dp),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = colors.text2, modifier = Modifier.size(20.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back), tint = colors.text2, modifier = Modifier.size(20.dp))
                 }
                 BasicTextField(
                     value = searchQuery,
@@ -295,9 +295,10 @@ fun WatermelonLibraryHeader(
                 }
                 Box {
                     IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = null, tint = colors.text2, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.options), tint = colors.text2, modifier = Modifier.size(19.dp))
                     }
                     DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                        me.magnum.melonds.extensions.StormPopupImmersiveEffect()
                         DropdownMenuItem(onClick = { overflowOpen = false; onOpenSingleRom() }) {
                             Text(stringResource(R.string.action_open_single_rom))
                         }
@@ -345,6 +346,7 @@ fun WatermelonLibraryHeader(
                         onDismissRequest = { showFullExitConfirm = false },
                         properties = DialogProperties(usePlatformDefaultWidth = false),
                     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(0.86f)

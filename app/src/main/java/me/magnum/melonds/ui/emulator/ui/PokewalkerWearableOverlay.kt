@@ -286,21 +286,6 @@ fun PokewalkerWearableOverlay(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF1A2230))
-                            .clickable(onClick = onDismiss),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = null,
-                            tint = Color(0xFF94A3B8),
-                            modifier = Modifier.size(15.dp),
-                        )
-                    }
                 }
 
                 // Round Pokeball Wearable Body (Top Dome + Dark Ruby IR Window + 96x64 Sage LCD + 3 Physical Buttons)
@@ -640,6 +625,8 @@ fun PokewalkerWearableOverlay(
                         )
                     }
                 }
+
+                me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

@@ -17,7 +17,7 @@
         <me.magnum.melonds.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_renderer"
                 android:title="@string/renderer"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_renderer_options"
                 android:entryValues="@array/video_renderer_values"
@@ -26,7 +26,7 @@
         <me.magnum.melonds.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_internal_resolution"
                 android:title="@string/internal_resolution"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_internal_resolution_options"
                 android:entryValues="@array/video_internal_resolution_values"
@@ -42,7 +42,7 @@
         <me.magnum.melonds.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_filtering"
                 android:title="@string/filter"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_filtering_options"
                 android:entryValues="@array/video_filtering_values"
@@ -83,7 +83,7 @@
         <ListPreference
                 android:key="video_vulkan_compositor_mode"
                 android:title="@string/video_vulkan_compositor_mode_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_compositor_mode_options"
                 android:entryValues="@array/video_vulkan_compositor_mode_values"
@@ -105,7 +105,7 @@
         <ListPreference
                 android:key="video_vulkan_3d_depth_mode"
                 android:title="@string/video_vulkan_3d_depth_mode_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_3d_depth_mode_options"
                 android:entryValues="@array/video_vulkan_3d_depth_mode_values"
@@ -137,7 +137,7 @@
         <ListPreference
                 android:key="video_ds_color_profile"
                 android:title="@string/video_ds_color_profile_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_ds_color_profile_options"
                 android:entryValues="@array/video_ds_color_profile_values"
@@ -146,7 +146,7 @@
         <ListPreference
                 android:key="video_ds_lcd_grid"
                 android:title="@string/video_ds_lcd_grid_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_ds_lcd_grid_options"
                 android:entryValues="@array/video_ds_lcd_grid_values"
@@ -155,7 +155,7 @@
         <ListPreference
                 android:key="video_ds_hinge_gap"
                 android:title="@string/video_ds_hinge_gap_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_ds_hinge_gap_options"
                 android:entryValues="@array/video_ds_hinge_gap_values"
@@ -306,7 +306,7 @@
         <ListPreference
                 android:key="fps_counter_position"
                 android:title="@string/fps_counter_position"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fps_counter_position_options"
                 android:entryValues="@array/fps_counter_position_values"
@@ -315,7 +315,7 @@
         <ListPreference
                 android:key="resolution_hud_position"
                 android:title="@string/resolution_hud_position_title"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fps_counter_position_options"
                 android:entryValues="@array/fps_counter_position_values"
@@ -336,7 +336,7 @@
         <ListPreference
                 android:key="external_display_mode"
                 android:title="@string/external_display_mode"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/external_display_mode_options"
                 android:entryValues="@array/external_display_mode_values"
@@ -345,7 +345,7 @@
         <ListPreference
                 android:key="dsi_camera_source"
                 android:title="@string/dsi_camera_source"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/dsi_camera_source_options"
                 android:entryValues="@array/dsi_camera_source_values"
@@ -383,7 +383,7 @@
         <ListPreference
                 android:key="rendered_ir_position"
                 android:title="@string/rendered_ir_position"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fps_counter_position_options"
                 android:entryValues="@array/fps_counter_position_values"
@@ -404,7 +404,7 @@
         <ListPreference
                 android:key="video_vulkan_driver_mode"
                 android:title="@string/video_vulkan_driver_mode"
-                android:summary="%s"
+                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_driver_mode_options"
                 android:entryValues="@array/video_vulkan_driver_mode_values"

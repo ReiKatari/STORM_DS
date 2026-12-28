@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import me.magnum.melonds.R
+import me.magnum.melonds.extensions.applyImmersiveFullscreen
+import me.magnum.melonds.extensions.applyImmersiveToActivityWindow
 import me.magnum.melonds.multiplayer.Tag
 import me.magnum.melonds.multiplayer.TagKind
 import me.magnum.melonds.ui.emulator.EmulatorActivity
@@ -27,6 +29,8 @@ abstract class PhantomPlayerActivity : EmulatorActivity() {
         player = PhantomPlayer(this, this is PhantomPrimaryActivity)
         PhantomPlayer.current = player
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
         player.attach()
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
         val badge = ComposeView(this).apply {
@@ -47,6 +51,18 @@ abstract class PhantomPlayerActivity : EmulatorActivity() {
             setOnClickListener { player.notify(PhantomPlayer.SWITCH) }
         }
         addContentView(switch, FrameLayout.LayoutParams(wrap, wrap, Gravity.BOTTOM or Gravity.END))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
+        }
     }
 
     override fun onDestroy() {

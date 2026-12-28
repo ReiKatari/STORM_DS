@@ -1,4 +1,6 @@
 package me.magnum.melonds.ui.emulator
+
+import me.magnum.melonds.extensions.showImmersive
 import android.net.wifi.WifiManager
 import me.magnum.melonds.domain.model.DSiProfile
 import me.magnum.melonds.multiplayer.MultiplayerSession
@@ -1561,8 +1563,11 @@ open class EmulatorActivity : AppCompatActivity() {
                             },
                             onSaveToSlot = { slot ->
                                 lifecycleScope.launch {
-                                    viewModel.saveStateToSlot(slot, resumeAfter = false).join()
-                                    slots = currentRom?.let { viewModel.getRomSaveStateSlots(it) } ?: emptyList()
+                                    val updated = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        viewModel.saveStateToSlot(slot, resumeAfter = false).join()
+                                        currentRom?.let { viewModel.getRomSaveStateSlots(it) } ?: emptyList()
+                                    }
+                                    slots = updated
                                 }
                             },
                             onLoadFromSlot = { slot ->
@@ -1850,6 +1855,8 @@ open class EmulatorActivity : AppCompatActivity() {
                         isActive = frontendInputHandler.fastForwardEnabled,
                         onSelectMultiplier = { mult ->
                             val multStr = if (mult < 0f) "-1" else if (mult == mult.toInt().toFloat()) mult.toInt().toString() else mult.toString()
+                            binding.viewLayoutControls.fastForwardSpeedMultiplierOverride = mult
+                            binding.viewLayoutControls.invalidateInputControlViews()
                             if (runningRom != null) {
                                 viewModel.onRunningRomFastForwardSpeedSelected(mult)
                             } else {
@@ -2750,7 +2757,7 @@ open class EmulatorActivity : AppCompatActivity() {
             .setNegativeButton(R.string.offline_ra_continue_offline) { _, _ ->
                 viewModel.submitOfflineAchievementsSyncChoice(OfflineAchievementsSyncChoice.CONTINUE_OFFLINE)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun getLedgerExpirationText(expiresInMs: Long?): String? {
@@ -2809,7 +2816,7 @@ open class EmulatorActivity : AppCompatActivity() {
             }
         }
         hardcorePendingExitDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRaPendingSyncProgressDialog(pending: RaPendingCounts) {
@@ -2835,7 +2842,7 @@ open class EmulatorActivity : AppCompatActivity() {
             }
         }
         raPendingSyncProgressDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRaPendingSyncResultDialog(
@@ -2881,7 +2888,7 @@ open class EmulatorActivity : AppCompatActivity() {
             }
         }
         raPendingSyncResultDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun renderRaPendingModalState(state: RaPendingModalState) {
@@ -2928,7 +2935,7 @@ open class EmulatorActivity : AppCompatActivity() {
             .setCancelable(false)
             .create()
 
-        offlineSyncProgressDialog?.show()
+        offlineSyncProgressDialog?.showImmersive()
     }
 
     override fun onStart() {
@@ -3111,7 +3118,7 @@ open class EmulatorActivity : AppCompatActivity() {
                         me.magnum.melonds.ui.quickresume.QuickResumeRequest.clear()
                         viewModel.resumeEmulator()
                     }
-                    .show()
+                    .create().showImmersive()
         } else {
             dismissActiveErrorDialogs()
             setIntent(intent)
@@ -4322,7 +4329,7 @@ open class EmulatorActivity : AppCompatActivity() {
             .setPositiveButton(R.string.shader_heavy_compile_continue) { _, _ -> request.response.complete(true) }
             .setNegativeButton(R.string.shader_heavy_compile_skip) { _, _ -> request.response.complete(false) }
             .setOnDismissListener { heavyShaderCompileDialog = null }
-            .show()
+            .create().showImmersive()
     }
 
     private fun formatShaderCompileDuration(millis: Long): String {
@@ -4898,7 +4905,7 @@ open class EmulatorActivity : AppCompatActivity() {
                                 handler.post { refreshRomSettingsMenuIfOpen() }
                             }
                             .setNegativeButton(R.string.cancel, null)
-                            .show()
+                            .create().showImmersive()
                     }
                 })
                 add(romSettingsMenuLabel(getString(R.string.video_vulkan_3d_depth_mode_title), vulkan3dDepthModeLabel(settingsRepository.getVulkan3dDepthMode())) to {
@@ -5097,12 +5104,16 @@ open class EmulatorActivity : AppCompatActivity() {
         private fun fastForwardMultiplierLabel(valueStr: String): String {
         return when (valueStr) {
             "-1", "-1.0" -> getString(R.string.fast_forward_speed_unlimited)
-            "1.5" -> "1.5x"
-            "2", "2.0" -> "2x"
-            "3", "3.0" -> "3x"
-            "4", "4.0" -> "4x"
-            "8", "8.0" -> "8x"
-            else -> "${valueStr}x"
+            "0.5" -> "0.5X"
+            "1", "1.0" -> "1X"
+            "1.5" -> "1.5X"
+            "2", "2.0" -> "2X"
+            "3", "3.0" -> "3X"
+            "4", "4.0" -> "4X"
+            "5", "5.0" -> "5X"
+            "6", "6.0" -> "6X"
+            "8", "8.0" -> "8X"
+            else -> "${valueStr}X"
         }
     }
 
@@ -5122,6 +5133,8 @@ open class EmulatorActivity : AppCompatActivity() {
                 selectedIndex = currentIdx,
                 onSelect = { which ->
                     val chosen = speedValues.getOrElse(which) { "-1" }
+                    binding.viewLayoutControls.fastForwardSpeedMultiplierOverride = chosen.toFloatOrNull()
+                    binding.viewLayoutControls.invalidateInputControlViews()
                     if (runningRom != null) {
                         viewModel.onRunningRomFastForwardSpeedSelected(chosen.toFloatOrNull())
                     } else {
@@ -5425,7 +5438,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             .setNegativeButton(R.string.cancel) { _, _ ->
                 handler.post { showRendererDebugMenu() }
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun dumpVulkanDebugReportFromMenu() {
@@ -6064,7 +6077,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             }
             updateRendererDebugRuntimeButtons(dialog)
         }
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRendererDebugScrollDialog(
@@ -6107,7 +6120,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             }
             updateRendererDebugRuntimeButtons(dialog)
         }
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun updateRendererDebugRuntimeButtons(dialog: AlertDialog) {
@@ -7637,7 +7650,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 romLoadErrorDialog = null
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.ROM_LOAD_ERROR_DIALOG)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRomNotFoundDialog(romPath: String) {
@@ -7656,7 +7669,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 romNotFoundDialog = null
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.ROM_NOT_FOUND_DIALOG)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showFirmwareLoadErrorDialog(error: EmulatorState.FirmwareLoadError) {
@@ -7674,7 +7687,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 firmwareLoadErrorDialog = null
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.FIRMWARE_LOAD_ERROR_DIALOG)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRewindWindow(rewindWindow: RewindWindow) {
@@ -8086,6 +8099,7 @@ private fun RaHardcoreLoadConfirmDialog(
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.92f)

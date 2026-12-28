@@ -2823,15 +2823,37 @@ Java_me_magnum_melonds_MelonEmulator_loadRewindState(JNIEnv* env, jobject thiz, 
             Java_me_magnum_melonds_MelonEmulator_pauseEmulation(env, thiz);
         }
 
-        jclass rewindSaveStateClass = env->FindClass("me/magnum/melonds/ui/emulator/rewind/model/RewindSaveState");
+        jclass rewindSaveStateClass = findClassOrNull(env, "me/magnum/melonds/ui/emulator/rewind/model/RewindSaveState");
+        if (rewindSaveStateClass == nullptr)
+        {
+            if (!wasPaused)
+                Java_me_magnum_melonds_MelonEmulator_resumeEmulation(env, thiz);
+            return JNI_FALSE;
+        }
         jfieldID bufferField = env->GetFieldID(rewindSaveStateClass, "buffer", "Ljava/nio/ByteBuffer;");
         jfieldID bufferContentSizeField = env->GetFieldID(rewindSaveStateClass, "bufferContentSize", "J");
         jfieldID screenshotBufferField = env->GetFieldID(rewindSaveStateClass, "screenshotBuffer", "Ljava/nio/ByteBuffer;");
         jfieldID frameField = env->GetFieldID(rewindSaveStateClass, "frame", "I");
+        if (env->ExceptionCheck() || !bufferField || !bufferContentSizeField || !screenshotBufferField || !frameField)
+        {
+            clearPendingJniException(env);
+            env->DeleteLocalRef(rewindSaveStateClass);
+            if (!wasPaused)
+                Java_me_magnum_melonds_MelonEmulator_resumeEmulation(env, thiz);
+            return JNI_FALSE;
+        }
         jobject buffer = env->GetObjectField(rewindSaveState, bufferField);
         jlong bufferContentSize = env->GetLongField(rewindSaveState, bufferContentSizeField);
         jobject screenshotBuffer = env->GetObjectField(rewindSaveState, screenshotBufferField);
         jint frame = (int) env->GetIntField(rewindSaveState, frameField);
+        env->DeleteLocalRef(rewindSaveStateClass);
+        if (env->ExceptionCheck() || buffer == nullptr)
+        {
+            clearPendingJniException(env);
+            if (!wasPaused)
+                Java_me_magnum_melonds_MelonEmulator_resumeEmulation(env, thiz);
+            return JNI_FALSE;
+        }
 
         // Make sure that the thread is really paused to avoid data corruption
         if (!waitForEmulationThreadPaused())
@@ -2871,25 +2893,76 @@ Java_me_magnum_melonds_MelonEmulator_getRewindWindow(JNIEnv* env, jobject thiz) 
 
     auto currentRewindWindow = MelonDSAndroid::getRewindWindow();
 
-    jclass rewindSaveStateClass = env->FindClass("me/magnum/melonds/ui/emulator/rewind/model/RewindSaveState");
-    jmethodID rewindSaveStateConstructor = env->GetMethodID(rewindSaveStateClass, "<init>", "(Ljava/nio/ByteBuffer;JLjava/nio/ByteBuffer;I)V");
-
-    jclass listClass = env->FindClass("java/util/ArrayList");
-    jmethodID listConstructor = env->GetMethodID(listClass, "<init>", "()V");
-    jmethodID listAddMethod = env->GetMethodID(listClass, "add", "(ILjava/lang/Object;)V");
+    jclass rewindSaveStateClass = findClassOrNull(env, "me/magnum/melonds/ui/emulator/rewind/model/RewindSaveState");
+    if (rewindSaveStateClass == nullptr)
+        return nullptr;
+    jmethodID rewindSaveStateConstructor = getMethodIdOrNull(env, rewindSaveStateClass, "<init>", "(Ljava/nio/ByteBuffer;JLjava/nio/ByteBuffer;I)V");
+    jclass listClass = findClassOrNull(env, "java/util/ArrayList");
+    if (rewindSaveStateConstructor == nullptr || listClass == nullptr)
+    {
+        env->DeleteLocalRef(rewindSaveStateClass);
+        if (listClass != nullptr)
+            env->DeleteLocalRef(listClass);
+        return nullptr;
+    }
+    jmethodID listConstructor = getMethodIdOrNull(env, listClass, "<init>", "()V");
+    jmethodID listAddMethod = getMethodIdOrNull(env, listClass, "add", "(ILjava/lang/Object;)V");
+    if (listConstructor == nullptr || listAddMethod == nullptr)
+    {
+        env->DeleteLocalRef(rewindSaveStateClass);
+        env->DeleteLocalRef(listClass);
+        return nullptr;
+    }
     jobject rewindStateList = env->NewObject(listClass, listConstructor);
+    if (rewindStateList == nullptr || env->ExceptionCheck())
+    {
+        clearPendingJniException(env);
+        env->DeleteLocalRef(rewindSaveStateClass);
+        env->DeleteLocalRef(listClass);
+        return nullptr;
+    }
 
     int index = 0;
     for (auto state : currentRewindWindow.rewindStates) {
         jobject stateBuffer = env->NewDirectByteBuffer(state.buffer, state.bufferSize);
-        jobject stateScreenshot = env->NewDirectByteBuffer(state.screenshot, state.screenshotSize);
+        jobject stateScreenshot = state.screenshot != nullptr && state.screenshotSize > 0
+            ? env->NewDirectByteBuffer(state.screenshot, state.screenshotSize)
+            : nullptr;
         jobject rewindSaveState = env->NewObject(rewindSaveStateClass, rewindSaveStateConstructor, stateBuffer, (jlong) state.bufferContentSize, stateScreenshot, state.frame);
-        env->CallVoidMethod(rewindStateList, listAddMethod, index++, rewindSaveState);
+        if (rewindSaveState != nullptr && !env->ExceptionCheck())
+            env->CallVoidMethod(rewindStateList, listAddMethod, index++, rewindSaveState);
+        else
+            clearPendingJniException(env);
+        if (stateBuffer != nullptr)
+            env->DeleteLocalRef(stateBuffer);
+        if (stateScreenshot != nullptr)
+            env->DeleteLocalRef(stateScreenshot);
+        if (rewindSaveState != nullptr)
+            env->DeleteLocalRef(rewindSaveState);
     }
 
-    jclass rewindWindowClass = env->FindClass("me/magnum/melonds/ui/emulator/rewind/model/RewindWindow");
-    jmethodID rewindWindowConstructor = env->GetMethodID(rewindWindowClass, "<init>", "(ILjava/util/ArrayList;)V");
+    jclass rewindWindowClass = findClassOrNull(env, "me/magnum/melonds/ui/emulator/rewind/model/RewindWindow");
+    if (rewindWindowClass == nullptr)
+    {
+        env->DeleteLocalRef(rewindSaveStateClass);
+        env->DeleteLocalRef(listClass);
+        env->DeleteLocalRef(rewindStateList);
+        return nullptr;
+    }
+    jmethodID rewindWindowConstructor = getMethodIdOrNull(env, rewindWindowClass, "<init>", "(ILjava/util/ArrayList;)V");
+    if (rewindWindowConstructor == nullptr)
+    {
+        env->DeleteLocalRef(rewindSaveStateClass);
+        env->DeleteLocalRef(listClass);
+        env->DeleteLocalRef(rewindStateList);
+        env->DeleteLocalRef(rewindWindowClass);
+        return nullptr;
+    }
     jobject rewindWindow = env->NewObject(rewindWindowClass, rewindWindowConstructor, currentRewindWindow.currentFrame, rewindStateList);
+    env->DeleteLocalRef(rewindSaveStateClass);
+    env->DeleteLocalRef(listClass);
+    env->DeleteLocalRef(rewindStateList);
+    env->DeleteLocalRef(rewindWindowClass);
     return rewindWindow;
 }
 
@@ -3110,7 +3183,7 @@ Java_me_magnum_melonds_MelonEmulator_setFastForwardEnabled(JNIEnv* env, jobject 
         auto currentInstance = MelonDSAndroid::GetInstanceSnapshot();
         if (currentInstance && currentInstance->isRetroAchievementsHardcoreActive() && multiplier > 0.0f && multiplier < 1.0f)
             multiplier = 1.0f;
-        limitFps = multiplier > 0;
+        limitFps = (multiplier > 0.0f && multiplier < 15.5f);
         targetFps = static_cast<int>(60.0f * multiplier);
         MelonDSAndroid::setFastForwardSpeedMultiplier(multiplier);
     } else {
@@ -3206,7 +3279,7 @@ Java_me_magnum_melonds_MelonEmulator_updateEmulatorConfiguration(JNIEnv* env, jo
 
     if (isFastForwardEnabled.load(std::memory_order_acquire)) {
         const float multiplier = fastForwardSpeedMultiplier.load(std::memory_order_acquire);
-        limitFps = multiplier > 0;
+        limitFps = (multiplier > 0.0f && multiplier < 15.5f);
         targetFps = static_cast<int>(60.0f * multiplier);
         MelonDSAndroid::setFastForwardSpeedMultiplier(multiplier);
     } else {
@@ -4238,6 +4311,8 @@ void* emulate(void*)
                 timingFrame = MelonDSAndroid::getCurrentFrameIndexForDebug();
             frameskipSolicitado = false;
         }
+
+        MelonDSAndroid::applyPendingOutputBufferSize();
 
         if (boundedFrameRun && nLines > 0)
         {

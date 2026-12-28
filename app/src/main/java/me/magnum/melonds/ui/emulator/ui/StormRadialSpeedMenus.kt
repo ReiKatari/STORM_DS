@@ -108,11 +108,13 @@ fun StormFastForwardRadialMenu(
     val unlimitedLabel = stringResource(R.string.fast_forward_speed_unlimited)
     val options = remember(unlimitedLabel) {
         listOf(
-            RadialSpeedOption(1.5f, "1.5x"),
-            RadialSpeedOption(2.0f, "2x"),
-            RadialSpeedOption(3.0f, "3x"),
-            RadialSpeedOption(4.0f, "4x"),
-            RadialSpeedOption(8.0f, "8x"),
+            RadialSpeedOption(0.5f, "0.5X"),
+            RadialSpeedOption(1.0f, "1X"),
+            RadialSpeedOption(2.0f, "2X"),
+            RadialSpeedOption(3.0f, "3X"),
+            RadialSpeedOption(4.0f, "4X"),
+            RadialSpeedOption(5.0f, "5X"),
+            RadialSpeedOption(6.0f, "6X"),
             RadialSpeedOption(-1.0f, unlimitedLabel),
         )
     }

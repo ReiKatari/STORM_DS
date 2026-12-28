@@ -99,6 +99,7 @@ fun SaveStateTimelineDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
         val colors = me.magnum.melonds.ui.theme.watermelon
         Box(
             modifier = Modifier
@@ -147,10 +148,6 @@ fun SaveStateTimelineDialog(
                             )
                         }
                     }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.text)
-                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -175,6 +172,11 @@ fun SaveStateTimelineDialog(
                             }
                         )
                     }
+                }
+
+                Spacer(Modifier.height(14.dp))
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    me.magnum.melonds.ui.common.UnifiedBackButton(onClick = onDismiss)
                 }
             }
         }

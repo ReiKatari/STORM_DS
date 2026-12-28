@@ -38,6 +38,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
 import dagger.hilt.android.AndroidEntryPoint
+import me.magnum.melonds.extensions.showImmersive
 import me.magnum.melonds.R
 import me.magnum.melonds.databinding.ActivitySettingsBinding
 import me.magnum.melonds.ui.settings.fragments.CustomFirmwarePreferencesFragment
@@ -385,7 +386,7 @@ class SettingsActivity :
     }
 
     fun openSearchDialog() {
-        SettingsSearchDialog(this, this).show()
+        SettingsSearchDialog(this, this).showImmersive()
     }
 
     fun navigateToPreference(fragmentClassName: String, preferenceKey: String?, preferenceRootKey: String? = null) {

@@ -1,4 +1,5 @@
 package me.magnum.melonds.ui.common
+import androidx.compose.ui.res.stringResource
 
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -10,18 +11,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -43,6 +51,7 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -232,14 +241,16 @@ fun UnifiedBackButton(
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val resolvedSize = size ?: if (isLandscape) 38.dp else 42.dp
     val resolvedIconSize = iconSize ?: if (isLandscape) 18.dp else 20.dp
+    val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
             .size(resolvedSize)
+            .stormTvFocusRing(interactionSource = interactionSource, shape = CircleShape)
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.5.dp, accentColor, CircleShape)
-            .bouncingClickable(onClick = onClick),
+            .bouncingClickable(interactionSource = interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -249,6 +260,63 @@ fun UnifiedBackButton(
             modifier = Modifier.size(resolvedIconSize),
         )
     }
+}
+
+@Composable
+fun StormBottomBackBar(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = watermelon
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .navigationBarsPadding(),
+    ) {
+        WatermelonRowSeparator()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp, bottom = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            UnifiedBackButton(onClick = onBack)
+        }
+    }
+}
+
+fun Modifier.stormTvFocusRing(
+    interactionSource: MutableInteractionSource,
+    shape: Shape = CircleShape,
+    focusBorderColor: Color = Color(0xFF00E5FF),
+    hoverBorderColor: Color = Color(0x6600E5FF),
+    focusScale: Float = 1.03f,
+    focusBorderWidth: Dp = 2.5.dp,
+    hoverBorderWidth: Dp = 1.5.dp,
+): Modifier = composed {
+    val focused by interactionSource.collectIsFocusedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (focused) focusScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "tv_focus_scale",
+    )
+    val ringModifier = when {
+        focused -> Modifier.border(focusBorderWidth, focusBorderColor, shape)
+        hovered -> Modifier.border(hoverBorderWidth, hoverBorderColor, shape)
+        else -> Modifier
+    }
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .then(ringModifier)
 }
 
 fun Modifier.bouncingClickable(

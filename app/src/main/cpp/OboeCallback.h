@@ -10,6 +10,8 @@
 #include <cstdint>
 #include <memory>
 
+int32_t storm_ds_take_pending_buffer_frames();
+
 class OboeCallback : public oboe::AudioStreamCallback {
 private:
     int _volume;

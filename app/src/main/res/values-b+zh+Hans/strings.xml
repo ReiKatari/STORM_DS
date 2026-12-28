@@ -653,12 +653,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">已同步所有数据！</string>
     <string name="retroachievements_unsynchronized_data_exiting">现在将退出模拟器。</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>无限制</item>
-        <item>1.5倍</item>
-        <item>2倍</item>
-        <item>3倍</item>
-        <item>4倍</item>
-        <item>8倍</item>
+        <item>@string/fast_forward_speed_unlimited</item>
+        <item>@string/speed_0_5x</item>
+        <item>@string/speed_1x</item>
+        <item>@string/speed_2x</item>
+        <item>@string/speed_3x</item>
+        <item>@string/speed_4x</item>
+        <item>@string/speed_5x</item>
+        <item>@string/speed_6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0倍</item>
@@ -953,8 +955,6 @@
     <string name="pause_hint_accept">确认</string>
     <string name="pause_hint_resume">继续</string>
     <string name="pause_hint_back">返回</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds">DS</string>
     <string name="external_hint_open">打开</string>
     <string name="external_hint_favorite">收藏</string>
     <string name="save_state_slot_quick">快速</string>
@@ -1838,7 +1838,6 @@
         <item>snes_super</item>
         <item>switch_neon</item>
         <item>switch_oled</item>
-        <item>virtual_boy</item>
         <item>wii_crystal</item>
         <item>wii_u_dark</item>
         <item>arcade_retro</item>
@@ -1877,4 +1876,23 @@
     <string name="storm_walkthrough_applied">金手指已启用</string>
     <string name="storm_walkthrough_open">打开</string>
     <string name="storm_walkthrough_opacity">透明度</string>
+
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">最大</string>
+    <string name="rewind_speed_fmt">倒带 %s</string>
+    <string name="a11y_hotkey_menu">菜单</string>
+    <string name="a11y_hotkey_save">快速存档</string>
+    <string name="a11y_hotkey_load">快速读档</string>
+    <string name="a11y_hotkey_ff">快进</string>
+    <string name="a11y_hotkey_rewind">倒带</string>
+    <string name="a11y_hotkey_screenshot">截图</string>
+    <string name="a11y_hotkey_mode">控制模式</string>
+    <string name="a11y_hotkey_swap">交换屏幕</string>
+    <string name="pokewalker_aspect_3_2">Pokewalker (3:2)</string>
 </resources>

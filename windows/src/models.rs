@@ -186,6 +186,10 @@ fn default_win_h() -> Option<u32> {
     Some(840)
 }
 
+fn default_sidebar_width() -> u32 {
+    268
+}
+
 fn default_modal_w() -> Option<u32> {
     Some(880)
 }
@@ -221,6 +225,7 @@ pub fn default_hotkey_map() -> BTreeMap<String, String> {
         ("frame_advance", "Period"),
         ("fast_forward_hold", "Tab"),
         ("fast_forward_toggle", "Shift+Tab"),
+        ("cycle_speed", "Ctrl+Tab"),
         ("slow_motion", "Backquote"),
         ("rewind", "Backspace"),
         // Saves (11)
@@ -241,6 +246,7 @@ pub fn default_hotkey_map() -> BTreeMap<String, String> {
         ("record_video_toggle", "F9"),
         ("open_notes", "F3"),
         ("open_cheats", "F4"),
+        ("open_walkthrough", "F1"),
         ("open_ra", "Ctrl+A"),
         ("open_netplay", "Ctrl+N"),
         // Display, Audio & Hardware (16)
@@ -308,6 +314,80 @@ impl Default for TvCalibration {
     }
 }
 
+pub fn parse_compiler_mode_json(v: &serde_json::Value) -> Option<u32> {
+    if let Some(n) = v.as_u64() {
+        return Some((n as u32).min(5));
+    }
+    if let Some(s) = v.as_str() {
+        let low = s.trim().to_ascii_lowercase();
+        return match low.as_str() {
+            "interpreter" | "compat" | "compatibility" | "off" | "0" => Some(0),
+            "balanced" | "1" => Some(1),
+            "performance" | "2" => Some(2),
+            "jit" | "ultra" | "maximum" | "storm_compiler" | "3" => Some(3),
+            "auto" | "accuracy" | "4" => Some(4),
+            _ => low.parse::<u32>().ok().map(|n| n.min(5)),
+        };
+    }
+    None
+}
+
+pub fn parse_stereo_panorama_json(v: &serde_json::Value) -> Option<u8> {
+    if let Some(n) = v.as_u64() {
+        return Some((n as u8).min(12));
+    }
+    if let Some(f) = v.as_f64() {
+        if f <= 1.0 && f >= -1.0 {
+            return Some(((f.clamp(-1.0, 1.0) + 1.0) * 6.0).round().clamp(0.0, 12.0) as u8);
+        }
+        return Some(f.round().clamp(0.0, 12.0) as u8);
+    }
+    if let Some(s) = v.as_str() {
+        if let Ok(n) = s.trim().parse::<u64>() {
+            return Some((n as u8).min(12));
+        }
+        if let Ok(f) = s.trim().parse::<f64>() {
+            if f <= 1.0 && f >= -1.0 {
+                return Some(((f.clamp(-1.0, 1.0) + 1.0) * 6.0).round().clamp(0.0, 12.0) as u8);
+            }
+            return Some(f.round().clamp(0.0, 12.0) as u8);
+        }
+    }
+    None
+}
+
+fn de_compiler_mode<'de, D>(d: D) -> Result<u32, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(parse_compiler_mode_json(&v).unwrap_or_else(default_compiler_mode))
+}
+
+fn de_opt_compiler_mode<'de, D>(d: D) -> Result<Option<u32>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let v = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(v.and_then(|val| parse_compiler_mode_json(&val)))
+}
+
+fn de_stereo_panorama<'de, D>(d: D) -> Result<u8, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(parse_stereo_panorama_json(&v).unwrap_or_else(default_stereo_panorama))
+}
+
+fn de_opt_stereo_panorama<'de, D>(d: D) -> Result<Option<u8>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let v = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(v.and_then(|val| parse_stereo_panorama_json(&val)))
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PerGameOverride {
@@ -321,8 +401,10 @@ pub struct PerGameOverride {
     pub skin3d_id: Option<String>,
     pub neural_mode: Option<String>,
     pub depth3d_mode: Option<String>,
+    #[serde(default, deserialize_with = "de_opt_compiler_mode")]
     pub compiler_mode: Option<u32>,
     pub audio_latency_ms: Option<u32>,
+    #[serde(default, deserialize_with = "de_opt_stereo_panorama")]
     pub audio_stereo_panorama: Option<u8>,
     pub dual_screen_layout: Option<String>,
     pub core_options: BTreeMap<String, String>,
@@ -343,6 +425,12 @@ pub struct AppSettings {
     pub ui_scale: f64,
     pub compact_mode: bool,
     pub sidebar_collapsed: bool,
+    #[serde(default = "default_sidebar_width")]
+    pub sidebar_width: u32,
+    #[serde(default = "default_true", alias = "ecosystem_profile_sync")]
+    pub ecosystem_sync: bool,
+    #[serde(default = "default_false")]
+    pub single_screen_mode: bool,
     // Item 14: Closing the emulator closes it completely (never traps to tray by default).
     #[serde(default = "default_false")]
     pub close_to_tray: bool,
@@ -413,10 +501,10 @@ pub struct AppSettings {
     pub sample_rate: String,
     #[serde(default = "default_audio_latency_ms")]
     pub audio_latency_ms: u32,
-    #[serde(default = "default_stereo_panorama")]
+    #[serde(default = "default_stereo_panorama", deserialize_with = "de_stereo_panorama")]
     pub audio_stereo_panorama: u8,
     // Emulation
-    #[serde(default = "default_compiler_mode")]
+    #[serde(default = "default_compiler_mode", deserialize_with = "de_compiler_mode")]
     pub compiler_mode: u32,
     #[serde(default = "default_ff_mult")]
     pub fast_forward_mult: f32,
@@ -515,6 +603,9 @@ impl Default for AppSettings {
             ui_scale: 1.0,
             compact_mode: false,
             sidebar_collapsed: false,
+            sidebar_width: default_sidebar_width(),
+            ecosystem_sync: true,
+            single_screen_mode: false,
             close_to_tray: false,
             close_to_tray_e333_migrated: true,
             font_default_v2_migrated: true,
@@ -817,6 +908,8 @@ pub struct TelemetrySnapshot {
     pub core_loaded: bool,
     pub core_name: String,
     pub core_abi: String,
+    pub active_platform: String,
+    pub screen_count: u8,
     pub game_title: String,
     pub game_id: String,
     pub fps: f32,
@@ -827,6 +920,8 @@ pub struct TelemetrySnapshot {
     pub aspect: f32,
     pub rewind_frames: u32,
     pub fast_forward: f32,
+    pub speed_multiplier: f32,
+    pub speed_label: String,
     pub audio_underruns: u64,
     pub audio_fill_ratio: f32,
     pub xinput_connected: u8,
@@ -918,6 +1013,7 @@ pub enum UserEvent {
         total: u64,
     },
     OpenFileFromExternal(String),
+    DropFilesFromNative(Vec<std::path::PathBuf>),
     LaunchInstaller(std::path::PathBuf),
     EvalJs(String),
     Toast {

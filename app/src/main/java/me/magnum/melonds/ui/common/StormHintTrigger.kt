@@ -88,6 +88,7 @@ fun StormHintTrigger(
                 dismissOnClickOutside = true,
             ),
         ) {
+        me.magnum.melonds.extensions.ApplyImmersiveDialogWindow()
             Box(
                 modifier = Modifier
                     .fillMaxSize()

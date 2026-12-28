@@ -4,8 +4,9 @@ import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -505,7 +506,22 @@ class AndroidDSiNandManager(
     }
 
     override fun closeNand() {
-        runBlocking {
+        if (nandControlLock.tryLock()) {
+            try {
+                if (nandUsageCount.decrementAndGet() <= 0) {
+                    nandUsageCount.set(0)
+                    isNandOpen.set(false)
+                    MelonDSiNand.closeNand()
+                    if (nandSessionLock.holdsLock(legacySessionOwner)) {
+                        nandSessionLock.unlock(legacySessionOwner)
+                    }
+                }
+            } finally {
+                nandControlLock.unlock()
+            }
+            return
+        }
+        CoroutineScope(Dispatchers.IO).launch {
             nandControlLock.withLock {
                 if (nandUsageCount.decrementAndGet() <= 0) {
                     nandUsageCount.set(0)
