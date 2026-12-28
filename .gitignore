@@ -163,3 +163,5 @@ hs_err_pid*.log
 .mypy_cache/
 .DS_Store
 Thumbs.db
+qa/captures/
+qa/screenshots/
